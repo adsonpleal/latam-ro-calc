@@ -1398,6 +1398,7 @@ export class Calculator {
 
     for (const effect of itemAutoCastEffectScripts(item.script)) {
       if (itemRefine < (effect.minimumRefine ?? 0)) continue;
+      if ((this.model.weaponRefine ?? 0) < (effect.minimumWeaponRefine ?? 0)) continue;
       if (effect.requiredEquippedItemIds?.length && !effect.requiredEquippedItemIds.some((id) => this.isEquipItemId(id))) continue;
       const shieldRefine = this.model.shieldRefine ?? 0;
       const duration = effect.durationSeconds + (effect.durationPerShieldRefineEvery

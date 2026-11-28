@@ -41,6 +41,12 @@ export interface ItemAutoCastEffectScript {
   durationSeconds: number;
   requiredEquippedItemIds?: number[];
   minimumRefine?: number;
+  /**
+   * Refine the equipped **weapon** must reach, for a clause whose refine condition is on
+   * the weapon and not on the item carrying the effect — which is what `minimumRefine`
+   * reads. A Conjunto effect is usually written that way ("com a arma refinada em +10").
+   */
+  minimumWeaponRefine?: number;
   chancePerRefine?: number;
   durationPerShieldRefineEvery?: number;
   bonusPerRefine?: Record<string, number>;
