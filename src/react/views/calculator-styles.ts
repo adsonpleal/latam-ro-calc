@@ -1,6 +1,10 @@
 import './equipment-grid.css';
 import './equipment-slot-card.css';
 import './battle-hud.css';
+// The Cura panel's view is loaded on demand, and the build links only the two startup
+// stylesheets, so a chunk's own CSS file would never reach the browser. Its sheet is
+// loaded here with the rest instead; `heal-hud-ui.spec.ts` keeps the two in step.
+import './heal-hud.css';
 import './rotation-list.css';
 import './rotation-timeline.css';
 import './battle-skill-details.css';

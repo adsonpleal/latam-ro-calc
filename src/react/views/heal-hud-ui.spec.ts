@@ -50,9 +50,36 @@ const declares = (css: string, className: string) =>
 describe('the Cura panel is built out of the Batalha panel', () => {
   it('declares the battle scope, which is what makes those rules reach it', () => {
     expect(panel).toContain('ui-scope-app-battle-hud');
-    expect(panel).toContain("import './battle-hud.css'");
     // The scope class is the one `battle-hud.css` itself writes its rules against.
     expect(battleCss).toContain('.ui-scope-app-battle-hud');
+  });
+
+  it('leaves both its stylesheets to the aggregator, and imports none itself', () => {
+    // The panel's view is loaded on demand and `build-web.mjs` links exactly two
+    // stylesheets — the styles entry and the main bundle. A sheet imported from this
+    // module would be emitted as a chunk's own CSS file that nothing ever links, so the
+    // panel would render unstyled in production while looking fine in a unit test.
+    // Both sheets are therefore loaded by `calculator-styles.ts`, which is always in the
+    // startup graph; importing `battle-hud.css` here would also duplicate 90 KB.
+    const imports = panel.split(/\r?\n/).filter(line => line.startsWith('import'));
+    expect(imports.join('|'), 'A stylesheet imported by a lazy view is never served.')
+      .not.toContain('.css');
+    const aggregator = read('calculator-styles.ts');
+    for (const sheet of ['battle-hud.css', 'heal-hud.css']) {
+      expect(aggregator, 'calculator-styles.ts no longer loads ' + sheet + ', so the Cura panel is unstyled.')
+        .toContain("import './" + sheet + "'");
+    }
+  });
+
+  it('loads on demand rather than from the startup bundle everyone waits on', () => {
+    // Only one class line ever sees this panel, and it brings its own stylesheet, so it
+    // is the one view worth splitting out of the bundle every build waits on.
+    const render = read('render.tsx');
+    expect(render).toContain("lazy(() => import('./heal-hud')");
+    expect(render, 'A lazy view needs a Suspense boundary or React throws on first render.')
+      .toContain('<Suspense');
+    expect(render, 'A static import would pull the panel back into the startup bundle.')
+      .not.toContain("from './heal-hud'");
   });
 
   it.each(SHARED_CLASSES)('uses the shared %s instead of one of its own', (className) => {

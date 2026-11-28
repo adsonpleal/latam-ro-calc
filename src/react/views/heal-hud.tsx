@@ -8,8 +8,6 @@ import { Popover } from '../ui/popover';
 import { Select } from '../ui/select';
 import { useTooltip } from '../ui/tooltip';
 import { useText } from '../state/use-text';
-import './heal-hud.css';
-import './battle-hud.css';
 
 /**
  * The **Cura** panel — card c3W2qySdAGV69qMOyM5w.
@@ -22,6 +20,12 @@ import './battle-hud.css';
  * the same `hud-help` circle the cast-time help uses. Nothing was copied and nothing was
  * forked; adding a row to that stylesheet changes both panels, and
  * `heal-hud-ui.spec.ts` fails if this panel starts inventing its own.
+ *
+ * No stylesheet is imported here. This module is loaded on demand (see the `lazy` call in
+ * `render.tsx`), and the build links only the two startup stylesheets — a chunk's own CSS
+ * file would simply never reach the browser, leaving the panel unstyled. Both sheets it
+ * needs are loaded by `calculator-styles.ts`, which the spec asserts so it cannot quietly
+ * stop.
  *
  * It renders what `Calculator.getHealSummary` returns and holds no arithmetic of its own —
  * the formula lives in `src/app/core/healing.ts`, with its sources.
