@@ -16,8 +16,9 @@ import { makeCalculator } from './__tests__/make-calculator';
  *
  * It is an activation, not a learned buff: an `autoCastEffect` ticked in Efeitos, the same
  * mechanism as the Bota Temporal's Instinto and the Boné Maratonista's ten-second state.
- * Three conditions gate it — the Conjunto weapon, that weapon's refine, and [Atirar Rosas]
- * being in the rotation, since nothing else can activate it.
+ * The gear gates it — the Conjunto weapon, at refine +10 — and the rotation does not: the
+ * player casts [Atirar Rosas] to start the five seconds and may spend them on another
+ * skill, so `activationSkillId` only names the trigger in the label.
  *
  * `range` 250 is the skill's own client table (id 5002, "Nível l Dano físico a distância":
  * x1,5 … x3,5, i.e. 100 + 50 per level) read at nv.3. Both Conjunto weapons are long-range
@@ -78,17 +79,12 @@ describe('Colar Consagrado: Amizade offers Ilimitar as an activation', () => {
     expect(effect.itemId).toBe(NECKLACE);
   });
 
-  it.each(CLASSES)('the $name only sees it while Atirar Rosas is in the rotation', ({ make, weapon }) => {
-    expect(effectOf(make(), { weapon, rotation: ['Rhythm Shooting==5'], selectedAtkSkill: 'Rhythm Shooting==5' })).toBeUndefined();
-    // A second skill beside the trigger is still a rotation that casts it.
-    expect(effectOf(make(), { weapon, rotation: ['Rhythm Shooting==5', ROSE] })).toBeDefined();
-  });
-
-  it('reads the single-skill mirror too, which is all the older readings set', () => {
-    // MainModel.selectedAtkSkill mirrors the rotation's first real entry; the "Resumo de
-    // Batalha (antigo)" tab, the MCP server and most engine specs set only that.
-    expect(effectOf(new Troubadour(), { weapon: VIOLINO, rotation: [] })).toBeDefined();
-    expect(effectOf(new Troubadour(), { weapon: VIOLINO, rotation: [], selectedAtkSkill: '' })).toBeUndefined();
+  it.each(CLASSES)('keeps offering it to the $name on a rotation that has moved on', ({ make, weapon }) => {
+    // The cast starts the five seconds; holding the buff does not require casting the
+    // trigger again, so a build simulating another skill can still be under it.
+    const away = { weapon, rotation: ['Rhythm Shooting==5'], selectedAtkSkill: 'Rhythm Shooting==5' };
+    expect(effectOf(make(), away)).toBeDefined();
+    expect(effectOf(make(), { weapon, rotation: [], selectedAtkSkill: '' })).toBeDefined();
   });
 
   it('needs the Conjunto weapon, at +10, and the necklace', () => {

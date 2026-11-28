@@ -52,13 +52,7 @@ export interface ItemAutoCastEffectScript {
   bonusPerRefine?: Record<string, number>;
   /** Flat bonuses while the temporary state is selected in Efeitos. */
   bonus?: Record<string, number>;
-  /**
-   * A guaranteed state activated by using this skill, rather than an attack roll.
-   *
-   * The effect is then only offered in Efeitos when that skill is in the build's
-   * rotation: nothing else can switch it on, so a build whose rotation never casts it
-   * could otherwise price a buff it can never hold.
-   */
+  /** A guaranteed state activated by using this skill, rather than an attack roll. */
   activationSkillId?: number;
   trigger?: 'physical' | 'physical-or-magical';
   note?: string;
