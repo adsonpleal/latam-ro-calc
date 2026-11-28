@@ -45,8 +45,10 @@ entry, so the quarter that landed is named by the failure.
 | Q3 Episódio 21 | kRO [dev note 2024-03-19](https://ro.gnjoy.com/news/devnote/View.asp?category=3&seq=4180756) and [2024-09-30](https://ro.gnjoy.com/news/devnote/View.asp?category=3&seq=4186411) | Gaebolg series (10) + 40 enchants, Yorscalp series (12) + 18 enchants, 13 cards |
 | Q3 Abismo da Ecosfera | iRO [Deep Level Abyss](https://renewal.playragnarok.com/news/updatedetail.aspx?id=428) | 18 Time Dimensions crowns, 38 Dimensions weapons, 80 enchants |
 
-648 records in all. The id lists are in `src/app/api-services/roadmap-2027-preview.spec.ts`,
-one block per entry, each carrying its source in a comment.
+648 records in all, each of them already in the file and only unhidden. The id lists are in
+`src/app/api-services/roadmap-2027-preview.spec.ts`, one block per entry, each carrying its
+source in a comment. A further 104 records had to be **written**, because the three entries
+they belong to had nothing in the file at all; they have their own section below.
 
 Four decisions inside that table are worth stating, because they are not mechanical:
 
@@ -60,10 +62,10 @@ Four decisions inside that table are worth stating, because they are not mechani
   `ra_pol01` and `mjo_wst01` — the two level-260 dungeons — and by the Gaebolg naming on
   the three hero variants. divine-pride's "Added" dates are client-datadump dates and for
   this block predate EP21's live date, so they are no help. Re-checkable, not sourced.
-- **Guerra de Heroria is a sliver, not a quarter.** The siege's own exclusive gear — the
-  five-piece-per-slot Herosria set, ~60 weapons — has **no records in `item.json` at all**,
-  so it cannot be previewed. The three Dimensional Wanderer accessories are the season-one
-  reward and the only part of the entry that exists.
+- **Guerra de Heroria arrives in two halves.** The three Dimensional Wanderer accessories
+  are the season-one reward and the only part of the entry that already had records; they
+  are in the table above. The siege's own exclusive gear had none and was authored instead —
+  see "The three entries whose records had to be authored" below.
 - **The already-released Varmundt tier was not touched.** The base rune gear
   (450199-450203, 470107-470111, 480144-480148) and the Grácil rings (490019, 490020) are
   live in LATAM, and the renewal is a new tier beside them, not an edit to them. The spec
@@ -146,13 +148,20 @@ transliterated.
 
 ### Level caps
 
-Neither cap is modelled. The calculator's level and job-stat tables are unchanged, exactly
-as the 275/60 preview already states in [skill-versions.md](skill-versions.md): those
-previews "do not add level-275 character progression". The same holds for Q1's 260.
+**Q4's 275/60 is modelled**, as a Prévia beside LATAM's live 250/50: the extra levels sit in
+the same Nível and Nível de classe dropdowns, each marked *(Prévia)*, so the player raises
+their own cap by picking a level. [skill-versions.md](skill-versions.md) carries the detail —
+why it needed almost no new data (every fourth-job class already has real job and trait bonus
+rows through job 59), and the one figure that plateaus (base HP/SP has no published row above
+250, so a level-275 character shows its level-250 figure).
+
+**Q1's 260 is not modelled, and does not need to be**: it is a lower cap inside the same
+band, so the 275/60 preview already covers every level it would add.
 
 Both caps have long shipped on kRO — base 260/job 55 on 2022-12-21, base 275/job 60 on
-2024-08-07 (which also raised the pure trait cap from 100 to 110) — and kRO is now at
-285/65 as of 2026-08-19. iRO has never published a cap above 185.
+2024-08-07 (which also raised the pure trait cap from 100 to 110; that part is deliberately
+left out, being a stat ceiling rather than a level) — and kRO is now at 285/65 as of
+2026-08-19. iRO has never published a cap above 185.
 
 ### Q4's "14 novas habilidades"
 
@@ -167,16 +176,75 @@ Both waves are in the calculator already: `src/app/skills/preview-275.ts` carrie
 `preview-285.ts` a further 36, both marked **Prévia** and documented in
 [skill-versions.md](skill-versions.md). Nothing was changed to match the number fourteen.
 
-### Entries with no records to flag
+### The three entries whose records had to be authored
 
-These are published upstream, but nothing in `item.json` corresponds to them, so previewing
-them would mean authoring records from a web page — inventing data rather than revealing it.
+The entries above were revealed, not written: every id was already a complete record. These
+three had **no record in `item.json` at all**, so previewing them meant authoring 104 — the
+one part of this card that creates data rather than unhiding it.
 
-| Roadmap entry | Status |
+| Roadmap entry | Source | Added |
+|---|---|---|
+| Q2 Guerra de Heroria (the siege gear) | kRO 2022-10-05, via divine-pride | 30 gear pieces (headgear 400336-400340, armour 450229-450233, shields 460034-460037, shoes 470153-470157, garments 480215-480219, accessories 490251-490256) and 65 weapons |
+| Q3 Jardim do Tempo | iRO [Garden of Time](https://renewal.playragnarok.com/news/updatedetail.aspx?id=415) | its one equipment, 420231 "Blessing of the Constellation" — a level-250 lower headgear with no bonuses at all |
+| Q4 Capítulo 1: Canção de Yggdrasil | kRO 2025-03-19 (챕터 1 세계수의 노래), via divine-pride | the Entwined Magical series (450440, 450441, 470333, 470334, 480545, 480546) and the five Dimension World shoes (470335-470339) |
+
+The ids are in `src/app/api-services/roadmap-2027-authored-items.spec.ts`, one block per
+entry. "An invented item is worse than a missing one" still holds — what changed is that
+**nothing here is invented**. Three scripts in `.agents/skills/add-ro-item/` do the work, so
+re-running them reproduces the records:
+
+- `dp-source.mjs` reads the English name, description, slot, defence, weight, required level,
+  item level and job gate off the divine-pride page, plus its **parsed server script**. Every
+  enum is validated against the calculator's own vocabulary and an unknown value throws.
+  It was checked by pointing it at five live records across five slots (450199, 480144,
+  470107, 490019, 400374) and reproducing every structural field exactly.
+- `dp-script.mjs` maps each description clause to a bonus key. Its rule table is the whole
+  vocabulary: a clause matching none of it is **reported and left out**, never guessed. All
+  242 distinct lines in this batch are covered.
+- `dp-apply.mjs` writes the records and prints everything it refused to encode.
+
+`latam-items.json` has no row for any of these ids, so the English `name`/`description` on
+the record is the only text that exists — the documented `preRelease` exception. 420231 is
+the one id whose dpRO text was never translated; its name and description come from the iRO
+block, which is what [item-json.md](item-json.md) names as the first choice anyway, rather
+than from a transliteration of the Korean.
+
+#### What the authoring would not write down
+
+- **The three Herosria "Nature" weapons** (510187 Nature Dagger, 590102 Nature Mace, 620055
+  Nature Axe) are **left out**. Their equip line is kRO's 카르노스 — job **4353**, read off
+  its own icon on the item page (`icon_jobs_4353.png`), beside the equally new Druid (4351)
+  and Alitea (4355). None of the three is in `src/app/jobs/` and `_class-name.ts` has no
+  token that reaches them, so the item has no audience this calculator can express;
+  `usableClass: ["all"]` would hand a Karnos weapon to every class in the game. The spec
+  asserts they stay absent.
+- **Map-gated damage is not encoded.** 28 clauses read "increases physical damage against
+  monsters in Destroyed Valkyrie Realm / Encroached Geffenia area by N%", and the engine has
+  no player location to gate on. The clause stays in the item's description — the player can
+  read it — but it is not in the `script`. It is most of what the Chapter 1 pieces are for,
+  so a Chapter 1 build will simulate lower than it plays in that one map.
+- **One HP-cost clause** (400340 Herosria Biretta, "increases HP consumption of skills by
+  10%") has no stage: the engine models SP cost and not HP cost.
+- **Five Dimension World set bonuses are dropped**, because their partner is one of the four
+  Signet of Circulation accessories (490483-490486). Those records exist but are invisible —
+  LATAM has not shipped them, and they are kRO's Encroached Geffenia update of 2024-02-15,
+  not a ROADMAP 2027 entry. A bonus gating on an item nobody can equip can never fire, so
+  `dp-apply.mjs` refuses it rather than writing dead text, and
+  `roadmap-2027-authored-items.spec.ts` pins that every `EQUIP_ID` partner in the batch is
+  itself visible. Flagging the Signets would preview content the roadmap does not mention,
+  and would cascade: they in turn pair with the "Circulation of Life" series.
+- **Two ids take the server script over their own prose**, which is the one place the two
+  sources disagreed. 540061 Herosria Elemental Book reads "variable cast -10%" where the
+  script says -15%; 700061 Herosria Rogue Bow reads "+15% ranged, -7% critical damage" where
+  the script says +10% and -5% — and its sibling 700063, with a word-for-word identical
+  prose line, agrees with the script at 15/-7. The script wins, as the earlier Good & Evil
+  boots audit settled, and `SCRIPT_OVERRIDES` in `dp-apply.mjs` records both figures so the
+  choice can be re-argued.
+
+#### Still with no records
+
+| Entry | Status |
 |---|---|
-| Q2 Guerra de Heroria (the siege gear) | Shipped kRO 2022-10-05. The ~90 exclusive pieces (headgear 400336-400340, armour 450229-450233, shields, shoes, garments, accessories, ~60 weapons) have **no records**. Only the 3 season accessories do, and those are in the preview. |
-| Q3 Jardim do Tempo | iRO publishes [Garden of Time](https://renewal.playragnarok.com/news/updatedetail.aspx?id=415), but its only equipment — "Blessing of the Constellation", a level-250 headgear — has no record. Its four bosses are named with no stats. |
-| Q4 Capítulo 1: Canção de Yggdrasil | Shipped kRO 2025-03-19 (챕터 1 세계수의 노래; kRO is already on Chapter 2 as of 2026-03-13). The Entwined Magical series (450440, 450441, 470333, 470334, 480545, 480546), the Dimension World shoes (470335-470339) and their crystals have **no records**. divine-pride also indexes no Chapter 1 monsters or cards at all. |
-
-An invented item would be worse than a missing one, so these wait for the records to arrive
-through a client sync.
+| Capítulo 1's enchant crystals | The 16 Dimension World Crystals divine-pride lists (313908-313948) are the top rung of what their `Ch01_S_E_*` aegis names suggest are six-level pools, and an enchant needs more than a record: a pool file plus a `_enchant_table.ts` entry saying which slot of which item accepts it. The only published wiring is rAthena's `item_enchant.yml` group **163**, which is **commented out** there — "Skipped (some fields are not supported on rAthena for now)". Building the pools off a block its own maintainers disabled is the kind of guess this page exists to refuse. |
+| Capítulo 1 monsters and cards | divine-pride indexes none at all. |
+| Jardim do Tempo bosses | Named on the iRO page, with no stats. |

@@ -378233,5 +378233,4315 @@
       "all"
     ],
     "script": {}
+  },
+  "21064": {
+    "id": 21064,
+    "preRelease": true,
+    "aegisName": "Hs_Kn_Two_Hand_Sword",
+    "name": "Herosria Two-handed Sword",
+    "unidName": "Two-handed Sword",
+    "resName": "",
+    "description": "Increases melee physical damage by 15%, reduces long ranged physical damage by 7%.\nCri + 15, reduces attack speed (increases delay after attack by 7%).",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 258,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Knight"
+    ],
+    "script": {
+      "melee": [
+        "15"
+      ],
+      "range": [
+        "-7"
+      ],
+      "cri": [
+        "15"
+      ],
+      "aspdPercent": [
+        "-7"
+      ]
+    }
+  },
+  "400336": {
+    "id": 400336,
+    "preRelease": true,
+    "aegisName": "Hs_Helm",
+    "name": "Herosria Helm",
+    "unidName": "Headgear",
+    "resName": "",
+    "description": "Mdef + 2.\nIncreases melee physical damage by 5%, reduces all property magical damage by 10%.\nIncreases physical damage against players by 10%, increases damage taken from players by 5%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 90,
+    "weight": 200,
+    "requiredLevel": 200,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "2"
+      ],
+      "melee": [
+        "5"
+      ],
+      "m_my_element_all": [
+        "-10"
+      ],
+      "p_race_player_human": [
+        "10"
+      ],
+      "p_race_player_doram": [
+        "10"
+      ],
+      "subrace_player_human": [
+        "-5"
+      ],
+      "subrace_player_doram": [
+        "-5"
+      ]
+    }
+  },
+  "400337": {
+    "id": 400337,
+    "preRelease": true,
+    "aegisName": "Hs_Apple_Of_Archer",
+    "name": "Herosria Apple of Archer",
+    "unidName": "Headgear",
+    "resName": "",
+    "description": "Mdef + 5.\nIncreases long ranged physical damage by 5%, reduces all property magical damage by 10%.\nIncreases physical damage against players by 10%, increases damage taken from players by 5%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 40,
+    "weight": 140,
+    "requiredLevel": 200,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "5"
+      ],
+      "range": [
+        "5"
+      ],
+      "m_my_element_all": [
+        "-10"
+      ],
+      "p_race_player_human": [
+        "10"
+      ],
+      "p_race_player_doram": [
+        "10"
+      ],
+      "subrace_player_human": [
+        "-5"
+      ],
+      "subrace_player_doram": [
+        "-5"
+      ]
+    }
+  },
+  "400338": {
+    "id": 400338,
+    "preRelease": true,
+    "aegisName": "Hs_Wizardry_Hat",
+    "name": "Herosria Mage Hat",
+    "unidName": "Headgear",
+    "resName": "",
+    "description": "Mdef + 10.\nIncreases all property magical damage by 5%, reduces melee and long ranged physical damage by 10%.\nIncreases magical damage against players by 10%, increases damage taken from players by 5%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 20,
+    "weight": 100,
+    "requiredLevel": 200,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "10"
+      ],
+      "m_my_element_all": [
+        "5"
+      ],
+      "melee": [
+        "-10"
+      ],
+      "range": [
+        "-10"
+      ],
+      "m_race_player_human": [
+        "10"
+      ],
+      "m_race_player_doram": [
+        "10"
+      ],
+      "subrace_player_human": [
+        "-5"
+      ],
+      "subrace_player_doram": [
+        "-5"
+      ]
+    }
+  },
+  "400339": {
+    "id": 400339,
+    "preRelease": true,
+    "aegisName": "Hs_Beret",
+    "name": "Herosria Beret",
+    "unidName": "Headgear",
+    "resName": "",
+    "description": "Mdef + 8.\nReduces damage taken from melee and long ranged physical damage by 5%, reduces damage taken from all property by 5%, reduces melee, long ranged physical damage and all property magical damage by 10%.\nReduces damage taken from players by 10%, reduces physical and magical damage against players by 10%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 120,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "8"
+      ],
+      "dmg_taken_physical": [
+        "5"
+      ],
+      "dmg_taken_range": [
+        "5"
+      ],
+      "subele_all": [
+        "5"
+      ],
+      "melee": [
+        "-10"
+      ],
+      "range": [
+        "-10"
+      ],
+      "m_my_element_all": [
+        "-10"
+      ],
+      "subrace_player_human": [
+        "10"
+      ],
+      "subrace_player_doram": [
+        "10"
+      ],
+      "p_race_player_human": [
+        "-10"
+      ],
+      "p_race_player_doram": [
+        "-10"
+      ],
+      "m_race_player_human": [
+        "-10"
+      ],
+      "m_race_player_doram": [
+        "-10"
+      ]
+    }
+  },
+  "400340": {
+    "id": 400340,
+    "preRelease": true,
+    "aegisName": "Hs_Biretta",
+    "name": "Herosria Biretta",
+    "unidName": "Headgear",
+    "resName": "",
+    "description": "Mdef + 7.\nIncreases heal effectiveness by 5%, increases HP consumption of skills by 10%.\nReduces global cooldown by 5%, reduces physical and magical damage against players by 10%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 60,
+    "weight": 100,
+    "requiredLevel": 200,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "7"
+      ],
+      "healPower": [
+        "5"
+      ],
+      "acd": [
+        "5"
+      ],
+      "p_race_player_human": [
+        "-10"
+      ],
+      "p_race_player_doram": [
+        "-10"
+      ],
+      "m_race_player_human": [
+        "-10"
+      ],
+      "m_race_player_doram": [
+        "-10"
+      ]
+    }
+  },
+  "420231": {
+    "id": 420231,
+    "preRelease": true,
+    "aegisName": "MD_Hol_Protection",
+    "name": "Blessing of the Constellation",
+    "unidName": "Headgear",
+    "resName": "",
+    "description": "A relic embodying the will of the Constellations.\nIt was created to withstand the madness when confronting the criminals of the distorted dimensions.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": 1,
+    "attack": null,
+    "defense": 0,
+    "weight": 0,
+    "requiredLevel": 250,
+    "location": "Lower",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "450229": {
+    "id": 450229,
+    "preRelease": true,
+    "aegisName": "Hs_Mail",
+    "name": "Herosria Mail",
+    "unidName": "Armor",
+    "resName": "",
+    "description": "Reduces damage taken from players by 10%, MaxHP + 3%.\nIncreases melee physical damage by 5%, reduces long ranged physical damage and all property magical damage by 5%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 200,
+    "weight": 200,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subrace_player_human": [
+        "10"
+      ],
+      "subrace_player_doram": [
+        "10"
+      ],
+      "hpPercent": [
+        "3"
+      ],
+      "melee": [
+        "5"
+      ],
+      "range": [
+        "-5"
+      ],
+      "m_my_element_all": [
+        "-5"
+      ]
+    }
+  },
+  "450230": {
+    "id": 450230,
+    "preRelease": true,
+    "aegisName": "Hs_Tights",
+    "name": "Herosria Tights",
+    "unidName": "Armor",
+    "resName": "",
+    "description": "Mdef + 3.\nReduces damage taken from players by 7%, Hit + 10.\nIncreases long ranged physical damage by 5%, reduces melee physical damage and all property magical damage by 5%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 100,
+    "weight": 140,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "3"
+      ],
+      "subrace_player_human": [
+        "7"
+      ],
+      "subrace_player_doram": [
+        "7"
+      ],
+      "hit": [
+        "10"
+      ],
+      "range": [
+        "5"
+      ],
+      "melee": [
+        "-5"
+      ],
+      "m_my_element_all": [
+        "-5"
+      ]
+    }
+  },
+  "450231": {
+    "id": 450231,
+    "preRelease": true,
+    "aegisName": "Hs_Suits",
+    "name": "Herosria Suit",
+    "unidName": "Armor",
+    "resName": "",
+    "description": "Mdef + 2.\nReduces damage taken from players by 7%, Flee + 20.\nIncreases melee physical damage by 5%, reduces long ranged physical damage and all property magical damage by 5%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 120,
+    "weight": 190,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "2"
+      ],
+      "subrace_player_human": [
+        "7"
+      ],
+      "subrace_player_doram": [
+        "7"
+      ],
+      "flee": [
+        "20"
+      ],
+      "melee": [
+        "5"
+      ],
+      "range": [
+        "-5"
+      ],
+      "m_my_element_all": [
+        "-5"
+      ]
+    }
+  },
+  "450232": {
+    "id": 450232,
+    "preRelease": true,
+    "aegisName": "Hs_Robe",
+    "name": "Herosria Magic Robe",
+    "unidName": "Armor",
+    "resName": "",
+    "description": "Mdef + 20.\nReduces damage taken from players by 5%, increases heal effectiveness by 5%.\nIncreases all property magical damage by 5%, reduces physical damage against players by 7%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 50,
+    "weight": 100,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "20"
+      ],
+      "subrace_player_human": [
+        "5"
+      ],
+      "subrace_player_doram": [
+        "5"
+      ],
+      "healPower": [
+        "5"
+      ],
+      "m_my_element_all": [
+        "5"
+      ],
+      "p_race_player_human": [
+        "-7"
+      ],
+      "p_race_player_doram": [
+        "-7"
+      ]
+    }
+  },
+  "450233": {
+    "id": 450233,
+    "preRelease": true,
+    "aegisName": "Hs_Plate",
+    "name": "Herosria Full Plate",
+    "unidName": "Armor",
+    "resName": "",
+    "description": "Mdef + 15.\nReduces damage taken from players by 15%, MaxHP + 5%.\nIncreases incoming heal effectiveness by 10%, reduces physical and magical damage against players by 20%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 450,
+    "weight": 360,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "15"
+      ],
+      "subrace_player_human": [
+        "15"
+      ],
+      "subrace_player_doram": [
+        "15"
+      ],
+      "hpPercent": [
+        "5"
+      ],
+      "healReceived": [
+        "10"
+      ],
+      "p_race_player_human": [
+        "-20"
+      ],
+      "p_race_player_doram": [
+        "-20"
+      ],
+      "m_race_player_human": [
+        "-20"
+      ],
+      "m_race_player_doram": [
+        "-20"
+      ]
+    }
+  },
+  "450440": {
+    "id": 450440,
+    "preRelease": true,
+    "aegisName": "Entwined_Armor",
+    "name": "Entwined Magical Armor [1]",
+    "unidName": "Armor",
+    "resName": "",
+    "description": "ATK + 120.\nEvery 2 refine rate, ATK + 15.\nIf refine rate is 7 or higher, increases melee / long ranged physical damage by 5%, increases attack speed (reduces delay after attack by 10%).\nIf refine rate is 9 or higher, P.ATK + 3\nIf refine rate is 10 or higher, additional ATK + 25, DEF + 100.\n\nWhen equipped with Entwined Magical Manteau, reduces global cooldown by 5%, increases physical damage against monsters in Destroyed Valkyrie Realm area by 10%.\n\nWhen equipped with Glacier Ring and Glacier Pendant, ATK + 10%, increases melee / long ranged physical damage by 10%, increases physical damage against monsters in Destroyed Valkyrie Realm area by 10%.\n\nWhen equipped with Venom Magic Ring and Venom Rune Ring, ATK + 20%, increases melee physical damage by 15%, increases physical damage against monsters in Destroyed Valkyrie Realm area by 20%.\n\nWhen equipped with Soul Magic Ring and Soul Rune Ring, ATK + 20%, increases long ranged physical damage by 15%, increases physical damage against monsters in Destroyed Valkyrie Realm area by 20%.\n\n[Bonus by grade]\n[Grade D] POW + 3, CON + 3, reduces global cooldown by 5%.\n[Grade C] increases physical damage against monsters in Destroyed Valkyrie Realm area by 15%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 158,
+    "weight": 200,
+    "requiredLevel": 220,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "atk": [
+        "120",
+        "2---15",
+        "10===25"
+      ],
+      "melee": [
+        "7===5",
+        "EQUIP_ID[490327&&490328]===10",
+        "EQUIP_ID[490306&&490303]===15"
+      ],
+      "range": [
+        "7===5",
+        "EQUIP_ID[490327&&490328]===10",
+        "EQUIP_ID[490305&&490302]===15"
+      ],
+      "aspdPercent": [
+        "7===10"
+      ],
+      "pAtk": [
+        "9===3"
+      ],
+      "def": [
+        "10===100"
+      ],
+      "acd": [
+        "EQUIP_ID[480545]===5",
+        "GRADE[me==D]===5"
+      ],
+      "atkPercent": [
+        "EQUIP_ID[490327&&490328]===10",
+        "EQUIP_ID[490306&&490303]===20",
+        "EQUIP_ID[490305&&490302]===20"
+      ],
+      "pow": [
+        "GRADE[me==D]===3"
+      ],
+      "con": [
+        "GRADE[me==D]===3"
+      ]
+    }
+  },
+  "450441": {
+    "id": 450441,
+    "preRelease": true,
+    "aegisName": "Entwined_Robe",
+    "name": "Entwined Magical Robe [1]",
+    "unidName": "Armor",
+    "resName": "",
+    "description": "MATK + 120.\nEvery 2 refine rate, MATK + 15.\nIf refine rate is 7 or higher, increases all property magical damage by 5%, reduces variable casting time by 10%.\nIf refine rate is 9 or higher, S.MATK + 3\nIf refine rate is 10 or higher, additional MATK + 25, DEF + 100.\n\nWhen equipped with Entwined Magical Muffler, reduces global cooldown by 5%, increases magical damage against monsters in Destroyed Valkyrie Realm area by 5%.\n\nWhen equipped with Glacier Earring and Glacier Necklace, MATK + 7%, increases all property magical damage by 10%, increases magical damage against monsters in Destroyed Valkyrie Realm area by 7%.\n\nWhen equipped with Temple Magic Ring and Temple Rune Ring, MATK + 15%, increases all property magical damage by 15%, increases magical damage against monsters in Destroyed Valkyrie Realm area by 15%.\n\n[Bonus by grade]\n[Grade D] SPL + 3, CON + 3, reduces global cooldown by 5%.\n[Grade C] increases magical damage against monsters in Destroyed Valkyrie Realm area by 10%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 126,
+    "weight": 120,
+    "requiredLevel": 220,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "matk": [
+        "120",
+        "2---15",
+        "10===25"
+      ],
+      "m_my_element_all": [
+        "7===5",
+        "EQUIP_ID[490329&&490330]===10",
+        "EQUIP_ID[490307&&490304]===15"
+      ],
+      "vct": [
+        "7===10"
+      ],
+      "sMatk": [
+        "9===3"
+      ],
+      "def": [
+        "10===100"
+      ],
+      "acd": [
+        "EQUIP_ID[480546]===5",
+        "GRADE[me==D]===5"
+      ],
+      "matkPercent": [
+        "EQUIP_ID[490329&&490330]===7",
+        "EQUIP_ID[490307&&490304]===15"
+      ],
+      "spl": [
+        "GRADE[me==D]===3"
+      ],
+      "con": [
+        "GRADE[me==D]===3"
+      ]
+    }
+  },
+  "460034": {
+    "id": 460034,
+    "preRelease": true,
+    "aegisName": "Hs_Brutal_Shield",
+    "name": "Herosria Brutal Shield",
+    "unidName": "Shield",
+    "resName": "",
+    "description": "Mdef + 10.\nIncreases damage taken from demihuman race players by 10%.\nReduces damage taken from brute race players by 10%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 514,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 140,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "10"
+      ],
+      "subrace_player_human": [
+        "-10"
+      ],
+      "subrace_player_doram": [
+        "10"
+      ]
+    }
+  },
+  "460035": {
+    "id": 460035,
+    "preRelease": true,
+    "aegisName": "Hs_Cranial_Shield",
+    "name": "Herosria Cranial Shield",
+    "unidName": "Shield",
+    "resName": "",
+    "description": "Mdef + 10.\nReduces damage taken from demihuman race players by 10%.\nIncreases damage taken from brute race players by 10%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 514,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 140,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "10"
+      ],
+      "subrace_player_human": [
+        "10"
+      ],
+      "subrace_player_doram": [
+        "-10"
+      ]
+    }
+  },
+  "460036": {
+    "id": 460036,
+    "preRelease": true,
+    "aegisName": "Hs_Brutal_Guard",
+    "name": "Herosria Brutal Guard",
+    "unidName": "Shield",
+    "resName": "",
+    "description": "Mdef + 5.\nAtk + 20, Matk + 20.\nIncreases damage taken from demihuman race players by 6%.\nReduces damage taken from brute race players by 6%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 514,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 30,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "5"
+      ],
+      "atk": [
+        "20"
+      ],
+      "matk": [
+        "20"
+      ],
+      "subrace_player_human": [
+        "-6"
+      ],
+      "subrace_player_doram": [
+        "6"
+      ]
+    }
+  },
+  "460037": {
+    "id": 460037,
+    "preRelease": true,
+    "aegisName": "Hs_Cranial_Guard",
+    "name": "Herosria Cranial Guard",
+    "unidName": "Shield",
+    "resName": "",
+    "description": "Mdef + 5.\nAtk + 20, Matk + 20.\nReduces damage taken from demihuman race players by 6%.\nIncreases damage taken from brute race players by 6%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 514,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 30,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "5"
+      ],
+      "atk": [
+        "20"
+      ],
+      "matk": [
+        "20"
+      ],
+      "subrace_player_human": [
+        "6"
+      ],
+      "subrace_player_doram": [
+        "-6"
+      ]
+    }
+  },
+  "470153": {
+    "id": 470153,
+    "preRelease": true,
+    "aegisName": "Hs_Speed_Boots",
+    "name": "Herosria Speed Boots",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "Mdef + 3.\nIncreases attack speed (reduces delay after attack by 8%), Cri + 10.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 20,
+    "weight": 100,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "3"
+      ],
+      "aspdPercent": [
+        "8"
+      ],
+      "cri": [
+        "10"
+      ]
+    }
+  },
+  "470154": {
+    "id": 470154,
+    "preRelease": true,
+    "aegisName": "Hs_Casting_Shoes",
+    "name": "Herosria Casting Shoes",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "Mdef + 3.\nReduces variable casting time by 8%, reduces attack speed (increases delay after attack by 10%).",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 20,
+    "weight": 100,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "3"
+      ],
+      "vct": [
+        "8"
+      ],
+      "aspdPercent": [
+        "-10"
+      ]
+    }
+  },
+  "470155": {
+    "id": 470155,
+    "preRelease": true,
+    "aegisName": "Hs_Critical_Shoes",
+    "name": "Herosria Critical Shoes",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "Mdef + 3.\nCri + 8, increases fixed casting time by 1 second.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 20,
+    "weight": 100,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "3"
+      ],
+      "cri": [
+        "8"
+      ],
+      "fct": [
+        "-1"
+      ]
+    }
+  },
+  "470156": {
+    "id": 470156,
+    "preRelease": true,
+    "aegisName": "Hs_Fix_Sandle",
+    "name": "Herosria Fix Sandals",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "Mdef + 3.\nReduces fixed casting time by 0.5 seconds, increases global cooldown by 10%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 20,
+    "weight": 100,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "3"
+      ],
+      "fct": [
+        "0.5"
+      ],
+      "acd": [
+        "-10"
+      ]
+    }
+  },
+  "470157": {
+    "id": 470157,
+    "preRelease": true,
+    "aegisName": "Hs_Delay_Sandle",
+    "name": "Herosria Cool Sandals",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "Mdef + 3.\nReduces global cooldown by 8%, increases variable casting time by 10%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 20,
+    "weight": 100,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "3"
+      ],
+      "acd": [
+        "8"
+      ],
+      "vct": [
+        "-10"
+      ]
+    }
+  },
+  "470333": {
+    "id": 470333,
+    "preRelease": true,
+    "aegisName": "Entwined_Boots",
+    "name": "Entwined Magical Boots [1]",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "DEF + 250, MDEF +25.\nHIT + 25, CRI + 5.\nIf refine rate is 7 or higher, increases melee / long ranged physical damage by 7%.\nIf refine rate is 9 or higher, P.ATK + 3.\nIf refine rate is 10 or higher, additional Def + 50, increases attack speed (reduces delay after attack by 7%).\n\nWhen equipped with Entwined Magical Armor, reduces variable casting time by 7%, increases physical damage against monsters in Destroyed Valkyrie Realm area by 10%.\n\n[Bonus by grade]\n[Grade D] RES + 25, MRES + 25.\n[Grade C] Reduces fixed casting time by 1 seconds, increases physical damage against monsters in Destroyed Valkyrie Realm area by 15%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 84,
+    "weight": 90,
+    "requiredLevel": 220,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "def": [
+        "250",
+        "10===50"
+      ],
+      "mdef": [
+        "25"
+      ],
+      "hit": [
+        "25"
+      ],
+      "cri": [
+        "5"
+      ],
+      "melee": [
+        "7===7"
+      ],
+      "range": [
+        "7===7"
+      ],
+      "pAtk": [
+        "9===3"
+      ],
+      "aspdPercent": [
+        "10===7"
+      ],
+      "vct": [
+        "EQUIP_ID[450440]===7"
+      ],
+      "res": [
+        "GRADE[me==D]===25"
+      ],
+      "mres": [
+        "GRADE[me==D]===25"
+      ],
+      "fct": [
+        "GRADE[me==C]===1"
+      ]
+    }
+  },
+  "470334": {
+    "id": 470334,
+    "preRelease": true,
+    "aegisName": "Entwined_Shoes",
+    "name": "Entwined Magical Shoes [1]",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "DEF + 150, MDEF + 40.\nFLEE + 35.\nIf refine rate is 7 or higher, increases all property magical damage by 7%.\nIf refine rate is 9 or higher, S.MATK + 3.\nIf refine rate is 10 or higher, additional Def + 50, reduces variable casting time by 7%.\n\nWhen equipped with Entwined Magical Robe, increases attack speed (reduces delay after attack by 7%), increases magical damage against monsters in Destroyed Valkyrie Realm area by 5%.\n[Bonus by grade]\n[Grade D] RES + 25, MRES + 25.\n[Grade C] Reduces fixed casting time by 1 seconds, increases magical damage against monsters in Destroyed Valkyrie Realm area by 10%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 67,
+    "weight": 50,
+    "requiredLevel": 220,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "def": [
+        "150",
+        "10===50"
+      ],
+      "mdef": [
+        "40"
+      ],
+      "flee": [
+        "35"
+      ],
+      "m_my_element_all": [
+        "7===7"
+      ],
+      "sMatk": [
+        "9===3"
+      ],
+      "vct": [
+        "10===7"
+      ],
+      "aspdPercent": [
+        "EQUIP_ID[450441]===7"
+      ],
+      "res": [
+        "GRADE[me==D]===25"
+      ],
+      "mres": [
+        "GRADE[me==D]===25"
+      ],
+      "fct": [
+        "GRADE[me==C]===1"
+      ]
+    }
+  },
+  "470335": {
+    "id": 470335,
+    "preRelease": true,
+    "aegisName": "Dimension_B_Greave",
+    "name": "Dimension World Battle Greaves [1]",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "POW + 7, CON + 7, MaxHP - 10%.\nEvery 2 refine rate, reduces variable casting time by 1%.\nIf refine rate is 7 or higher, increases attack speed (reduces delay after attack by 10%).\nIf refine rate is 9 or higher, P.ATK + 5, increases melee physical damage by 10%.\nIf refine rate is 11 or higher, reduces variable casting time by 5%, reduces fixed casting time by 1 seconds, increases melee physical damage by additional 10%.\n\nWhen equipped with Venom Magic Ring, increases physical damage against all size and all property enemies by 10%, increases physical damage against monsters in Encroached Geffenia area by 20%.\n\nWhen equipped with Signet of Circulation: Spring, P.ATK + 7, increases physical damage against monsters in Encroached Geffenia area by 15%.\n\n[Bonus by grade]\n[Grade D] POW + 5, CON + 5, ATK + 25.\n[Grade C] ATK + 3%, P.ATK + 3.\n[Grade B] additional ATK + 5%, P.ATK + 3.\n[Grade A] Increases melee physical damage by 15%, increases physical damage against monsters in Encroached Geffenia area by 15%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 100,
+    "weight": 120,
+    "requiredLevel": 260,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "pow": [
+        "7",
+        "GRADE[me==D]===5"
+      ],
+      "con": [
+        "7",
+        "GRADE[me==D]===5"
+      ],
+      "hpPercent": [
+        "-10"
+      ],
+      "vct": [
+        "2---1",
+        "11===5"
+      ],
+      "aspdPercent": [
+        "7===10"
+      ],
+      "pAtk": [
+        "9===5",
+        "GRADE[me==C]===3",
+        "GRADE[me==B]===3"
+      ],
+      "melee": [
+        "9===10",
+        "11===10",
+        "GRADE[me==A]===15"
+      ],
+      "fct": [
+        "11===1"
+      ],
+      "p_size_all": [
+        "EQUIP_ID[490306]===10"
+      ],
+      "p_element_all": [
+        "EQUIP_ID[490306]===10"
+      ],
+      "atk": [
+        "GRADE[me==D]===25"
+      ],
+      "atkPercent": [
+        "GRADE[me==C]===3",
+        "GRADE[me==B]===5"
+      ]
+    }
+  },
+  "470336": {
+    "id": 470336,
+    "preRelease": true,
+    "aegisName": "Dimension_H_Boots",
+    "name": "Dimension World Hunting Boots [1]",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "POW + 7, CON + 7, MaxHP - 10%.\nEvery 2 refine rate, reduces variable casting time by 1%.\nIf refine rate is 7 or higher, increases attack speed (reduces delay after attack by 10%).\nIf refine rate is 9 or higher, P.ATK + 5, increases long ranged physical damage by 10%.\nIf refine rate is 11 or higher, reduces variable casting time by 5%, reduces fixed casting time by 1 seconds, increases long ranged physical damage by additional 10%.\n\nWhen equipped with Soul Magic Ring, increases physical damage against all size and all property enemies by 10%, increases physical damage against monsters in Encroached Geffenia area by 20%.\n\nWhen equipped with Signet of Circulation: Summer, P.ATK + 7, increases physical damage against monsters in Encroached Geffenia area by 15%.\n\n[Bonus by grade]\n[Grade D] POW + 5, CON + 5, ATK + 25.\n[Grade C] ATK + 3%, P.ATK + 3.\n[Grade B] additional ATK + 5%, P.ATK + 3.\n[Grade A] Increases long ranged physical damage by 15%, increases physical damage against monsters in Encroached Geffenia area by 15%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 100,
+    "weight": 120,
+    "requiredLevel": 260,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "pow": [
+        "7",
+        "GRADE[me==D]===5"
+      ],
+      "con": [
+        "7",
+        "GRADE[me==D]===5"
+      ],
+      "hpPercent": [
+        "-10"
+      ],
+      "vct": [
+        "2---1",
+        "11===5"
+      ],
+      "aspdPercent": [
+        "7===10"
+      ],
+      "pAtk": [
+        "9===5",
+        "GRADE[me==C]===3",
+        "GRADE[me==B]===3"
+      ],
+      "range": [
+        "9===10",
+        "11===10",
+        "GRADE[me==A]===15"
+      ],
+      "fct": [
+        "11===1"
+      ],
+      "p_size_all": [
+        "EQUIP_ID[490305]===10"
+      ],
+      "p_element_all": [
+        "EQUIP_ID[490305]===10"
+      ],
+      "atk": [
+        "GRADE[me==D]===25"
+      ],
+      "atkPercent": [
+        "GRADE[me==C]===3",
+        "GRADE[me==B]===5"
+      ]
+    }
+  },
+  "470337": {
+    "id": 470337,
+    "preRelease": true,
+    "aegisName": "Dimension_S_Shoes",
+    "name": "Dimension World Spell Shoes [1]",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "SPL + 7, CON + 7, increases SP consumption of skills by 10%.\nEvery 2 refine rate, reduces variable casting time by 1%.\nIf refine rate is 7 or higher, increases attack speed (reduces delay after attack by 10%).\nIf refine rate is 9 or higher, S.MATK + 5, increases poison, shadow and neutral property magical damage by 15%.\nIf refine rate is 11 or higher, reduces variable casting time by 5%, reduces fixed casting time by 1 seconds, increases water, wind, earth and fire property magical damage by 15%.\n\nWhen equipped with Temple Magic Ring, increases magical damage against all size and all property enemies by 10%, increases magical damage against monsters in Encroached Geffenia area by 15%.\n\nWhen equipped with Signet of Circulation: Autumn, S.MATK + 7, increases magical damage against monsters in Encroached Geffenia area by 10%.\n\n[Bonus by grade]\n[Grade D] SPL + 5, CON + 5, MATK + 25.\n[Grade C] MATK + 3%, S.MATK + 3.\n[Grade B] additional MATK + 5%, S.MATK + 3.\n[Grade A] Increases water, wind, earth, fire, poison, shadow and neutral property magical damage by 15%, increases magical damage against monsters in Encroached Geffenia area by 10%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 100,
+    "weight": 120,
+    "requiredLevel": 260,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "spl": [
+        "7",
+        "GRADE[me==D]===5"
+      ],
+      "con": [
+        "7",
+        "GRADE[me==D]===5"
+      ],
+      "spCostPercent": [
+        "10"
+      ],
+      "vct": [
+        "2---1",
+        "11===5"
+      ],
+      "aspdPercent": [
+        "7===10"
+      ],
+      "sMatk": [
+        "9===5",
+        "GRADE[me==C]===3",
+        "GRADE[me==B]===3"
+      ],
+      "m_my_element_poison": [
+        "9===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_dark": [
+        "9===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_neutral": [
+        "9===15",
+        "GRADE[me==A]===15"
+      ],
+      "fct": [
+        "11===1"
+      ],
+      "m_my_element_water": [
+        "11===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_wind": [
+        "11===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_earth": [
+        "11===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_fire": [
+        "11===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_size_all": [
+        "EQUIP_ID[490307]===10"
+      ],
+      "m_element_all": [
+        "EQUIP_ID[490307]===10"
+      ],
+      "matk": [
+        "GRADE[me==D]===25"
+      ],
+      "matkPercent": [
+        "GRADE[me==C]===3",
+        "GRADE[me==B]===5"
+      ]
+    }
+  },
+  "470338": {
+    "id": 470338,
+    "preRelease": true,
+    "aegisName": "Dimension_M_Shoes",
+    "name": "Dimension World Magic Shoes [1]",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "SPL + 7, CON + 7, increases SP consumption of skills by 10%.\nEvery 2 refine rate, reduces variable casting time by 1%.\nIf refine rate is 7 or higher, increases attack speed (reduces delay after attack by 10%).\nIf refine rate is 9 or higher, S.MATK + 5, increases fire, neutral and holy property magical damage by 15%.\nIf refine rate is 11 or higher, reduces variable casting time by 5%, reduces fixed casting time by 1 seconds, increases wind, shadow, ghost and undead property magical damage by 15%.\n\nWhen equipped with Temple Magic Ring, increases magical damage against all size and all property enemies by 10%, increases magical damage against monsters in Encroached Geffenia area by 15%.\n\nWhen equipped with Signet of Circulation: Autumn, S.MATK + 7, increases magical damage against monsters in Encroached Geffenia area by 10%.\n\n[Bonus by grade]\n[Grade D] SPL + 5, CON + 5, MATK + 25.\n[Grade C] MATK + 3%, S.MATK + 3.\n[Grade B] additional MATK + 5%, S.MATK + 3.\n[Grade A] Increases fire, neutral, holy, wind, shadow, ghost and undead property magical damage by 15%, increases magical damage against monsters in Encroached Geffenia area by 10%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 100,
+    "weight": 120,
+    "requiredLevel": 260,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "spl": [
+        "7",
+        "GRADE[me==D]===5"
+      ],
+      "con": [
+        "7",
+        "GRADE[me==D]===5"
+      ],
+      "spCostPercent": [
+        "10"
+      ],
+      "vct": [
+        "2---1",
+        "11===5"
+      ],
+      "aspdPercent": [
+        "7===10"
+      ],
+      "sMatk": [
+        "9===5",
+        "GRADE[me==C]===3",
+        "GRADE[me==B]===3"
+      ],
+      "m_my_element_fire": [
+        "9===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_neutral": [
+        "9===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_holy": [
+        "9===15",
+        "GRADE[me==A]===15"
+      ],
+      "fct": [
+        "11===1"
+      ],
+      "m_my_element_wind": [
+        "11===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_dark": [
+        "11===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_ghost": [
+        "11===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_my_element_undead": [
+        "11===15",
+        "GRADE[me==A]===15"
+      ],
+      "m_size_all": [
+        "EQUIP_ID[490307]===10"
+      ],
+      "m_element_all": [
+        "EQUIP_ID[490307]===10"
+      ],
+      "matk": [
+        "GRADE[me==D]===25"
+      ],
+      "matkPercent": [
+        "GRADE[me==C]===3",
+        "GRADE[me==B]===5"
+      ]
+    }
+  },
+  "470339": {
+    "id": 470339,
+    "preRelease": true,
+    "aegisName": "Dimension_E_Boots",
+    "name": "Dimension World Executioner Boots [1]",
+    "unidName": "Shoes",
+    "resName": "",
+    "description": "POW + 5, CON + 5, CRI + 3, MaxHP - 10%.\nEvery 2 refine rate, reduces variable casting time by 1%.\nIf refine rate is 7 or higher, increases attack speed (reduces delay after attack by 10%).\nIf refine rate is 9 or higher, P.ATK + 5, increases critical damage by 5%.\nIf refine rate is 11 or higher, CRI + 5, reduces fixed casting time by 1 seconds, increases critical damage by additional 10%.\n\nWhen equipped with either Venom Magic Ring or Soul Magic Ring, increases physical damage against all size and all property enemies by 10%, increases physical damage against monsters in Encroached Geffenia area by 20%.\n\nWhen equipped with Signet of Circulation: Winter, C.Rate + 5, increases physical damage against monsters in Encroached Geffenia area by 15%.\n\n[Bonus by grade]\n[Grade D] POW + 3, CON + 3, CRI + 10.\n[Grade C] ATK + 3%, C.RATE + 4, increases critical damage by 10%.\n[Grade B] additional ATK + 5%, P.ATK + 4.\n[Grade A] Increases melee and long ranged physical damage by 8%, increases physical damage against monsters in Encroached Geffenia area by 12%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 100,
+    "weight": 120,
+    "requiredLevel": 260,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "pow": [
+        "5",
+        "GRADE[me==D]===3"
+      ],
+      "con": [
+        "5",
+        "GRADE[me==D]===3"
+      ],
+      "cri": [
+        "3",
+        "11===5",
+        "GRADE[me==D]===10"
+      ],
+      "hpPercent": [
+        "-10"
+      ],
+      "vct": [
+        "2---1"
+      ],
+      "aspdPercent": [
+        "7===10"
+      ],
+      "pAtk": [
+        "9===5",
+        "GRADE[me==B]===4"
+      ],
+      "criDmg": [
+        "9===5",
+        "11===10",
+        "GRADE[me==C]===10"
+      ],
+      "fct": [
+        "11===1"
+      ],
+      "p_size_all": [
+        "EQUIP_ID[490306||490305]===10"
+      ],
+      "p_element_all": [
+        "EQUIP_ID[490306||490305]===10"
+      ],
+      "atkPercent": [
+        "GRADE[me==C]===3",
+        "GRADE[me==B]===5"
+      ],
+      "cRate": [
+        "GRADE[me==C]===4"
+      ],
+      "melee": [
+        "GRADE[me==A]===8"
+      ],
+      "range": [
+        "GRADE[me==A]===8"
+      ]
+    }
+  },
+  "480215": {
+    "id": 480215,
+    "preRelease": true,
+    "aegisName": "Hs_Manteau",
+    "name": "Herosria Manteau",
+    "unidName": "Garment",
+    "resName": "",
+    "description": "Reduces damage taken from players by 5%, MaxHP + 3%.\nIncreases melee physical damage by 3%, reduces long ranged physical damage and all property magical damage by 5%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 50,
+    "weight": 160,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subrace_player_human": [
+        "5"
+      ],
+      "subrace_player_doram": [
+        "5"
+      ],
+      "hpPercent": [
+        "3"
+      ],
+      "melee": [
+        "3"
+      ],
+      "range": [
+        "-5"
+      ],
+      "m_my_element_all": [
+        "-5"
+      ]
+    }
+  },
+  "480216": {
+    "id": 480216,
+    "preRelease": true,
+    "aegisName": "Hs_Muffler",
+    "name": "Herosria Muffler",
+    "unidName": "Garment",
+    "resName": "",
+    "description": "Mdef + 2.\nReduces damage taken from players by 4%, Hit + 10.\nIncreases long ranged physical damage by 3%, reduces melee physical damage and all property magical damage by 5%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 30,
+    "weight": 100,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "2"
+      ],
+      "subrace_player_human": [
+        "4"
+      ],
+      "subrace_player_doram": [
+        "4"
+      ],
+      "hit": [
+        "10"
+      ],
+      "range": [
+        "3"
+      ],
+      "melee": [
+        "-5"
+      ],
+      "m_my_element_all": [
+        "-5"
+      ]
+    }
+  },
+  "480217": {
+    "id": 480217,
+    "preRelease": true,
+    "aegisName": "Hs_Cloak",
+    "name": "Herosria Cloak",
+    "unidName": "Garment",
+    "resName": "",
+    "description": "Mdef + 3.\nReduces damage taken from players by 4%, Flee + 20.\nIncreases melee physical damage by 3%, reduces long ranged physical damage and all property magical damage by 5%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 10,
+    "weight": 120,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "3"
+      ],
+      "subrace_player_human": [
+        "4"
+      ],
+      "subrace_player_doram": [
+        "4"
+      ],
+      "flee": [
+        "20"
+      ],
+      "melee": [
+        "3"
+      ],
+      "range": [
+        "-5"
+      ],
+      "m_my_element_all": [
+        "-5"
+      ]
+    }
+  },
+  "480218": {
+    "id": 480218,
+    "preRelease": true,
+    "aegisName": "Hs_Hood",
+    "name": "Herosria Hood",
+    "unidName": "Garment",
+    "resName": "",
+    "description": "Mdef + 8.\nReduces damage taken from players by 4%, increases heal effectiveness by 5%.\nIncreases all property magical damage by 3%, reduces physical damage against players by 7%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 20,
+    "weight": 60,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "8"
+      ],
+      "subrace_player_human": [
+        "4"
+      ],
+      "subrace_player_doram": [
+        "4"
+      ],
+      "healPower": [
+        "5"
+      ],
+      "m_my_element_all": [
+        "3"
+      ],
+      "p_race_player_human": [
+        "-7"
+      ],
+      "p_race_player_doram": [
+        "-7"
+      ]
+    }
+  },
+  "480219": {
+    "id": 480219,
+    "preRelease": true,
+    "aegisName": "Hs_Pauldron",
+    "name": "Herosria Pauldron",
+    "unidName": "Garment",
+    "resName": "",
+    "description": "Mdef + 5.\nReduces damage taken from players by 10%, MaxHP + 5%.\nIncreases incoming heal effectiveness by 3%, reduces physical and magical damage against players by 10%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 80,
+    "weight": 200,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "mdef": [
+        "5"
+      ],
+      "subrace_player_human": [
+        "10"
+      ],
+      "subrace_player_doram": [
+        "10"
+      ],
+      "hpPercent": [
+        "5"
+      ],
+      "healReceived": [
+        "3"
+      ],
+      "p_race_player_human": [
+        "-10"
+      ],
+      "p_race_player_doram": [
+        "-10"
+      ],
+      "m_race_player_human": [
+        "-10"
+      ],
+      "m_race_player_doram": [
+        "-10"
+      ]
+    }
+  },
+  "480545": {
+    "id": 480545,
+    "preRelease": true,
+    "aegisName": "Entwined_Manteau",
+    "name": "Entwined Magical Manteau [1]",
+    "unidName": "Garment",
+    "resName": "",
+    "description": "MaxHP + 4500, MaxSP +150.\nHIT + 25, CRI + 5.\nIf refine rate is 7 or higher, increases attack speed (reduces delay after attack by 10%).\nIf refine rate is 9 or higher, POW + 3.\nIf refine rate is 10 or higher, reduces variable casting time by 5%.\n\nWhen equipped with Entwined Magical Boots, reduces variable casting time by 5%, reduces physical / magical damage taken from monsters in Destroyed Valkyrie Realm area by 25%.\n\n[Bonus by grade]\n[Grade D] Increases melee / long ranged physical damage by 10%.\n[Grade C] Increases physical damage against monsters in Destroyed Valkyrie Realm area by 15%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 92,
+    "weight": 120,
+    "requiredLevel": 220,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "hp": [
+        "4500"
+      ],
+      "sp": [
+        "150"
+      ],
+      "hit": [
+        "25"
+      ],
+      "cri": [
+        "5"
+      ],
+      "aspdPercent": [
+        "7===10"
+      ],
+      "pow": [
+        "9===3"
+      ],
+      "vct": [
+        "10===5",
+        "EQUIP_ID[470333]===5"
+      ],
+      "melee": [
+        "GRADE[me==D]===10"
+      ],
+      "range": [
+        "GRADE[me==D]===10"
+      ]
+    }
+  },
+  "480546": {
+    "id": 480546,
+    "preRelease": true,
+    "aegisName": "Entwined_Muffler",
+    "name": "Entwined Magical Muffler [1]",
+    "unidName": "Garment",
+    "resName": "",
+    "description": "MaxHP + 2500, MaxSP +250.\nFlee + 35.\nIf refine rate is 7 or higher, reduces variable casting time by 10%.\nIf refine rate is 9 or higher, SPL + 3.\nIf refine rate is 10 or higher, increases attack speed (reduces delay after attack by 5%).\n\nWhen equipped with Entwined Magical Boots, increases attack speed (reduces delay after attack by 5%), reduces physical / magical damage taken from monsters in Destroyed Valkyrie Realm area by 25%.\n\n[Bonus by grade]\n[Grade D] Increases all property magical damage by 10%.\n[Grade C] Increases magical damage against monsters in Destroyed Valkyrie Realm area by 10%.",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 73,
+    "weight": 70,
+    "requiredLevel": 220,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "hp": [
+        "2500"
+      ],
+      "sp": [
+        "250"
+      ],
+      "flee": [
+        "35"
+      ],
+      "vct": [
+        "7===10"
+      ],
+      "spl": [
+        "9===3"
+      ],
+      "aspdPercent": [
+        "10===5",
+        "EQUIP_ID[470333]===5"
+      ],
+      "m_my_element_all": [
+        "GRADE[me==D]===10"
+      ]
+    }
+  },
+  "490251": {
+    "id": 490251,
+    "preRelease": true,
+    "aegisName": "Hs_Ring",
+    "name": "Herosria Ring",
+    "unidName": "Accessory (Right)",
+    "resName": "",
+    "description": "Increases attack speed (reduces delay after attack by 3%), Cri - 3.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 510,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 5,
+    "weight": 25,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "aspdPercent": [
+        "3"
+      ],
+      "cri": [
+        "-3"
+      ]
+    }
+  },
+  "490252": {
+    "id": 490252,
+    "preRelease": true,
+    "aegisName": "Hs_Earing",
+    "name": "Herosria Earring",
+    "unidName": "Accessory (Right)",
+    "resName": "",
+    "description": "Reduces variable casting time by 3%, increases global cooldown by 3%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 510,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 5,
+    "weight": 25,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "vct": [
+        "3"
+      ],
+      "acd": [
+        "-3"
+      ]
+    }
+  },
+  "490253": {
+    "id": 490253,
+    "preRelease": true,
+    "aegisName": "Hs_Necklace",
+    "name": "Herosria Necklace",
+    "unidName": "Accessory (Right)",
+    "resName": "",
+    "description": "Increases heal effectiveness by 3%, reduces physical and magical damage against players by 3%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 510,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 5,
+    "weight": 25,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "healPower": [
+        "3"
+      ],
+      "p_race_player_human": [
+        "-3"
+      ],
+      "p_race_player_doram": [
+        "-3"
+      ],
+      "m_race_player_human": [
+        "-3"
+      ],
+      "m_race_player_doram": [
+        "-3"
+      ]
+    }
+  },
+  "490254": {
+    "id": 490254,
+    "preRelease": true,
+    "aegisName": "Hs_Critical_Ring",
+    "name": "Herosria Critical Ring",
+    "unidName": "Accessory (Left)",
+    "resName": "",
+    "description": "Cri + 3, reduces attack speed (increases delay after attack by 3%).",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 511,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 5,
+    "weight": 25,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "cri": [
+        "3"
+      ],
+      "aspdPercent": [
+        "-3"
+      ]
+    }
+  },
+  "490255": {
+    "id": 490255,
+    "preRelease": true,
+    "aegisName": "Hs_Delay_Earing",
+    "name": "Herosria Cool Time Earring",
+    "unidName": "Accessory (Left)",
+    "resName": "",
+    "description": "Reduces global cooldown by 3%, increases variable casting time by 3%.",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 511,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 5,
+    "weight": 25,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "acd": [
+        "3"
+      ],
+      "vct": [
+        "-3"
+      ]
+    }
+  },
+  "490256": {
+    "id": 490256,
+    "preRelease": true,
+    "aegisName": "Hs_Deffend_Necklace",
+    "name": "Herosria Defender Necklace",
+    "unidName": "Accessory (Left)",
+    "resName": "",
+    "description": "Reduces damage taken from players by 3%, reduces incoming heal effectiveness by 3%",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 511,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 5,
+    "weight": 25,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subrace_player_human": [
+        "3"
+      ],
+      "subrace_player_doram": [
+        "3"
+      ],
+      "healReceived": [
+        "-3"
+      ]
+    }
+  },
+  "500057": {
+    "id": 500057,
+    "preRelease": true,
+    "aegisName": "Hs_Cr_Sword",
+    "name": "Herosria Crusader Sword",
+    "unidName": "Sword",
+    "resName": "",
+    "description": "Matk + 130.\nIncreases holy property magical damage by 10%, reduces long ranged physical damage by 5%.\nReduces variable casting time by 10%, Def - 150.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 257,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Crusader"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_holy": [
+        "10"
+      ],
+      "range": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "def": [
+        "-150"
+      ]
+    }
+  },
+  "500058": {
+    "id": 500058,
+    "preRelease": true,
+    "aegisName": "Hs_Cr_Guardian_Sword",
+    "name": "Herosria Guardian Sword",
+    "unidName": "Sword",
+    "resName": "",
+    "description": "Matk + 80.\nReduces damage taken from players by 10%, reduces physical and magical damage against players by 5%.\nDef + 300, Atk - 3%, Matk - 3%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 257,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Crusader"
+    ],
+    "script": {
+      "matk": [
+        "80"
+      ],
+      "subrace_player_human": [
+        "10"
+      ],
+      "subrace_player_doram": [
+        "10"
+      ],
+      "p_race_player_human": [
+        "-5"
+      ],
+      "p_race_player_doram": [
+        "-5"
+      ],
+      "m_race_player_human": [
+        "-5"
+      ],
+      "m_race_player_doram": [
+        "-5"
+      ],
+      "def": [
+        "300"
+      ],
+      "atkPercent": [
+        "-3"
+      ],
+      "matkPercent": [
+        "-3"
+      ]
+    }
+  },
+  "500059": {
+    "id": 500059,
+    "preRelease": true,
+    "aegisName": "Hs_Am_Sword",
+    "name": "Herosria Alchemic Sword",
+    "unidName": "Sword",
+    "resName": "",
+    "description": "Increases melee physical damage by 10%, reduces long ranged physical damage by 5%.\nIncreases attack speed (reduces delay after attack by 10%), Def - 150.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 257,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Alchemist"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "range": [
+        "-5"
+      ],
+      "aspdPercent": [
+        "10"
+      ],
+      "def": [
+        "-150"
+      ]
+    }
+  },
+  "500060": {
+    "id": 500060,
+    "preRelease": true,
+    "aegisName": "Hs_Nv_Sword",
+    "name": "Herosria Basic Sword",
+    "unidName": "Sword",
+    "resName": "",
+    "description": "Increases melee physical damage by 10%, reduces critical damage by 5%.\nHit + 30, Cri - 5.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 257,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Novice"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "criDmg": [
+        "-5"
+      ],
+      "hit": [
+        "30"
+      ],
+      "cri": [
+        "-5"
+      ]
+    }
+  },
+  "510079": {
+    "id": 510079,
+    "preRelease": true,
+    "aegisName": "Hs_Am_Dagger",
+    "name": "Herosria Alchemic Dagger",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "Matk + 120.\nIncreases heal effectiveness by 10%, reduces long ranged physical damage by 5%.\nReduces global cooldown by 10%, Atk - 3%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Alchemist"
+    ],
+    "script": {
+      "matk": [
+        "120"
+      ],
+      "healPower": [
+        "10"
+      ],
+      "range": [
+        "-5"
+      ],
+      "acd": [
+        "10"
+      ],
+      "atkPercent": [
+        "-3"
+      ]
+    }
+  },
+  "510080": {
+    "id": 510080,
+    "preRelease": true,
+    "aegisName": "Hs_Asc_Dagger",
+    "name": "Herosria Assassin Dagger I",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "When equipped with Herosria Assassin Dagger II,\nIncreases melee physical damage by 15%, reduces critical damage by 7%,\nHit + 50, reduces attack speed (increases delay after attack by 7%).",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 150,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Assassin"
+    ],
+    "script": {
+      "melee": [
+        "15"
+      ],
+      "criDmg": [
+        "-7"
+      ],
+      "hit": [
+        "50"
+      ],
+      "aspdPercent": [
+        "-7"
+      ]
+    }
+  },
+  "510081": {
+    "id": 510081,
+    "preRelease": true,
+    "aegisName": "Hs_Asc_Dagger2",
+    "name": "Herosria Assassin Dagger II",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "Must be equipped with Herosria Assassin Dagger I.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 50,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Assassin"
+    ],
+    "script": {}
+  },
+  "510082": {
+    "id": 510082,
+    "preRelease": true,
+    "aegisName": "Hs_Asc_Knife",
+    "name": "Herosria Assassin Knife I",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "When equipped with Herosria Assassin Knife II,\nIncreases melee physical damage by 10%, reduces critical damage by 5%,\nincreases attack speed (reduces delay after attack by 10%), Cri - 5.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 150,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Assassin"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "criDmg": [
+        "-5"
+      ],
+      "aspdPercent": [
+        "10"
+      ],
+      "cri": [
+        "-5"
+      ]
+    }
+  },
+  "510083": {
+    "id": 510083,
+    "preRelease": true,
+    "aegisName": "Hs_Asc_Knife2",
+    "name": "Herosria Assassin Knife II",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "Must be equipped with Herosria Assassin Knife I.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 50,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Assassin"
+    ],
+    "script": {}
+  },
+  "510084": {
+    "id": 510084,
+    "preRelease": true,
+    "aegisName": "Hs_Rg_Knife",
+    "name": "Herosria Rogue Knife",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "Increases melee physical damage by 10%, reduces all property magical damage by 5%.\nATK + 30, MATK - 3%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Rogue"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "m_my_element_all": [
+        "-5"
+      ],
+      "atk": [
+        "30"
+      ],
+      "matkPercent": [
+        "-3"
+      ]
+    }
+  },
+  "510085": {
+    "id": 510085,
+    "preRelease": true,
+    "aegisName": "Hs_Rg_Dagger",
+    "name": "Herosria Rogue Dagger",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "Matk + 130.\nIncreases neutral property magical damage by 10%, reduces melee physical damage by 5%.\nReduces variable casting time by 10%, reduces attack speed (increases delay after attack by 5%).",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Rogue"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_neutral": [
+        "10"
+      ],
+      "melee": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "aspdPercent": [
+        "-5"
+      ]
+    }
+  },
+  "510086": {
+    "id": 510086,
+    "preRelease": true,
+    "aegisName": "Hs_Ht_Knife",
+    "name": "Herosria Hunter Knife",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "Increases melee physical damage by 10%, increases damage taken from players by 10%.\nHit + 30, increases variable casting time by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Hunter"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "subrace_player_human": [
+        "-10"
+      ],
+      "subrace_player_doram": [
+        "-10"
+      ],
+      "hit": [
+        "30"
+      ],
+      "vct": [
+        "-5"
+      ]
+    }
+  },
+  "510087": {
+    "id": 510087,
+    "preRelease": true,
+    "aegisName": "Hs_Nj_Dagger",
+    "name": "Herosria Ninja Dagger I",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "When equipped with Herosria Ninja Dagger II,\nIncreases melee physical damage by 15%, reduces long ranged physical damage by 7%,\nincreases attack speed (reduces delay after attack by 15%), Hit - 25.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 150,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Ninja"
+    ],
+    "script": {
+      "melee": [
+        "15"
+      ],
+      "range": [
+        "-7"
+      ],
+      "aspdPercent": [
+        "15"
+      ],
+      "hit": [
+        "-25"
+      ]
+    }
+  },
+  "510088": {
+    "id": 510088,
+    "preRelease": true,
+    "aegisName": "Hs_Nj_Dagger2",
+    "name": "Herosria Ninja Dagger II",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "Must be equipped with Herosria Ninja Dagger I.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 50,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Ninja"
+    ],
+    "script": {}
+  },
+  "510089": {
+    "id": 510089,
+    "preRelease": true,
+    "aegisName": "Hs_Nj_Knife",
+    "name": "Herosria Ninja Knife I",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "Matk + 150.\nWhen equipped with Herosria Ninja Knife II,\nIncreases fire, water and wind property magical damage by 15%, increases damage taken from players by 7%,\nMaxSP + 15%, increases global cooldown by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Ninja"
+    ],
+    "script": {
+      "matk": [
+        "150"
+      ],
+      "m_my_element_fire": [
+        "15"
+      ],
+      "m_my_element_water": [
+        "15"
+      ],
+      "m_my_element_wind": [
+        "15"
+      ],
+      "subrace_player_human": [
+        "-7"
+      ],
+      "subrace_player_doram": [
+        "-7"
+      ],
+      "spPercent": [
+        "15"
+      ],
+      "acd": [
+        "-7"
+      ]
+    }
+  },
+  "510090": {
+    "id": 510090,
+    "preRelease": true,
+    "aegisName": "Hs_Nj_Knife2",
+    "name": "Herosria Ninja Knife II",
+    "unidName": "Dagger",
+    "resName": "",
+    "description": "Must be equipped with Herosria Ninja Knife I.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 256,
+    "itemLevel": 5,
+    "attack": 50,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Ninja"
+    ],
+    "script": {}
+  },
+  "520022": {
+    "id": 520022,
+    "preRelease": true,
+    "aegisName": "Hs_Bs_Axe",
+    "name": "Herosria Axe",
+    "unidName": "Axe",
+    "resName": "",
+    "description": "Can't be destroyed.\nIncreases melee physical damage by 10%, reduces long ranged physical damage by 5%.\nIncreases attack speed (reduces delay after attack by 10%), Def - 150.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 261,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Blacksmith"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "range": [
+        "-5"
+      ],
+      "aspdPercent": [
+        "10"
+      ],
+      "def": [
+        "-150"
+      ]
+    }
+  },
+  "530036": {
+    "id": 530036,
+    "preRelease": true,
+    "aegisName": "Hs_Cr_Spear",
+    "name": "Herosria Spear",
+    "unidName": "Spear",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 10%, reduces critical damage by 5%.\nHit + 30, reduces attack speed (increases delay after attack by 5%).",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 259,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Crusader"
+    ],
+    "script": {
+      "range": [
+        "10"
+      ],
+      "criDmg": [
+        "-5"
+      ],
+      "hit": [
+        "30"
+      ],
+      "aspdPercent": [
+        "-5"
+      ]
+    }
+  },
+  "540061": {
+    "id": 540061,
+    "preRelease": true,
+    "aegisName": "Hs_Sa_Elemental_Book",
+    "name": "Herosria Elemental Book",
+    "unidName": "Book",
+    "resName": "",
+    "description": "Matk + 130.\nIncreases fire and water property magical damage by 10%, reduces earth and wind property magical damage by 5%.\nReduces variable casting time by 10%, increases global cooldown by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 271,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Sage"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_fire": [
+        "10"
+      ],
+      "m_my_element_water": [
+        "10"
+      ],
+      "m_my_element_earth": [
+        "-5"
+      ],
+      "m_my_element_wind": [
+        "-5"
+      ],
+      "vct": [
+        "15"
+      ],
+      "acd": [
+        "-5"
+      ]
+    }
+  },
+  "540062": {
+    "id": 540062,
+    "preRelease": true,
+    "aegisName": "Hs_Sa_Book",
+    "name": "Herosria Sorceric Book",
+    "unidName": "Book",
+    "resName": "",
+    "description": "Matk + 130.\nIncreases earth and wind property magical damage by 10%, reduces fire and water property magical damage by 5%.\nMatk + 5%, increases variable casting time by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 271,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Sage"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_earth": [
+        "10"
+      ],
+      "m_my_element_wind": [
+        "10"
+      ],
+      "m_my_element_fire": [
+        "-5"
+      ],
+      "m_my_element_water": [
+        "-5"
+      ],
+      "matkPercent": [
+        "5"
+      ],
+      "vct": [
+        "-5"
+      ]
+    }
+  },
+  "540063": {
+    "id": 540063,
+    "preRelease": true,
+    "aegisName": "Hs_Pr_Bible",
+    "name": "Herosria Demonic Book",
+    "unidName": "Book",
+    "resName": "",
+    "description": "Increases melee physical damage by 10%, reduces critical damage by 5%.\nIncreases attack speed (reduces delay after attack by 10%), Cri - 5.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 271,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Priest"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "criDmg": [
+        "-5"
+      ],
+      "aspdPercent": [
+        "10"
+      ],
+      "cri": [
+        "-5"
+      ]
+    }
+  },
+  "540064": {
+    "id": 540064,
+    "preRelease": true,
+    "aegisName": "Hs_Sg_Star_Book",
+    "name": "Herosria Star Book",
+    "unidName": "Book",
+    "resName": "",
+    "description": "Increases melee physical damage by 10%, increases damage taken long ranged physical damage by 5%.\nIncreases attack speed (reduces delay after attack by 10%), increases global cooldown by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 271,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "StarGladiator"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "dmg_taken_range": [
+        "-5"
+      ],
+      "aspdPercent": [
+        "10"
+      ],
+      "acd": [
+        "-5"
+      ]
+    }
+  },
+  "540065": {
+    "id": 540065,
+    "preRelease": true,
+    "aegisName": "Hs_Sg_Gladiator_Book",
+    "name": "Herosria Gladiator Book",
+    "unidName": "Book",
+    "resName": "",
+    "description": "Increases melee physical damage by 10%, increases damage taken from players by 5%.\nReduces variable casting time by 10%, Hit - 15.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 271,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "StarGladiator"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "subrace_player_human": [
+        "-5"
+      ],
+      "subrace_player_doram": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "hit": [
+        "-15"
+      ]
+    }
+  },
+  "540066": {
+    "id": 540066,
+    "preRelease": true,
+    "aegisName": "Hs_Sg_Book",
+    "name": "Herosria Martial Arts Book",
+    "unidName": "Book",
+    "resName": "",
+    "description": "Increases melee physical damage by 10%, increases damage taken from long ranged physical damage by 5%.\nHit + 30, reduces attack speed (increases delay after attack by 5%).",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 271,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "StarGladiator"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "dmg_taken_range": [
+        "-5"
+      ],
+      "hit": [
+        "30"
+      ],
+      "aspdPercent": [
+        "-5"
+      ]
+    }
+  },
+  "550096": {
+    "id": 550096,
+    "preRelease": true,
+    "aegisName": "Hs_Wz_Wand",
+    "name": "Herosria Wizardry Wand",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 130.\nIncreases shadow and undead property magical damage by 10%, reduces neutral and fire property magical damage by 5%.\nMatk + 5%, reduces attack speed (increases delay after attack by 5%).",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Wizard"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_dark": [
+        "10"
+      ],
+      "m_my_element_undead": [
+        "10"
+      ],
+      "m_my_element_neutral": [
+        "-5"
+      ],
+      "m_my_element_fire": [
+        "-5"
+      ],
+      "matkPercent": [
+        "5"
+      ],
+      "aspdPercent": [
+        "-5"
+      ]
+    }
+  },
+  "550097": {
+    "id": 550097,
+    "preRelease": true,
+    "aegisName": "Hs_Sa_Wand",
+    "name": "Herosria Spell Wand",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 110.\nReduces damage taken from players by 10%, reduces all property magical damage by 5%.\nReduces global cooldown by 10%, increases variable casting time by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Sage"
+    ],
+    "script": {
+      "matk": [
+        "110"
+      ],
+      "subrace_player_human": [
+        "10"
+      ],
+      "subrace_player_doram": [
+        "10"
+      ],
+      "m_my_element_all": [
+        "-5"
+      ],
+      "acd": [
+        "10"
+      ],
+      "vct": [
+        "-5"
+      ]
+    }
+  },
+  "550098": {
+    "id": 550098,
+    "preRelease": true,
+    "aegisName": "Hs_Pr_Holy_Wand",
+    "name": "Herosria Holy Wand",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 110.\nIncreases heal effectiveness by 10%, reduces all property magical damage by 5%.\nReduces global cooldown by 10%, Matk - 3%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Priest"
+    ],
+    "script": {
+      "matk": [
+        "110"
+      ],
+      "healPower": [
+        "10"
+      ],
+      "m_my_element_all": [
+        "-5"
+      ],
+      "acd": [
+        "10"
+      ],
+      "matkPercent": [
+        "-3"
+      ]
+    }
+  },
+  "550099": {
+    "id": 550099,
+    "preRelease": true,
+    "aegisName": "Hs_Pr_Wand",
+    "name": "Herosria Arc Wand",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 130.\nIncreases holy property magical damage by 10%, increases damage taken from players by 5%.\nReduces variable casting time by 10%, increases global cooldown by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Priest"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_holy": [
+        "10"
+      ],
+      "subrace_player_human": [
+        "-5"
+      ],
+      "subrace_player_doram": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "acd": [
+        "-5"
+      ]
+    }
+  },
+  "550100": {
+    "id": 550100,
+    "preRelease": true,
+    "aegisName": "Hs_Sl_Stick",
+    "name": "Herosria Soul Stick",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 130.\nIncreases shadow property magical damage by 10%, increases damage taken from long ranged physical damage by 5%.\nReduces variable casting time by 10%, increases global cooldown by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "SoulLinker"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_dark": [
+        "10"
+      ],
+      "dmg_taken_range": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "acd": [
+        "-5"
+      ]
+    }
+  },
+  "550101": {
+    "id": 550101,
+    "preRelease": true,
+    "aegisName": "Hs_Sl_Wand",
+    "name": "Herosria Link Wand",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 110.\nIncreases heal effectiveness by 10%, increases damage taken from melee physical damage by 5%.\nReduces global cooldown by 10%, increases variable casting time by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "SoulLinker"
+    ],
+    "script": {
+      "matk": [
+        "110"
+      ],
+      "healPower": [
+        "10"
+      ],
+      "dmg_taken_physical": [
+        "-5"
+      ],
+      "acd": [
+        "10"
+      ],
+      "vct": [
+        "-5"
+      ]
+    }
+  },
+  "550102": {
+    "id": 550102,
+    "preRelease": true,
+    "aegisName": "Hs_Sl_Soul_Wand",
+    "name": "Herosria Soul Wand",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 130.\nIncreases neutral property magical damage by 10%, increases damage taken from long ranged physical damage by 5%.\nReduces variable casting time by 10%, increases SP consumption of skills by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "SoulLinker"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_neutral": [
+        "10"
+      ],
+      "dmg_taken_range": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "spCostPercent": [
+        "5"
+      ]
+    }
+  },
+  "550103": {
+    "id": 550103,
+    "preRelease": true,
+    "aegisName": "Hs_Su_Min_Puppy_Pool",
+    "name": "Herosria Summoner Foxtail",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 110.\nIncreases heal effectiveness by 10%, increases damage taken from players by 5%.\nReduces global cooldown by 10%, increases SP consumption of skills by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Doram"
+    ],
+    "script": {
+      "matk": [
+        "110"
+      ],
+      "healPower": [
+        "10"
+      ],
+      "subrace_player_human": [
+        "-5"
+      ],
+      "subrace_player_doram": [
+        "-5"
+      ],
+      "acd": [
+        "10"
+      ],
+      "spCostPercent": [
+        "5"
+      ]
+    }
+  },
+  "550104": {
+    "id": 550104,
+    "preRelease": true,
+    "aegisName": "Hs_Su_Puppy_Pool",
+    "name": "Herosria Foxtail",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Matk + 130.\nIncreases neutral property magical damage by 10%, increases damage taken from melee physical damage by 5%.\nMatk + 5%, increases global cooldown by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Doram"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_neutral": [
+        "10"
+      ],
+      "dmg_taken_physical": [
+        "-5"
+      ],
+      "matkPercent": [
+        "5"
+      ],
+      "acd": [
+        "-5"
+      ]
+    }
+  },
+  "550105": {
+    "id": 550105,
+    "preRelease": true,
+    "aegisName": "Hs_Su_Puppy_Pool_Model",
+    "name": "Herosria Foxtail Model",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nIncreases long ranged physical damage by 10%, reduces critical damage by 5%.\nHit + 30, Cri + 5.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Doram"
+    ],
+    "script": {
+      "range": [
+        "10"
+      ],
+      "criDmg": [
+        "-5"
+      ],
+      "hit": [
+        "30"
+      ],
+      "cri": [
+        "5"
+      ]
+    }
+  },
+  "550106": {
+    "id": 550106,
+    "preRelease": true,
+    "aegisName": "Hs_Nv_Rod",
+    "name": "Herosria Basic Rod",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 130.\nIncreases fire and water property magical damage by 10%, reduces earth and wind property magical damage by 5%.\nReduces global cooldown by 10%, increases variable casting time by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Novice"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_fire": [
+        "10"
+      ],
+      "m_my_element_water": [
+        "10"
+      ],
+      "m_my_element_earth": [
+        "-5"
+      ],
+      "m_my_element_wind": [
+        "-5"
+      ],
+      "acd": [
+        "10"
+      ],
+      "vct": [
+        "-5"
+      ]
+    }
+  },
+  "550107": {
+    "id": 550107,
+    "preRelease": true,
+    "aegisName": "Hs_Nv_Wand",
+    "name": "Herosria Basic Wand",
+    "unidName": "Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 130.\nIncreases earth and wind property magical damage by 10%, reduces fire and water property magical damage by 5%.\nReduces variable casting time by 10%, increases SP consumption of skills by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Novice"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_earth": [
+        "10"
+      ],
+      "m_my_element_wind": [
+        "10"
+      ],
+      "m_my_element_fire": [
+        "-5"
+      ],
+      "m_my_element_water": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "spCostPercent": [
+        "5"
+      ]
+    }
+  },
+  "560039": {
+    "id": 560039,
+    "preRelease": true,
+    "aegisName": "Hs_Mo_Knuckle",
+    "name": "Herosria Knuckle",
+    "unidName": "Knuckle",
+    "resName": "",
+    "description": "Increases melee physical damage by 10%, reduces long ranged physical damage by 5%.\nHit + 30, MaxHP - 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 268,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Monk"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "range": [
+        "-5"
+      ],
+      "hit": [
+        "30"
+      ],
+      "hpPercent": [
+        "-5"
+      ]
+    }
+  },
+  "560040": {
+    "id": 560040,
+    "preRelease": true,
+    "aegisName": "Hs_Mo_Claw",
+    "name": "Herosria Claw",
+    "unidName": "Knuckle",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 10%, reduces critical damage by 5%.\nIncreases attack speed (reduces delay after attack by 10%), Cri - 5.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 268,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Monk"
+    ],
+    "script": {
+      "range": [
+        "10"
+      ],
+      "criDmg": [
+        "-5"
+      ],
+      "aspdPercent": [
+        "10"
+      ],
+      "cri": [
+        "-5"
+      ]
+    }
+  },
+  "570034": {
+    "id": 570034,
+    "preRelease": true,
+    "aegisName": "Hs_Ba_Violin",
+    "name": "Herosria Violin",
+    "unidName": "Musical Instrument",
+    "resName": "",
+    "description": "Reduces damage taken from players by 10%, reduces physical damage against players by 5%.\nReduces variable casting time by 10%, increases global cooldown by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 269,
+    "itemLevel": 5,
+    "attack": 110,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Bard"
+    ],
+    "script": {
+      "subrace_player_human": [
+        "10"
+      ],
+      "subrace_player_doram": [
+        "10"
+      ],
+      "p_race_player_human": [
+        "-5"
+      ],
+      "p_race_player_doram": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "acd": [
+        "-5"
+      ]
+    }
+  },
+  "570035": {
+    "id": 570035,
+    "preRelease": true,
+    "aegisName": "Hs_Ba_Guitar",
+    "name": "Herosria Guitar",
+    "unidName": "Musical Instrument",
+    "resName": "",
+    "description": "Matk + 130.\nIncreases neutral property magical damage by 10%, reduces melee and long ranged physical damage by 5%.\nReduces global cooldown by 10%, increases variable casting time by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 269,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Bard"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_neutral": [
+        "10"
+      ],
+      "melee": [
+        "-5"
+      ],
+      "range": [
+        "-5"
+      ],
+      "acd": [
+        "10"
+      ],
+      "vct": [
+        "-5"
+      ]
+    }
+  },
+  "580035": {
+    "id": 580035,
+    "preRelease": true,
+    "aegisName": "Hs_Dc_Rope",
+    "name": "Herosria Rope",
+    "unidName": "Whip",
+    "resName": "",
+    "description": "Reduces damage taken from players by 10%, reduces physical damage against players by 5%.\nReduces variable casting time by 10%, increases global cooldown by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 270,
+    "itemLevel": 5,
+    "attack": 110,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Dancer"
+    ],
+    "script": {
+      "subrace_player_human": [
+        "10"
+      ],
+      "subrace_player_doram": [
+        "10"
+      ],
+      "p_race_player_human": [
+        "-5"
+      ],
+      "p_race_player_doram": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "acd": [
+        "-5"
+      ]
+    }
+  },
+  "580036": {
+    "id": 580036,
+    "preRelease": true,
+    "aegisName": "Hs_Dc_Whip",
+    "name": "Herosria Whip",
+    "unidName": "Whip",
+    "resName": "",
+    "description": "Matk + 130.\nIncreases neutral property magical damage by 10%, reduces melee and long ranged physical damage by 5%.\nReduces global cooldown by 10%, increases variable casting time by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 270,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Dancer"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_neutral": [
+        "10"
+      ],
+      "melee": [
+        "-5"
+      ],
+      "range": [
+        "-5"
+      ],
+      "acd": [
+        "10"
+      ],
+      "vct": [
+        "-5"
+      ]
+    }
+  },
+  "590050": {
+    "id": 590050,
+    "preRelease": true,
+    "aegisName": "Hs_Bs_Mace",
+    "name": "Herosria Smith Mace",
+    "unidName": "Mace",
+    "resName": "",
+    "description": "Can't be destroyed.\nIncreases melee physical damage by 10%, reduces long ranged physical damage by 5%.\nReduces variable casting time by 10%, increases global cooldown by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 263,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Blacksmith"
+    ],
+    "script": {
+      "melee": [
+        "10"
+      ],
+      "range": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "acd": [
+        "-5"
+      ]
+    }
+  },
+  "590051": {
+    "id": 590051,
+    "preRelease": true,
+    "aegisName": "Hs_Am_Mace",
+    "name": "Herosria Alchemic Mace",
+    "unidName": "Mace",
+    "resName": "",
+    "description": "Can't be destroyed.\nIncreases long ranged physical damage by 10%, reduces melee physical damage by 5%.\nReduces variable casting time by 10%, reduces attack speed (increases delay after attack by 5%).",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 263,
+    "itemLevel": 5,
+    "attack": 130,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Alchemist"
+    ],
+    "script": {
+      "range": [
+        "10"
+      ],
+      "melee": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "aspdPercent": [
+        "-5"
+      ]
+    }
+  },
+  "590052": {
+    "id": 590052,
+    "preRelease": true,
+    "aegisName": "Hs_Mo_Mace",
+    "name": "Herosria Monk Mace",
+    "unidName": "Mace",
+    "resName": "",
+    "description": "Reduces damage taken from players by 10%, reduces melee and long ranged physical damage by 5%.\nReduces variable casting time by 10%, increases global cooldown by 5%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 263,
+    "itemLevel": 5,
+    "attack": 110,
+    "defense": 0,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Monk"
+    ],
+    "script": {
+      "subrace_player_human": [
+        "10"
+      ],
+      "subrace_player_doram": [
+        "10"
+      ],
+      "melee": [
+        "-5"
+      ],
+      "range": [
+        "-5"
+      ],
+      "vct": [
+        "10"
+      ],
+      "acd": [
+        "-5"
+      ]
+    }
+  },
+  "600032": {
+    "id": 600032,
+    "preRelease": true,
+    "aegisName": "Hs_Kn_Zweihander",
+    "name": "Herosria Zweihander",
+    "unidName": "Two-handed Sword",
+    "resName": "",
+    "description": "Increases critical damage by 15%, reduces melee physical damage by 7%.\nIncreases attack speed (reduces delay after attack by 15%), Mdef - 80.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 258,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Knight"
+    ],
+    "script": {
+      "criDmg": [
+        "15"
+      ],
+      "melee": [
+        "-7"
+      ],
+      "aspdPercent": [
+        "15"
+      ],
+      "mdef": [
+        "-80"
+      ]
+    }
+  },
+  "610043": {
+    "id": 610043,
+    "preRelease": true,
+    "aegisName": "Hs_Asc_Katar",
+    "name": "Herosria Katar",
+    "unidName": "Katar",
+    "resName": "",
+    "description": "Increases critical damage by 15%, reduces melee physical damage by 7%.\nIncreases attack speed (reduces delay after attack by 15%), increases global cooldown by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 272,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Assassin"
+    ],
+    "script": {
+      "criDmg": [
+        "15"
+      ],
+      "melee": [
+        "-7"
+      ],
+      "aspdPercent": [
+        "15"
+      ],
+      "acd": [
+        "-7"
+      ]
+    }
+  },
+  "620021": {
+    "id": 620021,
+    "preRelease": true,
+    "aegisName": "Hs_Bs_Giant_Axe",
+    "name": "Herosria Giant Axe",
+    "unidName": "Two-handed Axe",
+    "resName": "",
+    "description": "Can't be destroyed.\nIncreases melee physical damage by 15%, reduces long ranged physical damage by 7%.\nHit + 50. reduces attack speed (increases delay after attack by 7%).",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 262,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Blacksmith"
+    ],
+    "script": {
+      "melee": [
+        "15"
+      ],
+      "range": [
+        "-7"
+      ],
+      "hit": [
+        "50"
+      ],
+      "aspdPercent": [
+        "-7"
+      ]
+    }
+  },
+  "630020": {
+    "id": 630020,
+    "preRelease": true,
+    "aegisName": "Hs_Kn_Lance",
+    "name": "Herosria Lance",
+    "unidName": "Two-handed Spear",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 15%, reduces critical damage by 7%.\nHit + 50. increases variable casting time by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 260,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Knight"
+    ],
+    "script": {
+      "range": [
+        "15"
+      ],
+      "criDmg": [
+        "-7"
+      ],
+      "hit": [
+        "50"
+      ],
+      "vct": [
+        "-7"
+      ]
+    }
+  },
+  "640038": {
+    "id": 640038,
+    "preRelease": true,
+    "aegisName": "Hs_Wz_Staff",
+    "name": "Herosria Wizardry Staff",
+    "unidName": "Two-handed Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 130.\nIncreases fire and water property magical damage by 15%, reduces earth and wind property magical damage by 7%.\nReduces global cooldown by 15%, increases variable casting time by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 266,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Wizard"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_fire": [
+        "15"
+      ],
+      "m_my_element_water": [
+        "15"
+      ],
+      "m_my_element_earth": [
+        "-7"
+      ],
+      "m_my_element_wind": [
+        "-7"
+      ],
+      "acd": [
+        "15"
+      ],
+      "vct": [
+        "-7"
+      ]
+    }
+  },
+  "640039": {
+    "id": 640039,
+    "preRelease": true,
+    "aegisName": "Hs_Wz_Magical_Staff",
+    "name": "Herosria Magical Staff",
+    "unidName": "Two-handed Rod",
+    "resName": "",
+    "description": "Can't be destroyed.\nMatk + 130.\nIncreases earth and wind property magical damage by 15%, reduces fire and water property magical damage by 7%.\nReduces variable casting time by 15%, increases global cooldown by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 266,
+    "itemLevel": 5,
+    "attack": 100,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Wizard"
+    ],
+    "script": {
+      "matk": [
+        "130"
+      ],
+      "m_my_element_earth": [
+        "15"
+      ],
+      "m_my_element_wind": [
+        "15"
+      ],
+      "m_my_element_fire": [
+        "-7"
+      ],
+      "m_my_element_water": [
+        "-7"
+      ],
+      "vct": [
+        "15"
+      ],
+      "acd": [
+        "-7"
+      ]
+    }
+  },
+  "650030": {
+    "id": 650030,
+    "preRelease": true,
+    "aegisName": "Hs_Nj_Humma",
+    "name": "Herosria Huuma Shuriken",
+    "unidName": "Huuma Shuriken",
+    "resName": "",
+    "description": "Can't be destroyed.\nIncreases long ranged damage by 15%, reduces melee physical damage by 7%.\nHit + 50, increases global cooldown by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 278,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Ninja"
+    ],
+    "script": {
+      "range": [
+        "15"
+      ],
+      "melee": [
+        "-7"
+      ],
+      "hit": [
+        "50"
+      ],
+      "acd": [
+        "-7"
+      ]
+    }
+  },
+  "700061": {
+    "id": 700061,
+    "preRelease": true,
+    "aegisName": "Hs_Rg_Bow",
+    "name": "Herosria Rogue Bow",
+    "unidName": "Bow",
+    "resName": "",
+    "description": "Herosria Rogue Bow\nIncreases long ranged physical damage by 15%, reduces critical damage by 7%.\nReduces variable casting time by 15%, Cri - 7.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 267,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Rogue"
+    ],
+    "script": {
+      "range": [
+        "10"
+      ],
+      "criDmg": [
+        "-5"
+      ],
+      "vct": [
+        "15"
+      ],
+      "cri": [
+        "-7"
+      ]
+    }
+  },
+  "700062": {
+    "id": 700062,
+    "preRelease": true,
+    "aegisName": "Hs_Ht_Bow",
+    "name": "Herosria Hunter Bow",
+    "unidName": "Bow",
+    "resName": "",
+    "description": "Increases critical damage by 15%, reduces long ranged physical damage by 7%.\nReduces variable casting time by 15%, Hit - 25.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 267,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Hunter"
+    ],
+    "script": {
+      "criDmg": [
+        "15"
+      ],
+      "range": [
+        "-7"
+      ],
+      "vct": [
+        "15"
+      ],
+      "hit": [
+        "-25"
+      ]
+    }
+  },
+  "700063": {
+    "id": 700063,
+    "preRelease": true,
+    "aegisName": "Hs_Ht_Crossbow",
+    "name": "Herosria Cross Bow",
+    "unidName": "Bow",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 15%, reduces critical damage by 7%.\nIncreases attack speed (reduces delay after attack by 15%), Cri - 7.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 267,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Hunter"
+    ],
+    "script": {
+      "range": [
+        "15"
+      ],
+      "criDmg": [
+        "-7"
+      ],
+      "aspdPercent": [
+        "15"
+      ],
+      "cri": [
+        "-7"
+      ]
+    }
+  },
+  "700064": {
+    "id": 700064,
+    "preRelease": true,
+    "aegisName": "Hs_Bd_Bow",
+    "name": "Herosria Rhythm Bow",
+    "unidName": "Bow",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 15%, increases damage taken from players by 7%.\nHit + 50, increases variable casting time by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 267,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Bard",
+      "Dancer"
+    ],
+    "script": {
+      "range": [
+        "15"
+      ],
+      "subrace_player_human": [
+        "-7"
+      ],
+      "subrace_player_doram": [
+        "-7"
+      ],
+      "hit": [
+        "50"
+      ],
+      "vct": [
+        "-7"
+      ]
+    }
+  },
+  "800017": {
+    "id": 800017,
+    "preRelease": true,
+    "aegisName": "Hs_Gs_Revolver",
+    "name": "Herosria Revolver",
+    "unidName": "Pistol",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 15%, reduces critical damage by 7%.\nIncreases attack speed (reduces delay after attack by 15%), increases variable casting time by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 273,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Gunslinger"
+    ],
+    "script": {
+      "range": [
+        "15"
+      ],
+      "criDmg": [
+        "-7"
+      ],
+      "aspdPercent": [
+        "15"
+      ],
+      "vct": [
+        "-7"
+      ]
+    }
+  },
+  "810016": {
+    "id": 810016,
+    "preRelease": true,
+    "aegisName": "Hs_Gs_Rifle",
+    "name": "Herosria Rifle",
+    "unidName": "Rifle",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 15%, reduces critical damage by 7%.\nHit + 50, increases global cooldown by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 274,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Gunslinger"
+    ],
+    "script": {
+      "range": [
+        "15"
+      ],
+      "criDmg": [
+        "-7"
+      ],
+      "hit": [
+        "50"
+      ],
+      "acd": [
+        "-7"
+      ]
+    }
+  },
+  "820012": {
+    "id": 820012,
+    "preRelease": true,
+    "aegisName": "Hs_Gs_Shotgun",
+    "name": "Herosria Shotgun",
+    "unidName": "Shotgun",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 15%, increases damage taken from melee physical damage by 7%.\nReduces variable casting time by 15%, Hit - 25.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 276,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Gunslinger"
+    ],
+    "script": {
+      "range": [
+        "15"
+      ],
+      "dmg_taken_physical": [
+        "-7"
+      ],
+      "vct": [
+        "15"
+      ],
+      "hit": [
+        "-25"
+      ]
+    }
+  },
+  "830016": {
+    "id": 830016,
+    "preRelease": true,
+    "aegisName": "Hs_Gs_Gatling",
+    "name": "Herosria Gatling Gun",
+    "unidName": "Gatling Gun",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 15%, increases damage taken from melee physical damage by 7%.\nIncreases attack speed (reduces delay after attack by 15%), Hit - 25.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 275,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Gunslinger"
+    ],
+    "script": {
+      "range": [
+        "15"
+      ],
+      "dmg_taken_physical": [
+        "-7"
+      ],
+      "aspdPercent": [
+        "15"
+      ],
+      "hit": [
+        "-25"
+      ]
+    }
+  },
+  "840011": {
+    "id": 840011,
+    "preRelease": true,
+    "aegisName": "Hs_Gs_Launcher",
+    "name": "Herosria Launcher",
+    "unidName": "Grenade Launcher",
+    "resName": "",
+    "description": "Increases long ranged physical damage by 15%, increases damage taken from melee physical damage by 7%.\nAtk + 7%, increases variable casting time by 7%.",
+    "slots": 0,
+    "itemTypeId": 1,
+    "itemSubTypeId": 277,
+    "itemLevel": 5,
+    "attack": 200,
+    "defense": 0,
+    "weight": 300,
+    "requiredLevel": 200,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "Gunslinger"
+    ],
+    "script": {
+      "range": [
+        "15"
+      ],
+      "dmg_taken_physical": [
+        "-7"
+      ],
+      "atkPercent": [
+        "7"
+      ],
+      "vct": [
+        "-7"
+      ]
+    }
   }
 }
