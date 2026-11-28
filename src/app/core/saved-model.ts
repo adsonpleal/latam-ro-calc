@@ -77,6 +77,15 @@ export function normalizeSavedModel(savedData: Record<string, any> | null | unde
   rawModel.rotationTabs = tabs.tabs;
   rawModel.rotationTab = tabs.tab;
 
+  // The Cura panel's rotation goes through the same two gates, with no fallback skill: an
+  // empty heal rotation is the state the panel opens in. Which skills survive is decided
+  // when the panel reads it, against the class that is loaded by then.
+  rawModel.healRotation = normalizeRotation(rawModel.healRotation);
+  const healTabs = normalizeRotationTabs(rawModel.healRotationTabs, rawModel.healRotationTab);
+  rawModel.healRotationTabs = healTabs.tabs;
+  rawModel.healRotationTab = healTabs.tab;
+  rawModel.healTargetReceived = Math.max(0, Math.min(1000, Math.floor(Number(rawModel.healTargetReceived)) || 0));
+
   // Validation, not defaulting: the loop above already restores an absent map. This is
   // the one gate a hand-edited share token passes through, so a slot key the grid does
   // not draw or a colour outside the palette is dropped rather than stored.

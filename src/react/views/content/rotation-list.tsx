@@ -6,7 +6,8 @@ export function Content({vm, services}: {vm: any; services: any}) {
 const t = useText();
 return <><Render tag="div" props={{"className": ["rot"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["rot-head"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["cap2"].filter(Boolean).join(' ')}}>{t('rot.cap')}
 {(() => { const __condition1 = vm.rotation.length;  return __condition1 ? <><>{interpolate([" · ",""], [t((vm.rotation.length === 1) ? 'rot.oneSkill' : 'rot.manySkills', { n: vm.rotation.length })])}</></> : null; })()}</Render>
-<Render tag="span" props={{"className": ["rot-head-actions"].filter(Boolean).join(' ')}}><SkillFormulaSelector value={vm.skillFormulaVersion} disabled={vm.isInProcessingPreset} onChange={value => vm.action(() => vm.skillFormulaVersionChange.emit(value))} /><Render tag="button" props={{"type": "button",
+<Render tag="span" props={{"className": ["rot-head-actions"].filter(Boolean).join(' ')}}>{/* A list that is not Batalha's (the Cura panel) puts its own control in this slot. */}
+{vm.headControl ? vm.headControl() : <SkillFormulaSelector value={vm.skillFormulaVersion} disabled={vm.isInProcessingPreset} onChange={value => vm.action(() => vm.skillFormulaVersionChange.emit(value))} />}<Render tag="button" props={{"type": "button",
 "icon": "trash",
 "label": t('calc.clear'),
 "tooltipPosition": "top",
@@ -15,7 +16,7 @@ return <><Render tag="div" props={{"className": ["rot"].filter(Boolean).join(' '
 "className": ["rot-clear"].filter(Boolean).join(' '),
 "tooltip": {text: t('rot.clearTooltip'), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false},
 "button": true}}></Render>
-<Render tag="button" props={{"type": "button",
+{vm.headControl ? null : <Render tag="button" props={{"type": "button",
 "icon": "sort-alt",
 "label": t('rot.optimize'),
 "tooltipPosition": "top",
@@ -23,7 +24,7 @@ return <><Render tag="div" props={{"className": ["rot"].filter(Boolean).join(' '
 "click": (event: any) => vm.action(() => { const $event = event; vm.optimizeClick.emit() }),
 "className": ["rot-optimize"].filter(Boolean).join(' '),
 "tooltip": {text: t('rot.optimizeTooltip'), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false},
-"button": true}}></Render></Render></Render>
+"button": true}}></Render>}</Render></Render>
 {(() => { const __condition2 = (!(vm.entries.length) && (vm.addingAt === null));  return __condition2 ? <><Render tag="div" props={{"className": ["rot-empty"].filter(Boolean).join(' ')}}><Render tag="p" props={{"className": ["rot-empty-text"].filter(Boolean).join(' ')}}>{t('rot.empty')}</Render>
 <Render tag="button" props={{"type": "button",
 "label": t('rot.addSkill'),
@@ -79,7 +80,7 @@ const i = __index3; return <Fragment key={identityKey(vm.trackByIndex(__index3, 
 "value": entry.stackCount,
 "onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; vm.stackChange.emit({"index": entry.index,"stack": $event.value}) }))({value, originalEvent: event}); })}}></Render></Render></> : null; })()}
 {(() => { const __condition8 = (entry.occurrence > 0);  return __condition8 ? <><Render tag="span" props={{"className": ["rot-repeat"].filter(Boolean).join(' ')}}>{t('rot.occurrence', { n: entry.occurrence + 1 })}</Render></> : null; })()}</>; })()}</Render>
-<Render tag="div" props={{"className": ["rot-line2"].filter(Boolean).join(' ')}}>{(() => { const __conditionND1 = entry.showsDamage;  return __conditionND1 ? <><Render tag="span" props={{}}>{interpolate(["",""], [entry.dmgTypeLabel])}</Render>
+<Render tag="div" props={{"className": ["rot-line2"].filter(Boolean).join(' ')}}>{(() => { const __conditionND1 = entry.showsDamage;  return __conditionND1 ? (entry.healLine ? entry.healLine.map((part: string, n: number) => <span key={n} className={n === 1 ? "rot-mult" : undefined}>{part}</span>) : <><Render tag="span" props={{}}>{interpolate(["",""], [entry.dmgTypeLabel])}</Render>
 <Render tag="app-ui-tag" props={{"icon": "search",
 "tooltipPosition": "top",
 "value": displayPipe("monsterTerm", entry.element, ["element"], services),
@@ -106,7 +107,7 @@ const i = __index3; return <Fragment key={identityKey(vm.trackByIndex(__index3, 
 {(() => { const __condition13 = (!(entry.canCrit) && !(entry.isMagic));  return __condition13 ? <><Render tag="span" props={{"className": ["rot-crit rot-crit--none"].filter(Boolean).join(' ')}}>{t('rot.noCrit')}</Render></> : null; })()}
 {entry.hitWeighted ? <Render tag="span" props={{"tooltipPosition": "top",
 "className": ["rot-crit rot-hit"].filter(Boolean).join(' '),
-"tooltip": {text: vm.hitTooltip(entry), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false}}}>{' '}{t('rot.hitLabel')}{' '}<b>{interpolate(["","%"], [displayPipe("number", entry.hitRate, ["1.0-1"], services)])}</b></Render> : null}</> : (entry.requireTxt ? null : <Render tag="span" props={{"className": ["rot-nodmg"].filter(Boolean).join(' ')}}>{t('rot.noDamage')}</Render>); })()}
+"tooltip": {text: vm.hitTooltip(entry), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false}}}>{' '}{t('rot.hitLabel')}{' '}<b>{interpolate(["","%"], [displayPipe("number", entry.hitRate, ["1.0-1"], services)])}</b></Render> : null}</>) : (entry.requireTxt ? null : <Render tag="span" props={{"className": ["rot-nodmg"].filter(Boolean).join(' ')}}>{t('rot.noDamage')}</Render>); })()}
 {(() => { const __condition14 = entry.requireTxt;  return __condition14 ? <><Render tag="span" props={{"className": ["rot-require"].filter(Boolean).join(' ')}}>{t('rot.requires', { what: entry.requireTxt })}</Render></> : null; })()}</Render>
 {(() => { const __condition15 = entry.stalled;  return __condition15 ? <><Render tag="div" props={{"className": ["rot-stall"].filter(Boolean).join(' ')}}>{t('rot.stalled', { seconds: displayPipe("number", entry.lane.cdWait, ["1.2-2"], services) })}</Render></> : null; })()}</Render>
 {(() => { const __conditionND2 = entry.showsDamage;  return __conditionND2 ? <><Render tag="span" props={{"className": ["rot-dmg"].filter(Boolean).join(' ')}}>{(() => { const __condition16 = entry.hasDamageSpread;  return __condition16 ? <><Render tag="span" props={{"className": ["rot-dmg-split"].filter(Boolean).join(' ')}}>{(entry.damageRanges ?? []).map((__entry17: any, __index17: number, __array17: any[]) => { const range = __entry17; return <Fragment key={identityKey(__entry17)}><><Render tag="span" props={{"role": "button",

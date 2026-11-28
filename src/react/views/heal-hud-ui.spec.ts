@@ -12,11 +12,12 @@
  *  - what `heal-hud.css` does define is themed, not hard-coded colours.
  *
  * It fails loudly on a rename in `battle-hud.css` too, which is the point: whoever renames
- * `joined_caption` should learn here that two panels use it, not from a screenshot later.
+ * `hud-hero-strip` should learn here that two panels use it, not from a screenshot later.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { HEAL_TEXT } from './heal-text';
 
 const read = (name: string) => readFileSync(join(process.cwd(), 'src/react/views', name), 'utf8');
 const panel = read('heal-hud.tsx');
@@ -28,10 +29,22 @@ const battleCss = read('battle-hud.css');
  * defined by the battle stylesheet and used by the panel.
  */
 const SHARED_CLASSES = [
-  'hud-selectors-row', 'hud-selectors-col', 'joined_field', 'joined_caption',
-  'hud-cards', 'hud-card-col', 'hud-card',
-  'psec', 'pstats', 'kv', 'ptitle',
-  'hud-help',
+  // The card and the strip of rotations over it.
+  'hud-cards', 'hud-card-col', 'hud-card', 'hud-rot-tabs', 'hud-rot-tab', 'hud-rot-tab-pick', 'hud-rot-tab-add',
+  // The two columns under it, and the figures.
+  'hud-rot-layout', 'hud-rot-col', 'hud-dps-col', 'hud-hero-strip', 'hud-hero-fig', 'hud-hero-nums', 'hud-percycle',
+  'hud-hero-meta', 'hud-meta', 'hud-tl-head', 'hud-help', 'hud-warn-chip', 'hud-cmp-ribbon',
+  // A popover's rows.
+  'psec', 'pstats', 'kv', 'ptitle', 'ptable', 'pd-head', 'pd-name', 'pd-note',
+];
+
+/** The Batalha views the panel draws itself with, rather than markup of its own. */
+const SHARED_VIEWS = [
+  ["'./content/rotation-list'", "the rotation list's own view"],
+  ["'../controllers/heal-rotation-list'", 'the rotation list controller, subclassed'],
+  ['tag="app-rotation-timeline"', 'the cycle timeline'],
+  ["'../../app/core/rotation-tabs'", 'the strip of rotations'],
+  ["'../ui/popover'", 'the popover every explanation opens in'],
 ];
 
 /** Strip comments so a class named in prose is not mistaken for a declaration. */
@@ -98,13 +111,26 @@ describe('the Cura panel is built out of the Batalha panel', () => {
       + 'reaches the Batalha panel too.').toEqual([]);
   });
 
-  it('overrides only these shared classes, and borrows the rest untouched', () => {
-    // Nudging a borrowed class inside this panel is fair — the caption chips hold longer
-    // words than the Batalha row's, and the help circle sits beside an input rather than a
-    // heading. Re-declaring the look of one is not, so the list is pinned: a new entry
-    // here is a deliberate edit, and a reviewer gets to ask why the shared rule would not do.
+  it.each(SHARED_VIEWS)('draws with %s — %s', (reference) => {
+    expect(panel).toContain(reference);
+  });
+
+  it('borrows every shared class untouched', () => {
+    // The list is pinned empty: a class named here is this panel re-declaring the look of
+    // something Batalha owns, and a reviewer gets to ask why the shared rule would not do.
     const overridden = SHARED_CLASSES.filter(className => declares(panelCss, className));
-    expect(overridden).toEqual(['hud-selectors-col', 'hud-help']);
+    expect(overridden).toEqual([]);
+  });
+
+  it('explains with the custom tooltip and popovers, never a native title', () => {
+    expect(panel).not.toMatch(/\btitle=/);
+  });
+
+  it('leaves "Otimizar" out by handing the list a head control', () => {
+    // The shared list view hides its optimise button whenever a head control is supplied,
+    // which is the only switch the Cura panel has over it.
+    expect(read('content/rotation-list.tsx')).toContain('vm.headControl ? null :');
+    expect(panel).toContain('headControl={headControl}');
   });
 
   it('themes every colour it does define', () => {
@@ -123,5 +149,45 @@ describe('the Cura panel is built out of the Batalha panel', () => {
     // a handful of additions to a shared one.
     const rules = withoutComments(panelCss).split('{').length - 1;
     expect(rules).toBeLessThan(20);
+  });
+});
+
+/**
+ * The panel's own sentences live beside it, outside the shared catalog, so the checks
+ * `catalog-coverage.spec.ts` runs over the shared one are repeated here for them.
+ */
+describe("the Cura panel's own words", () => {
+  const locales = Object.keys(HEAL_TEXT) as (keyof typeof HEAL_TEXT)[];
+  const source = HEAL_TEXT['pt-BR'];
+  const keys = Object.keys(source) as (keyof typeof source)[];
+  const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+
+  it('are published in the three languages', () => {
+    expect(locales).toEqual(['pt-BR', 'es', 'en']);
+  });
+
+  it.each(locales)('%s holds every key, and none of its own', (locale) => {
+    expect(Object.keys(HEAL_TEXT[locale]).sort()).toEqual([...keys].sort());
+  });
+
+  it.each(locales)('%s fills the same placeholders as the source', (locale) => {
+    for (const key of keys) {
+      expect(placeholders(HEAL_TEXT[locale][key]), key).toEqual(placeholders(source[key]));
+    }
+  });
+
+  it.each(locales)('%s leaves no entry empty', (locale) => {
+    for (const key of keys) expect(HEAL_TEXT[locale][key].trim(), key).not.toBe('');
+  });
+
+  it('holds nothing the panel does not say', () => {
+    const unused = keys.filter(key => !panel.includes("'" + key + "'"));
+    expect(unused).toEqual([]);
+  });
+
+  it('the shared catalog keeps only the tab header, which the accordion reads at startup', () => {
+    const catalog = readFileSync(join(process.cwd(), 'src/app/i18n/pt-br.ts'), 'utf8');
+    expect(catalog).toContain("'calc.healing'");
+    expect(catalog).not.toMatch(/'heal\.\w+'/);
   });
 });

@@ -169,11 +169,7 @@ function renderElement({ tag, props: original, children }: RenderProps, { servic
       customIcon={id => services.customItems.iconFor(id)} onPick={props['pick']} onEdit={props['edit']} onClear={props['clear']} />; break;
     case 'app-battle-effects': rendered = <BattleEffects {...props as any} onChange={props['selectedChancesChange']}
       onCompareChange={props['selectedChances2Change']} customIcon={id => services.customItems.iconFor(id)} />; break;
-    case 'app-heal-hud': rendered = <Suspense fallback={null}><HealHud {...props as any} onSkillChange={props['skillChange']}
-      onSkillLevelChange={props['skillLevelChange']}
-      onPartyMembersChange={props['partyMembersChange']}
-      onTargetEffectivenessChange={props['targetEffectivenessChange']}
-      onSearchHealReceived={props['searchHealReceived']} /></Suspense>; break;
+    case 'app-heal-hud': rendered = <Suspense fallback={null}><HealHud {...props as any} onChange={props['change']} /></Suspense>; break;
     case 'app-battle-monster-card': rendered = <BattleMonsterCard {...props as any} onRelieveLevelChange={props['relieveLevelChange']}
       onBetelgeuseHpChange={props['betelgeuseHpChange']}
       onIncomingReductionClick={props['incomingReductionClick']}

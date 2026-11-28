@@ -1,0 +1,138 @@
+/**
+ * One cast of a healing skill, solved from the build — card c3W2qySdAGV69qMOyM5w.
+ *
+ * `healing.ts` is the formula and knows nothing of a build; this is the step between the
+ * two: what a heal reads off the calculator (`HealInputs`), where its percentages come
+ * from, and what one cast of a given skill restores and costs in time. The rotation the
+ * Cura panel cycles through is built from these in `heal-rotation-view.ts`.
+ *
+ * Loaded on demand with the panel. Nothing in the startup bundle imports this module: the
+ * calculator only takes the snapshot (`Calculator.getHealInputs`), which is what keeps the
+ * formula and the skill tables away from every build that never opens a Cura panel.
+ */
+import { HealSkillModel, MAX_PARTY_SIZE } from '../skills/healing-skills';
+import { calcSkillAspd } from '../utils/calc-skill-aspd';
+import { calcHeal, HealBreakdown, HealPowerSource } from './healing';
+
+/**
+ * Everything a heal reads off the build, taken once per calculation.
+ *
+ * A snapshot rather than the calculator itself: the panel solves its rotation when it
+ * renders, which is after the calculator has moved on to whatever pass came next.
+ */
+export interface HealInputs {
+  /** The caster's base level — `Nv. de Base`, not job level. */
+  baseLevel: number;
+  /** Total INT and CRV, as the status window shows them. */
+  int: number;
+  crt: number;
+  /** The build's own Curar level, from Habilidades. Zero when it was never learned. */
+  healLevel: number;
+  /** Meditatio as learned, Offertorium as switched on; zero when absent. */
+  meditatio: number;
+  offertorium: number;
+  /** The weapon's own ATQM (base plus refine) and its level; both zero bare-handed. */
+  weaponMatk: number;
+  weaponLevel: number;
+  /** The summed equipment sheet: `healPower`, `healReceived`, `hplus`, and the cast and
+   *  delay reductions `calcSkillAspd` reads. */
+  equip: Record<string, any>;
+  /** The status block `calcSkillAspd` reads its DEX and INT from. */
+  status: any;
+  /** Attacks per second, for the Vel.Atq floor between actions. */
+  hitPerSecs: number;
+}
+
+/** One step, solved: the heal stage by stage, where its percentages came from, its timing. */
+export interface HealStepSolve {
+  skill: HealSkillModel;
+  level: number;
+  members: number;
+  heal: HealBreakdown;
+  healPower: number;
+  healPowerSources: HealPowerSource[];
+  /** "C.Mais": CRV plus the equipment lines. */
+  healPlus: number;
+  skillEffectiveness: number;
+  flatBonus: number;
+  targetHealReceived: number;
+  /** `calcSkillAspd`'s own result — what Batalha's timeline and cast help read. */
+  frequency: any;
+}
+
+/**
+ * Where "Efetividade de cura" came from, so the panel can show the sum broken out.
+ *
+ * Three sources, and all three are in the client's own text. The equipment line is the
+ * `healPower` key the item sweep already registered on 107 records. Meditatio's +2% per
+ * level is bROWiki's `Efetividade` column — the client's description says the passive
+ * "melhora a efetividade de cura" but prints only the SP columns. Offertorium's is the
+ * client's own per-level table, +30% a level.
+ *
+ * The two skills are summed here rather than declared as `bonus: { healPower: N }` on
+ * their own dropdown rows in `jobs/ArchBishop.ts`, which is where the engine's other
+ * skill bonuses live. That is a deliberate first cut, and it has one trap: the
+ * `equipment` line below is the equipment sheet's `healPower`, which a `bonus` declaration
+ * would already be part of. **Moving either skill into its dropdown means deleting its
+ * branch here in the same change**, or the panel counts it twice.
+ */
+export const healPowerSources = (inputs: HealInputs): HealPowerSource[] => {
+  const sources: HealPowerSource[] = [{ key: 'equipment', value: inputs.equip?.['healPower'] || 0 }];
+
+  if (inputs.meditatio > 0) sources.push({ key: 'Meditation', level: inputs.meditatio, value: inputs.meditatio * 2 });
+  if (inputs.offertorium > 0) sources.push({ key: 'Offertorium', level: inputs.offertorium, value: inputs.offertorium * 30 });
+
+  return sources;
+};
+
+/** "C.Mais" as the status window adds it up: one point per CRV, plus the equipment lines. */
+export const healPlusOf = (inputs: HealInputs): number => (inputs.crt || 0) + (inputs.equip?.['hplus'] || 0);
+
+/** The party size a step is solved with: 1 to a full party, and 1 when nothing was stored. */
+export const partySizeOf = (stored: unknown): number => {
+  const size = Math.floor(Number(stored));
+  return Number.isFinite(size) ? Math.max(1, Math.min(MAX_PARTY_SIZE, size)) : 1;
+};
+
+/**
+ * One cast of `skill`, stage by stage, and what it costs in time.
+ *
+ * The amount always comes from the build's own Curar level; `level` is the level of the
+ * skill being cast, which sets its percentage and its conjuração. The use rate comes from
+ * `calcSkillAspd`, the function Batalha times a damage skill with, so a `cd__<id>` or a
+ * variable-cast reduction shortens a heal exactly as it shortens an attack.
+ *
+ * `targetHealReceived` is the target's own "Cura recebida" and arrives from the panel's
+ * field rather than from this build's equipment — a heal lands on somebody else, whose
+ * gear the simulator does not hold.
+ */
+export const solveHealStep = (inputs: HealInputs, skill: HealSkillModel, level: number, members: number, targetHealReceived: number): HealStepSolve => {
+  const sources = healPowerSources(inputs);
+  const healPower = sources.reduce((sum, source) => sum + source.value, 0);
+  const healPlus = healPlusOf(inputs);
+  const skillEffectiveness = skill.effectiveness(level, members);
+  const flatBonus = skill.flat?.(level, healPlus) ?? 0;
+
+  const heal = calcHeal({
+    baseLevel: inputs.baseLevel,
+    int: inputs.int,
+    skillLevel: inputs.healLevel,
+    weaponMatk: inputs.weaponMatk,
+    weaponLevel: inputs.weaponLevel,
+    healPower,
+    healPlus,
+    skillEffectiveness,
+    // No Curar, no heal: the flat term rides on a cast of Curar like everything else.
+    flatBonus: inputs.healLevel > 0 ? flatBonus : 0,
+    targetHealReceived,
+  });
+
+  const frequency = calcSkillAspd({
+    skillData: skill,
+    totalEquipStatus: inputs.equip as any,
+    status: inputs.status,
+    skillLevel: level,
+  });
+
+  return { skill, level, members, heal, healPower, healPowerSources: sources, healPlus, skillEffectiveness, flatBonus, targetHealReceived, frequency };
+};

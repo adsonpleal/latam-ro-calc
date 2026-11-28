@@ -33,6 +33,15 @@ import { floor } from '../utils/floor';
  *
  * The client's own description of Curar agrees on the inputs without publishing a table:
  * "Curar é afetada pela INT, nível do usuário e por bônus de efetividade de cura."
+ *
+ * ## C.Mais
+ *
+ * The fourth-class trait is a second, separate percentage. bROWiki's
+ * [Talentos](https://browiki.org/wiki/Talentos) article (read 28/11/2026): "Cura Mais
+ * (C.Mais) aumenta a efetividade de cura final em valores porcentuais (%). Esse aumento é
+ * aplicado após os efeitos normais de aumento da efetividade de cura" — 20 C.Mais turns a
+ * 20.000 heal into 24.000 — and each point of CRV gives one point of it. It is therefore
+ * its own stage, after `healPower`, and never summed into it.
  */
 
 /**
@@ -73,11 +82,18 @@ export interface HealInput {
   weaponLevel: number;
   /** "Efetividade de cura", summed from every source, in percent. */
   healPower: number;
+  /** "C.Mais" — CRV plus the equipment lines — in percent of the heal. Defaults to 0. */
+  healPlus?: number;
   /**
    * What this skill restores as a percentage of the base heal: 100 for Curar itself,
    * 200-320 for Curatio. Defaults to 100.
    */
   skillEffectiveness?: number;
+  /**
+   * HP added after the skill's own percentage and before the target's "Cura recebida":
+   * Prece Divina's `C.Mais x Nv.` term. Defaults to 0.
+   */
+  flatBonus?: number;
   /** "Cura recebida" on whoever is being healed, in percent. Defaults to 0. */
   targetHealReceived?: number;
 }
@@ -92,7 +108,9 @@ export interface HealBreakdown {
   baseHeal: number;
   /** After "Efetividade de cura". */
   withHealPower: number;
-  /** After the skill's own effectiveness (Curatio, Sopro Divino's party term). */
+  /** After "C.Mais". Equal to `withHealPower` on a build with none. */
+  withHealPlus: number;
+  /** After the skill's own effectiveness (Curatio, Sopro Divino's party term) and its flat term. */
   withSkillEffectiveness: number;
   /** After the target's "Cura recebida" — the HP the target actually gains. */
   total: number;
@@ -111,30 +129,19 @@ export const calcHeal = (input: HealInput): HealBreakdown => {
   const { baseLevel, int, skillLevel, weaponMatk, weaponLevel, healPower } = input;
   const skillEffectiveness = input.skillEffectiveness ?? 100;
   const targetHealReceived = input.targetHealReceived ?? 0;
+  const healPlus = input.healPlus ?? 0;
 
   const healA = floor((baseLevel + int) / 5) * healFactor(skillLevel);
   const healB = floor(weaponMatk * (1 + weaponLevel / 100));
   const baseHeal = healA + healB;
 
   const withHealPower = floor(baseHeal * (1 + healPower / 100));
-  const withSkillEffectiveness = floor(withHealPower * (skillEffectiveness / 100));
+  const withHealPlus = floor(withHealPower * (1 + healPlus / 100));
+  const withSkillEffectiveness = floor(withHealPlus * (skillEffectiveness / 100)) + floor(input.flatBonus ?? 0);
   const total = floor(withSkillEffectiveness * (1 + targetHealReceived / 100));
 
-  return { healA, healB, baseHeal, withHealPower, withSkillEffectiveness, total };
+  return { healA, healB, baseHeal, withHealPower, withHealPlus, withSkillEffectiveness, total };
 };
-
-/**
- * Heal per second: one cast divided by the time until the next one can start.
- *
- * `usesPerSec` is `SkillAspdModel.totalHitPerSec`, which `calcSkillAspd` already derives
- * from the client's fct/vct/acd/cd and every reduction an item carries. Taking it from
- * there rather than re-deriving it is the point: a cooldown reduction that shortens a
- * damage skill shortens a heal by the same path, and the two panels can never drift.
- *
- * Unlike DPS there is no accuracy and no crit to weight — a heal lands.
- */
-export const calcHealPerSecond = (healPerCast: number, usesPerSec: number): number =>
-  floor(healPerCast * usesPerSec);
 
 /** One item the Cura panel offers as an example of where "Cura recebida" comes from. */
 export interface HealReceivedExample {
