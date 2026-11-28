@@ -10,6 +10,30 @@ Items the calculator can't calculate are the ones missing from `src/assets/demo/
 ## Inputs
 One or more numeric item ids. The pt-BR name, description and `aegisName` are already in `latam-items.json` (the aegisName comes from `data/itemmoveinfov5.txt`; see [[latam-localization]]).
 
+### When the id is NOT in `latam-items.json` — the pre-release path
+
+`scaffold.mjs` has nothing to read for an item LATAM has not shipped, and `latam-items.json` is **generated**, so the id cannot be added by hand. That is the `preRelease` case in [item-json.md](../../../docs/item-json.md): the record carries the **English** name and description instead, and one `preRelease: true`.
+
+Use the divine-pride source in place of steps 1-4:
+
+```
+node .agents/skills/add-ro-item/dp-apply.mjs --out /tmp/new-items.json 400336 450229 …
+node .agents/skills/add-ro-item/dp-apply.mjs --out /tmp/new-items.json --query Herosria
+```
+
+It writes the array `apply.mjs` takes, then prints everything it would not decide on its own. **Read that report — it is the whole point.** Four kinds of line appear in it:
+
+- **CLAUSES NOT ENCODED** — a phrasing `dp-script.mjs` has no rule for. Add a rule (and a note saying what the key is) or accept the omission; never hand-patch the record, or the next run loses it.
+- **EFFECTS THE ENGINE HAS NO STAGE FOR** — map-gated damage, HP cost, and friends. Say so in the report to the user; §3b decides whether it is a display-only key instead.
+- **SET PARTNERS NOT RESOLVED** — a partner name that matches nothing, several ids, or an item that exists but is **not equippable** (neither shipped nor `preRelease`). The set line is left out: a bonus gating on an item nobody can equip can never fire.
+- **PROSE OVERRIDDEN BY THE PARSED SERVER SCRIPT** / **PARSED SCRIPT FIGURES NOT IN THE RECORD** — the cross-check. divine-pride publishes the server's own parsed script, and where it disagrees with the prose it wins ([[dp-parsed-server-script]]); `SCRIPT_OVERRIDES` records the decision with both figures.
+
+Three things still need you, not the tool:
+
+- `--query` enumerates by **name**, which is what makes a release's id list complete; a range would miss most of it (the 65 Herosria weapons sit in 26 separate id blocks). The sibling `?description=` filter searches only the dpRO text and misses any piece whose flavour line exists on another server alone.
+- A job gate the calculator has no class for means the item is **skipped**, not widened to `["all"]`. `UNSUPPORTED_JOBS` lists them; the job's numeric id is on the page, in its own icon's filename (`icon_jobs_<id>.png`).
+- Flag the whole family, then check that nothing a preview item points at stayed hidden. A worked example of all of this is in [roadmap-2027-preview.md](../../../docs/roadmap-2027-preview.md).
+
 ## Procedure
 
 ### 1. Scaffold

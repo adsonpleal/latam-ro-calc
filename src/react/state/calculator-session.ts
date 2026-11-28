@@ -852,12 +852,24 @@ export class CalculatorSession extends Store<number> {
   ) {
     super(0);
     const unsubscribe = this.layoutService.previews.subscribe(() => this.action(() => {
+      // The target picker is built from monster.json alone, so it refreshes whether or not
+      // a character is loaded — unlike the item lists below.
+      if (this.monsterDataMap) this.setMonsterDropdownList();
       if (!this.items || !this.selectedCharacter) return;
       this.setItemList();
       this.setItemDropdownList();
       this.setAmmoDropdownList();
       this.setClassSkill();
       this.setDefaultSkill();
+      // The 275/60 levels live in the same dropdowns as the live ones, so the toggle has to
+      // rebuild them — and pull a character already past the live cap back under it. A level
+      // it actually moves has to go through the same two recomputations a manual change
+      // does, or the trait budget keeps the figure it had at the preview level.
+      this.setClassMinMaxLvl();
+      const { level, jobLevel } = this.model;
+      normalizeClassLimits(this.model, this.selectedCharacter, { allowPreviewLevels: this.showPreviews });
+      if (this.model.level !== level) this.updateAvailablePoints();
+      if (this.model.jobLevel !== jobLevel) this.setJobBonus();
       this.updateItemEvent.next(true);
     }));
     this.allSubs.push({ unsubscribe });
@@ -3142,9 +3154,20 @@ await ((_event?: unknown) => {
       minMaxLevel: [min, max],
       maxJob,
     } = this.selectedCharacter.minMaxLevelCap;
+    // kRO's 275/60 expansion, which LATAM has not shipped. The levels past the live cap are
+    // offered in the same two dropdowns, marked Prévia, so the player raises their own cap
+    // by picking a level instead of flipping a second setting. Prévias = Não removes them.
+    const preview = this.showPreviews ? this.selectedCharacter.previewLevelCap : null;
+    const suffix = this.text('cs.previewSuffix');
+    const tagAbove = (liveCap: number) => (option: DropdownModel) =>
+      Number(option.value) > liveCap ? { ...option, label: `${option.label}${suffix}` } : option;
 
-    this.levelList = createNumberDropdownList({ from: min, to: max });
-    this.jobList = createNumberDropdownList({ from: 1, to: maxJob, excludingNumbers: this.selectedCharacter.excludedJobLevels });
+    this.levelList = createNumberDropdownList({ from: min, to: preview?.minMaxLevel[1] ?? max }).map(tagAbove(max));
+    this.jobList = createNumberDropdownList({
+      from: 1,
+      to: preview?.maxJob ?? maxJob,
+      excludingNumbers: this.selectedCharacter.excludedJobLevels,
+    }).map(tagAbove(maxJob));
   }
 
   private setClassLvl(params: { currentLvl: number; currentJob: number; isSetMinLevel?: boolean; }) {
@@ -3156,7 +3179,7 @@ await ((_event?: unknown) => {
     this.model.level = isSetMinLevel ? min : currentLvl;
     this.model.jobLevel = isSetMinLevel ? 1 : currentJob;
 
-    normalizeClassLimits(this.model, this.selectedCharacter);
+    normalizeClassLimits(this.model, this.selectedCharacter, { allowPreviewLevels: this.showPreviews });
   }
 
   private setDefaultSkill(selectedSkill?: string) {
@@ -3360,7 +3383,11 @@ await ((_event?: unknown) => {
   private setMonsterDropdownList() {
     const groupMap = new Map<string, MonsterSelectItemGroup>();
     const monsters: DropdownModel[] = [];
-    const rawMonsters = Object.values(this.monsterDataMap).sort((a, b) => {
+    const rawMonsters = Object.values(this.monsterDataMap).filter(
+      // Same contract as the item lists: a preview monster is hidden outright while
+      // Configurações > Prévias is off, and tagged when it is on.
+      (mon) => this.showPreviews || !mon.preRelease,
+    ).sort((a, b) => {
       // Sort by level, then by name with NATURAL numeric ordering so leveled
       // targets like "Miragem de Amdarais - Nível 1..10" read 1,2,…,10 instead
       // of the lexicographic 1,10,2,… (or the scrambled order the old
@@ -3374,7 +3401,7 @@ await ((_event?: unknown) => {
     };
 
     for (const mon of rawMonsters) {
-      const { id, name, spawn, stats } = mon;
+      const { id, name, spawn, stats, preRelease } = mon;
       const { level, health, mvp, class: _class, elementShortName, raceName, scaleName } = stats;
 
       // Grouping is id- and map-driven (see constants/monster-spawn-mapper), so the
@@ -3394,6 +3421,7 @@ await ((_event?: unknown) => {
         health,
         groups: spawnMap.trim().split(','),
         searchVal: `${spawnMap} ${id}`,
+        preRelease,
       };
 
       monsters.push(monster);

@@ -1,5 +1,40 @@
 [
   {
+    "v": "0.1.235-beta",
+    "date": "28-11-2026",
+    "logs": [
+      "Adicionada a prévia dos equipamentos da Guerra de Heroria (30 peças e 65 armas), do Capítulo 1: Canção de Yggdrasil (séries Entwined Magical e Dimension World) e do Jardim do Tempo: 104 itens que ainda não tinham cadastro na calculadora. Aparecem marcados como Prévia, com nome e descrição em inglês, e podem ser escondidos em Configurações > Prévias. Os bônus que só valem dentro de um mapa específico ficam fora da conta, mas continuam na descrição do item.",
+      "Adicionada a prévia dos monstros das novas Ecosferas de Varmunt do ROADMAP 2027: as áreas Temple, Venom e Soul (8 monstros cada, com um MVP de nível 260 em cada) e as Profundezas da Ecosfera (16 monstros). Aparecem no seletor de alvo em quatro grupos novos, marcados como Prévia, e podem ser escondidos em Configurações > Prévias. Os nomes estão em inglês porque o LATAM ainda não publicou os nomes em português.",
+      "Adicionada a prévia do aumento de nível máximo do ROADMAP 2027: nível de base até 275 e nível de classe até 60 para as classes de quarta. Os níveis acima do limite atual aparecem marcados como Prévia nas listas de Nível e Nível de classe, e podem ser escondidos em Configurações > Prévias. O HP e o SP base param no nível 250, que é o último publicado.",
+      "Adicionada a prévia dos equipamentos, armas e cartas do ROADMAP 2027 já publicados no iRO ou no kRO: Episódio 20 (conjuntos Glacier e Dim Glacier e 20 cartas), Renovação das Ecosferas de Varmunt, Profundezas da Ecosfera, Abismo da Ecosfera, Episódio 21 (séries Gaebolg e Yorscalp e 13 cartas) e os acessórios da primeira temporada da Guerra de Heroria. As linhas aparecem marcadas como Prévia, com nome e descrição em inglês, e podem ser escondidas em Configurações > Prévias. Nada do que já está no jogo foi alterado."
+    ],
+    "logs_es": [
+      "Añadida la vista previa de los equipos de la Guerra de Heroria (30 piezas y 65 armas), del Capítulo 1: Canción de Yggdrasil (series Entwined Magical y Dimension World) y del Jardín del Tiempo: 104 ítems que todavía no tenían registro en la calculadora. Aparecen marcados como Vista previa, con nombre y descripción en inglés, y pueden ocultarse en Configuración > Vistas previas. Los bonos que solo valen dentro de un mapa específico quedan fuera del cálculo, pero siguen en la descripción del ítem.",
+      "Añadida la vista previa de los monstruos de las nuevas Ecosferas de Varmunt del ROADMAP 2027: las áreas Temple, Venom y Soul (8 monstruos cada una, con un MVP de nivel 260 en cada una) y las Profundidades de la Ecosfera (16 monstruos). Aparecen en el selector de objetivo en cuatro grupos nuevos, marcados como Vista previa, y pueden ocultarse en Configuración > Vistas previas. Los nombres están en inglés porque LATAM todavía no publicó los nombres en español.",
+      "Añadida la vista previa del aumento de nivel máximo del ROADMAP 2027: nivel de base hasta 275 y nivel de clase hasta 60 para las clases de cuarta. Los niveles por encima del límite actual aparecen marcados como Vista previa en las listas de Nivel y Nivel de clase, y pueden ocultarse en Configuración > Vistas previas. El HP y el SP base se detienen en el nivel 250, que es el último publicado.",
+      "Añadida la vista previa de los equipos, armas y cartas del ROADMAP 2027 ya publicados en iRO o en kRO: Episodio 20 (conjuntos Glacier y Dim Glacier y 20 cartas), Renovación de las Ecosferas de Varmunt, Profundidades de la Ecosfera, Abismo de la Ecosfera, Episodio 21 (series Gaebolg y Yorscalp y 13 cartas) y los accesorios de la primera temporada de la Guerra de Heroria. Las filas aparecen marcadas como Vista previa, con nombre y descripción en inglés, y pueden ocultarse en Configuración > Vistas previas. No se alteró nada de lo que ya está en el juego."
+    ],
+    "logs_en": [
+      "Added the preview of the Herosria War equipment (30 pieces and 65 weapons), of Chapter 1: Yggdrasil Song (the Entwined Magical and Dimension World series) and of the Garden of Time: 104 items that had no record in the calculator yet. They are marked Preview, with their English name and description, and can be hidden under Settings > Previews. Bonuses that only apply inside a specific map are left out of the calculation, but remain in the item's description.",
+      "Added the preview of the monsters from the ROADMAP 2027 Varmundt Biosphere renewal: the Temple, Venom and Soul areas (8 monsters each, with one level-260 MVP apiece) and Biosphere Deep Level (16 monsters). They show up in the target picker as four new groups, marked Preview, and can be hidden under Settings > Previews. Their names are in English because LATAM has not published localized names yet.",
+      "Added the preview of the ROADMAP 2027 level cap increase: base level up to 275 and job level up to 60 for the fourth classes. The levels above the current cap are marked Preview in the Level and Job Level lists, and can be hidden under Settings > Previews. Base HP and SP stop at level 250, which is the last one published.",
+      "Added the preview of the ROADMAP 2027 equipment, weapons and cards already published on iRO or kRO: Episode 20 (the Glacier and Dim Glacier sets and 20 cards), Varmundt Biosphere Renewal, Biosphere Deep Level, Biosphere Deep Abyss, Episode 21 (the Gaebolg and Yorscalp series and 13 cards) and the season-one accessories from the Herosria War. The rows are marked Preview, with their English name and description, and can be hidden under Settings > Previews. Nothing already in the game was changed."
+    ]
+  },
+  {
+    "v": "0.1.234-beta",
+    "date": "28-11-2026",
+    "logs": [
+      "Ilimitar nv. 3 do Colar Consagrado: Amizade agora pode ser ativado em Efeitos pelo Maestro e pela Diva, com a arma do Conjunto refinada em +10. Reportado por usuário anônimo."
+    ],
+    "logs_es": [
+      "Sin Límites nv. 3 del Collar Consagrado: Amistad ahora puede activarse en Efeitos por el Maestro y la Diva, con el arma del Conjunto refinada a +10. Reportado por usuario anónimo."
+    ],
+    "logs_en": [
+      "No Limits Lv 3 from the Consecrated Necklace: Friendship can now be activated under Efeitos by the Maestro and the Diva, with the Set weapon at +10. Reported by an anonymous user."
+    ]
+  },
+  {
     "v": "0.1.233-beta",
     "date": "28-11-2026",
     "logs": [
