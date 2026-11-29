@@ -1,5 +1,27 @@
 [
   {
+    "v": "0.1.236-beta",
+    "date": "28-11-2026",
+    "logs": [
+      "Nova seção Cura para a linha do Arcebispo, logo abaixo de Batalha: uma rotação de curas com Curar, Curatio, Sopro Divino e, para o Cardeal, Prece Divina, que mostra a cura por segundo, a cura por ciclo e a linha do tempo do ciclo, com abas de rotação como na seção Batalha.",
+      "Na seção Cura, o valor de cada habilidade abre o detalhamento de como a cura é formada, Sopro Divino permite escolher o tamanho do grupo e o campo \"% de Cura recebida do alvo\" traz um botão de ajuda com exemplos de itens e a busca de itens já filtrada pelo bônus.",
+      "A rotação de cura é salva com a build e acompanha o link de compartilhamento.",
+      "Poder de cura passou a ser contabilizado em Martelo Veterano, Maça Aprimorável e nas Sabedorias de Varmunt 1, 2 e 3."
+    ],
+    "logs_es": [
+      "Nueva sección Curación para la línea del Arzobispo, justo debajo de Batalla: una rotación de curaciones con Curar, Sanación Suprema, Curación Masiva y, para el Cardenal, Curación Dilectio, que muestra la curación por segundo, la curación por ciclo y la línea de tiempo del ciclo, con pestañas de rotación como en la sección Batalla.",
+      "En la sección Curación, el valor de cada habilidad abre el detalle de cómo se forma la curación, Curación Masiva permite elegir el tamaño del grupo y el campo \"% de Curación recibida del objetivo\" incluye un botón de ayuda con ejemplos de ítems y la búsqueda de ítems ya filtrada por el bono.",
+      "La rotación de curación se guarda con la build y acompaña el enlace para compartir.",
+      "El poder de curación pasó a contabilizarse en Martillo de veterano, Maza Mejorada y en las Sabidurías de Varmunt 1, 2 y 3."
+    ],
+    "logs_en": [
+      "New Healing section for the Archbishop line, right below Battle: a heal rotation with Heal, High Heal, Coluseo Heal and, for the Cardinal, Dilectio Heal, showing healing per second, healing per cycle and the cycle timeline, with rotation tabs as in the Battle section.",
+      "In the Healing section, each skill's value opens the breakdown of how the heal is built, Coluseo Heal lets the party size be chosen and the \"Target's % Heal received\" field has a help button with example items and the item search already filtered by the bonus.",
+      "The heal rotation is saved with the build and travels in the share link.",
+      "Heal power is now counted on Veteran Hammer, Upgrade Mace and Varmunt Wisdom 1, 2 and 3."
+    ]
+  },
+  {
     "v": "0.1.235-beta",
     "date": "28-11-2026",
     "logs": [
