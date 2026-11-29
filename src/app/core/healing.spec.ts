@@ -217,8 +217,8 @@ describe("the four skills, against the client's own tables", () => {
     expect(prece.flat(5, 0)).toBe(0);
   });
 
-  it('only Curar is cast at the level the build learned; the others carry their own', () => {
-    expect(HEAL_SKILLS.filter((s) => s.levelFromBuild).map((s) => s.name)).toEqual(['Heal']);
+  it('only Curar is the base heal itself; the other three relay it', () => {
+    expect(HEAL_SKILLS.filter((s) => s.isBaseHeal).map((s) => s.name)).toEqual(['Heal']);
   });
 
   it('only Sopro Divino reads the party size', () => {
@@ -435,11 +435,13 @@ describe('where "Efetividade de cura" comes from', () => {
 });
 
 /**
- * The level every heal is computed at is the build's own Curar — the `Heal` passive every
- * Acolyte-line class already carries, which travels in a share link and a saved sim.
- * The panel reports it and follows it; it holds no level of its own to disagree with.
+ * Which Curar level a cast is built on. Curar's own step carries its level, like every
+ * step of Batalha's rotation. What still comes from the build is the level a *relay*
+ * reads: Curatio, Sopro Divino and Prece Divina each cast Curar at
+ * `pc_checkskill(sd, AL_HEAL)` — the `Heal` passive every Acolyte-line class already
+ * carries, which travels in a share link and a saved sim.
  */
-describe('the Curar level comes from the build', () => {
+describe('the Curar level a cast is built on', () => {
   const calcAt = (healLevel: number, model: Record<string, any> = {}) => {
     const cls = new ArchBishop();
     const calc = makeCalculator({}, cls);
@@ -450,9 +452,26 @@ describe('the Curar level comes from the build', () => {
     return calc;
   };
 
-  it('heals nothing while Curar is unlearned', () => {
+  it("for Curar itself it is the step's own level, whatever the build learned", () => {
     expect(inputsOf(calcAt(0)).healLevel).toBe(0);
-    expect(castOf(calcAt(0)).heal.total).toBe(0);
+    // Nothing learned, and the cast still heals: the level the step was added at is its own.
+    expect(castOf(calcAt(0), 'Heal', { level: 10 }).heal.total)
+      .toBe(castOf(calcAt(10), 'Heal', { level: 10 }).heal.total);
+    // And it follows that level: the factor is 3 a level, so Nv 5 is half of Nv 10.
+    expect(castOf(calcAt(10), 'Heal', { level: 5 }).heal.total * 2)
+      .toBe(castOf(calcAt(10), 'Heal', { level: 10 }).heal.total);
+  });
+
+  it("for a relay it is the build, at any of the relay's own levels", () => {
+    expect(inputsOf(calcAt(5)).healLevel).toBe(5);
+
+    const atFive = castOf(calcAt(5), 'Highness Heal', { level: 5 });
+    const atTen = castOf(calcAt(10), 'Highness Heal', { level: 5 });
+
+    expect(atFive.heal.baseHeal * 2).toBe(atTen.heal.baseHeal);
+  });
+
+  it('so a relay has nothing to relay while Curar is unlearned', () => {
     expect(castOf(calcAt(0), 'Highness Heal').heal.total).toBe(0);
   });
 
@@ -463,15 +482,8 @@ describe('the Curar level comes from the build', () => {
     expect(cast.heal.total).toBe(0);
   });
 
-  it('follows it: the factor is 3 a level, so Nv 5 is half of Nv 10', () => {
-    expect(inputsOf(calcAt(5)).healLevel).toBe(5);
-    expect(castOf(calcAt(5)).heal.total * 2).toBe(castOf(calcAt(10)).heal.total);
-  });
-
-  it('a relay at any of its own levels still reads the Curar level, not its own', () => {
-    const atFive = castOf(calcAt(5), 'Highness Heal', { level: 5 });
-    const atTen = castOf(calcAt(10), 'Highness Heal', { level: 5 });
-
-    expect(atFive.heal.baseHeal * 2).toBe(atTen.heal.baseHeal);
+  it('and each solve reports the level it was built on', () => {
+    expect(castOf(calcAt(5), 'Heal', { level: 8 }).baseHealLevel).toBe(8);
+    expect(castOf(calcAt(5), 'Highness Heal', { level: 2 }).baseHealLevel).toBe(5);
   });
 });

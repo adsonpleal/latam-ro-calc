@@ -56,6 +56,8 @@ export interface HealStepSolve {
   skillEffectiveness: number;
   flatBonus: number;
   targetHealReceived: number;
+  /** The Curar level the base heal was built on: the step's own, or the build's. */
+  baseHealLevel: number;
   /** `calcSkillAspd`'s own result — what Batalha's timeline and cast help read. */
   frequency: any;
 }
@@ -97,8 +99,9 @@ export const partySizeOf = (stored: unknown): number => {
 /**
  * One cast of `skill`, stage by stage, and what it costs in time.
  *
- * The amount always comes from the build's own Curar level; `level` is the level of the
- * skill being cast, which sets its percentage and its conjuração. The use rate comes from
+ * `level` is the level of the skill being cast, which sets its percentage and its
+ * conjuração. The base amount is a cast of Curar: at `level` when the skill being cast is
+ * Curar itself, and at the level the build learned when one of the other three relays it. The use rate comes from
  * `calcSkillAspd`, the function Batalha times a damage skill with, so a `cd__<id>` or a
  * variable-cast reduction shortens a heal exactly as it shortens an attack.
  *
@@ -112,18 +115,23 @@ export const solveHealStep = (inputs: HealInputs, skill: HealSkillModel, level: 
   const healPlus = healPlusOf(inputs);
   const skillEffectiveness = skill.effectiveness(level, members);
   const flatBonus = skill.flat?.(level, healPlus) ?? 0;
+  // Curar is cast at the level its own step picked, like any other step of a rotation. A
+  // relay carries its own level for its percentage and takes the base from the Curar the
+  // build learned, which is the level rAthena hands `skill_calc_heal`.
+  const baseHealLevel = skill.isBaseHeal ? level : inputs.healLevel;
 
   const heal = calcHeal({
     baseLevel: inputs.baseLevel,
     int: inputs.int,
-    skillLevel: inputs.healLevel,
+    skillLevel: baseHealLevel,
     weaponMatk: inputs.weaponMatk,
     weaponLevel: inputs.weaponLevel,
     healPower,
     healPlus,
     skillEffectiveness,
-    // No Curar, no heal: the flat term rides on a cast of Curar like everything else.
-    flatBonus: inputs.healLevel > 0 ? flatBonus : 0,
+    // No base heal, nothing to add to: the flat term rides on a cast of Curar like
+    // everything else.
+    flatBonus: baseHealLevel > 0 ? flatBonus : 0,
     targetHealReceived,
   });
 
@@ -134,5 +142,5 @@ export const solveHealStep = (inputs: HealInputs, skill: HealSkillModel, level: 
     skillLevel: level,
   });
 
-  return { skill, level, members, heal, healPower, healPowerSources: sources, healPlus, skillEffectiveness, flatBonus, targetHealReceived, frequency };
+  return { skill, level, members, baseHealLevel, heal, healPower, healPowerSources: sources, healPlus, skillEffectiveness, flatBonus, targetHealReceived, frequency };
 };

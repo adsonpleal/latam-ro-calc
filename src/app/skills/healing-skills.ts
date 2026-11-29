@@ -23,8 +23,10 @@ import type { SkillTimingModel } from '../utils/calc-skill-aspd';
  * bROWiki writes Prece Divina's amount as "HP de Curar x (1 + Bônus base)".
  *
  * That is why {@link HealSkillModel} carries an `effectiveness` instead of a formula: the
- * base comes from `calcHeal` at the caster's own Curar level — the level the build already
- * holds, read off its Curar dropdown — and each skill applies its own percentage on top.
+ * base comes from `calcHeal` at a Curar level, and each skill applies its own percentage on
+ * top. Curar's own step is cast at the level picked on the step, like every step of
+ * Batalha's rotation; the other three relay the Curar level the build learned, which is
+ * the level rAthena reads with `pc_checkskill(sd, AL_HEAL)`.
  *
  * ## Timings
  *
@@ -49,10 +51,11 @@ export interface HealSkillModel extends SkillTimingModel {
   /** HP added on top of the percentage, from the caster's C.Mais. Prece Divina only. */
   flat?: (level: number, healPlus: number) => number;
   /**
-   * The amount comes from the build's own Curar level and nothing else, so the row has no
-   * level to pick: Curar itself.
+   * This skill *is* Curar: the level its step is cast at is the level its base heal is
+   * computed at. The other three only relay a cast of Curar — at the level the build
+   * learned — while their own level sets a percentage, an area or a cast time instead.
    */
-  levelFromBuild?: boolean;
+  isBaseHeal?: boolean;
   /** Heals everyone in an area; the row's figure is then the heal on each of them. */
   isArea?: boolean;
   /** The amount reads the party size, so the row carries the "Grupo" counter. */
@@ -107,7 +110,7 @@ export const HEAL_SKILLS: HealSkillModel[] = [
     acd: 0.5,
     cd: 0,
     effectiveness: () => 100,
-    levelFromBuild: true,
+    isBaseHeal: true,
     from: ClassName.Acolyte,
   },
   {

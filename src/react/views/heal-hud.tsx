@@ -105,7 +105,6 @@ export function HealHud({
     areaHeal: h('areaHeal'),
     ofHeal: (level: number) => h('ofHeal', { level }),
     group: h('group'),
-    requiresHeal: h('requiresHeal'),
   }), [locale]);
 
   const solve = (from: HealInputs | null): HealRotationView | null => (from ? buildHealRotationView({
@@ -276,12 +275,12 @@ export function HealHud({
         {step.skill.readsPartySize
           ? <>{row(h('perMember'), percent(2.5))}{row(h('members'), `${step.members} (${percent(step.skillEffectiveness - 100)})`)}</>
           : row(h('skillEffectiveness'), `${formatNumber(step.skillEffectiveness, 0, 2)}%`)}
-        {row(h('baseFrom'), h('healLevel', { level: inputs.healLevel }))}
+        {row(h('baseFrom'), h('healLevel', { level: step.baseHealLevel }))}
         {row(h('healPower'), percent(step.healPower))}
         {step.healPlus > 0 && row(h('healPlus'), percent(step.healPlus))}
         {row(h('targetReceived'), percent(step.targetHealReceived))}
       </tbody></table>
-      <p className="pd-note">{step.skill.levelFromBuild ? h('noteHeal')
+      <p className="pd-note">{step.skill.isBaseHeal ? h('noteHeal')
         : h(step.skill.readsPartySize ? 'noteParty' : 'noteRelay', { skill: entry.name })}{step.flatBonus > 0 || step.skill.flat ? ` ${h('noteFlat', { skill: entry.name })}` : ''}</p>
       {castTable(t('skd.castDelay'), step.level, [timing.reducedFct, timing.reducedVct, timing.reducedAcd, timing.reducedCd])}
       {castTable(t('skd.castDelayBase'), step.level, [timing.fct, timing.vct, timing.acd, timing.cd], 'base')}

@@ -59,8 +59,6 @@ export interface HealRotationLabels {
   ofHeal: (level: number) => string;
   /** The caption beside the party-size counter. */
   group: string;
-  /** What a step needs when Curar was never learned: "Curar em Habilidades". */
-  requiresHeal: string;
 }
 
 /** The value a freshly added step is stored as: the skill at its highest level. */
@@ -108,7 +106,6 @@ export const buildHealRotationView = (input: {
   const { inputs, className, targetHealReceived, labels } = input;
   const { rotation, stacks } = readHealRotation(className, input.rotation, input.stacks);
   const aspdPeriod = inputs.hitPerSecs > 0 ? 1 / inputs.hitPerSecs : 0;
-  const hasHeal = inputs.healLevel > 0;
 
   const solved = new Map<string, HealStepSolve>();
   const seen = new Map<string, number>();
@@ -117,8 +114,7 @@ export const buildHealRotationView = (input: {
   const partial = rotation.map((value, index) => {
     const { name, level: storedLevel } = splitSkillValue(value);
     const skill = findHealSkill(name);
-    // Curar has no level of its own to pick: it is cast at the level the build learned.
-    const level = skill.levelFromBuild ? inputs.healLevel : Number(storedLevel);
+    const level = Number(storedLevel);
     const members = skill.readsPartySize ? stacks[index] : 1;
 
     const key = `${value}:${members}`;
@@ -129,7 +125,8 @@ export const buildHealRotationView = (input: {
     seen.set(value, occurrence + 1);
 
     const healLine = [skill.isArea ? labels.areaHeal : labels.heal, multiplier(solve.skillEffectiveness)];
-    if (!skill.levelFromBuild) healLine.push(labels.ofHeal(inputs.healLevel));
+    // A relay prints the Curar it is scaling; Curar's own step is that Curar.
+    if (!skill.isBaseHeal) healLine.push(labels.ofHeal(solve.baseHealLevel));
 
     return {
       index,
@@ -138,24 +135,21 @@ export const buildHealRotationView = (input: {
       name: resolveSkillMeta(skill.name)?.label ?? skill.name,
       levelLabel: level > 0 ? labels.level(level) : '',
       icon: skill.id,
-      levelList: skill.levelFromBuild
-        ? []
-        : Array.from({ length: skill.maxLevel }, (_unused, n) => ({ label: labels.level(n + 1), value: healStepValue(skill, n + 1) })),
+      levelList: Array.from({ length: skill.maxLevel }, (_unused, n) => ({ label: labels.level(n + 1), value: healStepValue(skill, n + 1) })),
       stackOptions: skill.readsPartySize
         ? Array.from({ length: MAX_PARTY_SIZE }, (_unused, n) => ({ label: String(n + 1), value: n + 1 }))
         : [],
       // Zero where the step reads no party, so what the list hands back is what is stored.
       stackCount: stacks[index],
       stackLabel: skill.readsPartySize ? labels.group : '',
-      damage: hasHeal ? solve.heal.total : 0,
+      damage: solve.heal.total,
       contributionPercent: 0,
       dmgTypeLabel: '',
       element: '',
       propertyMultiplier: 1,
-      // Every one of these skills is a cast of Curar, so without it there is nothing to
-      // scale. The row says what is missing rather than printing a zero.
-      requireTxt: hasHeal ? '' : labels.requiresHeal,
-      showsDamage: hasHeal,
+      // Nothing gates a heal: every step prints the figure its own level produces.
+      requireTxt: '',
+      showsDamage: true,
       canCrit: false,
       critRate: 0,
       isMagic: true,

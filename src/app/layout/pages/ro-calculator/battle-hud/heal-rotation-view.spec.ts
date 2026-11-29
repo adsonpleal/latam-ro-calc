@@ -38,7 +38,6 @@ const labels: HealRotationLabels = {
   areaHeal: 'Cura em área',
   ofHeal: (level) => `de Curar Nv${level}`,
   group: 'Grupo',
-  requiresHeal: 'Curar em Habilidades',
 };
 
 const view = (rotation: string[], opts: { stacks?: number[]; className?: ClassName; target?: number; from?: Partial<HealInputs> } = {}) =>
@@ -176,12 +175,16 @@ describe('a rotation of several steps', () => {
 });
 
 describe('the rows the list draws', () => {
-  it('Curar has no level to pick: it is cast at the level the build learned', () => {
+  it('Curar offers its ten levels like any other step, and is cast at the one picked', () => {
+    // The build learned Nv 7 and the step says Nv 3: the step wins, as it does in Batalha.
     const [row] = view(['Heal==3'], { from: { healLevel: 7 } }).entries;
 
-    expect(row.levelList).toEqual([]);
-    expect(row.levelLabel).toBe('Nv7');
+    expect(row.levelList.map((option) => option.value))
+      .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((level) => `Heal==${level}`));
+    expect(row.levelLabel).toBe('Nv3');
+    // Its own cast is the base heal, so there is no other Curar for the line to name.
     expect(row.healLine).toEqual(['Cura', '×1,00']);
+    expect(row.damage).toBe(630); // floor(350 / 5) x 3 x 3
   });
 
   it('a relay offers its own levels and says whose amount it scales', () => {
@@ -227,20 +230,25 @@ describe('the rows the list draws', () => {
   });
 });
 
-describe('while Curar is unlearned', () => {
+describe('while Curar is unlearned in Habilidades', () => {
   const unlearned = view(['Heal==10', 'Highness Heal==5', 'Dilectio Heal==5'], { from: { healLevel: 0, crt: 40 } });
 
-  it('every step says what it needs instead of printing a heal', () => {
-    for (const row of unlearned.entries) {
-      expect(row.requireTxt, row.value).toBe('Curar em Habilidades');
-      expect(row.showsDamage, row.value).toBe(false);
+  it("the Curar step heals all the same: its level is the step's, not the build's", () => {
+    expect(unlearned.entries[0].damage).toBe(2940); // floor(2100 x 1,40)
+  });
+
+  it('a relay has no Curar to relay, and its line names the level it read', () => {
+    for (const row of unlearned.entries.slice(1)) {
+      expect(row.healLine.at(-1), row.value).toBe('de Curar Nv0');
       expect(row.damage, row.value).toBe(0);
     }
   });
 
-  it('and the cycle heals nothing', () => {
-    expect(unlearned.cycle.damagePerCycle).toBe(0);
-    expect(unlearned.cycle.sustainedDps).toBe(0);
+  it('and no row asks for anything: every step prints its own figure', () => {
+    for (const row of unlearned.entries) {
+      expect(row.requireTxt, row.value).toBe('');
+      expect(row.showsDamage, row.value).toBe(true);
+    }
   });
 });
 
