@@ -30,7 +30,7 @@ const battleCss = read('battle-hud.css');
  */
 const SHARED_CLASSES = [
   // The card and the strip of rotations over it.
-  'hud-cards', 'hud-card-col', 'hud-card', 'hud-rot-tabs', 'hud-rot-tab', 'hud-rot-tab-pick', 'hud-rot-tab-add',
+  'hud-cards', 'hud-card-col', 'hud-rot-tabs', 'hud-rot-tab', 'hud-rot-tab-pick', 'hud-rot-tab-add',
   // The two columns under it, and the figures.
   'hud-rot-layout', 'hud-rot-col', 'hud-dps-col', 'hud-hero-strip', 'hud-hero-fig', 'hud-hero-nums', 'hud-percycle',
   'hud-hero-meta', 'hud-meta', 'hud-tl-head', 'hud-help', 'hud-warn-chip', 'hud-cmp-ribbon',
@@ -120,6 +120,22 @@ describe('the Cura panel is built out of the Batalha panel', () => {
     // something Batalha owns, and a reviewer gets to ask why the shared rule would not do.
     const overridden = SHARED_CLASSES.filter(className => declares(panelCss, className));
     expect(overridden).toEqual([]);
+  });
+
+  it('holds no card of its own, which would draw a box Batalha does not have', () => {
+    // Batalha's column wraps its contents in a `hud-card` and then strips that card to
+    // nothing. The stripping rule only outranks the rule that gives a card its border
+    // when it matches the `app-battle-hud` element: borrowing the scope through
+    // `.ui-scope-app-battle-hud` makes them equally specific, and `battle-skill-details`,
+    // `battle-damage-popovers` and `auto-cast-hud` each re-emit the border rule later in
+    // the bundle, so the later one wins. A card here is an extra border, every time.
+    expect(panel, 'The `hud-card` wrapper draws an outer border in a borrowed scope.')
+      .not.toMatch(/["'\s]hud-card["'\s]/);
+    for (const stripper of ['battle-skill-details.css', 'battle-damage-popovers.css', 'auto-cast-hud.css']) {
+      expect(read(stripper), stripper + ' no longer re-emits the rule this guards against; '
+        + 'check whether the Cura panel may hold a card again.')
+        .toContain('.ui-scope-app-battle-hud .hud-card.ui-card');
+    }
   });
 
   it('explains with the custom tooltip and popovers, never a native title', () => {

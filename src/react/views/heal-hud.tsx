@@ -19,7 +19,7 @@ import { HealRotationListComponent } from '../controllers/heal-rotation-list';
 import { useServices } from '../services/application';
 import { iconUrl } from '../services/assets';
 import { useLocale, useRichText, useText } from '../state/use-text';
-import { Card, Input } from '../ui/primitives';
+import { Input } from '../ui/primitives';
 import { Popover } from '../ui/popover';
 import { sanitizeHtml } from '../ui/sanitize-html';
 import { Content as RotationListContent } from './content/rotation-list';
@@ -378,7 +378,13 @@ export function HealHud({
     <div className="hud ui-scope-app-battle-hud">
       {isComparing && compareLabel && <div className="hud-cmp-ribbon">{t('hud.comparingPrefix', { what: compareLabel })}</div>}
       <div className="hud-cards">
-        <div className="hud-card-col hud-card-col--skill"><Card className="hud-card">
+        {/* No `hud-card` here, on purpose, though Batalha's column holds one. Batalha
+            strips its own card to nothing — transparent, no border, no shadow, no padding
+            — with a rule that only outranks the one giving a card its border when it
+            matches the `app-battle-hud` ELEMENT. Borrowing the scope through the class
+            makes the two equally specific, and three other stylesheets re-emit the border
+            rule after it, so a card here would draw an outer box Batalha does not have. */}
+        <div className="hud-card-col hud-card-col--skill">
           <div className="hud-rot-tabs" role="group" aria-label={t('rot.tabsLabel')}>
             {Array.from({ length: tabCount }, (_unused, index) => {
               const label = tabLabel(index);
@@ -450,7 +456,7 @@ export function HealHud({
                 iconClick: (click: { index: number; event: any }) => show('details', click.event, click.index) }}></Render>
             </div>
           </div>
-        </Card></div>
+        </div>
       </div>
 
       <Popover anchor={open?.anchor ?? null} onClose={close} ariaLabel={open?.kind === 'target' ? h('targetHelp') : undefined}
