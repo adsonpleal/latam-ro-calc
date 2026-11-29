@@ -7,6 +7,15 @@ import { sanitizeSlotColors } from './slot-colors';
 import { normalizeSkillFormulaVersion } from '../skills/skill-formula-version';
 
 /**
+ * The ceilings the Cura panel's two target fields and their stored values agree on. A
+ * percentage no item comes near, and an HP máx. an order of magnitude above the sheet of
+ * a geared fourth class — both are there to keep a hand-edited token from storing a
+ * number the panel would then print.
+ */
+export const MAX_HEAL_RECEIVED = 1000;
+export const MAX_HEAL_TARGET_HP = 10_000_000;
+
+/**
  * Turn a stored build — a share token's sparse delta, the `ro-set` autosave, a named
  * save or an imported replay — into a complete `MainModel`: every field the save does
  * not carry is left at its `createMainModel()` default, and the old storage shapes are
@@ -84,7 +93,8 @@ export function normalizeSavedModel(savedData: Record<string, any> | null | unde
   const healTabs = normalizeRotationTabs(rawModel.healRotationTabs, rawModel.healRotationTab);
   rawModel.healRotationTabs = healTabs.tabs;
   rawModel.healRotationTab = healTabs.tab;
-  rawModel.healTargetReceived = Math.max(0, Math.min(1000, Math.floor(Number(rawModel.healTargetReceived)) || 0));
+  rawModel.healTargetReceived = Math.max(0, Math.min(MAX_HEAL_RECEIVED, Math.floor(Number(rawModel.healTargetReceived)) || 0));
+  rawModel.healTargetMaxHp = Math.max(0, Math.min(MAX_HEAL_TARGET_HP, Math.floor(Number(rawModel.healTargetMaxHp)) || 0));
 
   // Validation, not defaulting: the loop above already restores an absent map. This is
   // the one gate a hand-edited share token passes through, so a slot key the grid does

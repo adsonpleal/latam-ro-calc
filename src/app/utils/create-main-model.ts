@@ -60,6 +60,7 @@ export const createMainModel = (): MainModel => ({
   healRotationTabs: [],
   healRotationTab: 0,
   healTargetReceived: 0,
+  healTargetMaxHp: 0,
   skillStacks: {},
   autoCastSelections: {},
   rawOptionTxts: [],

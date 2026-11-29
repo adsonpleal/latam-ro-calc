@@ -22,6 +22,8 @@ const inputs = (over: Partial<HealInputs> = {}): HealInputs => ({
   int: 150,
   crt: 0,
   healLevel: 10,
+  // The caster's own HP máx., which is the target a blessing falls back to.
+  maxHp: 500_000,
   meditatio: 0,
   offertorium: 0,
   weaponMatk: 0,
@@ -37,16 +39,20 @@ const labels: HealRotationLabels = {
   heal: 'Cura',
   areaHeal: 'Cura em área',
   ofHeal: (level) => `de Curar Nv${level}`,
+  maxHpShare: (percent) => `${percent}% do HP máx.`,
+  pulses: (count) => `${count} pulsos`,
   group: 'Grupo',
 };
 
-const view = (rotation: string[], opts: { stacks?: number[]; className?: ClassName; target?: number; from?: Partial<HealInputs> } = {}) =>
+const view = (rotation: string[], opts: {
+  stacks?: number[]; className?: ClassName; target?: number; targetMaxHp?: number; from?: Partial<HealInputs>;
+} = {}) =>
   buildHealRotationView({
     inputs: inputs(opts.from),
     className: opts.className ?? ClassName.Cardinal,
     rotation,
     stacks: opts.stacks ?? [],
-    targetHealReceived: opts.target ?? 0,
+    target: { healReceived: opts.target ?? 0, maxHp: opts.targetMaxHp ?? 0 },
     labels,
   });
 
@@ -264,6 +270,58 @@ describe("the target's Cura recebida", () => {
   });
 });
 
+/**
+ * Mediale Votum is the one step that is not a cast of Curar, and the row has to read as
+ * one anyway: the same tile, the same level dropdown, a figure in the same place. What it
+ * says instead of a percentage of a Curar is the share of HP it pulses and how many times.
+ */
+describe('the blessing among the steps', () => {
+  const target = { targetMaxHp: 1_000_000 };
+
+  it("Mediale Votum: a share of the target's HP máx., as many times as it lasts", () => {
+    const { entries, cycle } = view(['Mediale Votum==5'], target);
+    const [row] = entries;
+
+    expect(row.healLine).toEqual(['Cura em área', '10% do HP máx.', '60 pulsos']);
+    expect(row.damage).toBe(6_000_000); // 100.000 a pulse, 60 of them over 120s
+    expect(cycle.damagePerCycle).toBe(6_000_000);
+  });
+
+  it('its own level moves both columns, and the row prints both', () => {
+    const [row] = view(['Mediale Votum==1'], target).entries;
+
+    expect(row.healLine).toEqual(['Cura em área', '2% do HP máx.', '20 pulsos']);
+    expect(row.damage).toBe(400_000); // 20.000 a pulse over 40s
+  });
+
+  it('offers its five levels like any other step', () => {
+    expect(view(['Mediale Votum==5'], target).entries[0].levelList.map((option) => option.value))
+      .toEqual([1, 2, 3, 4, 5].map((level) => `Mediale Votum==${level}`));
+    expect(view(['Mediale Votum==5'], target).entries[0].levelLabel).toBe('Nv5');
+  });
+
+  it("with no HP máx. typed in it heals this character's own", () => {
+    // The caster of this file has 500.000 of HP máx., so half of the reading above.
+    expect(view(['Mediale Votum==5']).entries[0].damage).toBe(3_000_000);
+  });
+
+  it('names no Curar level, because there is no Curar under it', () => {
+    const [row] = view(['Mediale Votum==5'], { ...target, from: { healLevel: 0 } }).entries;
+
+    expect(row.healLine.some((part) => part.includes('Curar'))).toBe(false);
+    expect(row.damage).toBe(6_000_000); // and an unlearned Curar costs it nothing
+  });
+
+  it("is laid on the timeline by its own recarga, like any step that has one", () => {
+    // 1,5s of conjuração fixa, a variável the caster's DEX zeroes, and 60s of recarga.
+    expect(view(['Mediale Votum==5'], target).cycle.cycleDuration).toBeCloseTo(61.5, 5);
+  });
+
+  it('is a Cardinal skill, so an ArchBishop keeps no step of it', () => {
+    expect(readHealRotation(ClassName.ArchBishop, ['Mediale Votum==5', 'Heal==10'], []).rotation).toEqual(['Heal==10']);
+  });
+});
+
 describe('C.Mais', () => {
   it('is CRV plus the equipment lines', () => {
     expect(healPlusOf(inputs({ crt: 25, equip: { hplus: 7 } }))).toBe(32);
@@ -272,10 +330,16 @@ describe('C.Mais', () => {
 });
 
 /**
- * The rotation is part of the build: five fields beside the attack rotation's, restored
+ * The rotation is part of the build: six fields beside the attack rotation's, restored
  * by the same loader, so it rides in a saved build and in a share link.
  */
 describe('the rotation travels with the build', () => {
+  /** Every field the Cura panel stores — none of which a build outside the line carries. */
+  const HEAL_MODEL_KEYS = [
+    'healRotation', 'healRotationStacks', 'healRotationTabs', 'healRotationTab',
+    'healTargetReceived', 'healTargetMaxHp',
+  ];
+
   const stored = () => ({
     ...createMainModel(),
     healRotation: ['Highness Heal==5', 'Coluceo Heal==3'],
@@ -286,6 +350,7 @@ describe('the rotation travels with the build', () => {
     ],
     healRotationTab: 0,
     healTargetReceived: 25,
+    healTargetMaxHp: 1_200_000,
   });
 
   it('a saved build gives it back as stored', () => {
@@ -300,17 +365,28 @@ describe('the rotation travels with the build', () => {
 
   it('a build saved before the panel existed loads with an empty one', () => {
     const old: any = JSON.parse(JSON.stringify(createMainModel()));
-    for (const key of ['healRotation', 'healRotationStacks', 'healRotationTabs', 'healRotationTab', 'healTargetReceived']) delete old[key];
+    for (const key of HEAL_MODEL_KEYS) delete old[key];
     const loaded: any = normalizeSavedModel(old);
 
     expect(loaded.healRotation).toEqual([]);
     expect(loaded.healTargetReceived).toBe(0);
+    // Zero, which the panel reads as "this character's own HP máx.".
+    expect(loaded.healTargetMaxHp).toBe(0);
   });
 
   it('a target percentage out of range is brought back into it', () => {
     expect((normalizeSavedModel({ ...stored(), healTargetReceived: 5000 } as any) as any).healTargetReceived).toBe(1000);
     expect((normalizeSavedModel({ ...stored(), healTargetReceived: -4 } as any) as any).healTargetReceived).toBe(0);
     expect((normalizeSavedModel({ ...stored(), healTargetReceived: 'x' } as any) as any).healTargetReceived).toBe(0);
+  });
+
+  it("a target HP máx. out of range is brought back into it too", () => {
+    const hp = (value: unknown) => (normalizeSavedModel({ ...stored(), healTargetMaxHp: value } as any) as any).healTargetMaxHp;
+
+    expect(hp(99_000_000)).toBe(10_000_000);
+    expect(hp(-4)).toBe(0);
+    expect(hp('x')).toBe(0);
+    expect(hp(1_234_567)).toBe(1_234_567);
   });
 
   it('a share link carries it, tabs and target included', () => {
@@ -320,13 +396,15 @@ describe('the rotation travels with the build', () => {
     expect(shared.healRotationStacks).toEqual([0, 8]);
     expect(shared.healRotationTabs).toEqual(stored().healRotationTabs);
     expect(shared.healTargetReceived).toBe(25);
+    expect(shared.healTargetMaxHp).toBe(1_200_000);
   });
 
   it('a build with no heal rotation pays nothing for it in the link', () => {
-    const { healRotation, healRotationStacks, healRotationTabs, healRotationTab, healTargetReceived, ...before } = createMainModel() as any;
+    const before = { ...(createMainModel() as any) };
+    for (const key of HEAL_MODEL_KEYS) delete before[key];
 
     expect(encodeBuild(createMainModel())).toBe(encodeBuild(before));
-    for (const key of ['healRotation', 'healRotationStacks', 'healRotationTabs', 'healRotationTab', 'healTargetReceived']) {
+    for (const key of HEAL_MODEL_KEYS) {
       expect(decodeBuild(encodeBuild(createMainModel())), key).not.toHaveProperty(key);
     }
   });

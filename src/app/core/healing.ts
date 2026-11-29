@@ -34,6 +34,10 @@ import { floor } from '../utils/floor';
  * The client's own description of Curar agrees on the inputs without publishing a table:
  * "Curar é afetada pela INT, nível do usuário e por bônus de efetividade de cura."
  *
+ * One skill of the line does not use it at all: Mediale Votum restores a share of the
+ * *target's* HP máx. instead, which is {@link calcPulseHeal} — the same percentage stages
+ * over a different base.
+ *
  * ## C.Mais
  *
  * The fourth-class trait is a second, separate percentage. bROWiki's
@@ -100,7 +104,7 @@ export interface HealInput {
 
 /** Every stage of one cast, so the panel can show the derivation rather than a figure. */
 export interface HealBreakdown {
-  /** `[(Nv. de Base + INT) / 5] x Fator` */
+  /** `[(Nv. de Base + INT) / 5] x Fator` — or, for a pulse heal, its share of the max HP. */
   healA: number;
   /** `ATQM da arma x [1 + Nv. da arma / 100]` */
   healB: number;
@@ -126,22 +130,64 @@ export interface HealBreakdown {
  * what would confirm it.
  */
 export const calcHeal = (input: HealInput): HealBreakdown => {
-  const { baseLevel, int, skillLevel, weaponMatk, weaponLevel, healPower } = input;
-  const skillEffectiveness = input.skillEffectiveness ?? 100;
-  const targetHealReceived = input.targetHealReceived ?? 0;
-  const healPlus = input.healPlus ?? 0;
+  const { baseLevel, int, skillLevel, weaponMatk, weaponLevel } = input;
 
-  const healA = floor((baseLevel + int) / 5) * healFactor(skillLevel);
-  const healB = floor(weaponMatk * (1 + weaponLevel / 100));
+  return healStages(floor((baseLevel + int) / 5) * healFactor(skillLevel), floor(weaponMatk * (1 + weaponLevel / 100)), input);
+};
+
+/**
+ * The percentage stages, run over a base somebody else worked out.
+ *
+ * Shared by `calcHeal` and {@link calcPulseHeal} so the order of the stages — and which
+ * of them truncate — is written once. Everything a heal has in common lives here; what
+ * differs between the two is only how `Cura A + Cura B` was arrived at.
+ */
+const healStages = (healA: number, healB: number, input: Omit<HealInput, 'baseLevel' | 'int' | 'skillLevel' | 'weaponMatk' | 'weaponLevel'>): HealBreakdown => {
   const baseHeal = healA + healB;
 
-  const withHealPower = floor(baseHeal * (1 + healPower / 100));
-  const withHealPlus = floor(withHealPower * (1 + healPlus / 100));
-  const withSkillEffectiveness = floor(withHealPlus * (skillEffectiveness / 100)) + floor(input.flatBonus ?? 0);
-  const total = floor(withSkillEffectiveness * (1 + targetHealReceived / 100));
+  const withHealPower = floor(baseHeal * (1 + input.healPower / 100));
+  const withHealPlus = floor(withHealPower * (1 + (input.healPlus ?? 0) / 100));
+  const withSkillEffectiveness = floor(withHealPlus * ((input.skillEffectiveness ?? 100) / 100)) + floor(input.flatBonus ?? 0);
+  const total = floor(withSkillEffectiveness * (1 + (input.targetHealReceived ?? 0) / 100));
 
   return { healA, healB, baseHeal, withHealPower, withHealPlus, withSkillEffectiveness, total };
 };
+
+/** One pulse of a heal that restores a share of the target's own HP. */
+export interface PulseHealInput {
+  /** The target's "HP máx." — the whole of the base, so a heal on a tank is a big heal. */
+  targetMaxHp: number;
+  /** What one pulse restores, as a percentage of that HP máx. */
+  percentOfMaxHp: number;
+  /** "Efetividade de cura", summed from every source, in percent. */
+  healPower: number;
+  /** "C.Mais" — CRV plus the equipment lines — in percent of the heal. Defaults to 0. */
+  healPlus?: number;
+  /** "Cura recebida" on whoever is being healed, in percent. Defaults to 0. */
+  targetHealReceived?: number;
+}
+
+/**
+ * One pulse of Mediale Votum, stage by stage.
+ *
+ * A second formula rather than a `skillEffectiveness` on top of `calcHeal`, because the
+ * base is a different thing entirely: the client's own table reads "2% do HP máx." to
+ * "10% do HP máx." and its description says "O valor de cura depende do HP do alvo" —
+ * nothing of the caster's level, INT or weapon ATQM is in it. All three client locales
+ * agree, and so does bROWiki's
+ * [Mediale Votum](https://browiki.org/wiki/Mediale_Votum) article (read 29/11/2026),
+ * which also supplies the two percentages that *do* reach it: "O valor curado é afetado
+ * pela Efetividade de cura e C.Mais". They are therefore the same two stages, in the same
+ * order, that every other heal in this module runs through.
+ *
+ * rAthena disagrees, and knowingly: its `CD_MEDIALE_VOTUM` branch of `skill_calc_heal`
+ * computes `(Nv. de Base + INT) / 5 * 30` and turns the level column into a
+ * `+2% x Nv.` heal bonus, under the comment "Does the learned level of heal affect this
+ * skill?". That is a server emulator reading the same table the other way; the client's
+ * own text is what the panel follows, as it does everywhere else.
+ */
+export const calcPulseHeal = (input: PulseHealInput): HealBreakdown =>
+  healStages(floor(input.targetMaxHp * (input.percentOfMaxHp / 100)), 0, input);
 
 /** One item the Cura panel offers as an example of where "Cura recebida" comes from. */
 export interface HealReceivedExample {
