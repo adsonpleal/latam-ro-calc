@@ -94,6 +94,9 @@ export interface MainModel extends Partial<EquipmentModel> {
   /** "Cura recebida" of whoever the Cura panel is healing, in percent. Belongs to the
    *  target, not to this character, which is why it is typed in rather than computed. */
   healTargetReceived?: number;
+  /** "HP máx." of that same target, which Mediale Votum heals a share of. Zero means this
+   *  character's own, i.e. healing yourself. */
+  healTargetMaxHp?: number;
   /** Configurable auto-cast choices, stored as in-game skill ids. */
   autoCastSelections: {
     autoSpell?: number;

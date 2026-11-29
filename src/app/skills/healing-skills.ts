@@ -6,12 +6,13 @@ import type { SkillTimingModel } from '../utils/calc-skill-aspd';
 /**
  * The healing skills the Cura rotation can cast, and the only ones it can.
  *
- * Four skills: Curar (28), Curatio (2051), Sopro Divino (2043) and Prece Divina (5280) —
- * the ones that are one cast of Curar's own formula. That is the first version Adson
- * chose on card c3W2qySdAGV69qMOyM5w. The rest of the line's heals restore a share of the
- * target's max HP (Competentia, Reparatio) or tick for a duration (Santuário, Renovatio,
- * Mediale Votum, Epiclesis); both need inputs this panel does not have yet, and neither
- * is here.
+ * Four of them are one cast of Curar's own formula: Curar (28), Curatio (2051), Sopro
+ * Divino (2043) and Prece Divina (5280) — the first version Adson chose on card
+ * c3W2qySdAGV69qMOyM5w. **Mediale Votum (5269)** was added after it: a blessing that
+ * pulses a share of the target's own HP máx. rather than a cast of Curar, which is why it
+ * carries a {@link HealSkillModel.pulse} instead of relaying anything. The rest of the
+ * line's heals still restore a share of max HP on a cast (Competentia, Reparatio) or tick
+ * for a duration (Santuário, Renovatio, Epiclesis); none of those is here yet.
  *
  * ## One base heal, four skills
  *
@@ -28,6 +29,9 @@ import type { SkillTimingModel } from '../utils/calc-skill-aspd';
  * Batalha's rotation; the other three relay the Curar level the build learned, which is
  * the level rAthena reads with `pc_checkskill(sd, AL_HEAL)`.
  *
+ * Mediale Votum is the exception and is marked as one: it reads no Curar level at all,
+ * because its amount is a percentage of the target's HP máx. (`calcPulseHeal`).
+ *
  * ## Timings
  *
  * `fct`/`vct`/`acd`/`cd` are the client's own "Informação de Conjuração / Espera" window,
@@ -36,6 +40,16 @@ import type { SkillTimingModel } from '../utils/calc-skill-aspd';
  * there, which is why `healing.spec.ts` re-reads that file and pins all four fields of
  * every row against it rather than trusting the transcription.
  */
+/** A heal that arrives in pulses over a duration rather than all at once. */
+export interface HealPulseModel {
+  /** What one pulse restores, as a percentage of the target's HP máx., at `level`. */
+  percentOfMaxHp: (level: number) => number;
+  /** Seconds between two pulses. */
+  everySeconds: number;
+  /** How long the blessing lasts, in seconds, at `level`. */
+  durationSeconds: (level: number) => number;
+}
+
 export interface HealSkillModel extends SkillTimingModel {
   /** Catalog name, so `resolveSkillMeta` can give the client's own pt-BR label. */
   name: SkillName;
@@ -50,6 +64,12 @@ export interface HealSkillModel extends SkillTimingModel {
   effectiveness: (level: number, members: number) => number;
   /** HP added on top of the percentage, from the caster's C.Mais. Prece Divina only. */
   flat?: (level: number, healPlus: number) => number;
+  /**
+   * A blessing that heals a share of the target's own HP máx. over and over, instead of
+   * casting Curar once. Mediale Votum only; a skill carrying this reads no Curar level and
+   * `effectiveness` says nothing about its amount.
+   */
+  pulse?: HealPulseModel;
   /**
    * This skill *is* Curar: the level its step is cast at is the level its base heal is
    * computed at. The other three only relay a cast of Curar — at the level the build
@@ -99,6 +119,19 @@ const soproDivinoEffectiveness = (_level: number, members: number): number =>
 const PRECE_DIVINA_BONUS = [10, 25, 30, 35, 40];
 const preceDivinaEffectiveness = (level: number): number =>
   100 + (PRECE_DIVINA_BONUS[Math.max(1, Math.min(level, PRECE_DIVINA_BONUS.length)) - 1] ?? 0);
+
+/**
+ * Mediale Votum's two published columns, both linear across all five levels: "2% do HP
+ * máx." to "10% do HP máx.", and 40 to 120 seconds. bROWiki's
+ * [Mediale Votum](https://browiki.org/wiki/Mediale_Votum) article (read 29/11/2026)
+ * writes the second one as the header formula "20 + (Nv. da hab. x 20) segundos", which is
+ * the client's own column, so both are kept as expressions rather than transcriptions.
+ *
+ * The 2 seconds between pulses is the description's "uma cura a cada 2 segundos", and it
+ * is rAthena's `tick_time` for `SC_MEDIALE` as well.
+ */
+const medialeShareOfMaxHp = (level: number): number => 2 * Math.max(0, level);
+const medialeDuration = (level: number): number => 20 + 20 * Math.max(0, level);
 
 export const HEAL_SKILLS: HealSkillModel[] = [
   {
@@ -153,6 +186,29 @@ export const HEAL_SKILLS: HealSkillModel[] = [
     // Divina)". The client prints the bonus column and says nothing of this term, so it
     // rests on the wiki alone until a recording carries a Prece Divina heal.
     flat: (level: number, healPlus: number) => Math.max(0, healPlus) * level,
+    isArea: true,
+    from: ClassName.Cardinal,
+  },
+  {
+    name: 'Mediale Votum',
+    id: 5269,
+    maxLevel: 5,
+    fct: 1.5,
+    vct: 2,
+    acd: 0,
+    cd: 60,
+    // Nothing to apply a percentage to: its level moves the share of HP máx. and the
+    // duration, both of which live in `pulse`.
+    effectiveness: () => 100,
+    pulse: {
+      percentOfMaxHp: medialeShareOfMaxHp,
+      everySeconds: 2,
+      durationSeconds: medialeDuration,
+    },
+    // "Abençoa 1 membro do grupo 9x9 células ao seu redor": the blessed member carries the
+    // heal to the party around them, each for the same amount, which is what the row's
+    // "por alvo" figure means. bROWiki's article adds that the 9x9 grows with the
+    // Cardeal's C.Mais, up to 21x21 — an area, not an amount, so no figure here moves.
     isArea: true,
     from: ClassName.Cardinal,
   },

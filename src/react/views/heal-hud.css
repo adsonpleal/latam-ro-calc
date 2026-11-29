@@ -28,6 +28,19 @@ app-heal-hud .ui-inputtext.heal-target-input {
   text-align: right;
 }
 
+/* An HP máx. is seven digits where a percentage is four. */
+app-heal-hud .ui-inputtext.heal-target-hp-input {
+  width: 86px;
+}
+
+/* A Cardeal is asked for two of the target's numbers, which is more than the head's one
+   line holds on a narrow column: let the second field drop under the first instead of
+   pushing the list's own controls off the edge. */
+.heal-head-fields {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
 /* A popover's sentences: Batalha's own measure and size for the same kind of note. */
 .heal-pop-body {
   max-width: 320px;
