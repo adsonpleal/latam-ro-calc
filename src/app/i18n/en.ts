@@ -182,6 +182,7 @@ export const catalog: TranslatedCatalog = {
   'calc.monster': 'Monster',
   'calc.monsterFilter': 'Search by name or ID (e.g. 21361)',
   'calc.autoCast': 'Auto-cast',
+  'calc.healing': 'Healing',
   'calc.autoCastBeta': 'Auto-cast is in beta.',
   'calc.autoCastBetaAsk': 'Found damage, a chance or triggers that differ from the game? Tell us.',
   'calc.reportBug': 'Bug or suggestion',

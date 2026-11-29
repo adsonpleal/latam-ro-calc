@@ -2127,6 +2127,43 @@ export class Calculator {
     };
   }
 
+  /**
+   * What a heal reads off this build, as plain values — the Cura panel's whole input.
+   *
+   * A snapshot and nothing more: the formula, the skill tables and the rotation live in
+   * modules that load with the panel (see `heal-rotation-view.ts`), so the startup bundle
+   * carries only this. Nothing here writes to the calculator, and no figure reaches the
+   * damage pipeline: `healPower` and `healReceived` stay the display-only keys
+   * healing-stats.spec.ts registered them as.
+   *
+   * The Curar level is the build's own — a Nv 0-10 dropdown every Acolyte-line build
+   * owns (`constants/share-passive-skills/heal.ts`), persisted in the model and carried
+   * in the share link — rather than a second level the panel could disagree with.
+   *
+   * `weaponMatk` is the same sum `getWeaponMatk` calls `rawWeaponMATK`, without the
+   * variance it then spreads into a min/max: a heal has no roll, and bROWiki's Cura B asks
+   * for exactly the weapon's own ATQM plus what the refine added.
+   */
+  getHealInputs() {
+    const { baseWeaponMatk, baseWeaponLevel, refineBonus, highUpgradeBonus } = this.weaponData.data;
+    const status = this.dmgCalculator.status;
+
+    return {
+      baseLevel: this.model.level,
+      int: status.totalInt,
+      crt: status.totalCrt,
+      healLevel: this.skillState?.learnedLevel('Heal') || 0,
+      meditatio: this.skillState?.learnedLevel('Meditation') || 0,
+      offertorium: this.skillState?.activeLevel('Offertorium') || 0,
+      weaponMatk: baseWeaponMatk + refineBonus + highUpgradeBonus,
+      weaponLevel: baseWeaponLevel,
+      // A copy: the sheet is rebuilt in place by the next pass, and the panel reads this
+      // one when it renders.
+      equip: { ...this.totalEquipStatus },
+      status,
+    };
+  }
+
   getItemSummary() {
     const obj = {};
     for (const [itemType, itemData] of this.equipItem) {

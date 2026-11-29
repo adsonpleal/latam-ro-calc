@@ -727,6 +727,18 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "optimizeClick": (event: any) => vm.action(() => { const $event = event; vm.onOptimizeRotation() }),
 "showElementTableClick": (event: any) => vm.action(() => { const $event = event; vm.onShowElementalTableClick() }),
 "showBonusBreakdownClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown($event) })}}></Render></Render></Render></Render>
+{/* Cura — card c3W2qySdAGV69qMOyM5w. Sits directly below Batalha, and only for the
+  ArchBishop line: `hasHealingPanel` leaves the tab out of the accordion entirely for
+  every other class rather than rendering it empty. */}
+{vm.hasHealingPanel && <Render tag="app-ui-accordion-tab" props={{"header": t('calc.healing')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="app-heal-hud" props={{"inputs": vm.healInputs,
+"inputs2": (vm.isComparing ? vm.healInputs2 : null),
+"className": vm.selectedCharacter?.className,
+"model": vm.model,
+"items": vm.items,
+"compareItemNames": vm.compareItemNames,
+"compareStats": vm.isCompareStats,
+"isInProcessingPreset": vm.isInProcessingPreset,
+"change": (patch: any) => vm.action(() => vm.onHealChange(patch))}}></Render></Render></Render></Render>}
 <Render tag="app-ui-accordion-tab" props={{"header": t('calc.autoCast')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="div" props={{"role": "status",
 "className": ["auto-cast-beta-alert"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["auto-cast-beta-copy"].filter(Boolean).join(' ')}}><Render tag="app-icon" props={{"aria-hidden": "true",
 "name": "info-circle"}}></Render>

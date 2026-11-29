@@ -14,6 +14,7 @@ import { IconName } from 'src/app/ui/icon-names';
 import { TextKey, Translate } from 'src/app/i18n';
 import { PresetModel } from 'src/app/api-services/models/preset-model';
 import { SKILL_ID_BY_NAME, resolveSkillMeta } from 'src/app/skills';
+import { hasHealingPanel } from 'src/app/core/heal-gate';
 import { BUFF_BONUS_LABELS, bonusKeyLabel, resolveSkillKey } from 'src/app/core/bonus-key-label';
 import { AllowedCompareItemTypes } from 'src/app/app-config';
 import {
@@ -343,6 +344,17 @@ export class CalculatorSession extends Store<number> {
   pvpSummary: any = null;
   /** The compared build against the same PVP target; null when not comparing. */
   pvpSummary2: any = null;
+  /**
+   * What a heal reads off the build, for the Cura panel — card c3W2qySdAGV69qMOyM5w.
+   *
+   * Snapshots and not results: the panel solves its own rotation from them when it
+   * renders, with code that loads on demand, so nothing about healing is computed here.
+   * The rotation itself is part of the build (`MainModel.healRotation` and its siblings)
+   * and travels in the share link like the attack rotation does. Null for every class
+   * without a Cura panel; `healInputs2` is the compared build's.
+   */
+  healInputs: any = null;
+  healInputs2: any = null;
   /** "Redução de dano" popover data: the current build's own reductions (main stats,
    *  mode-independent) and the selected PVP target's reductions (HUD, with the WoE
    *  layer for the active mode). Recomputed on each calculate()/calculatePvp(). */
@@ -1655,10 +1667,37 @@ await ((_event?: unknown) => {
     this.onRotationChange({ rotation: previous, stacks: previousStacks });
   }
 
+  /**
+   * Whether the Cura panel is shown at all: only for the ArchBishop line, as the card
+   * asks. Read by the accordion, which leaves the tab out entirely for anyone else.
+   */
+  get hasHealingPanel(): boolean {
+    return hasHealingPanel(this.selectedCharacter?.className);
+  }
+
+  /**
+   * Store a change the Cura panel made to its own fields of the build.
+   *
+   * No recalculation: the heal rotation is solved by the panel from `healInputs`, and
+   * nothing the engine computes reads these fields. Saving and repainting is all a change
+   * to them needs, which is also why editing a heal step never shows the spinner.
+   */
+  onHealChange(patch: Partial<MainModel>) {
+    Object.assign(this.model, patch);
+    this.saveCurrentStateItemset();
+    this.publish();
+  }
+
+  /** The snapshot the Cura panel solves from, or null when this class has no panel. */
+  private healInputsOf(calc: Calculator, summary: any) {
+    return this.hasHealingPanel ? { ...calc.getHealInputs(), hitPerSecs: summary?.calc?.hitPerSecs || 0 } : null;
+  }
+
   private calculate() {
     const calc = this.prepare(this.calculator);
 
     this.totalSummary = calc.getTotalSummary();
+    this.healInputs = this.healInputsOf(calc, this.totalSummary);
     this.autoCastSimulation = buildAutoCastSimulation({
       calc,
       model: this.model,
@@ -1716,6 +1755,7 @@ await ((_event?: unknown) => {
       const m2 = JSON.parse(JSON.stringify(this.model2));
       const calc2 = this.prepare(this.calculator2, m2);
       this.totalSummary2 = calc2.getTotalSummary();
+      this.healInputs2 = this.healInputsOf(calc2, this.totalSummary2);
       this.autoCastSimulation2 = buildAutoCastSimulation({
         calc: calc2,
         model: { ...this.model, ...m2 },

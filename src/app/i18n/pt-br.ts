@@ -188,6 +188,7 @@ export const ptBR = {
   'calc.monster': 'Monstro',
   'calc.monsterFilter': 'Buscar por nome ou ID (ex: 21361)',
   'calc.autoCast': 'Auto-conjuração',
+  'calc.healing': 'Cura',
   'calc.autoCastBeta': 'Auto-conjuração está em teste beta.',
   'calc.autoCastBetaAsk': 'Encontrou dano, chance ou ativações diferentes do jogo? Conte para a gente.',
   'calc.reportBug': 'Bug ou sugestão',

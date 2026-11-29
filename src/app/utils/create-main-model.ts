@@ -52,6 +52,14 @@ export const createMainModel = (): MainModel => ({
   // the autosave and then dropped on the way back in — a single-tab build reopened with
   // every tile back at its default. Card mkvqph0HW51cDiRaXxKS.
   rotationStacks: [],
+  // The Cura panel's rotation, strip and target field. Array and number defaults for the
+  // reasons above: restored on load, and absent from the token of every build that never
+  // touched them — which is every build outside the ArchBishop line.
+  healRotation: [],
+  healRotationStacks: [],
+  healRotationTabs: [],
+  healRotationTab: 0,
+  healTargetReceived: 0,
   skillStacks: {},
   autoCastSelections: {},
   rawOptionTxts: [],

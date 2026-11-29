@@ -1,4 +1,4 @@
-import { Children, Fragment, ReactNode, createContext, createElement, isValidElement, useCallback, useContext, useState, useSyncExternalStore } from 'react';
+import { Children, Fragment, ReactNode, Suspense, createContext, createElement, isValidElement, lazy, useCallback, useContext, useState, useSyncExternalStore } from 'react';
 import { useServices } from '../services/application';
 import { useText } from '../state/use-text';
 import { missingIcon } from '../services/assets';
@@ -19,6 +19,13 @@ import { useTooltip } from '../ui/tooltip';
 import { VirtualList } from '../ui/virtual-list';
 import { BattleEffects } from './battle-effects';
 import { BattleMonsterCard } from './battle-monster-card';
+/**
+ * The Cura panel is the one view only a single class line ever sees, and it brings its
+ * own stylesheet, so it is the one view worth splitting out: every other build never
+ * downloads it, and the Arch Bishop's copy arrives beside the first render rather than
+ * inside the startup bundle everyone waits on.
+ */
+const HealHud = lazy(() => import('./heal-hud').then(module => ({ default: module.HealHud })));
 import { CalcValue } from './calc-value';
 import { EquipmentChip } from './equipment-chip';
 import { StatusInput } from './status-input';
@@ -162,6 +169,7 @@ function renderElement({ tag, props: original, children }: RenderProps, { servic
       customIcon={id => services.customItems.iconFor(id)} onPick={props['pick']} onEdit={props['edit']} onClear={props['clear']} />; break;
     case 'app-battle-effects': rendered = <BattleEffects {...props as any} onChange={props['selectedChancesChange']}
       onCompareChange={props['selectedChances2Change']} customIcon={id => services.customItems.iconFor(id)} />; break;
+    case 'app-heal-hud': rendered = <Suspense fallback={null}><HealHud {...props as any} onChange={props['change']} /></Suspense>; break;
     case 'app-battle-monster-card': rendered = <BattleMonsterCard {...props as any} onRelieveLevelChange={props['relieveLevelChange']}
       onBetelgeuseHpChange={props['betelgeuseHpChange']}
       onIncomingReductionClick={props['incomingReductionClick']}

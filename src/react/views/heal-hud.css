@@ -1,0 +1,53 @@
+/*
+ * The Cura panel's own styles — only what Batalha's stylesheets do not already give it.
+ *
+ * Everything structural comes from `battle-hud.css` through the `ui-scope-app-battle-hud`
+ * class on this panel's root and on its popover bodies: the card, the strip of rotations,
+ * the figures, the timeline head, and the `.ptitle` / `.psec` / `.pstats` / `.kv` /
+ * `.ptable` / `.pd-*` rows inside a popover. The rotation list brings its own sheet. What
+ * is left here is the one control Batalha does not have — a number in the list's head —
+ * and the measure of a popover's sentences, which Batalha sets inline.
+ *
+ * `heal-hud-ui.spec.ts` fails if this file starts re-declaring a shared class.
+ */
+
+/* The same block `app-battle-hud` is: a sized, self-contained container, so the card
+   rules that measure against the panel have something to measure. */
+app-heal-hud {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  container-type: inline-size;
+}
+
+/* A percentage of at most four digits, where Batalha's head has a select. Named with
+   `.ui-inputtext` so it outweighs the full width `.ui-fluid` gives every input. */
+app-heal-hud .ui-inputtext.heal-target-input {
+  width: 58px;
+  padding: 4px 6px;
+  text-align: right;
+}
+
+/* A popover's sentences: Batalha's own measure and size for the same kind of note. */
+.heal-pop-body {
+  max-width: 320px;
+}
+
+.heal-pop-body .heal-pop-note {
+  margin: 0 0 6px;
+  max-width: 300px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.heal-pop-body .heal-pop-note--muted {
+  color: var(--text-color-secondary);
+}
+
+.heal-pop-body .heal-pop-cap {
+  margin-top: 10px;
+}
+
+.heal-pop-body .heal-pop-search {
+  margin-top: 8px;
+}
