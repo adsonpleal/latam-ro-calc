@@ -3,12 +3,13 @@ import { itemSlotLabelKey } from '../../app/constants/item-slot-i18n';
 import { ClassName } from '../../app/jobs/_class-name';
 import { healReceivedExamples } from '../../app/core/healing';
 import { textRuns } from '../../app/core/i18n';
+import { MAX_HEAL_RECEIVED, MAX_HEAL_TARGET_HP } from '../../app/core/saved-model';
 import {
   MAX_ROTATION_TABS, RotationTabsModel, activeRotationTab, addRotationTab, readRotationTabs, removeRotationTab,
   selectRotationTab, syncRotationTabs,
 } from '../../app/core/rotation-tabs';
 import {
-  HealInputs, HealRotationView, HealStepView, buildHealRotationView, healStepValue,
+  HealInputs, HealPulseSolve, HealRotationView, HealStepView, buildHealRotationView, healStepValue,
 } from '../../app/layout/pages/ro-calculator/battle-hud/heal-rotation-view';
 import { MainModel } from '../../app/models/main.model';
 import { resolveSkillMeta } from '../../app/skills';
@@ -74,10 +75,7 @@ const HealRotationList = controllerView(
   ['rotationChange', 'stackChange', 'clearClick', 'detailsClick', 'damageClick'],
   RotationListContent as any, 'app-rotation-list');
 
-/** The ceiling the stored value and the field agree on — see `normalizeSavedModel`. */
-const MAX_HEAL_RECEIVED = 1000;
-
-type PopoverKind = 'steps' | 'first' | 'aspd' | 'cast' | 'target' | 'formed' | 'details';
+type PopoverKind = 'steps' | 'first' | 'aspd' | 'cast' | 'target' | 'targetHp' | 'formed' | 'details';
 interface OpenPopover { kind: PopoverKind; anchor: HTMLElement; index?: number; }
 
 const whole = (value: number | null | undefined) => formatNumber(value ?? 0, 0, 0);
@@ -98,19 +96,26 @@ export function HealHud({
   const [open, setOpen] = useState<OpenPopover | null>(null);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
 
-  const target = model.healTargetReceived || 0;
+  // Whoever is being healed. An unset HP máx. is this character's own: healing yourself.
+  const ownMaxHp = inputs?.maxHp || 0;
+  const target = {
+    healReceived: model.healTargetReceived || 0,
+    maxHp: model.healTargetMaxHp || ownMaxHp,
+  };
   const labels = useMemo(() => ({
     level: (level: number) => t('rv.levelChip', { level }),
     heal: h('heal'),
     areaHeal: h('areaHeal'),
     ofHeal: (level: number) => h('ofHeal', { level }),
+    maxHpShare: (percent: string) => h('maxHpShare', { percent }),
+    pulses: (count: number) => h('pulses', { count }),
     group: h('group'),
   }), [locale]);
 
   const solve = (from: HealInputs | null): HealRotationView | null => (from ? buildHealRotationView({
-    inputs: from, className, rotation: model.healRotation, stacks: model.healRotationStacks, targetHealReceived: target, labels,
+    inputs: from, className, rotation: model.healRotation, stacks: model.healRotationStacks, target, labels,
   }) : null);
-  const deps = [className, model.healRotation, model.healRotationStacks, target, labels];
+  const deps = [className, model.healRotation, model.healRotationStacks, target.healReceived, target.maxHp, labels];
   const view = useMemo(() => solve(inputs), [inputs, ...deps]);
   const view2 = useMemo(() => solve(inputs2), [inputs2, ...deps]);
 
@@ -119,6 +124,7 @@ export function HealHud({
     label: resolveSkillMeta(skill.name)?.label ?? skill.name, value: healStepValue(skill), icon: skill.id,
   })), [skills]);
   const partyValues = useMemo(() => skills.filter((skill) => skill.readsPartySize).map((skill) => healStepValue(skill)), [skills]);
+  const hasPulseHeal = useMemo(() => skills.some((skill) => skill.pulse), [skills]);
   const tips = useMemo(() => ({
     heal: h('tipHeal'),
     compareHeal: h('tipCompareHeal'),
@@ -186,34 +192,55 @@ export function HealHud({
     tooltip: { text: tip, position: 'top', className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false },
   });
 
-  /** The target field: a number where Batalha's head has its formula select, and the
+  /** One of the target's numbers, where Batalha's head has its formula select, with the
    *  rows' own green (i) beside it for the explanation. */
+  const targetField = (
+    label: string, help: string, kind: PopoverKind, value: number, max: number,
+    inputClass: string, store: (value: number) => void,
+  ) => <>
+    <label className="skill-formula-field"><span>{label}</span>
+      <Input className={inputClass} type="number" min={0} max={max} value={value} aria-label={label} disabled={isInProcessingPreset}
+        onChange={event => store(Math.max(0, Math.min(max, Math.floor(Number(event.target.value)) || 0)))} />
+    </label>
+    <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'info-circle', label: help, className: 'rot-info',
+      click: (event: any) => show(kind, event), activateWithKeys: true,
+      tooltip: { text: help, position: 'top', className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false } }}></Render>
+  </>;
+
   const headControl = () => (
-    <div className="skill-formula-selector">
-      <label className="skill-formula-field"><span>{h('targetField')}</span>
-        <Input className="heal-target-input" type="number" min={0} max={MAX_HEAL_RECEIVED} value={target}
-          aria-label={h('targetField')} disabled={isInProcessingPreset}
-          onChange={event => onChange?.({ healTargetReceived: Math.max(0, Math.min(MAX_HEAL_RECEIVED, Math.floor(Number(event.target.value)) || 0)) })} />
-      </label>
-      <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'info-circle', label: h('targetHelp'), className: 'rot-info',
-        click: (event: any) => show('target', event), activateWithKeys: true,
-        tooltip: { text: h('targetHelp'), position: 'top', className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false } }}></Render>
+    <div className="skill-formula-selector heal-head-fields">
+      {targetField(h('targetField'), h('targetHelp'), 'target', target.healReceived, MAX_HEAL_RECEIVED,
+        'heal-target-input', (value) => onChange?.({ healTargetReceived: value }))}
+      {/* Only one skill of the line reads an HP máx., so only the class that has it is
+          asked for one. */}
+      {hasPulseHeal && targetField(h('targetHpField'), h('targetHpHelp'), 'targetHp', target.maxHp, MAX_HEAL_TARGET_HP,
+        'heal-target-input heal-target-hp-input', (value) => onChange?.({ healTargetMaxHp: value }))}
     </div>
   );
 
   const stepName = (entry: HealStepView) => `${entry.name}${entry.levelLabel ? ` ${entry.levelLabel}` : ''}`;
+  /** "60 (a cada 2s · 120s)" — how many pulses one cast gives, and over how long. */
+  const pulseCount = (pulse: HealPulseSolve) => `${whole(pulse.pulses)} (${h('pulseEvery', {
+    every: formatNumber(pulse.everySeconds, 0, 2), duration: formatNumber(pulse.durationSeconds, 0, 2),
+  })})`;
   const openEntry = open?.index == null ? null : view.entries[open.index] ?? null;
   const openEntry2 = open?.index == null ? null : view2?.entries[open.index] ?? null;
 
   const formedPopover = (entry: HealStepView, entry2: HealStepView | null) => {
     const { solve: step } = entry;
     const heal = step.heal;
+    const { pulse } = step;
     return <>
       <div className="ptitle">{h('formedTitle')}</div>
       <p className="heal-pop-note heal-pop-note--muted">{h('formedNote')}</p>
       <div className="pstats one tight">
-        {kv(h('baseRow'), whole(heal.healA))}
-        {kv(h('weaponRow'), whole(heal.healB))}
+        {pulse ? <>
+          {kv(h('targetHpField'), whole(pulse.targetMaxHp))}
+          {kv(h('shareRow'), `${formatNumber(pulse.percentOfMaxHp, 0, 2)}%`)}
+        </> : <>
+          {kv(h('baseRow'), whole(heal.healA))}
+          {kv(h('weaponRow'), whole(heal.healB))}
+        </>}
       </div>
       <div className="pstats one">{kv(h('baseHeal'), whole(heal.baseHeal), 'total', '')}</div>
       <div className="psec">{h('healPower')}</div>
@@ -226,9 +253,13 @@ export function HealHud({
       <div className="pstats one">
         {kv(h('withHealPower'), whole(heal.withHealPower), 'total', '')}
         {step.healPlus > 0 && kv(h('healPlusRow'), percent(step.healPlus), '', '')}
-        {kv(h('skillRow', { skill: stepName(entry) }), `${formatNumber(step.skillEffectiveness, 0, 2)}%`, '', '')}
+        {!pulse && kv(h('skillRow', { skill: stepName(entry) }), `${formatNumber(step.skillEffectiveness, 0, 2)}%`, '', '')}
         {step.flatBonus > 0 && kv(h('flatRow', { plus: whole(step.healPlus), level: step.level }), `+${whole(step.flatBonus)}`, '', '')}
         {kv(h('targetRow'), percent(step.targetHealReceived), '', '')}
+        {pulse && <>
+          {kv(h('pulseTotalRow'), whole(pulse.perPulse), 'total', 'teal')}
+          {kv(h('pulseCount'), pulseCount(pulse), '', '')}
+        </>}
         {kv(h(step.skill.isArea ? 'totalEach' : 'total'), versus(whole(entry.damage), entry2 ? whole(entry2.damage) : null), 'total', 'teal')}
       </div>
       <div className="mut-note heal-pop-note">{h('formedFoot')}{step.flatBonus > 0 ? ` ${h('noteFlat', { skill: entry.name })}` : ''}</div>
@@ -272,15 +303,22 @@ export function HealHud({
       </div>
       <div className="cap2 pd-cap">{h('skillCap')}</div>
       <table className="ptable"><tbody>
-        {step.skill.readsPartySize
-          ? <>{row(h('perMember'), percent(2.5))}{row(h('members'), `${step.members} (${percent(step.skillEffectiveness - 100)})`)}</>
-          : row(h('skillEffectiveness'), `${formatNumber(step.skillEffectiveness, 0, 2)}%`)}
-        {row(h('baseFrom'), h('healLevel', { level: step.baseHealLevel }))}
+        {step.pulse ? <>
+          {row(h('shareOfMaxHp'), `${formatNumber(step.pulse.percentOfMaxHp, 0, 2)}%`)}
+          {row(h('targetHpField'), whole(step.pulse.targetMaxHp))}
+          {row(h('pulseHeal'), whole(step.pulse.perPulse))}
+          {row(h('pulseCount'), pulseCount(step.pulse))}
+        </> : <>
+          {step.skill.readsPartySize
+            ? <>{row(h('perMember'), percent(2.5))}{row(h('members'), `${step.members} (${percent(step.skillEffectiveness - 100)})`)}</>
+            : row(h('skillEffectiveness'), `${formatNumber(step.skillEffectiveness, 0, 2)}%`)}
+          {row(h('baseFrom'), h('healLevel', { level: step.baseHealLevel }))}
+        </>}
         {row(h('healPower'), percent(step.healPower))}
         {step.healPlus > 0 && row(h('healPlus'), percent(step.healPlus))}
         {row(h('targetReceived'), percent(step.targetHealReceived))}
       </tbody></table>
-      <p className="pd-note">{step.skill.isBaseHeal ? h('noteHeal')
+      <p className="pd-note">{step.pulse ? h('notePulse', { skill: entry.name }) : step.skill.isBaseHeal ? h('noteHeal')
         : h(step.skill.readsPartySize ? 'noteParty' : 'noteRelay', { skill: entry.name })}{step.flatBonus > 0 || step.skill.flat ? ` ${h('noteFlat', { skill: entry.name })}` : ''}</p>
       {castTable(t('skd.castDelay'), step.level, [timing.reducedFct, timing.reducedVct, timing.reducedAcd, timing.reducedCd])}
       {castTable(t('skd.castDelayBase'), step.level, [timing.fct, timing.vct, timing.acd, timing.cd], 'base')}
@@ -363,6 +401,10 @@ export function HealHud({
         </>}
         <div className="rot-addline heal-pop-search"><Render tag="button" props={{ type: 'button', icon: 'search', label: h('targetSearch'), className: 'rot-add', button: true,
           click: () => { close(); services.layout.openItemSearch({ compare: false, bonuses: ['healReceived'] }); } }}></Render></div>
+      </>;
+      case 'targetHp': return <>
+        <div className="ptitle">{h('targetHpField')}</div>
+        <p className="heal-pop-note">{emphasised(h('targetHpNote', { own: whole(ownMaxHp) }))}</p>
       </>;
       case 'formed': return openEntry?.solve ? formedPopover(openEntry, openEntry2) : null;
       case 'details': return openEntry?.solve ? detailsPopover(openEntry, openEntry2) : null;
@@ -458,7 +500,8 @@ export function HealHud({
         </div>
       </div>
 
-      <Popover anchor={open?.anchor ?? null} onClose={close} ariaLabel={open?.kind === 'target' ? h('targetHelp') : undefined}
+      <Popover anchor={open?.anchor ?? null} onClose={close}
+        ariaLabel={open?.kind === 'target' ? h('targetHelp') : open?.kind === 'targetHp' ? h('targetHpHelp') : undefined}
         className={open?.kind === 'details' ? 'heal-pop rot-details-panel' : 'heal-pop'}>
         <div className={`heal-pop-body ${popoverScope}`}>{popoverBody()}</div>
       </Popover>

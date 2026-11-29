@@ -2153,6 +2153,9 @@ export class Calculator {
       int: status.totalInt,
       crt: status.totalCrt,
       healLevel: this.skillState?.learnedLevel('Heal') || 0,
+      // Mediale Votum heals a share of the target's HP máx.; this is the target the panel
+      // assumes until one is typed in, which is this character healing themselves.
+      maxHp: this.maxHp,
       meditatio: this.skillState?.learnedLevel('Meditation') || 0,
       offertorium: this.skillState?.activeLevel('Offertorium') || 0,
       weaponMatk: baseWeaponMatk + refineBonus + highUpgradeBonus,

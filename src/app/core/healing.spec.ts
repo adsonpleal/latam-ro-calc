@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { ArchBishop } from 'src/app/jobs';
+import { ArchBishop, Cardinal } from 'src/app/jobs';
 import { ClassName } from 'src/app/jobs/_class-name';
 import { createMainModel } from 'src/app/utils';
 import { HealInputs, solveHealStep } from './heal-step';
 import { findHealSkill, HEAL_SKILLS, healSkillsForClass } from 'src/app/skills/healing-skills';
 import { hasHealingPanel } from './heal-gate';
-import { calcHeal, healFactor } from './healing';
+import { calcHeal, calcPulseHeal, healFactor } from './healing';
 import { equipStatusOf, makeCalculator } from './__tests__/make-calculator';
 
 /**
@@ -45,10 +45,11 @@ const learnHeal = (job: any, level = 10, extra: Record<string, number> = {}) => 
 const inputsOf = (calc: any): HealInputs => ({ ...calc.getHealInputs(), hitPerSecs: 0 });
 
 /** One cast of a skill at its top level, solved from a calculator the way the panel does. */
-const castOf = (calc: any, skillName = 'Heal', opts: { level?: number; members?: number; target?: number } = {}) => {
+const castOf = (calc: any, skillName = 'Heal', opts: { level?: number; members?: number; target?: number; targetMaxHp?: number } = {}) => {
   const skill = findHealSkill(skillName);
 
-  return solveHealStep(inputsOf(calc), skill, opts.level ?? skill.maxLevel, opts.members ?? 1, opts.target ?? 0);
+  return solveHealStep(inputsOf(calc), skill, opts.level ?? skill.maxLevel, opts.members ?? 1,
+    { healReceived: opts.target ?? 0, maxHp: opts.targetMaxHp ?? 0 });
 };
 
 describe('the Curar formula', () => {
@@ -130,10 +131,10 @@ describe('C.Mais and the flat term', () => {
   });
 });
 
-describe("the four skills, against the client's own tables", () => {
-  it('the catalog holds exactly the skills of the first version', () => {
-    expect(HEAL_SKILLS.map((s) => s.name)).toEqual(['Heal', 'Highness Heal', 'Coluceo Heal', 'Dilectio Heal']);
-    expect(HEAL_SKILLS.map((s) => s.id)).toEqual([28, 2051, 2043, 5280]);
+describe("the five skills, against the client's own tables", () => {
+  it('the catalog holds the four of the first version, plus Mediale Votum', () => {
+    expect(HEAL_SKILLS.map((s) => s.name)).toEqual(['Heal', 'Highness Heal', 'Coluceo Heal', 'Dilectio Heal', 'Mediale Votum']);
+    expect(HEAL_SKILLS.map((s) => s.id)).toEqual([28, 2051, 2043, 5280, 5269]);
   });
 
   /**
@@ -237,12 +238,12 @@ describe('which classes get the panel', () => {
     }
   });
 
-  it('each class gets the heals it has reached: Curar, then Curatio and Sopro Divino, then Prece Divina', () => {
+  it('each class gets the heals it has reached: Curar, then Curatio and Sopro Divino, then the two Cardinal ones', () => {
     expect(healSkillsForClass(ClassName.Acolyte).map((s) => s.name)).toEqual(['Heal']);
     expect(healSkillsForClass(ClassName.HighPriest).map((s) => s.name)).toEqual(['Heal']);
     expect(healSkillsForClass(ClassName.ArchBishop).map((s) => s.name)).toEqual(['Heal', 'Highness Heal', 'Coluceo Heal']);
     expect(healSkillsForClass(ClassName.Cardinal).map((s) => s.name))
-      .toEqual(['Heal', 'Highness Heal', 'Coluceo Heal', 'Dilectio Heal']);
+      .toEqual(['Heal', 'Highness Heal', 'Coluceo Heal', 'Dilectio Heal', 'Mediale Votum']);
   });
 
   it('no class outside the line can reach a healing skill', () => {
@@ -485,5 +486,103 @@ describe('the Curar level a cast is built on', () => {
   it('and each solve reports the level it was built on', () => {
     expect(castOf(calcAt(5), 'Heal', { level: 8 }).baseHealLevel).toBe(8);
     expect(castOf(calcAt(5), 'Highness Heal', { level: 2 }).baseHealLevel).toBe(5);
+  });
+});
+
+/**
+ * Mediale Votum — the one step that blesses a target instead of casting Curar.
+ *
+ * Its amount is the client's own pair of columns and nothing off the caster's sheet:
+ * "2% do HP máx." to "10% do HP máx.", 40 to 120 seconds, one pulse every 2 seconds, all
+ * three in the pt-BR, Spanish and English descriptions alike. bROWiki's article adds which
+ * percentages still reach it — "O valor curado é afetado pela Efetividade de cura e
+ * C.Mais" — and those are the two stages every heal here runs through.
+ *
+ * rAthena reads the same table as a `+2% x Nv.` bonus on a Curar-shaped heal, under its
+ * own question mark; see the note on `calcPulseHeal` for why the client's text wins.
+ */
+describe('Mediale Votum, the blessing that pulses', () => {
+  const skill = findHealSkill('Mediale Votum');
+  const levels = [1, 2, 3, 4, 5];
+  const target = { targetMaxHp: 1_000_000 };
+
+  // `calculateHpSp` is what fills the snapshot's own HP máx., and it is in the engine's
+  // real chain (`CalculatorController.solveSkill`) for the same reason it is here: without
+  // it the fallback target would be a character with no HP.
+  const calcOf = (model: Record<string, any> = {}, healLevel = 10) => {
+    const cls = new Cardinal();
+    const calc = makeCalculator({}, cls);
+    learnHeal(cls, healLevel);
+    calc.setHpSpTable(JSON.parse(readFileSync('src/assets/demo/data/hp_sp_table.json', 'utf8')));
+    calc.loadItemFromModel({ ...createMainModel(), level: 200, int: 150, ...model })
+      .prepareAllItemBonus().calcAllAtk().calcAllDefs()
+      .calculateHpSp({ isUseHpL: false });
+
+    return calc;
+  };
+
+  it("reproduces the client's two published columns, and its 2-second beat", () => {
+    expect(levels.map((level) => skill.pulse.percentOfMaxHp(level))).toEqual([2, 4, 6, 8, 10]);
+    expect(levels.map((level) => skill.pulse.durationSeconds(level))).toEqual([40, 60, 80, 100, 120]);
+    expect(skill.pulse.everySeconds).toBe(2);
+  });
+
+  it('is the only skill of the catalog that heals in pulses', () => {
+    expect(HEAL_SKILLS.filter((s) => s.pulse).map((s) => s.name)).toEqual(['Mediale Votum']);
+  });
+
+  it("one pulse is its share of the target's HP máx., and a use is every pulse of it", () => {
+    const cast = castOf(calcOf(), 'Mediale Votum', target);
+
+    expect(cast.pulse.perPulse).toBe(100_000); // 10% of the target's 1.000.000
+    expect(cast.pulse.pulses).toBe(60); // 120s at one pulse every 2s
+    expect(cast.total).toBe(6_000_000);
+  });
+
+  it('a lower level gives a smaller share over fewer pulses', () => {
+    const cast = castOf(calcOf(), 'Mediale Votum', { ...target, level: 1 });
+
+    expect(cast.pulse.perPulse).toBe(20_000); // 2%
+    expect(cast.pulse.pulses).toBe(20); // 40s
+    expect(cast.total).toBe(400_000);
+  });
+
+  it('"Efetividade de cura" and C.Mais scale a pulse, each its own stage', () => {
+    const heal = calcPulseHeal({ targetMaxHp: 1_000_000, percentOfMaxHp: 10, healPower: 15, healPlus: 10 });
+
+    expect(heal.baseHeal).toBe(100_000);
+    expect(heal.withHealPower).toBe(115_000);
+    expect(heal.withHealPlus).toBe(126_500); // not 100.000 x 1,25
+    expect(heal.total).toBe(126_500);
+  });
+
+  it("the target's \"Cura recebida\" multiplies a pulse as well", () => {
+    expect(calcPulseHeal({ targetMaxHp: 1_000_000, percentOfMaxHp: 2, healPower: 0, targetHealReceived: 30 }).total)
+      .toBe(26_000); // 20.000 x 1,3
+  });
+
+  it('the share of HP máx. truncates, the way every stage of a heal does', () => {
+    // floor(333 x 0,02) = 6, not 6,66.
+    expect(calcPulseHeal({ targetMaxHp: 333, percentOfMaxHp: 2, healPower: 0 }).baseHeal).toBe(6);
+  });
+
+  it('nothing of the caster\'s own sheet reaches it: level and INT change no pulse', () => {
+    expect(castOf(calcOf({ level: 100, int: 1 }), 'Mediale Votum', target).total)
+      .toBe(castOf(calcOf(), 'Mediale Votum', target).total);
+  });
+
+  it('reads no Curar level, so it still heals with Curar unlearned', () => {
+    const cast = castOf(calcOf({}, 0), 'Mediale Votum', target);
+
+    expect(cast.baseHealLevel).toBe(0);
+    expect(cast.total).toBe(6_000_000);
+  });
+
+  it("with no HP máx. typed in it falls back to the caster's own, which is healing yourself", () => {
+    const calc = calcOf();
+    const own = inputsOf(calc).maxHp;
+
+    expect(own).toBeGreaterThan(0);
+    expect(castOf(calc, 'Mediale Votum').pulse.targetMaxHp).toBe(own);
   });
 });

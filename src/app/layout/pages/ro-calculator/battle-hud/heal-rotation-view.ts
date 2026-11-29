@@ -11,7 +11,8 @@
  * Batalha would print for the same timings.
  *
  * What is different is where a step's number comes from: `calcHeal` (src/app/core/healing.ts)
- * instead of the damage chain. Nothing here reads a monster, an element or a crit.
+ * instead of the damage chain — or `calcPulseHeal`, for the one step that blesses a target
+ * rather than casting a heal. Nothing here reads a monster, an element or a crit.
  *
  * The rows come out in the shape `RotationEntryView` already has, because the panel draws
  * them with Batalha's own rotation list and timeline rather than a copy of them.
@@ -25,12 +26,12 @@ import { RotationEntryView, toScheduleStep } from './rotation-view';
 import { resolveSkillMeta } from '../../../../skills';
 import { findHealSkill, healSkillsForClass, HealSkillModel, MAX_PARTY_SIZE } from '../../../../skills/healing-skills';
 import { formatNumber } from '../../../../utils/format-number';
-import { HealInputs, HealStepSolve, partySizeOf, solveHealStep } from '../../../../core/heal-step';
+import { HealInputs, HealStepSolve, HealTarget, partySizeOf, solveHealStep } from '../../../../core/heal-step';
 import { MAX_ROTATION_LENGTH, splitSkillValue } from '../../../../core/rotation';
 import { distributePercents, RotationCycle, simulateRotation } from '../../../../core/rotation-schedule';
 
 export { healPlusOf, healPowerSources, partySizeOf, solveHealStep } from '../../../../core/heal-step';
-export type { HealInputs, HealStepSolve } from '../../../../core/heal-step';
+export type { HealInputs, HealPulseSolve, HealStepSolve, HealTarget } from '../../../../core/heal-step';
 
 /** A row of the rotation list: Batalha's own row shape, plus what only a heal has. */
 export interface HealStepView extends RotationEntryView {
@@ -57,6 +58,10 @@ export interface HealRotationLabels {
   areaHeal: string;
   /** "de Curar Nv10" — whose amount the skill is scaling. */
   ofHeal: (level: number) => string;
+  /** "10% do HP máx." — what one pulse of a blessing restores. */
+  maxHpShare: (percent: string) => string;
+  /** "60 pulsos em 120s" — how often the blessing heals, and for how long. */
+  pulses: (count: number, seconds: string) => string;
   /** The caption beside the party-size counter. */
   group: string;
 }
@@ -100,10 +105,10 @@ export const buildHealRotationView = (input: {
   className: ClassName;
   rotation: unknown;
   stacks: unknown;
-  targetHealReceived: number;
+  target: HealTarget;
   labels: HealRotationLabels;
 }): HealRotationView => {
-  const { inputs, className, targetHealReceived, labels } = input;
+  const { inputs, className, target, labels } = input;
   const { rotation, stacks } = readHealRotation(className, input.rotation, input.stacks);
   const aspdPeriod = inputs.hitPerSecs > 0 ? 1 / inputs.hitPerSecs : 0;
 
@@ -118,15 +123,23 @@ export const buildHealRotationView = (input: {
     const members = skill.readsPartySize ? stacks[index] : 1;
 
     const key = `${value}:${members}`;
-    if (!solved.has(key)) solved.set(key, solveHealStep(inputs, skill, level, members, targetHealReceived));
+    if (!solved.has(key)) solved.set(key, solveHealStep(inputs, skill, level, members, target));
     const solve = solved.get(key);
 
     const occurrence = seen.get(value) ?? 0;
     seen.set(value, occurrence + 1);
 
-    const healLine = [skill.isArea ? labels.areaHeal : labels.heal, multiplier(solve.skillEffectiveness)];
-    // A relay prints the Curar it is scaling; Curar's own step is that Curar.
-    if (!skill.isBaseHeal) healLine.push(labels.ofHeal(solve.baseHealLevel));
+    const healLine = [skill.isArea ? labels.areaHeal : labels.heal];
+    if (solve.pulse) {
+      // A blessing has no percentage of a Curar to print: what it restores is a share of
+      // the target's own HP, as many times as its duration allows.
+      healLine.push(labels.maxHpShare(formatNumber(solve.pulse.percentOfMaxHp, 0, 2)));
+      healLine.push(labels.pulses(solve.pulse.pulses, formatNumber(solve.pulse.durationSeconds, 0, 2)));
+    } else {
+      healLine.push(multiplier(solve.skillEffectiveness));
+      // A relay prints the Curar it is scaling; Curar's own step is that Curar.
+      if (!skill.isBaseHeal) healLine.push(labels.ofHeal(solve.baseHealLevel));
+    }
 
     return {
       index,
@@ -142,7 +155,7 @@ export const buildHealRotationView = (input: {
       // Zero where the step reads no party, so what the list hands back is what is stored.
       stackCount: stacks[index],
       stackLabel: skill.readsPartySize ? labels.group : '',
-      damage: solve.heal.total,
+      damage: solve.total,
       contributionPercent: 0,
       dmgTypeLabel: '',
       element: '',
