@@ -924,15 +924,6 @@ export const EnchantTable: EntTable[] = [
   { name: 'Illusion_Shield_A', enchants: [null, illusionShield, illusionShield, illusionShield] },
   { name: 'Illusion_Shield_B', enchants: [null, illusionShield, illusionShield, illusionShield] },
 
-  // [Apoio]/bound "E_" Illusion pieces: same enchant pools as their base
-  // counterparts. Required so replay/preset imports render their socket-enchants
-  // — getEnchants() matches by exact aegisName, and the E_ prefix has no base entry.
-  { name: 'E_Illusion_Armor_A', enchants: [null, illusionArmor, illusionArmor, illusionArmor] },
-  { name: 'E_Illusion_Engine_B', enchants: [null, illusionGarment, illusionGarment, illusionGarment] },
-  { name: 'E_Illusion_Leg_A', enchants: [null, illusionBoot, illusionBoot, illusionBoot] },
-  { name: 'E_Illusion_B_R', enchants: [null, illusionAccR, illusionAccR, illusionAccR] },
-  { name: 'E_Illusion_B_L', enchants: [null, illusionAccL, illusionAccL, illusionAccL] },
-
   { name: '[Upgrade] Illusion Ring [1]', enchants: [null, illusionAcc, illusionAcc, illusionAcc] },
   { name: 'Secret Illusion Ring [1]', enchants: [null, ['Improve_Orb_L_Varmundt', ...illusionAcc], illusionAcc, illusionAcc] },
 
@@ -1969,8 +1960,24 @@ Object.freeze(EnchantTable);
 
 const map = new Map(EnchantTable.map((a) => [a.name, a.enchants]));
 
+/**
+ * The enchant slots of an item, by aegisName.
+ *
+ * A missing row falls back to the base name under an `E_` prefix. The client re-issues an
+ * item by prefixing its aegisName and bracketing its display name — "[Apoio]" for the ten
+ * Ilusión equips, "[Evento]"/"[Especial]" for consumables — and a re-issue is the same item,
+ * so it takes the same pools. Keyed on the whole name, each one needed a row restating its
+ * base's, and a missing row offers the player no socket at all: the Ilusión set was patched
+ * piece by piece three times over and still had five pieces dark.
+ *
+ * Fallback only, and only for `E_`, because a prefix does not always mean a re-issue: the 33
+ * `D_Glacier_*` rows all take different pools from their `Glacier_*` base. An explicit row
+ * still wins, so a re-issue that ever diverges is handled the way those are — by adding one.
+ */
 export const getEnchants = (name) => {
-  return map.get(name);
+  const own = map.get(name);
+  if (own) return own;
+  return typeof name === 'string' && name.startsWith('E_') ? map.get(name.slice(2)) : undefined;
 };
 
 /** Every weapon Snow enchants in Malangdo, as a set of item ids (see MALANGDO_WEAPON_IDS). */

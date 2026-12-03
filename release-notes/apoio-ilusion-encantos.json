@@ -1,0 +1,12 @@
+{
+  "type": "patch",
+  "logs": [
+    "As reedições [Apoio] do conjunto Ilusión passaram a oferecer seus encantos: [Apoio] Colete Ilusión B, [Apoio] Motor Ilusión A, [Apoio] Perna Ilusión B, [Apoio] Soquete Ilusión A e [Apoio] Soquete Ilusión B não abriam nenhum dos três soquetes. Cada uma usa agora a mesma lista da peça correspondente do conjunto."
+  ],
+  "logs_es": [
+    "Las reediciones [Apoyo] del conjunto Ilusión ahora ofrecen sus encantos: [Apoyo] Armadura Ilusión B, [Apoyo] Motor Ilusión A, [Apoyo] Pierna Ilusión B, [Apoyo] Ficha de Batalla Ilusión A y [Apoyo] Ficha de Batalla Ilusión B no abrían ninguna de las tres ranuras. Cada una usa ahora la misma lista de la pieza correspondiente del conjunto."
+  ],
+  "logs_en": [
+    "The [Booster] re-issues of the Illusion set now offer their enchants: [Booster] Illusion Armor B, [Booster] Illusion Engine A, [Booster] Illusion Leg B, [Booster] Illusion Booster A and [Booster] Illusion Booster B opened none of their three sockets. Each now uses the same list as the matching piece of the set."
+  ]
+}

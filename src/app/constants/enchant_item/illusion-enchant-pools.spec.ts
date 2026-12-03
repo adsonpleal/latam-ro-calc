@@ -13,6 +13,8 @@ import { isEquipmentEnchant } from './equipment_enchants';
  * pieces, S-SPMax reached no Perna, S-HPR/S-SPR and U-Vida/U-Alma were missing from
  * item.json altogether, and U-Mental/U-Mana were offered by both accessories instead of
  * one each.
+ * Also the five `[Apoio]` re-issues that offered no socket at all, which `getEnchants`
+ * now reaches by falling back to the base aegisName under the `E_` prefix.
  *
  * Each "Módulo de ..." (25670-25705) also names its pieces in its own client description, and
  * for the six N- attribute modules the two sources disagree. `the client decides which
@@ -45,40 +47,73 @@ const N_DEF = ['N-DEF', 'N-DEFM'];
 /** The six N- attribute encantos, which both accessories take. */
 const N_STATS = ['FOR +3', 'AGI +3', 'VIT +3', 'INT +3', 'DES +3', 'SOR +3'];
 
-/** One entry per column of the table: the pieces that share it and the encantos it takes. */
+/**
+ * The `[Apoio]` re-issues that ship, by aegisName — the `E_` prefix is their only
+ * difference from the base piece. None carries an EnchantTable row of its own, so holding
+ * each to its base's column is what proves the `E_` fallback in `getEnchants`. Cards
+ * J0rKqDk9f2nu0vqE3q7t ([Apoio] Colete Ilusión B) and UXE5tsjUCCJUHO2K22P4 ([Apoio] Motor
+ * Ilusión A) reported five of the ten offering no socket at all.
+ *
+ * Read from the item data rather than listed here: the list this replaced named only the
+ * five that happened to have a row, which is how the other five stayed invisible.
+ *
+ * `illusion-support-accessory-enchants.spec.ts` pins the same relation for the two Turbinas
+ * from the other end, through `deriveSlot`.
+ */
+const REISSUES = new Set(
+  Object.values(items).map((item) => item.aegisName).filter((name) => name?.startsWith('E_Illusion_')),
+);
+
+/** A column's pieces: the base ones, plus the `[Apoio]` re-issue of each that ships. */
+const piecesOfColumn = (bases: string[]) =>
+  bases.flatMap((base) => (REISSUES.has(`E_${base}`) ? [base, `E_${base}`] : [base]));
+
+/** One entry per column of the table: the base pieces that share it and the encantos it takes. */
 const COLUMNS: [string, string[], string[]][] = [
   [
     'Colete',
-    ['Illusion_Armor_A', 'Illusion_Armor_B', 'E_Illusion_Armor_A'],
+    ['Illusion_Armor_A', 'Illusion_Armor_B'],
     [...N_DEF, 'S-ATQ', 'S-ATQM', 'S-Tiro', 'U-Pós'],
   ],
   [
     'Motor',
-    ['Illusion_Engine_A', 'Illusion_Engine_B', 'E_Illusion_Engine_B'],
+    ['Illusion_Engine_A', 'Illusion_Engine_B'],
     [...N_DEF, 'S-Rapidez', 'S-Magia', 'S-CRIT', 'U-Total'],
   ],
   [
     'Perna',
-    ['Illusion_Leg_A', 'Illusion_Leg_B', 'E_Illusion_Leg_A'],
+    ['Illusion_Leg_A', 'Illusion_Leg_B'],
     [...N_DEF, 'S-HPMax', 'S-SPMax', 'S-Cura', 'U-Fixa',
       'L-Superpoder', 'L-Lampejo', 'L-Eternidade', 'L-Sortilégio', 'L-Astúcia', 'L-Fortuna'],
   ],
   [
     'Acessório direito (Soquete A / Turbina A)',
-    ['Illusion_B_R', 'Illusion_BC_R', 'E_Illusion_B_R'],
+    ['Illusion_B_R', 'Illusion_BC_R'],
     [...ACC_SHARED, ...N_STATS, 'S-HPR', 'U-Vida', 'U-Mental'],
   ],
   [
     'Acessório esquerdo (Soquete B / Turbina B)',
-    ['Illusion_B_L', 'Illusion_BC_L', 'E_Illusion_B_L'],
+    ['Illusion_B_L', 'Illusion_BC_L'],
     [...ACC_SHARED, ...N_STATS, 'S-SPR', 'U-Alma', 'U-Mana'],
   ],
 ];
 
-describe.each(COLUMNS)('%s', (_column, aegisNames, expected) => {
+describe('the [Apoio] re-issues', () => {
+  it('leaves none outside a column', () => {
+    // `covered` is built from the hand-written COLUMNS bases, so this holds the item data
+    // against that list rather than against itself. A re-issue of a piece no column covers
+    // — an Escudo one, say — would otherwise be held to no pool at all.
+    const covered = new Set(COLUMNS.flatMap(([, bases]) => piecesOfColumn(bases)));
+
+    expect(REISSUES.size).toBeGreaterThan(0);
+    expect([...REISSUES].filter((name) => !covered.has(name))).toEqual([]);
+  });
+});
+
+describe.each(COLUMNS)('%s', (_column, bases, expected) => {
   const sorted = [...expected].sort();
 
-  describe.each(aegisNames)('%s', (aegisName) => {
+  describe.each(piecesOfColumn(bases))('%s', (aegisName) => {
     // enchants is [_, slot2, slot3, slot4] — game socket numbering, descending.
     const [, ...sockets] = getEnchants(aegisName) || [];
 
