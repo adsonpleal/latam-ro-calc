@@ -829,6 +829,8 @@ const tigerCannon = (args: {
   ratio: (factor: number, baseLevel: number) => number;
   /** Dano especial per skill level: 240 on its own, 500 after Ruína. */
   specialPerLevel: number;
+  /** Conjuração variável: the client's row on its own, none at all after Ruína. */
+  vct: AtkSkillModel['vct'];
 }): AtkSkillModel => ({
   name: 'Tiger Cannon',
   label: args.label,
@@ -836,10 +838,7 @@ const tigerCannon = (args: {
   value: `${args.skillValue}==10`,
   levelList: atkSkillLevelList(args.skillValue, 10),
   fct: 0,
-  // The client's own row for id 2330 (skill-delay.json), copied rather than fitted. It used
-  // to be the scalar 2, the Nv10 cast, which was right only because Nv10 was the only level
-  // the skill could be selected at — the same shape many other skills here still carry.
-  vct: (skillLevel) => [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2][skillLevel - 1],
+  vct: args.vct,
   acd: 1,
   cd: 3,
   isMelee: true,
@@ -873,6 +872,10 @@ export const TIGER_CANNON: AtkSkillModel = tigerCannon({
   label: 'Tiger Cannon Lv10',
   ratio: (factor, baseLevel) => (factor / 4) * (baseLevel / 100),
   specialPerLevel: 240,
+  // The client's own row for id 2330 (skill-delay.json), copied rather than fitted. It used
+  // to be the scalar 2, the Nv10 cast, which was right only because Nv10 was the only level
+  // the skill could be selected at — the same shape many other skills here still carry.
+  vct: (skillLevel) => [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2][skillLevel - 1],
 });
 
 export const TIGER_CANNON_COMBO: AtkSkillModel = tigerCannon({
@@ -885,4 +888,8 @@ export const TIGER_CANNON_COMBO: AtkSkillModel = tigerCannon({
   // a rewrite that drifted at the levels it pins would fail rather than pass quietly.
   ratio: (factor, baseLevel) => ((factor / 2) * (baseLevel / 100) * 4) / 3,
   specialPerLevel: 500,
+  // Instant while the Ruína combo state is up — not shortened, dropped. The client's one
+  // row per skill id prints the standalone cast instead, so this is not readable off the
+  // table; src/app/jobs/Sura.combo-instant-cast.spec.ts holds the source and the reason.
+  vct: 0,
 });

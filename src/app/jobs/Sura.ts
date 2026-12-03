@@ -339,7 +339,10 @@ export class Sura extends Champion {
       labelSuffix: 'após Ruína',
       value: 'Hell Gate (Combo)==10',
       fct: 0,
-      vct: (lv) => 0.8 + lv * 0.2,
+      // Instant while the Ruína combo state is up, like Garra de Tigre's own combo row;
+      // the client's window prints the standalone 1,0 a 2,8s this row used to copy. See
+      // Sura.combo-instant-cast.spec.ts. Pós-conjuração and recarga stay the client's.
+      vct: 0,
       acd: (lv) => lv * 0.1,
       cd: 0,
       isHit100: true,
