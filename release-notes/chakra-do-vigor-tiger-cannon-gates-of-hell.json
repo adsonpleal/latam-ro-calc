@@ -1,0 +1,12 @@
+{
+  "type": "patch",
+  "logs": [
+    "Chakra do Vigor passou a aumentar em 30% o dano de Garra de Tigre e de Portões do Inferno, como descreve a habilidade — antes o buff entregava apenas o HP máximo e a DEF. Reportado por Ametsuky."
+  ],
+  "logs_es": [
+    "Toque Suave: Revitalizar ahora aumenta en un 30% el daño de Cañón de Tigre y de Puertas del Infierno, como describe la habilidad — antes el buff solo entregaba el HP máximo y la DEF. Reportado por Ametsuky."
+  ],
+  "logs_en": [
+    "Gentle Touch-Revitalize now raises the damage of Tiger Cannon and Gates of Hell by 30%, as the skill describes — before, the buff only delivered maximum HP and DEF. Reported by Ametsuky."
+  ]
+}
