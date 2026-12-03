@@ -1,5 +1,30 @@
 [
   {
+    "v": "0.1.238-beta",
+    "date": "03-12-2026",
+    "logs": [
+      "As reedições [Apoio] do conjunto Ilusión passaram a oferecer seus encantos: [Apoio] Colete Ilusión B, [Apoio] Motor Ilusión A, [Apoio] Perna Ilusión B, [Apoio] Soquete Ilusión A e [Apoio] Soquete Ilusión B não abriam nenhum dos três soquetes. Cada uma usa agora a mesma lista da peça correspondente do conjunto.",
+      "Brandir Machado não fica mais presa ao nível 1 no Mecânico: a rotação passa a oferecer os dez níveis, com as razões de 400% a 1.300% da descrição do cliente, e a pós-conjuração cai de 1 para 0,5 segundo a partir do nível 6, o que altera o dano por segundo. Reportado por usuário anônimo.",
+      "Chakra do Vigor passou a aumentar em 30% o dano de Garra de Tigre e de Portões do Inferno, como descreve a habilidade — antes o buff entregava apenas o HP máximo e a DEF. Reportado por Ametsuky.",
+      "Os dois Conjuntos de Shuriken Huuma do Colar Consagrado: Amor estavam trocados entre si: a Huuma Vivatus Fides agora autoconjura Huuma Aderente ao usar Turbilhão de Pétalas e a Shuriken Vivatus Fides autoconjura Kunai Rotatória ao usar Infiltrar, cada uma com os demais bônus do seu próprio Conjunto. Reportado por usuário anônimo.",
+      "Garra de Tigre e Portões do Inferno usadas após Ruína não têm mais Conj. Variável: nessa sequência o golpe sai na hora, então só Vel.Atq e recarga mudam o dano por segundo, e itens de redução de Conj. Variável não inflam mais o DPS dessas variantes. Reportado por Ametsuky."
+    ],
+    "logs_es": [
+      "Las reediciones [Apoyo] del conjunto Ilusión ahora ofrecen sus encantos: [Apoyo] Armadura Ilusión B, [Apoyo] Motor Ilusión A, [Apoyo] Pierna Ilusión B, [Apoyo] Ficha de Batalla Ilusión A y [Apoyo] Ficha de Batalla Ilusión B no abrían ninguna de las tres ranuras. Cada una usa ahora la misma lista de la pieza correspondiente del conjunto.",
+      "Balanceo de Poder ya no queda fijado en el nivel 1 en el Mecánico: la rotación pasa a ofrecer los diez niveles, con las razones de 400% a 1.300% de la descripción del cliente, y la posconjuración baja de 1 a 0,5 segundo a partir del nivel 6, lo que altera el daño por segundo. Reportado por usuario anónimo.",
+      "Toque Suave: Revitalizar ahora aumenta en un 30% el daño de Cañón de Tigre y de Puertas del Infierno, como describe la habilidad — antes el buff solo entregaba el HP máximo y la DEF. Reportado por Ametsuky.",
+      "Los dos Conjuntos de Shuriken Huuma del Collar Consagrado: Amor estaban intercambiados entre sí: la Huuma Vivatus Fides ahora autoconjura Huuma Shuriken: Suelo al usar Pétalo Arremolinado y la Shuriken Vivatus Fides autoconjura Kunai: Rotación al usar Infiltrarse, cada una con los demás bonos de su propio Conjunto. Reportado por usuario anónimo.",
+      "Cañón de Tigre y Puertas del Infierno usadas después de Imperio Caído ya no tienen Conj. Variable: en esa secuencia el golpe sale al instante, así que solo la Vel.Ataque y la recarga cambian el daño por segundo, y los ítems que reducen la Conj. Variable ya no inflan el DPS de esas variantes. Reportado por Ametsuky."
+    ],
+    "logs_en": [
+      "The [Booster] re-issues of the Illusion set now offer their enchants: [Booster] Illusion Armor B, [Booster] Illusion Engine A, [Booster] Illusion Leg B, [Booster] Illusion Booster A and [Booster] Illusion Booster B opened none of their three sockets. Each now uses the same list as the matching piece of the set.",
+      "Power Swing is no longer pinned to level 1 on the Mechanic: the rotation now offers all ten levels, with the 400% to 1,300% ratios from the client description, and the after-cast delay drops from 1 to 0.5 second from level 6 on, which changes the damage per second. Reported by an anonymous user.",
+      "Gentle Touch-Revitalize now raises the damage of Tiger Cannon and Gates of Hell by 30%, as the skill describes — before, the buff only delivered maximum HP and DEF. Reported by Ametsuky.",
+      "The two Huuma Shuriken Sets on the Consecrated Necklace: Love were swapped with each other: the Vivatus Fides Huuma Shuriken now autocasts Huuma Shuriken - Grasp when using Swirling Petal and the Vivatus Fides Cross Shuriken autocasts Kunai - Rotation when using Infiltrate, each with the remaining bonuses of its own Set. Reported by an anonymous user.",
+      "Tiger Cannon and Gates of Hell used after Fallen Empire no longer carry a variable cast: in that sequence the hit goes out at once, so only ASPD and cooldown change the damage per second, and variable-cast reduction items no longer inflate those variants' DPS. Reported by Ametsuky."
+    ]
+  },
+  {
     "v": "0.1.237-beta",
     "date": "29-11-2026",
     "logs": [
