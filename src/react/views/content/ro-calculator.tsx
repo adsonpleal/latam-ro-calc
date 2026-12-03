@@ -4,6 +4,7 @@ import { IconName } from '../../../app/ui/icon-names';
 import { Render, displayPipe, interpolate, classNames, parseStyle, normalizeStyle, identityKey } from '../render';
 import { sanitizeHtml } from '../../ui/sanitize-html';
 import { PanelSearch } from '../../ui/panel-search';
+import { SkillFormulaSelector } from '../../ui/skill-formula-selector';
 import { TextKey } from '../../../app/i18n';
 import { useRichText, useText } from '../../state/use-text';
 import { useViewportBand } from '../../ui/viewport';
@@ -514,7 +515,12 @@ const i = __index38; const shown = con.filter((option: any) => matches(option.la
 </Render></Render></Fragment>; })}</Render></Render>
 </Render></>; })()}</Render>}</PanelSearch></Render>
 <Render tag="app-ui-accordion-tab" props={{"header": t('calc.skills'),
-"className": ["select_skill"].filter(Boolean).join(' ')}}><PanelSearch what="calc.skillsWhat" labels={[...vm.activeSkills, ...vm.passiveSkills, ...vm.skillBuffs].filter((skill: any) => vm.isSkillVisible(skill)).map((skill: any) => skill.label)}>{matches => <Render tag="div" props={{"className": ["calc-panel skill-panel"].filter(Boolean).join(' ')}}>{(() => { const sharedSkillRow = (context: any) => { const skill = context["skill"];
+"className": ["select_skill"].filter(Boolean).join(' ')}}>{/* The rebalance selector's second home. This panel is what the version decides for
+    buffs and passives, so the reader has to be able to read it and switch it here; the
+    value itself is global and Batalha's rotation head shows the same one. It sits outside
+    PanelSearch, which renders nothing at all while a query matches no row. */}
+<div className="skill-panel-formula"><SkillFormulaSelector /></div>
+<PanelSearch what="calc.skillsWhat" labels={[...vm.activeSkills, ...vm.passiveSkills, ...vm.skillBuffs].filter((skill: any) => vm.isSkillVisible(skill)).map((skill: any) => skill.label)}>{matches => <Render tag="div" props={{"className": ["calc-panel skill-panel"].filter(Boolean).join(' ')}}>{(() => { const sharedSkillRow = (context: any) => { const skill = context["skill"];
 const i = context["index"]; return <><Render tag="div" props={{"className": ["skill-control-row"].filter(Boolean).join(' ')}}><Render tag="span" props={{"tooltipPosition": "top",
 "tooltipStyleClass": "item_desc_tooltip",
 "className": ["skill-control-label"].filter(Boolean).join(' '),

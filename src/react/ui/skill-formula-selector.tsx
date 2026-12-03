@@ -1,5 +1,5 @@
 import { SKILL_FORMULA_VERSION_OPTIONS, SKILL_REBALANCE_REFERENCES, normalizeSkillFormulaVersion } from '../../app/skills/skill-formula-version';
-import { useId, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import { useServices } from '../services/application';
 import { useText } from '../state/use-text';
 import { Icon } from './primitives';
@@ -7,20 +7,28 @@ import { Popover } from './popover';
 import './skill-formula-selector.css';
 
 /**
- * The global rebalance selector. It takes no props: the value and the busy flag come from
- * `CalculatorLayout`, which the session keeps in step with the build, so the topbar can
- * mount it twice — in the bar and in the menu sheet — without either copy holding state.
+ * The rebalance selector. It takes no props: the value and the busy flag come from
+ * `CalculatorLayout`, which the session keeps in step with the build, so it can be mounted
+ * in more than one place without any copy holding state of its own.
  *
- * Both mount points are the topbar's, and both are behind its previews flag, so there is
- * no visibility check here.
+ * It is mounted twice, in the two panels the version decides and that a reader compares
+ * against each other: the Habilidades panel (the passives and the active effects) and
+ * Batalha's rotation head (the numbers). Both windows show the one value, so moving either
+ * moves the other and rebuilds the catalog once (card ewYzNqc7k9A95Ckur4vb).
+ *
+ * The previews gate lives here rather than at each mount point, because every mount point
+ * wants it: the whole feature is hidden while the reader has previews off.
  */
 export function SkillFormulaSelector() {
   const layout = useServices().layout;
   const t = useText();
   const value = useSyncExternalStore(layout.skillFormula.subscribe, layout.skillFormula.getSnapshot);
   const disabled = useSyncExternalStore(layout.skillFormulaBusy.subscribe, layout.skillFormulaBusy.getSnapshot);
+  const visible = useSyncExternalStore(layout.previews.subscribe, layout.previews.getSnapshot);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const id = useId();
+  useEffect(() => { if (!visible) setAnchor(null); }, [visible]);
+  if (!visible) return null;
   return <div className="skill-formula-selector">
     <label className="skill-formula-field">
       <span>{t('formula.label')}</span>
