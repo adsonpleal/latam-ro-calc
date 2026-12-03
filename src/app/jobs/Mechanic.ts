@@ -1,5 +1,6 @@
 import { learnedSkill } from '../constants/share-passive-skills/learned-skill';
 import { WeaponTypeName } from '../constants';
+import { atkSkillLevelList } from '../utils';
 import { AdditionalBonusInput, InfoForClass } from '../models/info-for-class.model';
 import { Whitesmith } from './Whitesmith';
 import { ActiveSkillModel, AtkSkillFormulaInput, AtkSkillModel, PassiveSkillModel } from './_character-base.abstract';
@@ -193,12 +194,15 @@ export class Mechanic extends Whitesmith {
     {
       name: 'Power Swing',
       label: 'Power Swing Lv10',
-      value: 'Power Swing==1',
+      value: 'Power Swing==10',
       values: ['[Improved] Power Swing==10'],
-      acd: 1,
+      // The client's Conjuração/Espera window halves the after-cast delay from Nv6 on
+      // (1s at Nv1-5, 0,5s at Nv6-10), which is the whole reason the level matters to DPS.
+      acd: (skillLevel: number) => (skillLevel >= 6 ? 0.5 : 1),
       fct: 0,
       vct: 0,
       cd: 0,
+      levelList: atkSkillLevelList('Power Swing', 10),
       isMelee: true,
       isExcludeCannanball: true,
       formula: (input: AtkSkillFormulaInput): number => {
