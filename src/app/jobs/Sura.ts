@@ -4,6 +4,7 @@ import { ActiveSkillModel, AtkSkillFormulaInput, AtkSkillModel, PassiveSkillMode
 import { InfoForClass } from '../models/info-for-class.model';
 import { atkSkillLevelList, floor, formatCalcNumber, genSkillList } from '../utils';
 import { TIGER_CANNON, TIGER_CANNON_COMBO } from '../skills/shared-skills';
+import { SKILL_ID_BY_NAME } from '../skills';
 import { ElementType } from '../constants/element-type.const';
 import { Champion } from './Champion';
 
@@ -79,6 +80,19 @@ const jobBonusTable: Record<number, [number, number, number, number, number, num
   69: [9, 9, 6, 7, 8, 1],
   70: [10, 10, 6, 8, 8, 1],
 };
+
+/**
+ * Chakra do Vigor (id 2348) raises the damage of these two by 30% — flat, the same at
+ * every level: "O dano de Garra de Tigre e Portões do Inferno aumenta em 30%."
+ * (client skill window for id 2348, repeated by https://browiki.org/wiki/Chakra_do_Vigor).
+ *
+ * Keyed by the game's skill **id**, because `getSkillBonus` reads
+ * `totalBonus[SKILL_ID_BY_NAME[name] ?? name]`: a name key is only ever read back for a
+ * skill the catalog has no id for, so 'Tiger Cannon' had never applied. Both branches of
+ * each skill share one `name`, so one id covers the plain and the post-Ruína rows.
+ */
+const TIGER_CANNON_ID = SKILL_ID_BY_NAME['Tiger Cannon'];
+const HELL_GATE_ID = SKILL_ID_BY_NAME['Hell Gate'];
 
 export class Sura extends Champion {
   protected override CLASS_NAME = ClassName.Sura;
@@ -437,14 +451,7 @@ export class Sura extends Champion {
       label: 'GT - Alive',
       name: 'Gentle Touch - Alive',
       inputType: 'dropdown',
-      dropdown: [
-        { label: '-', value: 0, isUse: false },
-        { label: 'Nv 1', value: 1, isUse: true, bonus: { hpPercent: 1 * 2, def: 1 * 20, 'Tiger Cannon': 30 } },
-        { label: 'Nv 2', value: 2, isUse: true, bonus: { hpPercent: 2 * 2, def: 2 * 20, 'Tiger Cannon': 30 } },
-        { label: 'Nv 3', value: 3, isUse: true, bonus: { hpPercent: 3 * 2, def: 3 * 20, 'Tiger Cannon': 30 } },
-        { label: 'Nv 4', value: 4, isUse: true, bonus: { hpPercent: 4 * 2, def: 4 * 20, 'Tiger Cannon': 30 } },
-        { label: 'Nv 5', value: 5, isUse: true, bonus: { hpPercent: 5 * 2, def: 5 * 20, 'Tiger Cannon': 30 } },
-      ],
+      dropdown: genSkillList(5, (lv) => ({ hpPercent: lv * 2, def: lv * 20, [TIGER_CANNON_ID]: 30, [HELL_GATE_ID]: 30 })),
     },
     {
       label: 'Earth Shaker',
