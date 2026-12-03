@@ -5,6 +5,7 @@ import { useTooltip } from '../../ui/tooltip';
 import { Dialog } from '../../ui/dialog';
 import { Button, Icon } from '../../ui/primitives';
 import { LocaleSelect } from '../locale-select';
+import { SkillFormulaSelector } from '../../ui/skill-formula-selector';
 import { useViewportBand } from '../../ui/viewport';
 import { useLocale, useRichText, useText } from '../../state/use-text';
 import { entryLogs } from '../../../releases/entry-logs';
@@ -75,6 +76,7 @@ return <><Render tag="div" props={{"className": ["layout-topbar"].filter(Boolean
 "className": ["ui-button-info ui-button-raised px-2 topbar-search"].filter(Boolean).join(' '),
 "button": true}}><Render tag="app-icon" props={{"name": "search"}}></Render>
 <Render tag="span" props={{"className": ["pl-1 topbar-label"].filter(Boolean).join(' ')}}>{t('itemSearch.title')}</Render></Render>
+{vm.showPreviews && <span className="topbar-formula"><SkillFormulaSelector /></span>}
 {!compact && <LocaleSelect />}
 <Button icon="bars" aria-label={t('topbar.menu')} aria-haspopup="dialog" aria-expanded={menuOpen}
   className="ui-button-secondary ui-button-raised topbar-icon topbar-menu" onClick={() => setMenuOpen(true)} />
@@ -87,6 +89,9 @@ return <><Render tag="div" props={{"className": ["layout-topbar"].filter(Boolean
     <div className="topbar-menu-row topbar-menu-row--control">
       <Icon name="globe" aria-hidden="true" /><span>{t('locale.label')}</span>{compact && <LocaleSelect />}
     </div>
+    {vm.showPreviews && <div className="topbar-menu-row topbar-menu-row--control topbar-menu-row--formula">
+      <Icon name="sort-alt" aria-hidden="true" /><SkillFormulaSelector />
+    </div>}
     <button type="button" className="topbar-menu-row" onClick={() => { closeMenu(); vm.action(() => vm.showUpdateDialog()); }}>
       <Icon name="bell" aria-hidden="true" /><span>{t('topbar.updates')}</span><span className="topbar-menu-meta">{vm.lastestVersion}</span>{vm.showUnreadVersion > 0 && <span className="topbar-menu-badge">{vm.showUnreadVersion}</span>}
     </button>

@@ -238,6 +238,28 @@ app-elemental-table .elemental-scroll-hint {
 .topbar-menu-row > span:first-of-type {
   flex: 1 1 auto;
 }
+/* The rebalance selector is mounted in the bar and in the menu sheet, and the width
+   decides which one shows: the bar is already full at the narrowest desktop size, where
+   the selector would push the language select and the menu button off the end. */
+@media (max-width: 1279.98px) {
+  .layout-topbar .topbar-formula {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  .topbar-menu-row--formula {
+    display: none;
+  }
+}
+/* In the sheet the control carries its own label, so it is the label that takes the
+   slack the row would otherwise give to a span of its own. */
+.topbar-menu-row--formula .skill-formula-selector,
+.topbar-menu-row--formula .skill-formula-field {
+  flex: 1 1 auto;
+}
+.topbar-menu-row--formula .skill-formula-field {
+  justify-content: space-between;
+}
 .topbar-menu-row:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: -2px;

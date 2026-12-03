@@ -10,6 +10,7 @@ import { SlotColorLabels } from '../../app/core/slot-colors';
 import { CustomItemDefinition } from '../../app/core/custom-items';
 import { ColorPicker } from './pickers';
 import { SlotColorPickerRequest, SlotColorPickerEvent } from '../../app/layout/pages/ro-calculator/slot-color-picker/slot-color-picker.model';
+import { SkillFormulaVersion } from '../../app/skills/skill-formula-version';
 
 export class CalculatorData {
   constructor(private readonly client: DataClient) {}
@@ -34,6 +35,23 @@ export class CalculatorLayout {
   readonly itemSearchOpen = new Events<ItemSearchOpenRequest | undefined>();
   readonly itemSearchTargets = new Store<readonly ItemSearchEquipTarget[]>([]);
   readonly itemSearchEquip = new Events<{ targetKey: string; itemId: number }>();
+
+  /**
+   * The rebalance selector is global, so it lives here rather than on a panel: the value
+   * belongs to the build (`MainModel.skillFormulaVersion`) and it decides the Habilidades
+   * panel — the passives and the active effects — as much as the rotation's own numbers.
+   * It used to sit in Batalha's head and in the Auto-conjuração head, out of reach of the
+   * panel it was being read against (card ewYzNqc7k9A95Ckur4vb).
+   *
+   * The session owns the value and mirrors it into `skillFormula`; the topbar writes back
+   * through `skillFormulaChange`, which the session turns into the catalog rebuild.
+   * `skillFormulaBusy` mirrors `isInProcessingPreset`, which greys the control out: a
+   * preset being applied must not take a version switch halfway.
+   */
+  readonly skillFormula = new Store<SkillFormulaVersion>('current');
+  readonly skillFormulaBusy = new Store<boolean>(false);
+  readonly skillFormulaChange = new Events<SkillFormulaVersion>();
+  setSkillFormula(version: SkillFormulaVersion): void { this.skillFormulaChange.next(version); }
   openCustomItems(): void { this.customItemsOpen.next(); }
   openCustomItem(kind: string, slot: string, compare: boolean): void { this.customItemCreate.next({ kind, slot, compare }); }
   openCustomItemEdit(id: number): void { this.customItemEdit.next(id); }

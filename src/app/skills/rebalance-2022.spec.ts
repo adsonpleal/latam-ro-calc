@@ -215,4 +215,26 @@ describe('historical formulas in real damage and autocasts', () => {
     expect(rebalanced.flatBasicDmg - legacy.flatBasicDmg).toBe(50);
     expect(rebalanced.vigorBasicRaceDmg - legacy.vigorBasicRaceDmg).toBe(50);
   });
+
+  /**
+   * Determinação is the only buff whose figures the rebalance picker moves, and the fourth
+   * rebalance leaves them where the third put them: the February 2026 article prints
+   * "+(100 + nível × 15)%" on the basic attack and "+(100 + nível × 25)%" against
+   * demi-human and angel, which at Nv10 reads 250% and 350% — the 250 the dropdown pays
+   * plus the 100 the job file adds on top of it
+   * (https://sigmathefallen.blogspot.com/2026/02/dragon-knight-4th-version.html).
+   *
+   * The gate was `isLatamBaseline`, which excludes `rebalance-2026-02`, so picking the
+   * preview handed the buff back its pre-rebalance 200/50 — card ewYzNqc7k9A95Ckur4vb.
+   */
+  it('pays Determinação on the fourth rebalance too, at the third rebalance figures', () => {
+    const vigor = (formulaVersion: SkillFormulaVersion) =>
+      solve(ClassName.DragonKnight, 'Dragonic Breath==10', formulaVersion, { Vigor: 10 }).calc.getTotalSummary() as any;
+    const legacy = vigor('pre-rebalance');
+    const third = vigor(version);
+    const fourth = vigor('rebalance-2026-02');
+    expect([legacy.flatBasicDmg, legacy.vigorBasicRaceDmg]).toEqual([200, 50]);
+    expect([third.flatBasicDmg, third.vigorBasicRaceDmg]).toEqual([250, 100]);
+    expect([fourth.flatBasicDmg, fourth.vigorBasicRaceDmg]).toEqual([250, 100]);
+  });
 });

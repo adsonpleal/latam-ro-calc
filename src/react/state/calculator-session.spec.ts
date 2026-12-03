@@ -412,6 +412,27 @@ describe('plain calculator session', () => {
     session.dispose();
   });
 
+  /** The topbar's selector reads and writes the version through `CalculatorLayout`. */
+  it('mirrors the build version onto the layout and takes the topbar write back', async () => {
+    const { session, layout } = makeSession();
+    session.start();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(layout.skillFormula.getSnapshot()).toBe('current');
+
+    layout.setSkillFormula('rebalance-2026-02');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(session.model.skillFormulaVersion).toBe('rebalance-2026-02');
+    expect(layout.skillFormula.getSnapshot()).toBe('rebalance-2026-02');
+
+    // Turning previews off forces the baseline back, and the topbar has to follow it
+    // there: nothing in that path goes through the selector.
+    layout.previews.set(false);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(session.model.skillFormulaVersion).toBe('current');
+    expect(layout.skillFormula.getSnapshot()).toBe('current');
+    session.dispose();
+  });
+
   it('replaces cached skill fallbacks when deferred descriptions arrive', async () => {
     const id = 999_998;
     const { session, data } = makeSession({ skillDescriptions: Promise.resolve({ [id]: 'Descrição completa da habilidade' }) });
