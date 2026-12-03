@@ -24,16 +24,32 @@ const FIELDS = ['fct', 'vct', 'acd', 'cd'] as const;
 type Field = (typeof FIELDS)[number];
 
 /**
- * Skills the calculator deliberately models with delays other than the client's, and
- * why. Nothing else may diverge — add an entry here only with a reason that survives
- * being read out loud, never to silence a failure.
+ * Skills the calculator deliberately models with delays other than the client's: the
+ * exempt `fields`, the `value` each of them is modelled at, and why. Nothing else may
+ * diverge — add an entry here only with a reason that survives being read out loud, never
+ * to silence a failure.
+ *
+ * Keyed by the picker row's own `value` base, not by `name`. A skill offered as more than
+ * one row shares one `name`, so a name-keyed entry would exempt the plain row along with
+ * the variant that earned the exemption — exactly the wrong half, since the plain row is
+ * the one the client's window describes. `core/rotation.ts` settled on `value` as the row
+ * identity for the same reason.
  */
-const EXCEPTIONS: Record<string, { fields: Field[]; why: string; }> = {
+const EXCEPTIONS: Record<string, { fields: Field[]; value: number; why: string; }> = {
   // The client's 30/60/90/120/150s curve is the cooldown of *summoning* the servants.
   // This entry is one servant's hit, which the summon then fires off on its own, so the
   // summon cooldown is not the rate at which this damage lands.
-  'Servant Weapon': { fields: ['cd'], why: 'client cd is the summon cooldown, not the per-hit rate modelled here' },
+  'Servant Weapon': { fields: ['cd'], value: 0, why: 'client cd is the summon cooldown, not the per-hit rate modelled here' },
+  // The two Sura rows that close the Punho > Ruína chain are cast through instantly, and
+  // the client's single row per skill id prints the standalone cast instead — see
+  // src/app/jobs/Sura.combo-instant-cast.spec.ts. Only the cast is dropped: pós-conjuração
+  // and recarga are checked against the client's row like everything else.
+  'Tiger Cannon Combo': { fields: ['vct'], value: 0, why: 'combo após Ruína is instant; the client row is the standalone cast' },
+  'Hell Gate (Combo)': { fields: ['vct'], value: 0, why: 'combo após Ruína is instant; the client row is the standalone cast' },
 };
+
+/** The picker row's identity in `EXCEPTIONS`: its `value` without the `==level`. */
+const exceptionKey = (skill: AtkSkillModel): string => String(skill.value).split('==')[0];
 
 /**
  * Skills the client ships with no delay row at all (`delay: null` in the feed), plus
@@ -150,11 +166,32 @@ describe('atk skill cast/delay values', () => {
    * An exempt field has to stay on the value the job file chose — the exception says the
    * client's number is the wrong one to model, so falling back to it is not "no opinion".
    */
-  it('keeps the exempt fields off the client value', () => {
-    const servant = RESOLVED_ROWS.find(({ skill, level }) => skill.name === 'Servant Weapon' && level === 5);
+  /**
+   * An exempt field has to stay on the value the exception declares, and that value has to
+   * be a divergence — the exception says the client's number is the wrong one to model, so
+   * landing back on it is not "no opinion".
+   */
+  it('models the exempt fields at the declared value, away from the client row', () => {
+    const wrong: string[] = [];
 
-    expect(resolve(servant?.skill.cd, 5)).toBe(0);
-    expect(at(TABLE[SKILL_ID_BY_NAME['Servant Weapon']].cd, 5) / 1000).toBe(150);
+    for (const [key, { fields, value }] of Object.entries(EXCEPTIONS)) {
+      const rows = RESOLVED_ROWS.filter((row) => exceptionKey(row.skill) === key);
+      expect(rows.length, `${key} is exempt but the calculator offers no such row`).toBeGreaterThan(0);
+
+      for (const { skill, level } of rows) {
+        const row = TABLE[SKILL_ID_BY_NAME[skill.name]];
+        if (!row || level > row.maxLevel) continue;
+
+        for (const field of fields) {
+          const ours = resolve(skill[field], level);
+          const client = at(row[field], level) / 1000;
+          if (ours !== value) wrong.push(`${key} Lv${level} ${field}: ${ours} should be the declared ${value}`);
+          if (Math.abs(client - value) <= 1e-9) wrong.push(`${key} Lv${level} ${field}: the client also says ${client}, so the exception is pointless`);
+        }
+      }
+    }
+
+    expect(wrong).toEqual([]);
   });
 });
 
@@ -167,7 +204,7 @@ function mismatches(rows: { classId: string; skill: AtkSkillModel; level: number
     const row = TABLE[id];
     if (!row || level > row.maxLevel) continue;
 
-    const exempt = EXCEPTIONS[skill.name]?.fields ?? [];
+    const exempt = EXCEPTIONS[exceptionKey(skill)]?.fields ?? [];
     for (const field of FIELDS) {
       if (exempt.includes(field)) continue;
 

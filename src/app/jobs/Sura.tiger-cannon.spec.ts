@@ -16,6 +16,8 @@ import { Sura } from './Sura';
  * here: skill-delay.spec.ts already walks every selectable level of every attack skill
  * against the client delay feed, and now that the skill offers all ten, that spec covers
  * them. A second hand-typed copy would only go red when the client retunes the skill.
+ * The combo branch is the one place the client's row is not the answer — it is cast
+ * through instantly — and `Sura.combo-instant-cast.spec.ts` owns that.
  *
  *   ATQ           = (fator / 4,0) x (nível de base / 100)   — / 1,5 after Ruína
  *   dano especial = nível x 240 (x 500 after Ruína) + nível de base do alvo x 40
