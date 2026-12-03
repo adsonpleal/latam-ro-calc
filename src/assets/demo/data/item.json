@@ -373977,12 +373977,12 @@
         "EQUIP_ID[550065]GRADE[weapon==C]10"
       ],
       "5483": [
-        "EQUIP_ID[650021]REFINE[weapon==10]10",
-        "EQUIP_ID[650021]GRADE[weapon==C]10"
-      ],
-      "5485": [
         "EQUIP_ID[650022]REFINE[weapon==10]10",
         "EQUIP_ID[650022]GRADE[weapon==C]10"
+      ],
+      "5485": [
+        "EQUIP_ID[650021]REFINE[weapon==10]10",
+        "EQUIP_ID[650021]GRADE[weapon==C]10"
       ],
       "vct": [
         "10"
@@ -373995,7 +373995,7 @@
       ],
       "hpDrain": [
         "EQUIP_ID[550066]7",
-        "EQUIP_ID[650021]7"
+        "EQUIP_ID[650022]7"
       ],
       "cd__5436": [
         "EQUIP_ID[550066]REFINE[weapon==10]0.2"
@@ -374023,16 +374023,16 @@
         "EQUIP_ID[550065]GRADE[weapon==C]5"
       ],
       "atkPercent": [
-        "EQUIP_ID[650022]10"
+        "EQUIP_ID[650021]10"
       ],
       "autoCast": [
         {
           "skillId": 5483,
           "skillLevel": [
-            "EQUIP_ID[650021]REFINE[weapon==10]8"
+            "EQUIP_ID[650022]REFINE[weapon==10]8"
           ],
           "chance": [
-            "EQUIP_ID[650021]REFINE[weapon==10]50"
+            "EQUIP_ID[650022]REFINE[weapon==10]50"
           ],
           "trigger": "skill-use",
           "triggerSkillId": 3009
@@ -374040,10 +374040,10 @@
         {
           "skillId": 5486,
           "skillLevel": [
-            "EQUIP_ID[650022]REFINE[weapon==10]4"
+            "EQUIP_ID[650021]REFINE[weapon==10]4"
           ],
           "chance": [
-            "EQUIP_ID[650022]REFINE[weapon==10]50"
+            "EQUIP_ID[650021]REFINE[weapon==10]50"
           ],
           "trigger": "skill-use",
           "triggerSkillId": 5477
