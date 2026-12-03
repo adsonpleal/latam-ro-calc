@@ -38,8 +38,8 @@ const CLAUSES: Clause[] = [
   { item: 491112, weapon: 700035, trigger: 5334, skill: 382, level: 5, chance: 50, make: () => new Windhawk() },
   { item: 491115, weapon: 700033, trigger: 5322, skill: 2288, level: 8, chance: 50, make: () => new AbyssChaser() },
   { item: 491116, weapon: 560020, trigger: 5248, skill: 5252, level: 4, chance: 100, make: () => new Inquisitor() },
-  { item: 491117, weapon: 650021, trigger: 3009, skill: 5483, level: 8, chance: 50, make: () => new Shinkiro() },
-  { item: 491117, weapon: 650022, trigger: 5477, skill: 5486, level: 4, chance: 50, make: () => new Shinkiro() },
+  { item: 491117, weapon: 650022, trigger: 3009, skill: 5483, level: 8, chance: 50, make: () => new Shinkiro() },
+  { item: 491117, weapon: 650021, trigger: 5477, skill: 5486, level: 4, chance: 50, make: () => new Shinkiro() },
   { item: 491119, weapon: 550064, trigger: 5428, skill: 5429, level: 4, chance: 100, make: () => new SoulAscetic() },
 ];
 
