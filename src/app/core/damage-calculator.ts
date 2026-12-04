@@ -401,32 +401,53 @@ export class DamageCalculator {
   get traitBonus(): { pAtk: number; sMatk: number; cRate: number; } {
     const { totalPow, totalSpl, totalCon, totalCrt } = this.status;
     const { pAtkOrSMatk } = this.weaponData?.data || { pAtkOrSMatk: 0 };
-    // The MAIN hand only, deliberately, and the one piece of the dual-wield card that is
-    // still open. Three sources say an off-hand level-5 weapon should add its refine here
-    // too, at 2 per refine level:
-    //   - the game's own status window. Kyume's 29/11/2026 A/B on a Shiranui holding a +6
-    //     and a +4 Lâmina Decadente do Guarda reads P.ATQ 38 / S.ATQM 20 with both and
-    //     30 / 12 the moment the +4 comes off — exactly the 8 that `weaponUpgradeTable[5][4]`
-    //     already computes for that off hand and that nothing reads;
-    //   - rAthena's `status_calc_pc_sub`, whose `if (wlv == 5) base_status->patk += refine * 2`
-    //     sits in the `for (i = 0; i < EQI_MAX; i++)` loop that skips only `EQI_AMMO`, so
-    //     `EQI_HAND_L` falls inside it with no exclusion;
-    //   - this engine's own refine table, which has carried the figure all along.
-    // One measurement says otherwise, and it is a damage one: `sc-shadow-scar-stacks.rrf`
-    // (25/08/2026) is the only dual-wield recording in the corpus, and its Executor holds a
-    // +11 **level-5** dagger in the off hand. Adding its 22 P.ATQ lifts the simulation 15,9%
-    // and puts the 0-stack floor 13,3% *above* the weakest packet actually recorded, where
-    // today's model brackets the whole 18-packet window from both ends with 2,35% and 0,20%
-    // to spare (ShadowCross.shadow-scar-stacks.spec.ts). A two-sided fit that tight is not
-    // luck, so the off hand is left out until a dual-wield recording settles which of the
-    // two is wrong — a status window that counts it and a damage formula that does not is a
-    // real possibility, and so is a change in the 28/10/2026 rebalance, which lands between
-    // that recording and Kyume's screenshot.
+
     return {
-      pAtk: floor(totalPow / 3) + floor(totalCon / 5) + this.totalBonus.pAtk + pAtkOrSMatk,
-      sMatk: floor(totalSpl / 3) + floor(totalCon / 5) + this.totalBonus.sMatk + pAtkOrSMatk,
+      pAtk: floor(totalPow / 3) + floor(totalCon / 5) + this.totalBonus.pAtk + pAtkOrSMatk + this.offHandPAtkOrSMatk,
+      sMatk: floor(totalSpl / 3) + floor(totalCon / 5) + this.totalBonus.sMatk + pAtkOrSMatk + this.offHandPAtkOrSMatk,
       cRate: floor(totalCrt / 3) + this.totalBonus.cRate,
     };
+  }
+
+  /**
+   * The off hand's share of P.ATQ and S.ATQM: 2 per refine level, level-5 weapons only,
+   * on the same table the main hand reads. Reported by Kyume on the board card
+   * ("você ganha 100% dos bonus da arma, incluindo ataque e p.atk no caso da arma nível 5").
+   *
+   * The server computes one number and the client only prints it:
+   * `clif_par_change( sd, SP_PATK, sd.battle_status.patk )` (rAthena `clif.cpp`) sends the
+   * very field `battle_calc_weapon_attack` multiplies by, `wd.damage * (100 + sstatus->patk)
+   * / 100` (`battle.cpp`). So a status window that counts the off hand and a damage formula
+   * that ignores it is not a thing the client can do on its own. And it does count it:
+   * `status_calc_pc_`'s `if (wlv == 5) base_status->patk += refine * 2` sits in the
+   * `for (i = 0; i < EQI_MAX; i++)` equipment loop, after the left/right split that only
+   * picks which `weapon_atk` takes the ATK, and the loop's single `continue` is `EQI_AMMO`
+   * (a two-hander is skipped once more by `pc_is_same_equip_index`, which is why this reads
+   * the model's own off-hand slot rather than a second copy of the main hand). Kyume's
+   * 29/11/2026 A/B measures exactly that on LATAM: a Shiranui holding a +6 and a +4 Lâmina
+   * Decadente do Guarda reads P.ATQ 38 / S.ATQM 20, and 30 / 12 the moment the +4 off hand
+   * comes off — 2 per refine, on both stats at once.
+   *
+   * **Why `pre-rebalance` gets nothing.** `sc-shadow-scar-stacks.rrf` (25/08/2026) is the
+   * only dual-wield recording in the corpus with a level-5 off hand, a +11 dagger worth 22
+   * P.ATQ, and its damage says the server was not counting it: with this bonus the 0-stack
+   * floor lands 11,7% *above* the file's opening Cross Impact cast, the smallest of its 18
+   * packets and the one cast before anything had landed on the target. That build is not in
+   * doubt — its hand-typed POD 100 / CRV 59 sum to 159, exactly the trait budget at base 240
+   * — so the two measurements disagree, and they sit on either side of the 28/10/2026
+   * rebalance. The simulator models the game as it is now, where the server itself reports
+   * the off hand; a recording from before that patch keeps what it measured, under the flag
+   * the replay specs already carry for everything recorded up to 09/2026.
+   *
+   * That flag marks where each measurement holds, not a documented change: no patch note
+   * says the rebalance moved this, and any other pre-rebalance difference would look the
+   * same from here. A dual-wield recording with a level-5 off hand made after 28/10/2026
+   * is what would tell the two apart.
+   */
+  private get offHandPAtkOrSMatk(): number {
+    if (this.model?.skillFormulaVersion === 'pre-rebalance') return 0;
+
+    return this.leftWeaponData?.data?.pAtkOrSMatk ?? 0;
   }
 
   /**
