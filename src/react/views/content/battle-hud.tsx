@@ -513,16 +513,24 @@ const noFormulaTrace = (context: any) => {  return <><Render tag="div" props={{"
 <Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.basicMinDamage, [], services),displayPipe("number", vm.dmg?.basicMaxDamage, [], services)])}
 {(() => { const __condition99 = vm.isComparing;  return __condition99 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.basicMinDamage, [], services),displayPipe("number", vm.dmg2?.basicMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render>
+{(() => { const __condition920 = (vm.dmg?.offHandMinDamage != null);  return __condition920 ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.offHand')}</Render>
+<Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.offHandMinDamage, [], services),displayPipe("number", vm.dmg?.offHandMaxDamage, [], services)])}
+{(() => { const __condition920b = vm.isComparing;  return __condition920b ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
+<Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.offHandMinDamage, [], services),displayPipe("number", vm.dmg2?.offHandMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render></> : null; })()}
 {kvPair({"label": t('pop.criRate'),"cur": vm.dmg?.criRateToMonster,"sim": vm.dmg2?.criRateToMonster,"unit": "%","panel": critRatePanel,"tip": t('hud.critRateTip')})}
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.criDamage')}</Render>
 <Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.criMinDamage, [], services),displayPipe("number", vm.dmg?.criMaxDamage, [], services)])}
 {(() => { const __condition100 = vm.isComparing;  return __condition100 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.criMinDamage, [], services),displayPipe("number", vm.dmg2?.criMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render>
+{(() => { const __condition921 = (vm.dmg?.offHandCriMinDamage != null);  return __condition921 ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.offHandCri')}</Render>
+<Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.offHandCriMinDamage, [], services),displayPipe("number", vm.dmg?.offHandCriMaxDamage, [], services)])}
+{(() => { const __condition921b = vm.isComparing;  return __condition921b ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
+<Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.offHandCriMinDamage, [], services),displayPipe("number", vm.dmg2?.offHandCriMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render></> : null; })()}
 {kvPair({"label": "DPS","cur": vm.dmg?.basicDps,"sim": vm.dmg2?.basicDps})}
 {(() => { const __condition101 = ((vm.dmg?.effectedBasicDamageMin > 0) && vm.selectedChances?.length);  return __condition101 ? <><><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('hud.triggeredCri')}</Render>
 <Render tag="span" props={{}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg?.effectedBasicCriDamageMin, [], services),displayPipe("number", vm.dmg?.effectedBasicCriDamageMax, [], services)])}</Render></Render>
 {kvPair({"label": t('hud.triggeredDps'),"cur": vm.dmg?.effectedBasicDps,"sim": (vm.dmg2?.effectedBasicDps || vm.dmg2?.basicDps)})}</></> : null; })()}</Render>
-{(() => { const __condition102 = (vm.showLeftWeapon && vm.model?.leftWeapon);  return __condition102 ? <><Render tag="div" props={{"className": ["hud-left-weapon-warn"].filter(Boolean).join(' ')}}>{t('hud.leftHandWarn')}</Render></> : null; })()}</Render>
+</Render>
 <Render tag="app-battle-skill-details" props={{"breakdownClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdownClick.emit($event) }),
 "elementTableClick": (event: any) => vm.action(() => { const $event = event; vm.onShowElementalTableClick() }),
 "reference": (value: any) => { sharedSkillDetails = value; vm["sharedSkillDetails"] = value; }}}></Render>
