@@ -457,8 +457,6 @@ export const ptBR = {
   'hud.requires': '⚠ Requer',
   'hud.flashCombo': 'Combo Rápido',
   'hud.flashComboTip': 'Conjura Punho do Dragão, Ruína e Garra de Tigre no maior nível aprendido. Selecione os níveis em Aprenda para incluir o dano de cada habilidade.',
-  'hud.leftHand': '⚠ Mão esq.',
-  'hud.leftHandTip': 'ATK da mão esquerda ainda não calculado',
   'hud.autospellTip': 'DPS não exibido para autospell',
   'hud.dpsCombo': 'DPS DO COMBO',
   'hud.perUse': 'Por uso',

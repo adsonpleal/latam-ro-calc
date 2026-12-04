@@ -435,8 +435,6 @@ export const catalog: TranslatedCatalog = {
   'hud.requires': '⚠ Requires',
   'hud.flashCombo': 'Flash Combo',
   'hud.flashComboTip': 'Casts Dragon Combo, Fallen Empire and Tiger Cannon at the highest level learned. Pick the levels under Learn to include the damage of each skill.',
-  'hud.leftHand': '⚠ Left hand',
-  'hud.leftHandTip': 'The left-hand ATK is not calculated yet',
   'hud.autospellTip': 'No DPS shown for autospell',
   'hud.dpsCombo': 'COMBO DPS',
   'hud.perUse': 'Per use',

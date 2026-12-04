@@ -437,8 +437,6 @@ export const catalog: TranslatedCatalog = {
   'hud.requires': '⚠ Requiere',
   'hud.flashCombo': 'Combo de Destello',
   'hud.flashComboTip': 'Conjura Combo de Dragón, Imperio Caído y Cañón de Tigre en el mayor nivel aprendido. Selecciona los niveles en Aprende para incluir el daño de cada habilidad.',
-  'hud.leftHand': '⚠ Mano izq.',
-  'hud.leftHandTip': 'El ATQ de la mano izquierda todavía no se calcula',
   'hud.autospellTip': 'El DPS no se muestra para autospell',
   'hud.dpsCombo': 'DPS DEL COMBO',
   'hud.perUse': 'Por uso',

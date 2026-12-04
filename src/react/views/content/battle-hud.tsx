@@ -133,7 +133,7 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "isComparing": vm.isComparing,
 "selectedChancesChange": (event: any) => vm.action(() => { const $event = event; vm.selectedChancesChange.emit($event) }),
 "selectedChances2Change": (event: any) => vm.action(() => { const $event = event; vm.selectedChances2Change.emit($event) })}}></Render>
-{(() => { const __condition21 = (((vm.dmg?.requireTxt || (vm.showLeftWeapon && vm.model?.leftWeapon)) || vm.isAutoSpell) || vm.hasFlashCombo);  return __condition21 ? <><Render tag="div" props={{"className": ["hud-flags"].filter(Boolean).join(' ')}}>{(() => { const __condition22 = vm.dmg?.requireTxt;  return __condition22 ? <><Render tag="app-ui-tag" props={{"severity": "danger",
+{(() => { const __condition21 = ((vm.dmg?.requireTxt || vm.isAutoSpell) || vm.hasFlashCombo);  return __condition21 ? <><Render tag="div" props={{"className": ["hud-flags"].filter(Boolean).join(' ')}}>{(() => { const __condition22 = vm.dmg?.requireTxt;  return __condition22 ? <><Render tag="app-ui-tag" props={{"severity": "danger",
 "value": t('hud.requires'),
 "tooltipPosition": "top",
 "tooltip": {text: vm.dmg?.requireTxt, position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false}}}></Render></> : null; })()}
@@ -141,10 +141,6 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "value": t('hud.flashCombo'),
 "tooltipPosition": "top",
 "tooltip": {text: t('hud.flashComboTip'), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false}}}></Render></> : null; })()}
-{(() => { const __condition24 = (vm.showLeftWeapon && vm.model?.leftWeapon);  return __condition24 ? <><Render tag="app-ui-tag" props={{"severity": "danger",
-"value": t('hud.leftHand'),
-"tooltipPosition": "top",
-"tooltip": {text: t('hud.leftHandTip'), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false}}}></Render></> : null; })()}
 {(() => { const __condition25 = vm.isAutoSpell;  return __condition25 ? <><Render tag="app-ui-tag" props={{"severity": "warning",
 "value": "Autospell",
 "tooltipPosition": "top",
@@ -513,19 +509,13 @@ const noFormulaTrace = (context: any) => {  return <><Render tag="div" props={{"
 <Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.basicMinDamage, [], services),displayPipe("number", vm.dmg?.basicMaxDamage, [], services)])}
 {(() => { const __condition99 = vm.isComparing;  return __condition99 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.basicMinDamage, [], services),displayPipe("number", vm.dmg2?.basicMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render>
-{(() => { const __condition920 = (vm.dmg?.offHandMinDamage != null);  return __condition920 ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.offHand')}</Render>
-<Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.offHandMinDamage, [], services),displayPipe("number", vm.dmg?.offHandMaxDamage, [], services)])}
-{(() => { const __condition920b = vm.isComparing;  return __condition920b ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
-<Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.offHandMinDamage, [], services),displayPipe("number", vm.dmg2?.offHandMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render></> : null; })()}
+{kvPair({"label": t('skd.offHand'),"cur": vm.dmg?.offHandMinDamage,"curMax": vm.dmg?.offHandMaxDamage,"sim": vm.dmg2?.offHandMinDamage,"simMax": vm.dmg2?.offHandMaxDamage,"hidden": (vm.dmg?.offHandMinDamage == null)})}
 {kvPair({"label": t('pop.criRate'),"cur": vm.dmg?.criRateToMonster,"sim": vm.dmg2?.criRateToMonster,"unit": "%","panel": critRatePanel,"tip": t('hud.critRateTip')})}
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.criDamage')}</Render>
 <Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.criMinDamage, [], services),displayPipe("number", vm.dmg?.criMaxDamage, [], services)])}
 {(() => { const __condition100 = vm.isComparing;  return __condition100 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.criMinDamage, [], services),displayPipe("number", vm.dmg2?.criMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render>
-{(() => { const __condition921 = (vm.dmg?.offHandCriMinDamage != null);  return __condition921 ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.offHandCri')}</Render>
-<Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.offHandCriMinDamage, [], services),displayPipe("number", vm.dmg?.offHandCriMaxDamage, [], services)])}
-{(() => { const __condition921b = vm.isComparing;  return __condition921b ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
-<Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.offHandCriMinDamage, [], services),displayPipe("number", vm.dmg2?.offHandCriMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render></> : null; })()}
+{kvPair({"label": t('skd.offHandCri'),"cur": vm.dmg?.offHandCriMinDamage,"curMax": vm.dmg?.offHandCriMaxDamage,"sim": vm.dmg2?.offHandCriMinDamage,"simMax": vm.dmg2?.offHandCriMaxDamage,"hidden": (vm.dmg?.offHandCriMinDamage == null)})}
 {kvPair({"label": "DPS","cur": vm.dmg?.basicDps,"sim": vm.dmg2?.basicDps})}
 {(() => { const __condition101 = ((vm.dmg?.effectedBasicDamageMin > 0) && vm.selectedChances?.length);  return __condition101 ? <><><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('hud.triggeredCri')}</Render>
 <Render tag="span" props={{}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg?.effectedBasicCriDamageMin, [], services),displayPipe("number", vm.dmg?.effectedBasicCriDamageMax, [], services)])}</Render></Render>
