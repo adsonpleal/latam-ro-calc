@@ -77,7 +77,7 @@ import { HpSpTable } from '../../app/models/hp-sp-table.model';
 import { ItemListModel } from '../../app/models/item-list.model';
 import { ItemModel, itemBonusScriptEntries } from '../../app/models/item.model';
 import { MonsterModel } from '../../app/models/monster.model';
-import { BETELGEUSE_HP_OPTIONS, normalizeBetelgeuseHp, withBetelgeuseHp } from '../../app/constants/betelgeuse-hp';
+import { BETELGEUSE_HP_OPTIONS, BETELGEUSE_ID, normalizeBetelgeuseHp, withBetelgeuseHp } from '../../app/constants/betelgeuse-hp';
 import { BaseStateCalculator } from 'src/app/core/base-state-calculator';
 import { Calculator } from 'src/app/core/calculator';
 import { OFF_HAND_NEEDS_WEAPON, OFF_HAND_RIVAL, OffHandSlot, resolveOffHandEviction } from 'src/app/core/off-hand-slots';
@@ -118,7 +118,7 @@ import { SavedSimulation, SavedSimulationStore } from 'src/app/core/saved-simula
 import { isDefenderKey, PlayerTargetProfile, PvpMode } from 'src/app/core/pvp';
 import { buildReductionCategories, collectContributingKeys, ReductionCategory, ReductionRow, reductionRowClickable as reductionRowClickableFn, sourcesContributeAnyKey } from '../../app/layout/pages/ro-calculator/reduction-breakdown';
 import { buildStatsSummary, statOriginFor, StatsSummaryView, SummaryHeadline, SummaryRow } from '../../app/layout/pages/ro-calculator/stats-summary';
-import { encodeBuild, decodeShared } from 'src/app/core/share-codec';
+import { encodeBuild, decodeShared, ShareBattle } from 'src/app/core/share-codec';
 import { shareEntryHref } from 'src/app/core/share-entry';
 import { buildSharePath, readShareToken, SHARE_PATH_PREFIX } from 'src/app/core/share-path';
 import { buildCharSpriteUrl, bareJobSprite } from 'src/app/domain/char-sprite-url';
@@ -533,6 +533,13 @@ export class CalculatorSession extends Store<number> {
    *  carry different gear, so a proc can exist on one side only. */
   selectedChances2 = [] as string[];
   selectedChances = [] as string[];
+  /**
+   * True from the moment a share link's Efeitos are ticked until a full pass has run on
+   * the build they came with. `refreshChanceList` holds its pruning meanwhile: restoring
+   * the comparison refreshes the list before the loaded build has been calculated even
+   * once, and against that empty list every ticked name looks stale.
+   */
+  private sharedEffectsPending = false;
 
   isCalculating = false;
   /** The rotation as the panel sees it: per-entry damage/timing plus the solved cycle. */
@@ -910,6 +917,7 @@ export class CalculatorSession extends Store<number> {
     this.lifetime.watch((async () => { try { const result = await this.initData(); this.lifetime.check();
 await ((_event?: unknown) => {
           this.importCustomItemFromUrl();
+          this.applySharedTarget(shared?.battle ?? null);
           return this.loadItemSet(shared?.preset ?? localStorage.getItem('ro-set'));
         })(); this.lifetime.check(); } finally { ((_event?: unknown) => {
           this.bootChainDone = true;
@@ -920,6 +928,7 @@ await ((_event?: unknown) => {
           // that was active before the refresh. Either way a `null` clears any active
           // comparison, matching how loading a saved sim behaves.
           this.restoreCompareState(shared ? shared.compare : this.calcStorage.readCompareState());
+          this.applySharedEffects(shared?.battle ?? null);
           if (shared) {
             this.messageService.add({ severity: 'success', summary: this.text('cs.simLoaded'), detail: this.text('cs.loadedFromLink') });
           }
@@ -999,6 +1008,7 @@ await ((_event?: unknown) => {
         this.onSelectItemDescription(Boolean(this.selectedCompareItemDesc));
         this.applySummaryTables();
 
+        this.sharedEffectsPending = false;
         this.refreshChanceList();
 
         this.equipRevision += 1;
@@ -1829,6 +1839,7 @@ await ((_event?: unknown) => {
   private refreshChanceList() {
     this.chanceList = this.calculator.chanceList.slice();
     this.chanceList2 = this.isEnableCompare ? this.calculator2.chanceList.slice() : [];
+    if (this.sharedEffectsPending) return;
 
     this.selectedChances = this.selectedChances.filter((name) => this.chanceList.some((c) => c.name === name));
     this.selectedChances2 = this.selectedChances2.filter((name) => this.chanceList2.some((c) => c.name === name));
@@ -2467,7 +2478,7 @@ await ((_event?: unknown) => {
     // single-skill build's token stays exactly what it was before rotations existed.
     const preset = compactRotationForShare(this.currentPreset() as unknown as Record<string, any>);
     const definitions = customDefinitionsForBuild([preset, this.currentCompareState()?.model2 ?? {}], this.items);
-    const token = encodeBuild(preset, this.currentCompareState(), definitions);
+    const token = encodeBuild(preset, this.currentCompareState(), definitions, this.currentShareBattle());
     // A real path, not a #fragment: the fragment never reaches a server, so no crawler
     // could tell one shared build from another and every preview looked the same.
     // `origin` alone, never `pathname` — opening the dialog while already on a share
@@ -2475,10 +2486,64 @@ await ((_event?: unknown) => {
     return `${window.location.origin}${buildSharePath(token)}`;
   }
 
+  /**
+   * What the build is being simulated against: the half of a share link that is not the
+   * build. It lives in this browser's own storage rather than in the preset, which is right
+   * for a saved simulation and wrong for a link — the reader would open the sender's gear
+   * on their own target, with no proc ticked, and be shown a different number.
+   */
+  private currentShareBattle(): ShareBattle {
+    return {
+      monster: this.selectedMonster,
+      relieveLevel: this.relieveLevel,
+      betelgeuseHp: this.selectedMonster === BETELGEUSE_ID ? this.betelgeuseHp : undefined,
+      effects: this.selectedChances,
+      compareEffects: this.isEnableCompare ? this.selectedChances2 : undefined,
+    };
+  }
+
+  /**
+   * Put the target a share link carried in place of this browser's own, and keep it the
+   * way a pick in the target card would: the build it arrived with replaces the autosave,
+   * so a refresh has to find the two still together.
+   *
+   * A link that names a target states its Aliviar level too — absent means off, not
+   * "whatever was chosen here last". A target this dataset does not have is left alone.
+   */
+  private applySharedTarget(battle: ShareBattle | null): void {
+    if (!battle?.monster || !this.monsterDataMap?.[battle.monster]) return;
+
+    this.selectedMonster = battle.monster;
+    if (battle.betelgeuseHp && battle.monster === BETELGEUSE_ID) {
+      this.betelgeuseHp = normalizeBetelgeuseHp(battle.betelgeuseHp);
+      localStorage.setItem('betelgeuseHp', String(this.betelgeuseHp));
+    }
+    this.relieveLevel = normalizeMonsterRelieveLevel(this.selectedMonster, battle.relieveLevel ?? 0);
+    this.calcStorage.writeRelieveLevel(this.relieveLevel);
+    localStorage.setItem('monster', this.selectedMonster.toString());
+    this.selectedMonsterName = this.monsterDataMap[this.selectedMonster]?.name;
+  }
+
+  /**
+   * Tick the "Efeitos" a share link carried. Only once the build is fully loaded and the
+   * comparison restored: a pass drops the ticked names its own list does not offer
+   * (`refreshChanceList`), and one over half-loaded gear, or made before the compared
+   * build exists, offers none of them. `sharedEffectsPending` covers the rest of the way
+   * to the full pass requested here.
+   */
+  private applySharedEffects(battle: ShareBattle | null): void {
+    if (!battle?.effects?.length && !battle?.compareEffects?.length) return;
+
+    this.selectedChances = [...(battle.effects ?? [])];
+    this.selectedChances2 = [...(battle.compareEffects ?? [])];
+    this.sharedEffectsPending = true;
+    this.updateItemEvent.next(1);
+  }
+
   /** Read & consume a shared build from the URL — the canonical /s/<token>/ path or
    *  the legacy ?b=... query — then clean the URL so a refresh/copy doesn't re-apply
    *  or leak the token. `readShareToken` reads it raw, never via URLSearchParams. */
-  private consumeSharedBuild(): { preset: PresetModel; compare: CompareState | null; items: CustomItemDefinition[] } | null {
+  private consumeSharedBuild(): { preset: PresetModel; compare: CompareState | null; items: CustomItemDefinition[]; battle: ShareBattle | null } | null {
     try {
       // The URL the page was opened with — not the live one, which the router has
       // already rewritten to '#/' by now (see share-entry.ts).
@@ -2487,7 +2552,7 @@ await ((_event?: unknown) => {
       const shared = decodeShared(token);
       this.stripSharedBuildFromUrl();
       if (!shared) return null;
-      return { preset: shared.preset as PresetModel, compare: shared.compare, items: shared.items ?? [] };
+      return { preset: shared.preset as PresetModel, compare: shared.compare, items: shared.items ?? [], battle: shared.battle };
     } catch (error) {
       console.error(error);
       return null;

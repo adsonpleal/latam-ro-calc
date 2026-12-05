@@ -32845,6 +32845,35 @@
       ]
     }
   },
+  "23046": {
+    "id": 23046,
+    "aegisName": "Comp_Mystic_Powder",
+    "name": "[Evento] Pó Místico",
+    "unidName": "[Evento] Pó Místico",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 3,
+    "itemSubTypeId": 768,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 1,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "luk": [
+        "10"
+      ],
+      "flee": [
+        "20"
+      ]
+    }
+  },
   "23475": {
     "id": 23475,
     "aegisName": "Infinity_Drink",

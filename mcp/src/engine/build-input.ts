@@ -14,6 +14,7 @@ import { applyPreset } from './preset';
 import { parseShare } from './share';
 import { CustomItemDefinition, validateCustomItems } from 'src/app/core/custom-items';
 import { ItemModel } from 'src/app/models/item.model';
+import { ShareBattle } from 'src/app/core/share-codec';
 
 export const STAT_KEYS = ['str', 'agi', 'vit', 'int', 'dex', 'luk', 'pow', 'sta', 'wis', 'spl', 'con', 'crt'] as const;
 
@@ -90,6 +91,8 @@ export interface ResolvedBuild {
   warnings: string[];
   items: Record<number, ItemModel>;
   customItems: CustomItemDefinition[];
+  /** What the build's own share link was simulated against; null when it came from anywhere else. */
+  battle: ShareBattle | null;
 }
 
 /** Apply the sparse overrides onto a model produced by `applyPreset`. */
@@ -152,10 +155,12 @@ export function resolveBuild(input: BuildInput, dataset: Dataset): ResolvedBuild
 
   let base: Record<string, any> | null = null;
   let embedded: CustomItemDefinition[] = [];
+  let battle: ShareBattle | null = null;
   if (input.share) {
     const share = parseShare(input.share);
     base = share.preset;
     embedded = share.items ?? [];
+    battle = share.battle;
   } else if (input.preset) {
     base = input.preset as Record<string, any>;
   }
@@ -180,5 +185,5 @@ export function resolveBuild(input: BuildInput, dataset: Dataset): ResolvedBuild
   resolveAtkSkill(model, char);
   model.rawOptionTxts = toRawOptionTxtList(model, items);
 
-  return { model: model as ResolvedBuild['model'], char, classInfo: dataset.classes.get(model.class), warnings, items, customItems };
+  return { model: model as ResolvedBuild['model'], char, classInfo: dataset.classes.get(model.class), warnings, items, customItems, battle };
 }

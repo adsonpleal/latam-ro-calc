@@ -215,6 +215,44 @@ describe('Calculator', () => {
     });
   });
 
+  // [Evento] Pó Místico (23046): "SOR +10. Esquiva +20." Its SOR is SC_MYSTICPOWDER, a status
+  // of its own with its own icon (EFST 666), not a stat food. Recording
+  // se-betelgeuse-firmamento-240 holds it together with Bolinho Divino and Palitos de SOR,
+  // and the game's SOR is the engine's plus the whole +10. Real scripts out of item.json.
+  describe('Pó Místico: SOR +10 on a status of its own', () => {
+    const powderItems = (): Record<number, Partial<ItemModel>> => ({
+      23046: { ...itemDb['23046'] },  // [Evento] Pó Místico — SOR +10, Esquiva +20
+      14621: { ...itemDb['14621'] },  // Palitos de SOR — SOR +15 (SC_FOOD_LUK_CASH)
+      12434: { ...itemDb['12434'] },  // Macarrão com Petite — SOR +20 (SC_FOOD_LUK)
+      12883: { ...itemDb['12883'] },  // Almighty — all stats +10
+    });
+
+    const totalsWith = (consumables: number[], consumables2: number[] = []): { luk: number; flee: number } => {
+      const calc = new Calculator();
+      calc.setMasterItems(powderItems() as any).setHpSpTable(mockHpSpTable).setClass(mockCharacter).setMonster(mockMonster);
+      const model = Object.assign(createMainModel(), { level: 200, consumables, consumables2 });
+      const selection = collectConsumables(model, powderItems() as any);
+      calc.loadItemFromModel(model).setConsumables(selection.scripts).prepareAllItemBonus();
+      const total = (calc as any).totalEquipStatus;
+      return { luk: total.luk || 0, flee: total.flee || 0 };
+    };
+
+    it('gives what the client text says on its own', () => {
+      expect(totalsWith([23046])).toEqual({ luk: 10, flee: 20 });
+    });
+
+    it('is not eaten by the all-stat consumable the way a stat food is', () => {
+      expect(totalsWith([12883, 23046]).luk).toBe(20);
+      expect(totalsWith([23046, 12883]).luk).toBe(20);  // order of selection must not matter
+    });
+
+    it('adds to the stick and the dish instead of competing with them', () => {
+      expect(totalsWith([23046], [14621]).luk).toBe(25);
+      expect(totalsWith([23046], [12434]).luk).toBe(30);
+      expect(totalsWith([12883, 23046], [14621, 12434]).luk).toBe(45);  // 10 + 10 + (15 - 10) + 20
+    });
+  });
+
   // Sigrun shadow set: Malha (24326, armor) + Escudo (24327, shield). Loads the
   // REAL scripts from item.json so it guards the shipped data. For a Swordman/
   // Thief/Taekwon-line class with both pieces equipped and set refine sum >= 17,

@@ -30,7 +30,7 @@ const controller = new CalculatorController();
  * effects only exist on `calc.chanceList` *after* a solve, so a caller wanting them
  * applied re-solves with `effects`.
  */
-export function solve(rb: ResolvedBuild, dataset: Dataset, monster: any, effects: string[] = []): Calculator {
+export function solve(rb: ResolvedBuild, dataset: Dataset, monster: any, effects: string[] = [], relieveLevel = 0): Calculator {
   const { model, char } = rb;
 
   const { equipAtks, masteryAtks, activeSkillNames, learnedSkillMap } = char
@@ -55,6 +55,7 @@ export function solve(rb: ResolvedBuild, dataset: Dataset, monster: any, effects
 
   controller.runChain(calc, {
     monster,
+    relieveLevel,
     equipAtks,
     masteryAtks,
     buffEquips: buffBonuses.equipAtk,

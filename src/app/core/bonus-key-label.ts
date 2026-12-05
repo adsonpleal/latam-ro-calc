@@ -122,7 +122,7 @@ export const BUFF_BONUS_LABELS: Record<string, string> = {
   statusResist: 'Tolerância a efeitos negativos %', wugSkillRatio: 'ATQ das habilidades de Worg %',
   gravitation: 'Dano físico e mágico recebido',
   comet: 'Dano Cometa', raid: 'Dano físico recebido', darkClaw: 'Garra Sombria',
-  shadowScar: 'Profanação',
+  shadowScar: 'Profanação', lexAeterna: 'Lex Aeterna',
   sporeExplosion: 'Dano recebido', quake: 'Dano físico recebido', oleumSanctum: 'Oleum Sanctum',
   mysticAmp: 'Ampl. Mística', magnumBreakPsedoBonus: 'Impacto Explosivo', magnumBreakClearEDP: 'Limpar EDP',
   ignore_size_penalty: 'Ignora penalidade de tamanho', m_my_element_water: 'Dano Mágico (Água)',

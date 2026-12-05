@@ -1,5 +1,7 @@
 import { MonsterModel } from '../models/monster.model';
 
+export const BETELGEUSE_ID = 20994;
+
 /** HP by difficulty reported by Ynk. Difficulty is independent of Aliviar. */
 export const BETELGEUSE_HP_OPTIONS = [
   { label: 'Selado — 500 M', value: 500_000_000 },
@@ -15,7 +17,7 @@ export function normalizeBetelgeuseHp(value: number): number {
 }
 
 export function withBetelgeuseHp(monster: MonsterModel, hp: number): MonsterModel {
-  return monster?.id === 20994
+  return monster?.id === BETELGEUSE_ID
     ? { ...monster, stats: { ...monster.stats, health: normalizeBetelgeuseHp(hp) } }
     : monster;
 }

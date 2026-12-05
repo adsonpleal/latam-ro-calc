@@ -1660,14 +1660,24 @@ export class Calculator {
     // Palitos de FOR at the same time. Everything else stays in the main bucket, so a
     // stick's non-stat lines still merge with the rest.
     const cashStatBonus: Record<string, number> = {};
+    // A third kind is no food at all: Pó Místico's SOR runs on SC_MYSTICPOWDER. It competes
+    // with neither group and the all-stat consumable does not eat into it — recording
+    // se-betelgeuse-firmamento-240 holds Bolinho Divino, Palitos de SOR and Pó Místico at
+    // once and the game reports all of the powder's +10.
+    const ownStatusBonus: Record<string, number> = {};
     for (const cons of this.consumableBonuses) {
       const cashStatFood = cons?.__cashStatFood;
+      const ownStatusStat = cons?.__ownStatusStat;
       const effective = cons?.__customItem
         ? this.calcItemStatus({ itemType: 'consumable' as ItemTypeEnum, itemRefine: 0, item: cons.__customItem })
-        : cashStatFood ?? cons;
+        : cashStatFood ?? ownStatusStat ?? cons;
       for (const [attr, value] of Object.entries(effective ?? {})) {
         const valNum = Number(value);
         const isMain = mainStatuses.includes(attr as any);
+        if (ownStatusStat && isMain) {
+          ownStatusBonus[attr] = (ownStatusBonus[attr] || 0) + valNum;
+          continue;
+        }
         const bucket = cashStatFood && isMain ? cashStatBonus : consumableBonus;
         if (isMain && bucket[attr]) {
           bucket[attr] = Math.max(bucket[attr], valNum);
@@ -1693,6 +1703,7 @@ export class Calculator {
         updateTotalStatus(attr as any, newVal);
       }
     }
+    for (const [attr, value] of Object.entries(ownStatusBonus)) updateTotalStatus(attr as any, value);
 
     const allStatus = this.totalEquipStatus.allStatus ?? 0;
     for (const status of mainStatuses) {

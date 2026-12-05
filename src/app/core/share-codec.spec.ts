@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compressToEncodedURIComponent } from 'src/app/core/uri-compression';
 import { createMainModel } from 'src/app/utils';
-import { decodeBuild, decodeShared, dropDefaults, encodeBuild } from './share-codec';
+import { decodeBuild, decodeShared, dropDefaults, encodeBuild, sanitizeShareBattle } from './share-codec';
+import { isShareToken } from './share-path';
 
 const preset = { class: 4261, level: 230, jobLevel: 50, weapon: 700016, weaponRefine: 11, str: 0, agi: 0 };
 
@@ -191,5 +193,100 @@ describe('the rotation comparison strip in a share token', () => {
 
     expect(build).not.toHaveProperty('rotationTabs');
     expect(build).not.toHaveProperty('rotationTab');
+  });
+});
+
+/**
+ * What the build was simulated against is session state, so a link used to open on the
+ * reader's own target with nothing ticked — and show a different number from the one the
+ * sender was looking at.
+ */
+describe('the battle context in a share token', () => {
+  const battle = { monster: 20994, relieveLevel: 5, betelgeuseHp: 500_000_000, effects: ['Carta Jitterbug', 'FOR Ancestral'] };
+
+  it('carries the target, its Aliviar level, the Betelgeuse HP and the ticked Efeitos', () => {
+    expect(decodeShared(encodeBuild(preset, null, undefined, battle))?.battle).toEqual(battle);
+  });
+
+  it('carries the compared build’s own Efeitos apart from the main ones', () => {
+    const out = decodeShared(encodeBuild(preset, null, undefined, { monster: 21067, effects: ['A'], compareEffects: ['B'] }));
+    expect(out?.battle).toEqual({ monster: 21067, effects: ['A'], compareEffects: ['B'] });
+  });
+
+  it('never leaks into the preset', () => {
+    const out = decodeShared(encodeBuild(preset, null, undefined, battle));
+    expect(out?.preset).toEqual({ class: 4261, level: 230, jobLevel: 50, weapon: 700016, weaponRefine: 11 });
+    expect(decodeBuild(encodeBuild(preset, null, undefined, battle))).toEqual(out?.preset);
+  });
+
+  it('is invisible to a client built before it existed', () => {
+    expect(Object.keys(createMainModel())).not.toContain('__sim');
+  });
+
+  it('costs a link with no context nothing, and reads an older token as having none', () => {
+    expect(encodeBuild(preset, null, undefined, null)).toBe(encodeBuild(preset));
+    expect(encodeBuild(preset, null, undefined, {})).toBe(encodeBuild(preset));
+    expect(decodeShared(encodeBuild(preset))?.battle).toBeNull();
+  });
+
+  it('reads Aliviar off as no level at all', () => {
+    expect(decodeShared(encodeBuild(preset, null, undefined, { monster: 20994, relieveLevel: 0 }))?.battle).toEqual({ monster: 20994 });
+  });
+
+  it('drops the fields a hand-edited token got wrong and keeps the rest', () => {
+    expect(sanitizeShareBattle({ monster: '20994', relieveLevel: 99, betelgeuseHp: -1, effects: ['ok', 7, '', 'ok'] })).toEqual({ effects: ['ok'] });
+    expect(sanitizeShareBattle({ monster: 1.5, effects: 'Carta Jitterbug' })).toBeNull();
+    expect(sanitizeShareBattle(null)).toBeNull();
+
+    const token = compressToEncodedURIComponent(JSON.stringify({ ...preset, __sim: 'x' })).replace(/\+/g, '.');
+    expect(decodeShared(token)?.battle).toBeNull();
+    expect(decodeShared(token)?.preset).not.toHaveProperty('__sim');
+  });
+});
+
+/**
+ * A preset names every row of the three skill panels, set or not. Those names were most of
+ * a token, and a fully buffed build outgrew the length the app itself accepts.
+ */
+describe('the skill panels in a share token', () => {
+  const panels = {
+    ...preset,
+    skillBuffMap: { Blessing: 10, 'Increase Agi': 0, Bragi: 0, Striking: 5 },
+    skillBuffs: [10, 0, 0, 5],
+    activeSkillMap: { 'Universe Stance': 1, Storm: 0 },
+    activeSkills: [1, 0],
+    passiveSkillMap: { Mastery: 0 },
+    passiveSkills: [0],
+  };
+
+  it('carries only the rows that are set, by name', () => {
+    expect(decodeBuild(encodeBuild(panels))).toEqual({
+      ...decodeBuild(encodeBuild(preset)),
+      skillBuffMap: { Blessing: 10, Striking: 5 },
+      activeSkillMap: { 'Universe Stance': 1 },
+    });
+  });
+
+  it('leaves out the positional arrays, which would answer by index for the dropped names', () => {
+    const out = decodeBuild(encodeBuild(panels));
+    for (const key of ['skillBuffs', 'activeSkills', 'passiveSkills']) expect(out).not.toHaveProperty(key);
+  });
+
+  it('keeps the arrays of a build that has no name map to read instead', () => {
+    expect(decodeBuild(encodeBuild({ ...preset, activeSkills: [0, 3] }))).toMatchObject({ activeSkills: [0, 3] });
+  });
+
+  it('brings a real fully buffed build back under the length the app accepts', () => {
+    const posted = readFileSync('src/app/replay/__tests__/fixtures/se-betelgeuse-firmamento-build.txt', 'utf8').trim();
+    const build = decodeBuild(posted);
+    const token = encodeBuild(build, null, undefined, { monster: 20994, relieveLevel: 5, effects: ['Carta Jitterbug'] });
+
+    expect(isShareToken(token)).toBe(true);
+    expect(token.length).toBeLessThan(posted.length * 0.75);
+
+    const set = (map: Record<string, number>) => Object.fromEntries(Object.entries(map).filter(([, level]) => level));
+    expect(decodeBuild(token).skillBuffMap).toEqual(set(build.skillBuffMap));
+    expect(decodeBuild(token).activeSkillMap).toEqual(set(build.activeSkillMap));
+    expect(decodeBuild(token).passiveSkillMap).toEqual(set(build.passiveSkillMap));
   });
 });

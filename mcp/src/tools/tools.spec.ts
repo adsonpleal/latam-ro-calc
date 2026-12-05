@@ -4,6 +4,7 @@
  * would hit them — including the serialized-size ceilings, which are the regression
  * guard for token cost.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, beforeAll, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -286,6 +287,53 @@ describe('regressions', () => {
 });
 
 describe('bridge', () => {
+  // The link is what the person opens to check the number, so it has to open on the
+  // target, Aliviar level and procs the number was calculated with.
+  describe('the battle context a link carries', () => {
+    const posted = readFileSync('src/app/replay/__tests__/fixtures/se-betelgeuse-firmamento-build.txt', 'utf8').trim();
+    const target = { monsterId: 20994, relieveLevel: 5 };
+
+    it('calculate hands back a link that reproduces its own number', async () => {
+      const { data: first } = await call('calculate', { build: { share: posted }, target, effects: ['Carta Jitterbug'] });
+      const { data: again } = await call('calculate', { build: { share: first.share } });
+
+      expect(first.target).toMatchObject({ id: 20994, relieveLevel: 5 });
+      expect(again.target).toMatchObject({ id: 20994, relieveLevel: 5 });
+      expect(again.damage.skill).toEqual(first.damage.skill);
+      expect(again.share).toBe(first.share);
+
+      // Both the proc and Aliviar are in that number.
+      const { data: bare } = await call('calculate', { build: { share: posted }, target: { monsterId: 20994 } });
+      expect(first.damage.skill.max / bare.damage.skill.max).toBeGreaterThan(0.95);
+      expect(first.damage.skill.max / bare.damage.skill.max).toBeLessThan(1.05);
+    });
+
+    it('parse_share_link reports the target, Aliviar level and procs by name', async () => {
+      const { data: calc } = await call('calculate', { build: { share: posted }, target, effects: ['Carta Jitterbug', 'not a proc'] });
+      const { data } = await call('parse_share_link', { share: calc.share });
+
+      expect(data.battle).toEqual({ target: { monsterId: 20994, name: 'Betelgeuse' }, relieveLevel: 5, effects: ['Carta Jitterbug'] });
+    });
+
+    it('drops the link’s Aliviar level when the caller points the build at another monster', async () => {
+      const { data: calc } = await call('calculate', { build: { share: posted }, target });
+      const { data } = await call('calculate', { build: { share: calc.share }, target: { monsterId: 21067 } });
+
+      expect(data.target.id).toBe(21067);
+      expect(data.target.relieveLevel).toBeUndefined();
+    });
+
+    it('share_link states a target only when one was named', async () => {
+      const { data: plain } = await call('share_link', { build: { share: posted } });
+      const { data: aimed } = await call('share_link', { build: { share: posted }, target, effects: ['FOR Ancestral'] });
+
+      expect((await call('parse_share_link', { share: plain.url })).data.battle).toBeUndefined();
+      expect((await call('parse_share_link', { share: aimed.url })).data.battle).toMatchObject({
+        target: { monsterId: 20994 }, relieveLevel: 5, effects: ['FOR Ancestral'],
+      });
+    });
+  });
+
   it('parse_share_link resolves ids to names and summarises the build', async () => {
     const { data: calc } = await call('calculate', {
       build: { class: 4257, level: 200, jobLevel: 50, gear: { weapon: 700016, weaponRefine: 11 }, atkSkill: 'Focused Arrow Strike==5' },

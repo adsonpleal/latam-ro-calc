@@ -47,6 +47,8 @@ export interface ProjectOptions {
    *  its own `effected*` fields, so without this the reported damage would be the base
    *  roll while the ATQ next to it was the triggered one. */
   effects?: string[];
+  /** The Aliviar level the target was solved under; reported only when it is on. */
+  relieveLevel?: number;
 }
 
 export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: ProjectOptions = {}) {
@@ -80,6 +82,7 @@ export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: Project
           name: monster.name,
           level: num(monster.level),
           hp: num(monster.hp),
+          relieveLevel: opts.relieveLevel || undefined,
           // elementPtBr already translates the head word and keeps the level suffix.
           element: monster.elementName ? elementPtBr(String(monster.elementName)) : undefined,
           race: monster.raceUpper ? racePtBr(monster.raceUpper) : undefined,

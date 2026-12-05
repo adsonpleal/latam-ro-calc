@@ -523,6 +523,22 @@ const JobBuffsList: ActiveSkillModel[] = [
     ],
   },
   {
+    // Lex Aeterna (AL/PR 78) — "Permite que um alvo receba o dobro de dano no próximo
+    // ataque, cancelando o efeito de Lex Aeterna logo em seguida." Physical and magical
+    // alike, bosses included; rAthena doubles the finished damage of that one attack
+    // (battle_calc_damage, `damage *= 2`) and ends the status. See _getLexAeternaMultiplier
+    // for what "one attack" means to the numbers shown here.
+    name: 'Lex Aeterna',
+    label: 'Lex Aeterna',
+    icon: 78,
+    inputType: 'selectButton',
+    isDebuff: true,
+    dropdown: [
+      { label: 'Sim', isUse: true, value: 1, bonus: { lexAeterna: 1 } },
+      { label: 'Não', isUse: false, value: 0 },
+    ],
+  },
+  {
     // Assombração is the target state inflicted by Necromancia (Evil Soul Curse).
     // The skill level changes its application chance, not the resistance reduction.
     // The client specifies -100% Dark resistance, or -20% against bosses.

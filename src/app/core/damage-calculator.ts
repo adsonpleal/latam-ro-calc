@@ -186,6 +186,9 @@ function resReductionMultiplier(restRes: number): number {
 }
 
 /** Shared DamageFormulaCalc notes — each is used by more than one derivation. */
+/** The damage-taken debuffs with no melee/ranged/magical gate — what the "Debuff no monstro"
+ *  stage of every damage kind is traced back to. */
+const TARGET_DEBUFF_KEYS = ['raid', 'gravitation', 'lexAeterna'];
 const MASTERY_NOTE = 'Somado depois de todos os multiplicadores — maestria não é escalada por % de dano.';
 const WEAPON_VARIANCE_NOTE = 'A variação da arma é o que separa o dano mínimo do máximo.';
 
@@ -602,6 +605,18 @@ export class DamageCalculator {
     return 100 + bonus;
   }
 
+  /** Lex Aeterna — the target takes double damage from the next attack, of any kind, and the
+   *  status ends there (client text of skill 78; rAthena battle_calc_damage, `damage *= 2`).
+   *  It works on bosses and has no melee/ranged/magical gate.
+   *
+   *  "The next attack" is one damage instance, and this stage has no notion of which one is
+   *  first: the doubled number is what the cast that consumes Lex Aeterna lands for. Read
+   *  with it on, the hit lines are that one cast; the DPS line is not a sustained figure, and
+   *  a skill that lands as several separate packets only has its first one doubled in game. */
+  private _getLexAeternaMultiplier(): number {
+    return this.totalBonus['lexAeterna'] ? 200 : 0;
+  }
+
   /** Profanação (Profanar Arma's [Shadow Scar]) — each stack on the target takes 3% off its
    *  melee physical resistance, stacking to 20 for 60% (bROWiki). rAthena applies it as a
    *  plain multiplier on the finished damage, not as a DEF reduction:
@@ -630,6 +645,7 @@ export class DamageCalculator {
     const sources = [
       this._getRaidMultiplier(),
       this._getGravitationBonus(),
+      this._getLexAeternaMultiplier(),
       this._getQuakeBonus(atkType),
       ...(atkType === SkillType.MELEE
         ? [this._getDarkClawBonus(atkType), this._getShadowScarBonus(atkType)]
@@ -1641,7 +1657,7 @@ export class DamageCalculator {
     // skillMinDamage/skillMaxDamage, so the HUD can show the real per-hit formula
     // instead of an approximation. Every other call (rawMinNoCri/rawMaxNoCri) omits it.
     const skillBonusKey = String(SKILL_ID_BY_NAME[skillName] ?? skillName);
-    const debuffKeys = ['raid', 'gravitation', ...(isMelee ? ['quake', 'darkClaw'] : ['quake', 'sporeExplosion', 'oleumSanctum'])];
+    const debuffKeys = [...TARGET_DEBUFF_KEYS, ...(isMelee ? ['quake', 'darkClaw'] : ['quake', 'sporeExplosion', 'oleumSanctum'])];
 
     // Also builds the node-graph view (`graphNodes`) when passed — a 1:1 mirror of the
     // `trace` steps below, `emit()` recording both at once so they can never drift.
@@ -2220,8 +2236,8 @@ export class DamageCalculator {
       }
       total = floor(total * debuffMultiplier);
       if (debuffMultiplier !== 1) {
-        push('Debuff no monstro', total, ['raid', 'gravitation']);
-        emit('debuff', 'Debuff no monstro', total, ['raid', 'gravitation'], { multiplier: debuffMultiplier });
+        push('Debuff no monstro', total, TARGET_DEBUFF_KEYS);
+        emit('debuff', 'Debuff no monstro', total, TARGET_DEBUFF_KEYS, { multiplier: debuffMultiplier });
       }
 
       if (!!finalDmgFormula && typeof finalDmgFormula === 'function') {
@@ -2419,7 +2435,7 @@ export class DamageCalculator {
       if (isCalcDef) total = total - softDef;
       if (isCalcDef) emit('basicSoftDef', `DEF -${this.fmtCalc(softDef)}`, total);
       total = floor(total * debuffMultiplier);
-      if (debuffMultiplier !== 1) emit('basicDebuff', 'Debuff no monstro', total, ['raid', 'gravitation'], debuffMultiplier);
+      if (debuffMultiplier !== 1) emit('basicDebuff', 'Debuff no monstro', total, TARGET_DEBUFF_KEYS, debuffMultiplier);
       total = floor(total * pvpMult); // PVP: última linha (1 when no player target)
       if (pvpMult !== 1) emit('basicPvp', 'Redução PVP', total, [], pvpMult);
 
@@ -2505,7 +2521,7 @@ export class DamageCalculator {
       total = floor(total * this.criMultiplier);
       emit('basicCriBase', `Crítico base ${this.fmtCalc(round(this._BASE_CRI_MULTIPLIER * 100, 0))}% + T.Crít ${this.fmtCalc(this.traitBonus.cRate)}%`, total, ['cRate'], this.criMultiplier);
       total = floor(total * debuffMultiplier);
-      if (debuffMultiplier !== 1) emit('basicCriDebuff', 'Debuff no monstro', total, ['raid', 'gravitation'], debuffMultiplier);
+      if (debuffMultiplier !== 1) emit('basicCriDebuff', 'Debuff no monstro', total, TARGET_DEBUFF_KEYS, debuffMultiplier);
       total = floor(total * pvpMult); // PVP: última linha (1 when no player target)
       if (pvpMult !== 1) emit('basicCriPvp', 'Redução PVP', total, [], pvpMult);
 

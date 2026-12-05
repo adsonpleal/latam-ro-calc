@@ -6,7 +6,7 @@
  * `RoCalculatorComponent#buildShareUrl` / `#consumeSharedBuild`.
  */
 import { CompareState } from 'src/app/core/compare-state';
-import { decodeShared, encodeBuild } from 'src/app/core/share-codec';
+import { decodeShared, encodeBuild, ShareBattle } from 'src/app/core/share-codec';
 import { isShortLink } from 'src/app/core/share-link-input';
 import { buildSharePath, readShareToken } from 'src/app/core/share-path';
 import { CharacterBase } from 'src/app/jobs/_character-base.abstract';
@@ -21,6 +21,8 @@ export interface DecodedShare {
   preset: Record<string, any>;
   compare: CompareState | null;
   items?: CustomItemDefinition[];
+  /** The target, Aliviar level and procs the link was shared with, when it carries them. */
+  battle: ShareBattle | null;
 }
 
 /** Request-local access to the shortener Worker; omitted by Node callers. */
@@ -32,8 +34,13 @@ export interface Shortener {
 export const toPreset = (model: MainModel, char: CharacterBase): Record<string, any> =>
   toUpsertPresetModel(model, char) as unknown as Record<string, any>;
 
-export const buildShareUrl = (preset: Record<string, any>, appOrigin: string, compare?: CompareState | null, items?: CustomItemDefinition[]): string =>
-  `${appOrigin.replace(/\/+$/, '')}${buildSharePath(encodeBuild(preset, compare, items))}`;
+export const buildShareUrl = (
+  preset: Record<string, any>,
+  appOrigin: string,
+  compare?: CompareState | null,
+  items?: CustomItemDefinition[],
+  battle?: ShareBattle | null,
+): string => `${appOrigin.replace(/\/+$/, '')}${buildSharePath(encodeBuild(preset, compare, items, battle))}`;
 
 /**
  * Accepts a full URL in either form (`/s/<token>/` or the legacy `#/?b=…`), a bare
