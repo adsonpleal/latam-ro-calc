@@ -6,8 +6,10 @@ export function Content({vm, services}: {vm: any; services: any}) {
 const t = useText();
 return <><Render tag="div" props={{"className": ["rot"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["rot-head"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["cap2"].filter(Boolean).join(' ')}}>{t('rot.cap')}
 {(() => { const __condition1 = vm.rotation.length;  return __condition1 ? <><>{interpolate([" · ",""], [t((vm.rotation.length === 1) ? 'rot.oneSkill' : 'rot.manySkills', { n: vm.rotation.length })])}</></> : null; })()}</Render>
-<Render tag="span" props={{"className": ["rot-head-actions"].filter(Boolean).join(' ')}}>{/* A list that is not Batalha's (the Cura panel) puts its own control in this slot. */}
-{vm.headControl ? vm.headControl() : <SkillFormulaSelector value={vm.skillFormulaVersion} disabled={vm.isInProcessingPreset} onChange={value => vm.action(() => vm.skillFormulaVersionChange.emit(value))} />}<Render tag="button" props={{"type": "button",
+<Render tag="span" props={{"className": ["rot-head-actions"].filter(Boolean).join(' ')}}>{/* A list that is not Batalha's (the Cura panel) puts its own control in this slot. The
+    rebalance selector is one of this head's two homes -- the Habilidades panel holds the
+    other -- and both read the one value off the layout service. */}
+{vm.headControl ? vm.headControl() : <SkillFormulaSelector />}<Render tag="button" props={{"type": "button",
 "icon": "trash",
 "label": t('calc.clear'),
 "tooltipPosition": "top",
