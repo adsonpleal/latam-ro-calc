@@ -15,6 +15,8 @@ import { ItemTypeEnum } from '../../app/constants/item-type.enum';
 import { translate } from '../../app/core/i18n';
 import { LocalePreferences } from '../services/locale';
 import { DEFAULT_CATALOG } from '../../app/i18n';
+import { decodeShared, encodeBuild } from '../../app/core/share-codec';
+import { readShareToken } from '../../app/core/share-path';
 
 // `storedLocale` is seeded before the store is built, because that is when a returning
 // reader's choice is read — a test that set it afterwards would always boot Portuguese.
@@ -482,6 +484,58 @@ describe('plain calculator session', () => {
     session.onMonsterChange();
     await vi.advanceTimersByTimeAsync(1500);
     expect(session.totalSummary.monster.hp).toBe(session.monsterDataMap[21067].stats.health);
+    session.dispose();
+  });
+
+  // A link is how somebody shows a number to somebody else, and the target, its Aliviar
+  // level and the ticked Efeitos all move that number while living outside the build.
+  it('opens a share link on the sender’s target, Aliviar level and Efeitos, and hands them on', async () => {
+    const posted = readFileSync('src/app/replay/__tests__/fixtures/se-betelgeuse-firmamento-build.txt', 'utf8').trim();
+    const battle = { monster: 20994, relieveLevel: 5, betelgeuseHp: 500_000_000, effects: ['Carta Jitterbug'] };
+    const link = `https://calc.test/s/${encodeBuild(decodeShared(posted)!.preset, null, undefined, battle)}/`;
+
+    const { session, storage } = makeSession();
+    vi.stubGlobal('window', { location: new URL(link), history: { state: null, replaceState: vi.fn() } });
+    session.start();
+    await vi.advanceTimersByTimeAsync(3000);
+    session.viewReady();
+    await vi.advanceTimersByTimeAsync(1500);
+
+    expect(session.selectedMonster).toBe(20994);
+    expect(session.relieveLevel).toBe(5);
+    expect(session.betelgeuseHp).toBe(500_000_000);
+    expect(session.totalSummary.monster.hp).toBe(500_000_000);
+    expect(session.chanceList.map((chance) => chance.name)).toEqual(expect.arrayContaining(['Carta Jitterbug', 'FOR Ancestral']));
+    expect(session.selectedChances).toEqual(['Carta Jitterbug']);
+    // The proc is in the number, not just ticked: the transform is worth about ×2.
+    const { skillMaxDamage, effectedSkillDamageMax } = session.totalSummary.dmg;
+    expect(effectedSkillDamageMax / skillMaxDamage).toBeGreaterThan(1.9);
+    // Kept the way a pick in the target card is, so a refresh finds build and target together.
+    expect(storage.getItem('monster')).toBe('20994');
+    expect(storage.getItem('monsterRelieve')).toBe('5');
+
+    session.openShareDialog();
+    const again = decodeShared(readShareToken(session.shareUrl));
+    expect(again?.battle).toEqual(battle);
+    expect(again?.preset.class).toBe(session.model.class);
+    session.dispose();
+  });
+
+  it('leaves this browser’s own target alone for a link minted before the target travelled', async () => {
+    const posted = readFileSync('src/app/replay/__tests__/fixtures/se-betelgeuse-firmamento-build.txt', 'utf8').trim();
+    const { session } = makeSession();
+    session.selectedMonster = 20994;
+    session.onMonsterChange();
+    session.relieveLevel = 3;
+    session.onRelieveLevelChange();
+    vi.stubGlobal('window', { location: new URL(`https://calc.test/s/${posted}/`), history: { state: null, replaceState: vi.fn() } });
+    session.start();
+    await vi.advanceTimersByTimeAsync(3000);
+
+    expect(session.model.class).toBe(decodeShared(posted)!.preset.class);
+    expect(session.selectedMonster).toBe(20994);
+    expect(session.relieveLevel).toBe(3);
+    expect(session.selectedChances).toEqual([]);
     session.dispose();
   });
 

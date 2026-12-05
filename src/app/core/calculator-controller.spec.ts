@@ -53,6 +53,15 @@ describe('collectConsumables', () => {
     expect(sel.sources).toEqual({ consumable_14616: { str: 15 }, consumable_12429: { str: 20 } });
   });
 
+  // Pó Místico's SOR is SC_MYSTICPOWDER: neither a dish nor a stick, so it gets a tag of
+  // its own and the engine adds it whole.
+  it('tags a consumable whose stat line is a status of its own', () => {
+    const powder = { 23046: { script: { luk: ['10'], flee: ['20'] } } } as Record<number, { script?: any }>;
+    const sel = collectConsumables({ consumables: [23046], consumables2: [], aspdPotions: [] }, powder);
+    expect(sel.scripts).toEqual([{ __ownStatusStat: { luk: ['10'], flee: ['20'] } }]);
+    expect(sel.sources).toEqual({ consumable_23046: { luk: 10, flee: 20 } });
+  });
+
   it('ignores falsy ids and tolerates missing arrays', () => {
     const sel = collectConsumables({ consumables: [0, 100] as any, consumables2: undefined as any, aspdPotions: undefined as any }, items);
     expect(sel.scripts).toEqual(['a']);

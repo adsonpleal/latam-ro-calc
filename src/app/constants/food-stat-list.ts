@@ -39,3 +39,11 @@ export const FoodStatList: DropdownModel[][] = [
  *  from the dishes because two foods of the *same* status replace each other while these
  *  two groups add up. */
 export const StatStickIds: ReadonlySet<number> = new Set(FoodStatList.map((stat) => Number(stat[0].value)));
+
+/** [Evento] Pó Místico (Comp_Mystic_Powder): "SOR +10. Esquiva +20." */
+export const MYSTIC_POWDER = 23046;
+
+/** Consumables whose main-stat line runs on a status of its own rather than on a stat food
+ *  — Pó Místico is SC_MYSTICPOWDER, with its own icon (EFST 666). Such a line adds to a
+ *  dish, a stick and the all-stat consumable alike instead of competing with them. */
+export const OwnStatusStatConsumableIds: ReadonlySet<number> = new Set([MYSTIC_POWDER]);

@@ -27,9 +27,12 @@ export const SHARE_PATH_PREFIX = '/s/';
  * is legal unescaped in a path segment, so a token never needs percent-encoding.
  *
  * The length cap is a guard, not a format rule: it bounds how much work an
- * unauthenticated caller can hand the decompressor before anything is parsed.
+ * unauthenticated caller can hand the decompressor before anything is parsed. It has to
+ * clear every token the app has ever minted, though, because a token over it is not
+ * refused — it is not seen, and the page opens on the reader's own autosave. The cap was
+ * 4096 while a build with every buff row filled in already encoded to some 4450.
  */
-const TOKEN_PATTERN = /^[A-Za-z0-9.$-]{1,4096}$/;
+const TOKEN_PATTERN = /^[A-Za-z0-9.$-]{1,8192}$/;
 
 /** Strip `scheme://authority` so the path can be anchored at its real start. */
 const ORIGIN_PATTERN = /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\/[^/]*/;

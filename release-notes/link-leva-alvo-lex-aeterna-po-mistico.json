@@ -1,0 +1,21 @@
+{
+  "type": "patch",
+  "logs": [
+    "O link de compartilhamento passou a levar o alvo, o nível de Aliviar, o HP do Betelgeuse e os efeitos marcados (nos dois lados, quando há comparação): quem abre o link vê o mesmo cálculo de quem o gerou, em vez do alvo salvo no próprio navegador. Reportado por Ted.",
+    "Links de builds muito grandes voltaram a abrir: acima de 4.096 caracteres o link era ignorado em silêncio e a página abria na build de quem clicou. Os links ficaram mais curtos e o limite subiu para 8.192 caracteres.",
+    "Lex Aeterna adicionada aos Debuffs no monstro: o alvo recebe o dobro de dano no próximo ataque, físico ou mágico, inclusive em monstros do tipo Chefe.",
+    "[Evento] Pó Místico adicionado aos Consumíveis (SOR +10 e Esquiva +20). A SOR soma inteira com Bolinho Divino e com as comidas de atributo."
+  ],
+  "logs_es": [
+    "El enlace para compartir ahora lleva el objetivo, el nivel de Alivio, el HP de Betelgeuse y los efectos marcados (en ambos lados, cuando hay comparación): quien abre el enlace ve el mismo cálculo de quien lo generó, en lugar del objetivo guardado en su propio navegador. Reportado por Ted.",
+    "Los enlaces de builds muy grandes vuelven a abrirse: por encima de 4.096 caracteres el enlace se ignoraba en silencio y la página se abría con la build de quien hacía clic. Los enlaces quedaron más cortos y el límite subió a 8.192 caracteres.",
+    "Lex Aeterna añadida a los Debuffs en el monstruo: el objetivo recibe el doble de daño en el siguiente ataque, físico o mágico, incluso en monstruos de tipo Jefe.",
+    "[Evento] Polvo Místico añadido a los Consumibles (SUE +10 y Evasión +20). La SUE se suma entera con Todopoderoso y con las comidas de atributo."
+  ],
+  "logs_en": [
+    "The share link now carries the target, the Relieve level, Betelgeuse's HP and the ticked effects (on both sides, when comparing): whoever opens the link sees the same calculation as whoever made it, instead of the target saved in their own browser. Reported by Ted.",
+    "Links of very large builds open again: above 4,096 characters the link was silently ignored and the page opened on the build of whoever clicked. Links are now shorter and the limit went up to 8,192 characters.",
+    "Lex Aeterna added to the Debuffs on the monster: the target takes double damage from the next attack, physical or magical, Boss monsters included.",
+    "[Event] Mystic Powder added to the Consumables (LUK +10 and Flee +20). The LUK adds in full to Almighty and to the stat foods."
+  ]
+}

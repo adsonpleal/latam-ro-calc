@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { encodeBuild } from './share-codec';
 import { buildSharePath, isShareToken, readShareToken, SHARE_PATH_PREFIX } from './share-path';
@@ -21,8 +22,18 @@ describe('isShareToken', () => {
     expect(isShareToken('')).toBe(false);
     expect(isShareToken(null)).toBe(false);
     expect(isShareToken(undefined)).toBe(false);
-    expect(isShareToken('a'.repeat(4096))).toBe(true);
-    expect(isShareToken('a'.repeat(4097))).toBe(false);
+    expect(isShareToken('a'.repeat(8192))).toBe(true);
+    expect(isShareToken('a'.repeat(8193))).toBe(false);
+  });
+
+  // Posted on 04/12/2026 as /s/<token>/ and 4452 characters long: over the old cap, so
+  // the page it pointed at opened on whatever the reader had autosaved.
+  it('accepts the longest token a real build has produced', () => {
+    const posted = readFileSync('src/app/replay/__tests__/fixtures/se-betelgeuse-firmamento-build.txt', 'utf8').trim();
+
+    expect(posted.length).toBeGreaterThan(4096);
+    expect(isShareToken(posted)).toBe(true);
+    expect(readShareToken(`https://simulador.latam-tools.com.br/s/${posted}/`)).toBe(posted);
   });
 });
 
@@ -76,7 +87,7 @@ describe('readShareToken', () => {
   });
 
   it('rejects a token that fails the alphabet or the length cap', () => {
-    expect(readShareToken(`${ORIGIN}/?b=${'a'.repeat(5000)}`)).toBeNull();
+    expect(readShareToken(`${ORIGIN}/?b=${'a'.repeat(9000)}`)).toBeNull();
     expect(readShareToken(`${ORIGIN}/?b=a%2Fb`)).toBeNull();
   });
 });
