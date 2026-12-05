@@ -2,6 +2,7 @@ import { ClassName } from './_class-name';
 import { ActiveSkillModel, AtkSkillFormulaInput, AtkSkillModel, PassiveSkillModel } from './_character-base.abstract';
 import { Thief } from './Thief';
 import { SONIC_ACCELERATION, SONIC_BLOW, SONIC_BLOW_BUFFS } from '../skills/sonic-blow';
+import { RighthandMasteryAsFn } from '../constants/share-passive-skills';
 import type { InfoForClass } from '../models/info-for-class.model';
 
 /** Every level of a skill, for the level picker in the UI. */
@@ -242,12 +243,24 @@ export class AssassinCross extends Thief {
       ? skills.filter(skill => skill.name !== 'Venom Impression') : skills), ...SONIC_BLOW_BUFFS];
   }
 
-  override get passiveSkills() { return [...super.passiveSkills, SONIC_ACCELERATION]; }
+  /**
+   * Perícia com Mão Direita is appended here, next to its left-hand twin further up the
+   * list, because a character holding two weapons attacks at a *reduced* rate with both
+   * until the pair is learned — and only this half was ever offered, which left the main
+   * hand with no way back to full strength. Appended rather than listed beside the left
+   * hand for the positional-save reason spelled out in Kagerou.passiveSkills.
+   */
+  override get passiveSkills() { return [...super.passiveSkills, SONIC_ACCELERATION, RighthandMasteryAsFn()]; }
   override get atkSkills() { return [...super.atkSkills, SONIC_BLOW]; }
 
   override matchesSavedSkillCount(kind: 'active' | 'passive', count: number | undefined): boolean {
     const current = (kind === 'active' ? this.activeSkills : this.passiveSkills).length;
-    return count === current || (this.className !== ClassName.AssassinCross && count === current - (kind === 'active' ? 2 : 1));
+    if (count === current) return true;
+    // Both appended passives are at the end, so a saved array one or two short still
+    // lines up for every index it does cover: Perícia com Mão Direita arrived last, and
+    // Aceleração Sônica (subclasses only) before it.
+    if (kind === 'passive') return count === current - 1 || (this.className !== ClassName.AssassinCross && count === current - 2);
+    return this.className !== ClassName.AssassinCross && count === current - 2;
   }
 
   override getMasteryAtk(info: InfoForClass): number {
