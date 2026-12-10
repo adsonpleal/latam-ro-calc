@@ -8,7 +8,7 @@ const index = dataset.itemIndex;
 
 describe('ItemIndex composition', () => {
   it('unions both files into one row per id', () => {
-    // 11985 calculator ids + 6180 LATAM-only ids = 18165 unique.
+    // 12029 calculator ids + 6136 LATAM-only ids = 18165 unique.
     expect(index.size).toBe(18165);
   });
 

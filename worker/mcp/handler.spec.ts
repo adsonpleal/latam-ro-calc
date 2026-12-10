@@ -47,7 +47,7 @@ describe('health', () => {
   it('reports the loaded dataset', async () => {
     const res = await call(new Request('https://simulador.latam-tools.com.br/mcp/healthz'));
     expect(res.status).toBe(200);
-    // 11985 distinct calculator ids + 6180 LATAM-only ids: the raw-data union.
+    // 12029 distinct calculator ids + 6136 LATAM-only ids: the raw-data union.
     await expect(res.json()).resolves.toMatchObject({ ok: true, items: 18165, classes: 58 });
   });
 });

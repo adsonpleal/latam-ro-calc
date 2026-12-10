@@ -63,8 +63,8 @@ const DECLARES_WITHOUT_THE_LINE = [
 ];
 
 describe('shadow weapon — the per-refine ATQ/ATQM comes from the piece script', () => {
-  it('lists the expected pieces (146 of 184 with the line)', () => {
-    expect(shadowWeapons.length).toBe(184);
+  it('lists the expected pieces (146 of 185 with the line)', () => {
+    expect(shadowWeapons.length).toBe(185);
     expect(shadowWeapons.filter((p) => p.promises).length).toBe(146);
   });
 

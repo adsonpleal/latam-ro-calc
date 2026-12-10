@@ -72,7 +72,7 @@ describe('spCostPercent is wired as a display-only stat', () => {
 
 describe('the sweep', () => {
   it('finds the records the client says carry the line', () => {
-    expect(carriers.length).toBe(111); // Includes as dez cartas de Issgard (300359-300381).
+    expect(carriers.length).toBe(112); // Includes as dez cartas de Issgard (300359-300381).
   });
 
   it('declares the key on every carrier except the listed exceptions', () => {

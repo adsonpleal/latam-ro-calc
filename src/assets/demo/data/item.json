@@ -382582,5 +382582,1271 @@
         "-7"
       ]
     }
+  },
+  "450218": {
+    "id": 450218,
+    "aegisName": "E_Auto_Armor_A",
+    "name": "[Apoio] Colete Automatron A",
+    "unidName": "[Apoio] Colete Automatron A",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 135,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": "Armor",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "atk": [
+        "125",
+        "2---10",
+        "EQUIP_ID[480185]50"
+      ],
+      "aspdPercent": [
+        "7===15"
+      ],
+      "acd": [
+        "EQUIP_ID[480186]10"
+      ]
+    }
+  },
+  "450219": {
+    "id": 450219,
+    "aegisName": "E_Auto_Armor_B",
+    "name": "[Apoio] Colete Automatron B",
+    "unidName": "[Apoio] Colete Automatron B",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 135,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": "Armor",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "matk": [
+        "125",
+        "2---10",
+        "EQUIP_ID[480186]50"
+      ],
+      "vct": [
+        "7===15"
+      ],
+      "aspdPercent": [
+        "EQUIP_ID[480185]10"
+      ]
+    }
+  },
+  "450613": {
+    "id": 450613,
+    "aegisName": "Xmas_Coat_LT",
+    "name": "Traje Natalino",
+    "unidName": "Traje Natalino",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 513,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 10,
+    "weight": 150,
+    "requiredLevel": 200,
+    "location": "Armor",
+    "compositionPos": null,
+    "canGrade": true,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "pow": [
+        "3",
+        "GRADE[armor==C]===5"
+      ],
+      "atk": [
+        "100",
+        "2---15",
+        "GRADE[armor==D]===40"
+      ],
+      "pAtk": [
+        "4---1",
+        "EQUIP_ID[4323]===10",
+        "GRADE[armor==A]===7"
+      ],
+      "melee": [
+        "7===10",
+        "11===15",
+        "EQUIP_ID[4324]2---3"
+      ],
+      "perfectHit": [
+        "9===15",
+        "EQUIP_ID[4323]===15"
+      ],
+      "acd": [
+        "11===15"
+      ],
+      "p_class_boss": [
+        "EQUIP_ID[4324]3---8"
+      ],
+      "p_element_water": [
+        "EQUIP_ID[4323]3---4"
+      ],
+      "atkPercent": [
+        "GRADE[armor==D]===5"
+      ],
+      "p_size_all": [
+        "GRADE[armor==B]===15"
+      ]
+    }
+  },
+  "470125": {
+    "id": 470125,
+    "aegisName": "E_Auto_Leg_A",
+    "name": "[Apoio] Perna Automatron A",
+    "unidName": "[Apoio] Perna Automatron A",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 70,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": "Shoes",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "sp": [
+        "250",
+        "2---20"
+      ],
+      "range": [
+        "7===7"
+      ],
+      "atkPercent": [
+        "EQUIP_ID[450218]7"
+      ],
+      "aspdPercent": [
+        "EQUIP_ID[450219]7"
+      ]
+    }
+  },
+  "470126": {
+    "id": 470126,
+    "aegisName": "E_Auto_Leg_B",
+    "name": "[Apoio] Perna Automatron B",
+    "unidName": "[Apoio] Perna Automatron B",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 516,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 70,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": "Shoes",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "sp": [
+        "250",
+        "2---20"
+      ],
+      "m_my_element_all": [
+        "7===7"
+      ],
+      "spPercent": [
+        "EQUIP_ID[450218]7"
+      ],
+      "matkPercent": [
+        "EQUIP_ID[450219]7"
+      ]
+    }
+  },
+  "480185": {
+    "id": 480185,
+    "aegisName": "E_Auto_Engine_A",
+    "name": "[Apoio] Motor Automatron A",
+    "unidName": "[Apoio] Motor Automatron A",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 70,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": "Garment",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "hp": [
+        "1500",
+        "2---100"
+      ],
+      "aspdPercent": [
+        "7===7"
+      ],
+      "cri": [
+        "EQUIP_ID[470125]15"
+      ],
+      "vct": [
+        "EQUIP_ID[470126]-15"
+      ]
+    }
+  },
+  "480186": {
+    "id": 480186,
+    "aegisName": "E_Auto_Engine_B",
+    "name": "[Apoio] Motor Automatron B",
+    "unidName": "[Apoio] Motor Automatron B",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 70,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": "Garment",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "hp": [
+        "1500",
+        "2---100"
+      ],
+      "vct": [
+        "7===7"
+      ],
+      "range": [
+        "EQUIP_ID[470125]7"
+      ],
+      "m_my_element_all": [
+        "EQUIP_ID[470126]15"
+      ]
+    }
+  },
+  "481038": {
+    "id": 481038,
+    "aegisName": "Kades_Manteau_LT",
+    "name": "Manto de Kades",
+    "unidName": "Manto de Kades",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 60,
+    "weight": 100,
+    "requiredLevel": 220,
+    "location": "Garment",
+    "compositionPos": null,
+    "canGrade": true,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "sta": [
+        "5"
+      ],
+      "wis": [
+        "5"
+      ],
+      "def": [
+        "2---30"
+      ],
+      "mdef": [
+        "2---3"
+      ],
+      "hp": [
+        "3---500"
+      ],
+      "vct": [
+        "7===10"
+      ],
+      "spCostPercent": [
+        "7===-10"
+      ],
+      "acd": [
+        "9===10"
+      ],
+      "res": [
+        "12===50",
+        "EQUIP_ID[4580]50"
+      ],
+      "mres": [
+        "12===50",
+        "EQUIP_ID[4580]50"
+      ],
+      "subrace_all": [
+        "GRADE[garment==D]===7"
+      ],
+      "subele_all": [
+        "GRADE[garment==C]===7"
+      ],
+      "subsize_all": [
+        "GRADE[garment==B]===7"
+      ],
+      "subclass_all": [
+        "GRADE[garment==A]===4"
+      ],
+      "subele_neutral": [
+        "EQUIP_ID[4580]50"
+      ],
+      "reduceDamageReturn": [
+        "EQUIP_ID[4580]1---7"
+      ]
+    }
+  },
+  "490214": {
+    "id": 490214,
+    "aegisName": "E_Auto_B_R",
+    "name": "[Apoio] Turbina Automatron A",
+    "unidName": "[Apoio] Turbina Automatron A",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 510,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 0,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "hpPercent": [
+        "5"
+      ],
+      "atkPercent": [
+        "5"
+      ]
+    }
+  },
+  "490215": {
+    "id": 490215,
+    "aegisName": "E_Auto_B_L",
+    "name": "[Apoio] Turbina Automatron B",
+    "unidName": "[Apoio] Turbina Automatron B",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 511,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 0,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "spPercent": [
+        "5"
+      ],
+      "atkPercent": [
+        "5"
+      ]
+    }
+  },
+  "490216": {
+    "id": 490216,
+    "aegisName": "E_Auto_BC_R",
+    "name": "[Apoio] Soquete Automatron A",
+    "unidName": "[Apoio] Soquete Automatron A",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 510,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 0,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "hpPercent": [
+        "5"
+      ],
+      "matkPercent": [
+        "5"
+      ]
+    }
+  },
+  "490217": {
+    "id": 490217,
+    "aegisName": "E_Auto_BC_L",
+    "name": "[Apoio] Soquete Automatron B",
+    "unidName": "[Apoio] Soquete Automatron B",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 511,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 0,
+    "weight": 0,
+    "requiredLevel": 160,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "spPercent": [
+        "5"
+      ],
+      "matkPercent": [
+        "5"
+      ]
+    }
+  },
+  "19178": {
+    "id": 19178,
+    "aegisName": "Elemental_Crown_K_",
+    "name": "Coroa dos Elementos",
+    "unidName": "Coroa dos Elementos",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 10,
+    "weight": 50,
+    "requiredLevel": 50,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "dex": [
+        "3",
+        "2---1"
+      ],
+      "range": [
+        "4",
+        "EQUIP_ID[1730||1731||1732||1733]45"
+      ]
+    }
+  },
+  "410795": {
+    "id": 410795,
+    "aegisName": "Watch_Magic_LT",
+    "name": "Presilha-Relógio Mágica",
+    "unidName": "Presilha-Relógio Mágica",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 0,
+    "weight": 20,
+    "requiredLevel": 200,
+    "location": "Middle",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "spl": [
+        "5"
+      ],
+      "wis": [
+        "5"
+      ],
+      "crt": [
+        "5"
+      ],
+      "vct": [
+        "8"
+      ],
+      "acd": [
+        "EQUIP_ID[640031||540041||550054||510050||550055||510051||590036||550056]10"
+      ]
+    }
+  },
+  "410796": {
+    "id": 410796,
+    "aegisName": "Watch_Physic_LT",
+    "name": "Presilha-Relógio Física",
+    "unidName": "Presilha-Relógio Física",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": null,
+    "attack": null,
+    "defense": 0,
+    "weight": 20,
+    "requiredLevel": 200,
+    "location": "Middle",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "pow": [
+        "5"
+      ],
+      "con": [
+        "5"
+      ],
+      "sta": [
+        "5"
+      ],
+      "aspdPercent": [
+        "8"
+      ],
+      "acd": [
+        "EQUIP_ID[21063||530023||500044||610035||500045||620016||540042||510052||570028||580028||560030||700050||800009||810005||820004||830008||840004||650019]10"
+      ]
+    }
+  },
+  "24684": {
+    "id": 24684,
+    "aegisName": "S_SNV_Weapon",
+    "name": "Manopla Sombria de Apoio Aprendiz",
+    "unidName": "Manopla Sombria de Apoio Aprendiz",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 10,
+    "itemSubTypeId": 280,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 100,
+    "location": "Weapon",
+    "compositionPos": null,
+    "usableClass": [
+      "Novice"
+    ],
+    "script": {
+      "14": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]20"
+      ],
+      "19": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]20"
+      ],
+      "20": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]20"
+      ],
+      "212": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]20"
+      ],
+      "214": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]20"
+      ],
+      "251": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]20"
+      ],
+      "480": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]20"
+      ],
+      "atk": [
+        "10"
+      ],
+      "matk": [
+        "10"
+      ],
+      "range": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]15"
+      ],
+      "melee": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]15"
+      ],
+      "m_my_element_all": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]15"
+      ],
+      "p_pene_race_all": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]70"
+      ],
+      "m_pene_race_all": [
+        "EQUIP_ID[24584&&24585&&24586&&24587&&24588]70"
+      ]
+    }
+  },
+  "5914": {
+    "id": 5914,
+    "aegisName": "C_Flutter_Butterfly",
+    "name": "[Visual] Borboletas Douradas",
+    "unidName": "[Visual] Borboletas Douradas",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "19688": {
+    "id": 19688,
+    "aegisName": "C_RJC_Katusa",
+    "name": "[Visual] Tiara de Flores Silvestres",
+    "unidName": "[Visual] Tiara de Flores Silvestres",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "20040": {
+    "id": 20040,
+    "aegisName": "C_Rose_Crown",
+    "name": "[Visual] Coroa de Donzela",
+    "unidName": "[Visual] Coroa de Donzela",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "20198": {
+    "id": 20198,
+    "aegisName": "C_Misty_Ears",
+    "name": "[Visual] Orelhas Peludinhas",
+    "unidName": "[Visual] Orelhas Peludinhas",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "20439": {
+    "id": 20439,
+    "aegisName": "C_Glow_Of_New_Year",
+    "name": "[Visual] Brilho do Sol",
+    "unidName": "[Visual] Brilho do Sol",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 520,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Middle",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "20616": {
+    "id": 20616,
+    "aegisName": "C_School_Bag_PU",
+    "name": "[Visual] Mochila Estudantil Roxa",
+    "unidName": "[Visual] Mochila Estudantil Roxa",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 522,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Garment",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "31088": {
+    "id": 31088,
+    "aegisName": "C_Mad_Hatter",
+    "name": "[Visual] Cartola do Comilão",
+    "unidName": "[Visual] Cartola do Comilão",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "locations": [
+      "Upper",
+      "Lower"
+    ],
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "31305": {
+    "id": 31305,
+    "aegisName": "C_TW_1th_Balloon",
+    "name": "[Visual] Angeling de Estimação",
+    "unidName": "[Visual] Angeling de Estimação",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "31388": {
+    "id": 31388,
+    "aegisName": "C_Garden_Of_Eden",
+    "name": "[Visual] Jardim do Éden",
+    "unidName": "[Visual] Jardim do Éden",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "31669": {
+    "id": 31669,
+    "aegisName": "C_Adv_Whisper_Mask_J",
+    "name": "[Visual] Máscara de Sussurro Verde",
+    "unidName": "[Visual] Máscara de Sussurro Verde",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 520,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Middle",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "31720": {
+    "id": 31720,
+    "aegisName": "C_VesperHeadGear",
+    "name": "[Visual] Cabeça de Vesper",
+    "unidName": "[Visual] Cabeça de Vesper",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "31922": {
+    "id": 31922,
+    "aegisName": "C_Fluffy_Semi_Long_SV",
+    "name": "[Visual] Cabelo Semi-Longo (Prata)",
+    "unidName": "[Visual] Cabelo Semi-Longo (Prata)",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "400103": {
+    "id": 400103,
+    "aegisName": "C_Circlet_Of_Phoenix",
+    "name": "[Visual] Coroa de Fênix",
+    "unidName": "[Visual] Coroa de Fênix",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "400167": {
+    "id": 400167,
+    "aegisName": "C_Mosquito_Coil",
+    "name": "[Visual] Repelente Espiral",
+    "unidName": "[Visual] Repelente Espiral",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "400182": {
+    "id": 400182,
+    "aegisName": "C_Clinging_Doram_2",
+    "name": "[Visual] Doram Curioso",
+    "unidName": "[Visual] Doram Curioso",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "400232": {
+    "id": 400232,
+    "aegisName": "C_Crushed_Snow_Man",
+    "name": "[Visual] Homem de Neve",
+    "unidName": "[Visual] Homem de Neve",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "400259": {
+    "id": 400259,
+    "aegisName": "C_Notation_Hairband",
+    "name": "[Visual] Tiara de Nota Musical",
+    "unidName": "[Visual] Tiara de Nota Musical",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "401295": {
+    "id": 401295,
+    "aegisName": "C_Nymph_Ear",
+    "name": "[Visual] Orelhas de Ninfa",
+    "unidName": "[Visual] Orelhas de Ninfa",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 520,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Middle",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "401303": {
+    "id": 401303,
+    "aegisName": "C_Ruck_Keeper",
+    "name": "[Visual] Vigia de Okolnir",
+    "unidName": "[Visual] Vigia de Okolnir",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 519,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Upper",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "410312": {
+    "id": 410312,
+    "aegisName": "C_Clover_Hairpin",
+    "name": "[Visual] Presilha de Trevo",
+    "unidName": "[Visual] Presilha de Trevo",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 520,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Middle",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "420034": {
+    "id": 420034,
+    "aegisName": "C_Long_Wave_BD",
+    "name": "[Visual] Cabelo Ondulado (Loiro)",
+    "unidName": "[Visual] Cabelo Ondulado (Loiro)",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "420035": {
+    "id": 420035,
+    "aegisName": "C_Long_Wave_SV",
+    "name": "[Visual] Cabelo Ondulado (Prata)",
+    "unidName": "[Visual] Cabelo Ondulado (Prata)",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "420151": {
+    "id": 420151,
+    "aegisName": "C_Cons_Of_Light_Dark_",
+    "name": "[Visual] Aura da Luz e Escuridão",
+    "unidName": "[Visual] Aura da Luz e Escuridão",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "420320": {
+    "id": 420320,
+    "aegisName": "C_Charm_Of_Rough_Wind",
+    "name": "[Visual] Ventinho Bruto",
+    "unidName": "[Visual] Ventinho Bruto",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "440006": {
+    "id": 440006,
+    "aegisName": "C_Black_Cat_Hood_kr",
+    "name": "[Visual] Capuz de Gato Preto",
+    "unidName": "[Visual] Capuz de Gato Preto",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "locations": [
+      "Upper",
+      "Middle",
+      "Lower"
+    ],
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "440009": {
+    "id": 440009,
+    "aegisName": "C_Black_Moon_Cat_kr",
+    "name": "[Visual] Gato Lunar Preto para Iniciantes",
+    "unidName": "[Visual] Gato Lunar Preto para Iniciantes",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 521,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Lower",
+    "locations": [
+      "Upper",
+      "Middle",
+      "Lower"
+    ],
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "480450": {
+    "id": 480450,
+    "aegisName": "C_Honey_Dipper",
+    "name": "[Visual] Meleira",
+    "unidName": "[Visual] Meleira",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 522,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Garment",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
+  },
+  "480487": {
+    "id": 480487,
+    "aegisName": "C_Paw_Bag",
+    "name": "[Visual] Mochila de Patinha",
+    "unidName": "[Visual] Mochila de Patinha",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 9,
+    "itemSubTypeId": 522,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 0,
+    "requiredLevel": 1,
+    "location": "Garment",
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {}
   }
 }

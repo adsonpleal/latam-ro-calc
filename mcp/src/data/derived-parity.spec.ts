@@ -100,9 +100,9 @@ describe('items-desc-mcp answers everything the raw lookup used to', () => {
 describe('the index the Worker builds matches the one the box built', () => {
   const dataset = loadDatasetFromDisk();
 
-  it('indexes the same number of items — 11985 distinct ids plus 6180 LATAM-only', () => {
+  it('indexes the same number of items — 12029 distinct ids plus 6136 LATAM-only', () => {
     expect(dataset.itemIndex.size).toBe(calcIds.size + Object.keys(latamExtra).length);
-    // Includes the 10/12/2026 client items; no record was added with them.
+    // Includes the 10/12/2026 client items and the 44 records added with them.
     expect(dataset.itemIndex.size).toBe(18165);
   });
 

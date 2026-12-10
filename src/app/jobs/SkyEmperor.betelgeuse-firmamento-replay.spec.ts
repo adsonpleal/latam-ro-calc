@@ -64,8 +64,14 @@ import { replayToModel } from '../replay/replay-to-model';
  *    Aumentar Agilidade that give +17 and +19 where the link's Nv 10 gives +10 and +12 — the
  *    simulator's "Job 70" row, a caster 70 job levels up.
  *
- * With those, the transform and Lex, **04 is within 4%** (521,9 M against 541,9 M) and
- * **03 is 1,26× under** (676,3 M against 855,1 M) — from 3,5× and 5,3×.
+ * With those, the transform and Lex, **04 is within 2%** (532,1 M against 541,9 M) and
+ * **03 is 1,24× under** (689,5 M against 855,1 M) — from 3,5× and 5,3×.
+ *
+ * Both closed by about two points on 10/12/2026, when the client named the costume both
+ * characters wear on the head — 400232 [Visual] Homem de Neve — and it got a record. The
+ * costume itself pays nothing (its bonuses only run "[Durante o Evento]", and the client
+ * gives that event no end date, so the record carries no script); what pays is the Fatal
+ * stone socketed in it, which the import could not reach while the costume was unknown.
  *
  * **What is left on 03 the file does not name.** Ruled out: the target debuffs (the same six
  * in both files; Sismo is a flat +50% at any level) and the status window (ATQ, P.ATQ and
@@ -326,13 +332,16 @@ describe('Firmamento on Betelgeuse — what the two recordings carry', () => {
     expect(statusAtkAt(DEC_04, on.time) - statusAtkAt(DEC_04, on.time - 1)).toBe(100);
   });
 
-  it.each([[DEC_03], [DEC_04]])('the posted build wears what the recording wears, bar one costume stone (%#)', (rec) => {
+  it.each([[DEC_03], [DEC_04]])('the posted build wears what the recording wears, bar one costume (%#)', (rec) => {
     const worn: any = replayToModel(replay(rec), dataset.items as any).model;
     const posted: any = simulate(rec).rb.model;
     const differing = ITEM_ID_KEYS.filter((k) => (worn[k] ?? null) !== (posted[k] ?? null));
-    // Fatal (Upper), +3% critical damage: in the link, on neither recording.
-    expect(differing).toEqual(['costumeEnchantUpper']);
-    expect([worn.costumeEnchantUpper ?? null, posted.costumeEnchantUpper]).toEqual([null, 29359]);
+    // [Visual] Homem de Neve: on both recordings, in neither link — 400232 had no record
+    // when the build was shared, so the slot came back empty and so did the stone in it.
+    // Both files carry the same Fatal (Upper), +3% critical damage, and so does the link.
+    expect(differing).toEqual(['costumeUpper']);
+    expect([worn.costumeUpper ?? null, posted.costumeUpper ?? null]).toEqual([400232, null]);
+    expect([worn.costumeEnchantUpper, posted.costumeEnchantUpper]).toEqual([29359, 29359]);
   });
 
   it('the party state is not the link: six buffs are off on 03, three buffs, a stance and three consumables on 04', () => {
@@ -423,19 +432,19 @@ describe('Firmamento on Betelgeuse — what the engine makes of it', () => {
     expect(simulate(DEC_04, { ...read, consumed: [...STICKS, MYSTIC_POWDER], buffs: JOB_70_CASTER }).missingAttributes).toEqual({});
   });
 
-  it('04 closes to 3,8% with the state, the pet and the attributes read from the file, the transform and Lex', () => {
-    expect(shortBy(DEC_04, { state: 'icons', effects: [JITTERBUG] })).toBeCloseTo(1.088, 2);
-    expect(shortBy(DEC_04, { state: 'icons', effects: [JITTERBUG], pet: true, attributes: 'game' })).toBeCloseTo(1.038, 2);
-    // FOR Ancestral came 421 ms late: counting it would put the engine 10% over. (Not with
+  it('04 closes to 1,8% with the state, the pet and the attributes read from the file, the transform and Lex', () => {
+    expect(shortBy(DEC_04, { state: 'icons', effects: [JITTERBUG] })).toBeCloseTo(1.068, 2);
+    expect(shortBy(DEC_04, { state: 'icons', effects: [JITTERBUG], pet: true, attributes: 'game' })).toBeCloseTo(1.018, 2);
+    // FOR Ancestral came 421 ms late: counting it would put the engine 12% over. (Not with
     // `attributes: 'game'`, which would cancel its +100: the game's FOR at the hit has none.)
-    expect(shortBy(DEC_04, { state: 'icons', effects: [JITTERBUG, FOR_ANCESTRAL], pet: true })).toBeCloseTo(0.899, 2);
+    expect(shortBy(DEC_04, { state: 'icons', effects: [JITTERBUG, FOR_ANCESTRAL], pet: true })).toBeCloseTo(0.881, 2);
   });
 
-  it('03 comes down from 1,65× to 1,26× the same way, and stays there', () => {
+  it('03 comes down from 1,62× to 1,24× the same way, and stays there', () => {
     const procs = [JITTERBUG, FOR_ANCESTRAL];
-    expect(shortBy(DEC_03, { state: 'icons', effects: procs })).toBeCloseTo(1.65, 2);
-    expect(shortBy(DEC_03, { state: 'icons', effects: procs, pet: true })).toBeCloseTo(1.332, 2);
-    expect(shortBy(DEC_03, { state: 'icons', effects: procs, pet: true, attributes: 'game' })).toBeCloseTo(1.264, 2);
+    expect(shortBy(DEC_03, { state: 'icons', effects: procs })).toBeCloseTo(1.619, 2);
+    expect(shortBy(DEC_03, { state: 'icons', effects: procs, pet: true })).toBeCloseTo(1.306, 2);
+    expect(shortBy(DEC_03, { state: 'icons', effects: procs, pet: true, attributes: 'game' })).toBeCloseTo(1.24, 2);
     // Every buff of the link switched on reads 1,09×, but six of them are off at the hit.
     expect(shortBy(DEC_03, { state: 'posted', effects: procs })).toBeCloseTo(1.091, 2);
   });
@@ -493,7 +502,7 @@ describe('Firmamento on Betelgeuse — the 04 hit as a share link', () => {
     expect(linkOf(recorded(), ALIVIAR).length).toBeLessThan(4000);
   });
 
-  it('reopens on the number it was made from: 521,9 M, 3,7% under the packet', () => {
+  it('reopens on the number it was made from: 532,1 M, 1,8% under the packet', () => {
     const rb = recorded();
     const direct = firmamento(rb, ALIVIAR, [JITTERBUG]);
 
@@ -501,9 +510,9 @@ describe('Firmamento on Betelgeuse — the 04 hit as a share link', () => {
     const reopened = firmamento(resolveBuild({ share: linkOf(rb, ALIVIAR) }, dataset), shared.battle!.relieveLevel!, shared.battle!.effects!);
 
     expect(reopened).toBe(direct);
-    expect(direct).toBe(521_914_164);
-    expect(DEC_04.packet / direct).toBeCloseTo(1.038, 2);
-    expect(1 - direct / DEC_04.packet).toBeCloseTo(0.037, 3);
+    expect(direct).toBe(532_059_417);
+    expect(DEC_04.packet / direct).toBeCloseTo(1.018, 2);
+    expect(1 - direct / DEC_04.packet).toBeCloseTo(0.018, 3);
   });
 
   it('Lex Aeterna and Aliviar Nv5 cancel: the same build with neither lands on the same number', () => {
