@@ -2,7 +2,7 @@ import { CritRateBreakdown } from '../core/crit-rate';
 import { ElementType } from '../constants/element-type.const';
 import type { TextKey } from '../i18n';
 
-export interface BasicDamageSummaryModel {
+export interface BasicDamageSummaryModel extends Partial<OffHandDamage> {
   basicMinDamage: number;
   basicMaxDamage: number;
   criMinDamage: number;
@@ -28,6 +28,25 @@ export interface BasicDamageSummaryModel {
   basicFormulaGraph?: { min: DamageFormulaGraph; max: DamageFormulaGraph };
   basicFormulaGraphCri?: { min: DamageFormulaGraph; max: DamageFormulaGraph };
   requireTxt?: string;
+}
+
+/**
+ * The second strike of a dual-wield normal attack, reported beside the first rather than
+ * folded into it: the game deals the two hands as separate damage values, so adding their
+ * ranges together would quote a min–max neither hand can actually roll. `basicDps` does
+ * count both, because both land on one attack command. Absent unless the character is
+ * holding a weapon in each hand — see `core/dual-wield.ts`.
+ */
+export interface OffHandDamage {
+  offHandMinDamage: number;
+  offHandMaxDamage: number;
+  offHandCriMinDamage: number;
+  offHandCriMaxDamage: number;
+  /** The off hand's own element, which differs only when neither hand is endowed. */
+  offHandPropertyAtk: ElementType;
+  /** The two mastery percentages in force, as the client's tooltips print them. */
+  mainHandRate: number;
+  offHandRate: number;
 }
 
 export enum SkillType {
