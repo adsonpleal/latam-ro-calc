@@ -83,4 +83,22 @@ describe('Apoio weapons — the script covers what the description names', () =>
     expect(script['2202']).toEqual(script['2204']);
     expect(script['m_my_element_ghost']).toEqual(script['m_my_element_water']);
   });
+
+  /**
+   * "Habilita [skill] nv.N" is the script key `enable_skill__<id>`, which the Superaprendiz
+   * gates [Ofensiva Fatal] and [Onda Psíquica] on. Every item whose description grants one
+   * of the two must declare it, or the skill reads as unavailable with that item equipped.
+   */
+  it('every item that enables [Ofensiva Fatal] or [Onda Psíquica] declares the grant', () => {
+    const GRANT = /Habilita \[(Ofensiva Fatal|Onda Psíquica)\] nv\.(\d+)/g;
+    const missing = Object.entries(latam).flatMap(([id, l]: [string, any]) =>
+      [...clean(l.description ?? '').matchAll(GRANT)]
+        .filter(([, label, level]) => {
+          const grants: string[] = items[id]?.script?.[`enable_skill__${idByLabel.get(label)}`] ?? [];
+          return !grants.some((g) => g.endsWith(`===${level}`));
+        })
+        .map(([, label, level]) => `${id} ${l.name}: ${label} nv.${level}`),
+    );
+    expect(missing).toEqual([]);
+  });
 });
