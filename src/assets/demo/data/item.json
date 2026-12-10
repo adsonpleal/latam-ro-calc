@@ -382813,11 +382813,11 @@
       "aspdPercent": [
         "7===7"
       ],
-      "cri": [
+      "criDmg": [
         "EQUIP_ID[470125]15"
       ],
       "vct": [
-        "EQUIP_ID[470126]-15"
+        "EQUIP_ID[470126]15"
       ]
     }
   },
