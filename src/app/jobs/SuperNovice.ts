@@ -220,6 +220,10 @@ export class SuperNovice extends CharacterBase {
       vct: 0,
       cd: 0,
       isMelee: true,
+      // Not in the Superaprendiz tree: an item grants it ("Habilita [Ofensiva Fatal] nv.N"), and
+      // that grant is the item script's `enable_skill__2284`, the level it is granted at.
+      verifyItemFn: ({ totalBonus, skillLevel }) =>
+        (totalBonus?.['enable_skill__2284'] ?? 0) >= skillLevel ? '' : `Equipamento que habilite [Ofensiva Fatal] nv.${skillLevel}`,
       levelList: [
         { label: 'Fatal Manace Nv7', value: 'Fatal Manace==7' },
         { label: 'Fatal Manace Nv10', value: 'Fatal Manace==10' },
@@ -242,6 +246,10 @@ export class SuperNovice extends CharacterBase {
       acd: 1,
       totalHit: ({ skillLevel: lv }) => 2 + lv,
       isMatk: true,
+      // Not in the Superaprendiz tree: an item grants it ("Habilita [Onda Psíquica] nv.N"), and
+      // that grant is the item script's `enable_skill__2449`, the level it is granted at.
+      verifyItemFn: ({ totalBonus, skillLevel }) =>
+        (totalBonus?.['enable_skill__2449'] ?? 0) >= skillLevel ? '' : `Equipamento que habilite [Onda Psíquica] nv.${skillLevel}`,
       levelList: [
         { label: 'Psychic Wave Nv1', value: 'Psychic Wave==1' },
         { label: 'Psychic Wave Nv2', value: 'Psychic Wave==2' },

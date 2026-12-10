@@ -1,0 +1,18 @@
+{
+  "type": "patch",
+  "logs": [
+    "Báculo de Apoio Mágico: o bônus de dano de [Impacto Espiritual] e o de dano mágico de propriedade Fantasma passaram a ser aplicados. Reportado por Pazzolino.",
+    "Bônus das 39 armas de Apoio conferidos com a descrição do jogo e corrigidos em outras treze: Cetro de Apoio Elemental, Maça de Apoio Mecânico, Espada de Apoio Crítico, Lança de Apoio Hoplita, Soqueira de Apoio Espiritual, Punho de Apoio Corporal, Adaga de Apoio Versátil, Huuma de Apoio Ninpou, Arco de Apoio Triplo, Gatling de Apoio, Cauda de Gato de Apoio Florestal, Espadim de Apoio e Varinha de Apoio.",
+    "Superaprendiz: [Ofensiva Fatal] e [Onda Psíquica] passaram a exigir um equipamento que as habilite, no nível concedido por ele, incluindo o conjunto do Espadim de Apoio e o da Varinha de Apoio."
+  ],
+  "logs_es": [
+    "Báculo de Apoyo Mágico: ahora se aplican la bonificación de daño de [Impacto Espiritual] y la de daño mágico de propiedad Fantasma. Reportado por Pazzolino.",
+    "Bonificaciones de las 39 armas de Apoyo revisadas con la descripción del juego y corregidas en otras trece: Cetro de Apoyo Elemental, Maza de Apoyo Mecánica, Espada de Apoyo Crítico, Lanza de Apoyo Hoplita, Puño de Apoyo Espiritual, Puño de Apoyo Corporal, Daga de Apoyo Versátil, Huuma de Apoyo Ninpou, Arco de Apoyo Triple, Gatling de Apoyo, Cola de Gato de Apoyo Forestal, Espada de Apoyo y Varita de Apoyo.",
+    "Superprincipiante: [Amenaza Mortal] y [Onda Psíquica] ahora exigen un equipo que las habilite, en el nivel concedido por él, incluido el conjunto de la Espada de Apoyo y el de la Varita de Apoyo."
+  ],
+  "logs_en": [
+    "Chain Jack Booster Staff: the [Soul Expansion] damage bonus and the Ghost property magical damage bonus are now applied. Reported by Pazzolino.",
+    "Bonuses of the 39 Booster weapons checked against the in-game description and corrected on thirteen others: Elemental Spell Booster Stick, Arm Knuckle Booster Mace, Ignition Wave Booster Two-handed Sword, Vanishing Cannon Booster Spear, Rampage Arrow Booster Knuckle, Sky Cannon Booster Knuckle, Magic Fatal Booster Dagger, Ninpou Booster Huuma, Triangle Bomb Booster Bow, Booster Gatling, Catnip Booster Foxtail Model, Support Sword and Booster Wand.",
+    "Super Novice: [Fatal Menace] and [Psychic Wave] now require a piece of equipment that enables them, at the level it grants, including the Support Sword set and the Booster Wand set."
+  ]
+}
