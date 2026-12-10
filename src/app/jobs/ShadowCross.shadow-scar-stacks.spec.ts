@@ -34,6 +34,13 @@ import { ShadowCross } from './ShadowCross';
  * *opens* at 0 — which is the part that would break if the per-stack value were wrong, and
  * which no longer holds the moment the key stops being read.
  *
+ * It is also the only dual-wield recording in the corpus with a **level-5 off hand** — a +11
+ * Poenitentia Mucro, 22 P.ATQ on the refine table — and so the one measurement of whether the
+ * off hand pays that out. It says no: counting it lifts every figure here 15,95% and puts the
+ * 0-stack floor 11,7% above the opening cast. The trait points rule out a bad build (POD 100 +
+ * CRV 59 = 159, exactly the budget at base 240), so this is where the `pre-rebalance` flag
+ * earns its place — Kyume's 29/11/2026 status window reads the opposite, post-rebalance.
+ *
  * Six stacks after ~10 seconds is what Profanar Arma Lv5 should give: a 5% chance per attack,
  * with each stack expiring on its own 15 s timer, is nowhere near the 20 cap.
  */
@@ -55,6 +62,12 @@ const packets = (replay.damage ?? []).filter((d: any) => d.source === aid && d.s
 function sim(stacks: number) {
   const m = replayToModel(replay, items).model as any;
   Object.assign(m, TALENTOS);
+  // 25/08/2026: three months before the rebalance, so the recording measured the ratios,
+  // timings and status rules LATAM ran then — what `pre-rebalance` is for. It changes no
+  // number in this file (Cross Impact is in neither rebalance bundle); what it does pin is
+  // the off hand's P.ATQ, which this build's +11 level-5 dagger would be worth 22 of and
+  // which these packets say the server was not giving out yet. See `offHandPAtkOrSMatk`.
+  m.skillFormulaVersion = 'pre-rebalance';
   const cls: any = new ShadowCross();
   const b = cls.getJobBonusStatus(m.jobLevel);
   Object.assign(m, {
