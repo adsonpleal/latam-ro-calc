@@ -51938,8 +51938,7 @@
     "name": "M. Imperial Guard Shadow Armor",
     "unidName": "Shadow Armor",
     "resName": "BK_Armor_Shadow",
-    "description": "Set Bonus:\nM. Imperial Guard Shadow Armor\nMaster Shadow Shield\n\nAll Talent Status + 2.\n------------------------\nSet Bonus:\nM. Imperial Guard Shadow Armor\nM. Imperial Guard Shadow Shoes\nMaster Shadow Shield\n\nP.ATK + 1, S.MATK + 1.\n\nWhen the total refine level of set is 27 or higher,\nignore physical and magical defense of all race monsters (except Player) by 50%.\n------------------------\nSet Bonus:\nM. Imperial Guard Shadow Armor\nM. Imperial Guard Shadow Shoes\nM. Imperial Guard Shadow Earring\nM. Imperial Guard Shadow Pendant\nMaster Shadow Shield\nMaster Shadow Weapon\n\nIgnore physical and magical resistance of all race monsters (except Player) by 20%.\n------------------------\nType: Shadow Equipment\nLocation: Armor\nWeight: 0\nRequired Level: 200\nClass: Imperial Guard",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 526,
@@ -51954,6 +51953,9 @@
       "ImperialGuard"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Shield]===2"
       ],
@@ -51983,8 +51985,7 @@
     "name": "M. Imperial Guard Shadow Shoes",
     "unidName": "Shadow Shoes",
     "resName": "BK_Shoes_Shadow",
-    "description": "Set Bonus:\nM. Imperial Guard Shadow Shoes\nMaster Shadow Shield\n\nAll Talent Status + 2.\n------------------------\nType: Shadow Equipment\nLocation: Shoes\nWeight: 0\nRequired Level: 200\nClass: Imperial Guard",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 528,
@@ -51999,6 +52000,9 @@
       "ImperialGuard"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Shield]===2"
       ]
@@ -52010,8 +52014,7 @@
     "name": "M. Imperial Guard Shadow Earring",
     "unidName": "Shadow Earring",
     "resName": "BK_Earring_Shadow",
-    "description": "Set Bonus:\nM. Imperial Guard Shadow Earring\nMaster Shadow Weapon\n\nAll Talent Status + 2.\n------------------------\nSet Bonus:\nM. Imperial Guard Shadow Earring\nM. Imperial Guard Shadow Pendant\nMaster Shadow Weapon\n\nP.ATK + 1, S.MATK + 1.\n\nWhen the total refine level of set is 27 or higher,\nignore physical and magical defense of all race monsters (except Player) by 50%.\n------------------------\nType: Shadow Equipment\nLocation: Earring\nWeight: 0\nRequired Level: 200\nClass: Imperial Guard",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 529,
@@ -52026,6 +52029,9 @@
       "ImperialGuard"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Weapon]===2"
       ],
@@ -52049,8 +52055,7 @@
     "name": "M. Imperial Guard Shadow Pendant",
     "unidName": "Shadow Pendant",
     "resName": "BK_Pendant_Shadow",
-    "description": "Set Bonus:\nM. Imperial Guard Shadow Pendant\nMaster Shadow Weapon\n\nAll Talent Status + 2.\n------------------------\nType: Shadow Equipment\nLocation: Pendant\nWeight: 0\nRequired Level: 200\nClass: Imperial Guard",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 530,
@@ -52065,6 +52070,9 @@
       "ImperialGuard"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Weapon]===2"
       ]
@@ -54032,8 +54040,7 @@
     "name": "M. Soul Ascetic Shadow Armor",
     "unidName": "Shadow Armor",
     "resName": "BK_Armor_Shadow",
-    "description": "Set Bonus:\nM. Soul Ascetic Shadow Armor\nMaster Shadow Shield\n\nAll Talent Status + 2.\n------------------------\nSet Bonus:\nM. Soul Ascetic Shadow Armor\nM. Soul Ascetic Shadow Shoes\nMaster Shadow Shield\n\nP.ATK + 1, S.MATK + 1.\n\nWhen the total refine level of set is 27 or higher,\nignore physical and magical defense of all race monsters (except Player) by 50%.\n------------------------\nSet Bonus:\nM. Soul Ascetic Shadow Armor\nM. Soul Ascetic Shadow Shoes\nM. Soul Ascetic Shadow Earring\nM. Soul Ascetic Shadow Pendant\nMaster Shadow Shield\nMaster Shadow Weapon\n\nIgnore physical and magical resistance of all race monsters (except Player) by 20%.\n------------------------\nType: Shadow Equipment\nLocation: Armor\nWeight: 0\nRequired Level: 200\nClass: Soul Ascetic",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 526,
@@ -54048,6 +54055,9 @@
       "SoulAscetic"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Shield]===2"
       ],
@@ -54077,8 +54087,7 @@
     "name": "M. Soul Ascetic Shadow Shoes",
     "unidName": "Shadow Shoes",
     "resName": "BK_Shoes_Shadow",
-    "description": "Set Bonus:\nM. Soul Ascetic Shadow Shoes\nMaster Shadow Shield\n\nAll Talent Status + 2.\n------------------------\nType: Shadow Equipment\nLocation: Shoes\nWeight: 0\nRequired Level: 200\nClass: Soul Ascetic",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 528,
@@ -54093,6 +54102,9 @@
       "SoulAscetic"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Shield]===2"
       ]
@@ -54104,8 +54116,7 @@
     "name": "M. Soul Ascetic Shadow Earring",
     "unidName": "Shadow Earring",
     "resName": "BK_Earring_Shadow",
-    "description": "Set Bonus:\nM. Soul Ascetic Shadow Earring\nMaster Shadow Weapon\n\nAll Talent Status + 2.\n------------------------\nSet Bonus:\nM. Soul Ascetic Shadow Earring\nM. Soul Ascetic Shadow Pendant\nMaster Shadow Weapon\n\nP.ATK + 1, S.MATK + 1.\n\nWhen the total refine level of set is 27 or higher,\nignore physical and magical defense of all race monsters (except Player) by 50%.\n------------------------\nType: Shadow Equipment\nLocation: Earring\nWeight: 0\nRequired Level: 200\nClass: Soul Ascetic",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 529,
@@ -54120,6 +54131,9 @@
       "SoulAscetic"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Weapon]===2"
       ],
@@ -54143,8 +54157,7 @@
     "name": "M. Soul Ascetic Shadow Pendant",
     "unidName": "Shadow Pendant",
     "resName": "BK_Pendant_Shadow",
-    "description": "Set Bonus:\nM. Soul Ascetic Shadow Pendant\nMaster Shadow Weapon\n\nAll Talent Status + 2.\n------------------------\nType: Shadow Equipment\nLocation: Pendant\nWeight: 0\nRequired Level: 200\nClass: Soul Ascetic",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 530,
@@ -54159,6 +54172,9 @@
       "SoulAscetic"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Weapon]===2"
       ]
@@ -102957,7 +102973,7 @@
         "30"
       ],
       "vct": [
-        "10",
+        "8",
         "7===8",
         "9===8",
         "11===8"
@@ -114871,12 +114887,11 @@
   },
   "311862": {
     "id": 311862,
-    "preRelease": true,
     "aegisName": "Barmund_Flame1",
     "name": "Varmundt's Crystal (Flame) Lv.1",
     "unidName": "Varmundt's Crystal (Flame) Lv.1",
     "resName": "Wolf_Orb_Ov_Str",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 2%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 2%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 3%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 3%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -114920,12 +114935,11 @@
   },
   "311863": {
     "id": 311863,
-    "preRelease": true,
     "aegisName": "Barmund_Flame2",
     "name": "Varmundt's Crystal (Flame) Lv.2",
     "unidName": "Varmundt's Crystal (Flame) Lv.2",
     "resName": "Wolf_Orb_Ov_Str",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 3%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 4%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 4%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 4%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -114969,12 +114983,11 @@
   },
   "311864": {
     "id": 311864,
-    "preRelease": true,
     "aegisName": "Barmund_Flame3",
     "name": "Varmundt's Crystal (Flame) Lv.3",
     "unidName": "Varmundt's Crystal (Flame) Lv.3",
     "resName": "Wolf_Orb_Ov_Str",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 4%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 4%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 6%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 6%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115018,12 +115031,11 @@
   },
   "311865": {
     "id": 311865,
-    "preRelease": true,
     "aegisName": "Barmund_Flame4",
     "name": "Varmundt's Crystal (Flame) Lv.4",
     "unidName": "Varmundt's Crystal (Flame) Lv.4",
     "resName": "Wolf_Orb_Ov_Str",
-    "description": "ขึ้นอีก 6%เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 6%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 6%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 6%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 7%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115067,12 +115079,11 @@
   },
   "311866": {
     "id": 311866,
-    "preRelease": true,
     "aegisName": "Barmund_Flame5",
     "name": "Varmundt's Crystal (Flame) Lv.5",
     "unidName": "Varmundt's Crystal (Flame) Lv.5",
     "resName": "Wolf_Orb_Ov_Str",
-    "description": "ขึ้นอีก 6%เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 7%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 7%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 8%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Fire, Shadow ขึ้นอีก 8%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115116,12 +115127,11 @@
   },
   "311867": {
     "id": 311867,
-    "preRelease": true,
     "aegisName": "Barmund_Ice1",
     "name": "Varmundt's Crystal (Ice) Lv.1",
     "unidName": "Varmundt's Crystal (Ice) Lv.1",
     "resName": "Wolf_Orb_Sp_Int",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 2%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 2%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 3%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 3%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115165,12 +115175,11 @@
   },
   "311868": {
     "id": 311868,
-    "preRelease": true,
     "aegisName": "Barmund_Ice2",
     "name": "Varmundt's Crystal (Ice) Lv.2",
     "unidName": "Varmundt's Crystal (Ice) Lv.2",
     "resName": "Wolf_Orb_Sp_Int",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 3%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 4%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 4%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 4%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115214,12 +115223,11 @@
   },
   "311869": {
     "id": 311869,
-    "preRelease": true,
     "aegisName": "Barmund_Ice3",
     "name": "Varmundt's Crystal (Ice) Lv.3",
     "unidName": "Varmundt's Crystal (Ice) Lv.3",
     "resName": "Wolf_Orb_Sp_Int",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 4%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 4%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 6%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 6%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115263,12 +115271,11 @@
   },
   "311870": {
     "id": 311870,
-    "preRelease": true,
     "aegisName": "Barmund_Ice4",
     "name": "Varmundt's Crystal (Ice) Lv.4",
     "unidName": "Varmundt's Crystal (Ice) Lv.4",
     "resName": "Wolf_Orb_Sp_Int",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 6%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 6%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 6%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 7%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115312,12 +115319,11 @@
   },
   "311871": {
     "id": 311871,
-    "preRelease": true,
     "aegisName": "Barmund_Ice5",
     "name": "Varmundt's Crystal (Ice) Lv.5",
     "unidName": "Varmundt's Crystal (Ice) Lv.5",
     "resName": "Wolf_Orb_Sp_Int",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 7%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 7%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 8%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Water, Holy ขึ้นอีก 8%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115361,12 +115367,11 @@
   },
   "311872": {
     "id": 311872,
-    "preRelease": true,
     "aegisName": "Barmund_Plain1",
     "name": "Varmundt's Crystal (Plain) Lv.1",
     "unidName": "Varmundt's Crystal (Plain) Lv.1",
     "resName": "Wolf_Orb_Fi_Dex",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 2%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 2%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 3%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 3%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115410,12 +115415,11 @@
   },
   "311873": {
     "id": 311873,
-    "preRelease": true,
     "aegisName": "Barmund_Plain2",
     "name": "Varmundt's Crystal (Plain) Lv.2",
     "unidName": "Varmundt's Crystal (Plain) Lv.2",
     "resName": "Wolf_Orb_Fi_Dex",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 3%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 4%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 4%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 4%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115459,12 +115463,11 @@
   },
   "311874": {
     "id": 311874,
-    "preRelease": true,
     "aegisName": "Barmund_Plain3",
     "name": "Varmundt's Crystal (Plain) Lv.3",
     "unidName": "Varmundt's Crystal (Plain) Lv.3",
     "resName": "Wolf_Orb_Fi_Dex",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 4%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 4%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 6%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 6%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115508,12 +115511,11 @@
   },
   "311875": {
     "id": 311875,
-    "preRelease": true,
     "aegisName": "Barmund_Plain4",
     "name": "Varmundt's Crystal (Plain) Lv.4",
     "unidName": "Varmundt's Crystal (Plain) Lv.4",
     "resName": "Wolf_Orb_Fi_Dex",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 6%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 6%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 6%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 7%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115557,12 +115559,11 @@
   },
   "311876": {
     "id": 311876,
-    "preRelease": true,
     "aegisName": "Barmund_Plain5",
     "name": "Varmundt's Crystal (Plain) Lv.5",
     "unidName": "Varmundt's Crystal (Plain) Lv.5",
     "resName": "Wolf_Orb_Fi_Dex",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 7%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 7%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 8%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Wind, Earth ขึ้นอีก 8%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115606,12 +115607,11 @@
   },
   "311877": {
     "id": 311877,
-    "preRelease": true,
     "aegisName": "Barmund_Death1",
     "name": "Varmundt's Crystal (Death) Lv.1",
     "unidName": "Varmundt's Crystal (Death) Lv.1",
     "resName": "Wolf_Orb_Un_Vit",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 2%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 2%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 3%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 3%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115655,12 +115655,11 @@
   },
   "311878": {
     "id": 311878,
-    "preRelease": true,
     "aegisName": "Barmund_Death2",
     "name": "Varmundt's Crystal (Death) Lv.2",
     "unidName": "Varmundt's Crystal (Death) Lv.2",
     "resName": "Wolf_Orb_Un_Vit",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 3%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 4%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 4%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 4%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115704,12 +115703,11 @@
   },
   "311879": {
     "id": 311879,
-    "preRelease": true,
     "aegisName": "Barmund_Death3",
     "name": "Varmundt's Crystal (Death) Lv.3",
     "unidName": "Varmundt's Crystal (Death) Lv.3",
     "resName": "Wolf_Orb_Un_Vit",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 4%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 4%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 6%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 6%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115753,12 +115751,11 @@
   },
   "311880": {
     "id": 311880,
-    "preRelease": true,
     "aegisName": "Barmund_Death4",
     "name": "Varmundt's Crystal (Death) Lv.4",
     "unidName": "Varmundt's Crystal (Death) Lv.4",
     "resName": "Wolf_Orb_Un_Vit",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 6%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 6%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 6%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 7%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -115802,12 +115799,11 @@
   },
   "311881": {
     "id": 311881,
-    "preRelease": true,
     "aegisName": "Barmund_Death5",
     "name": "Varmundt's Crystal (Death) Lv.5",
     "unidName": "Varmundt's Crystal (Death) Lv.5",
     "resName": "Wolf_Orb_Un_Vit",
-    "description": "เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead 10%\n[Grade D] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 7%\n[Grade C] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 7%\n[Grade B] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 8%\n[Grade A] ขึ้นไป, เพิ่ม Damage ทางกายภาพ/เวทมนตร์ต่อศัตรูธาตุ Ghost, Undead ขึ้นอีก 8%",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -127756,12 +127752,11 @@
   },
   "312423": {
     "id": 312423,
-    "preRelease": true,
     "aegisName": "Justice_Vigor_IQ",
     "name": "Good Vigor (Inquisitor)",
     "unidName": "Good Vigor (Inquisitor)",
     "resName": "C_160LV_Mechanic_Gold",
-    "description": "Set Bonus:\nGood Spell\nGood Vigor (Inquisitor)\n          \nincreases Third Punishment damage by 20%,\nincreases First Brand damage by 40%,\nincreases physical damage against all property enemies by 20%,\nASPD +5%.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -127854,12 +127849,11 @@
   },
   "312426": {
     "id": 312426,
-    "preRelease": true,
     "aegisName": "Injustice_Vigor_IQ",
     "name": "Evil Vigor (Inquisitor)",
     "unidName": "Evil Vigor (Inquisitor)",
     "resName": "C_160LV_Warlock_Violet",
-    "description": "Set Bonus:\nEvil Spell\nEvil Vigor (Inquisitor)\n          \nincreases Explosion Blaster damage by 20%,\nincreases Oleum Sanctum damage by 40%,\nincreases physical damage against all property enemies by 20%,\nCRI +5.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -128304,12 +128298,11 @@
   },
   "312447": {
     "id": 312447,
-    "preRelease": true,
     "aegisName": "Justice_Vigor_BO",
     "name": "Good Vigor (Biolo)",
     "unidName": "Good Vigor (Biolo)",
     "resName": "C_160LV_Mechanic_Gold",
-    "description": "Set Bonus:\nGood Spell\nGood Vigor (Biolo)\n          \nincreases Explosive Powder damage by 30%,\nincreases melee physical damage by 20%,\nincreases physical damage against all property enemies by 20%,\nASPD +5%.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -128337,12 +128330,11 @@
   },
   "312448": {
     "id": 312448,
-    "preRelease": true,
     "aegisName": "Injustice_Vigor_BO",
     "name": "Evil Vigor (Biolo)",
     "unidName": "Evil Vigor (Biolo)",
     "resName": "C_160LV_Warlock_Violet",
-    "description": "Set Bonus:\nEvil Spell\nEvil Vigor (Biolo)\n          \nincreases Mayhemic Thorns damage by 30%,\nincreases critical damage by 20%,\nincreases physical damage against all property enemies by 20%,\nASPD +5%.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -132812,12 +132804,11 @@
   },
   "312639": {
     "id": 312639,
-    "preRelease": true,
     "aegisName": "Justice_Vigor_EM",
     "name": "Good Vigor (Elemental Master)",
     "unidName": "Good Vigor (Elemental Master)",
     "resName": "C_160LV_Mechanic_Gold",
-    "description": "Set Bonus:\nGood Spell\nGood Vigor (Elemental Master)\n          \nincreases Diamond Storm damage by 20%,\nincreases Terra Drive damage by 40%,\nincreases magical damage against all property enemies by 20%,\nreduces variable casting time by 5%.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -132911,12 +132902,11 @@
   },
   "312642": {
     "id": 312642,
-    "preRelease": true,
     "aegisName": "Injustice_Vigor_EM",
     "name": "Evil Vigor (Elemental Master)",
     "unidName": "Evil Vigor (Elemental Master)",
     "resName": "C_160LV_Warlock_Violet",
-    "description": "Set Bonus:\nEvil Spell\nEvil Vigor (Elemental Master)\n          \nincreases Venom Swamp damage by 20%,\nincreases Conflagration damage by 40%,\nincreases magical damage against all property enemies by 20%,\nreduces variable casting time by 5%.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -151765,12 +151755,11 @@
   },
   "400377": {
     "id": 400377,
-    "preRelease": true,
     "aegisName": "GoodnEvil_Circlet_EM",
     "name": "Crown of Good and Evil (Elemental Master) [1]",
     "unidName": "Helm",
     "resName": "GoodnEvil_Circlet",
-    "description": "Crown imbued with the power of good and evil.\n------------------------\nFor every 3 refine level, increase magic damage against all races enemies by 5%.\n------------------------\nFor every 4 refine level, increase Fire, Poison, Water, and Earth property magic damage by 7%.\n------------------------\nWhen refined to +7 or higher, RES + 50.\n------------------------\nWhen refined to +9 or higher, reduce Variable Casting Time by 10%.\n------------------------\nWhen refined to +11 or higher, MATK + 5%, reduce Fixed Casting Time by 0.3 seconds.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Elemental Master) [1]\nDoom Bible [2]\n          \nFor every 3 refine level of Weapon, increase Venom Swamp damage by 4%, increase Conflagration damage by 5%.\nWhen weapon grade is B or higher, increase Venom Swamp damage by additional 10%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Elemental Master) [1]\nDoom Bible [2]\nEvil Spell\n          \nIncrease Venom Swamp damage by additional 15%, increase Conflagration damage by additional 20%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Elemental Master) [1]\nBlessed Bible [2]\n          \nFor every 3 refine level of Weapon, increase Diamond Storm damage by 4%, increase Terra Drive damage by 5%.\nWhen weapon grade is B or higher, increase Diamond Storm damage by additional 10%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Elemental Master) [1]\nBlessed Bible [2]\nGood Spell\n          \nIncrease Diamond Storm damage by additional 15%, increase Terra Drive damage by additional 20%.\n------------------------\n[Grade Bonus]\n[Grade D] MHP + 5%.\n[Grade C] P.ATK + 3, S.MATK + 3.\n[Grade B] P.ATK + 2, S.MATK + 2, POW + 2, SPL + 2.\n[Grade A] RES + 50, MRES + 50, When refined to +12 or higher, reduce Fixed Casting Time by additional 0.2 seconds.\n------------------------\nType : Headgear\nDef : 10\nLocation : Upper\nWeight : 10\nArmor Level : 2\nRequired Level : 215\nClass : Elemental Master",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 512,
@@ -151951,12 +151940,11 @@
   },
   "400379": {
     "id": 400379,
-    "preRelease": true,
     "aegisName": "GoodnEvil_Circlet_IQ",
     "name": "Crown of Good and Evil (Inquisitor) [1]",
     "unidName": "Helm",
     "resName": "GoodnEvil_Circlet",
-    "description": "Crown imbued with the power of good and evil.\n------------------------\nFor every 3 refine level, increase physical damage against all races enemies by 5%.\n------------------------\nFor every 4 refine level, increase melee and long-range physical damage by 7%.\n------------------------\nWhen refined to +7 or higher, RES + 50.\n------------------------\nWhen refined to +9 or higher, CRI + 10.\n------------------------\nWhen refined to +11 or higher, ATK + 5%, reduce Fixed Casting Time by 0.3 seconds.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Inquisitor) [1]\nDemonic Claw [2]\n          \nFor every 3 refine level of Weapon, increase Explosion Blaster damage by 4%, and Oleum Sanctum damage by 5%.\nWhen weapon grade is B or higher, increase Explosion Blaster damage by additional 10%.\nWhen equipped with Evil Spell, increase Explosion Blaster damage by additional 15% and Oleum Sanctum damage by additional 20%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Inquisitor) [1]\nPunish Scepter [2]\n          \nFor every 3 refine level of Weapon, increase Third Punishment damage by 4%, and First Brand damage by 5%.\nWhen weapon grade is B or higher, increase Third Punishment damage by additional 10%.\nWhen equipped with Good Spell, increase Third Punishment damage by additional 15% and First Brand damage by additional 20%.\n------------------------\n[Grade Bonus]\n[Grade D] MHP + 5%.\n[Grade C] P.ATK + 3, S.MATK + 3.\n[Grade B] P.ATK + 2, S.MATK + 2, POW + 2, SPL + 2.\n[Grade A] RES + 50, MRES + 50, When refined to +12 or higher, reduce Fixed Casting Time by additional 0.2 seconds.\n------------------------\nType : Headgear\nDef : 10\nLocation : Upper\nWeight : 10\nArmor Level : 2\nRequired Level : 215\nClass : Inquisitor",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 512,
@@ -152125,12 +152113,11 @@
   },
   "400381": {
     "id": 400381,
-    "preRelease": true,
     "aegisName": "GoodnEvil_Circlet_BO",
     "name": "Crown of Good and Evil (Biolo) [1]",
     "unidName": "Helm",
     "resName": "GoodnEvil_Circlet",
-    "description": "Crown imbued with the power of good and evil.\n------------------------\nFor every 3 refine level, increase physical damage against all races enemies by 5%.\n------------------------\nFor every 4 refine level, increase melee and long-range physical damage by 7%.\n------------------------\nWhen refined to +7 or higher, RES + 50.\n------------------------\nWhen refined to +9 or higher, CRI + 5, ASPD + 5%.\n------------------------\nWhen refined to +11 or higher, ATK + 5%, reduce Fixed Casting Time by 0.3 seconds.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Biolo) [1]\nBlood Rapier [2]\n          \nFor every 3 refine level of Weapon, increase Mayhemic Thorns damage by 4%, and Critical Damage by 10%.\nWhen weapon grade is B or higher, increase Mayhemic Thorns damage by additional 10%.\nWhen equipped with Evil Spell, increase Mayhemic Thorns damage by additional 15% and Critical Damage by additional 25%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Biolo) [1]\nVictory Sword [2]\n          \nFor every 3 refine level of Weapon, increase Explosive Powder damage by 4%, and melee physical damage by 5%.\nWhen weapon grade is B or higher, increase Explosive Powder damage by additional 10%.\nWhen equipped with Good Spell, increase Explosive Powder damage by additional 15% and melee physical damage by additional 20%.\n------------------------\n[Grade Bonus]\n[Grade D] MHP + 5%.\n[Grade C] P.ATK + 3, S.MATK + 3.\n[Grade B] P.ATK + 2, S.MATK + 2, POW + 2, SPL + 2.\n[Grade A] RES + 50, MRES + 50, When refined to +12 or higher, reduce Fixed Casting Time by additional 0.2 seconds.\n------------------------\nType : Headgear\nDef : 10\nLocation : Upper\nWeight : 10\nArmor Level : 2\nRequired Level : 215\nClass : Biolo",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 512,
@@ -167688,12 +167675,11 @@
   },
   "450234": {
     "id": 450234,
-    "preRelease": true,
     "aegisName": "Flame_Rune_Armor",
     "name": "Flame Rune Armor [1]",
     "unidName": "Plate",
     "resName": "Flame_Rune_Armor",
-    "description": "Armor ที่ถูกสลักพลังเวทย์ของ Varmundt Flame Rune\nถูกประทับตราและขยายพลังด้วย Flame Essence\nทุก ๆ Base STR 25 ของผู้สวมใส่ POW +1 เพิ่มเติม\nเมื่ออัพเกรดถึงขั้น 7, ATK + 5%, P.ATK +2.\nเมื่ออัพเกรดถึงขั้น 9, Critical Damage + 15%\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางกายภาพระยะใกล้ 15%\n^ffffff_^000000\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] ATK + 5%.\n[Grade C] POW + 5, ATK + 5%.\n[Grade B] เพิ่ม Damage ทางกายภาพระยะใกล้ 10%\n[Grade A] ลด Delay หลังใช้สกิล 10%, POW + 5.\n^ffffff_^000000\nประเภท : ^777777Armor^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 513,
@@ -167736,12 +167722,11 @@
   },
   "450243": {
     "id": 450243,
-    "preRelease": true,
     "aegisName": "Plain_Rune_Armor",
     "name": "Plain Rune Armor [1]",
     "unidName": "Plate",
     "resName": "Plain_Rune_Armor",
-    "description": "Armor ที่ถูกสลักพลังเวทย์ของ Varmundt Plain Rune\nถูกประทับตราและขยายพลังด้วย Plain Essence\nทุก ๆ Base VIT 25 ของผู้สวมใส่ STA +1 เพิ่มเติม\nเมื่ออัพเกรดถึงขั้น 7, MHP + 5%, P.ATK +2.\nเมื่ออัพเกรดถึงขั้น 9, เพิ่ม Damage ทางกายภาพต่อศัตรูทุกขนาด 15%\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางกายภาพต่อศัตรูทุกธาตุ 15%\n^ffffff_^000000\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] MHP + 5%.\n[Grade C] STA + 5, MHP + 5%.\n[Grade B] ลด Delay หลังใช้สกิล 5%\n[Grade A] ลด Delay หลังใช้สกิลลงอีก 10%, STA + 5.\n^ffffff_^000000\nประเภท : ^777777Armor^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 513,
@@ -167784,12 +167769,11 @@
   },
   "450244": {
     "id": 450244,
-    "preRelease": true,
     "aegisName": "Ice_Rune_Armor",
     "name": "Ice Rune Armor [1]",
     "unidName": "Plate",
     "resName": "Ice_Rune_Armor",
-    "description": "Armor ที่ถูกสลักพลังเวทย์ของ Varmundt Ice Rune\nถูกประทับตราและขยายพลังด้วย Ice Essence\nทุก ๆ Base DEX 25 ของผู้สวมใส่ CON +1.\nเมื่ออัพเกรดถึงขั้น 7, ATK + 5%, P.ATK +2.\nเมื่ออัพเกรดถึงขั้น 9, Critical Damage + 15%\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางกายภาพระยะไกล 15%\n^ffffff_^000000\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] ATK + 5%.\n[Grade C] CON + 5, ATK + 5%.\n[Grade B] เพิ่ม Damage ทางกายภาพระยะไกล 10%\n[Grade A] ลด Delay หลังใช้สกิลลงอีก 10%, CON + 5.\n^ffffff_^000000\nประเภท : ^777777Armor^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 513,
@@ -167832,12 +167816,11 @@
   },
   "450245": {
     "id": 450245,
-    "preRelease": true,
     "aegisName": "Death_Rune_Armor",
     "name": "Death Rune Robe [1]",
     "unidName": "Cotton Shirt",
     "resName": "Death_Rune_Armor",
-    "description": "Armor ที่ถูกสลักพลังเวทย์ของ Varmundt Death Rune\nถูกประทับตราและขยายพลังด้วย Death Essence\nทุก ๆ Base INT 25 ของผู้สวมใส่ SPL +1 เพิ่มเติม\nเมื่ออัพเกรดถึงขั้น 7, MATK + 5%, S.MATK + 2.\nเมื่ออัพเกรดถึงขั้น 9, ลดระยะเวลาร่ายแบบแปรผัน 15%\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางเวทมนตร์ทุกธาตุ 15%\n^ffffff_^000000\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] MATK + 5%.\n[Grade C] SPL + 5, MATK + 5%.\n[Grade B] เพิ่ม Damage ทางเวทมนตร์ทุกธาตุ 10%\n[Grade A] ลด Delay หลังใช้สกิลลงอีก 10%, SPL + 5.\n^ffffff_^000000\nประเภท : ^777777Armor^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 513,
@@ -173712,12 +173695,11 @@
   },
   "470173": {
     "id": 470173,
-    "preRelease": true,
     "aegisName": "Flame_Rune_Boots",
     "name": "Flame Rune Boots [1]",
     "unidName": "Boots",
     "resName": "Flame_Rune_Boots",
-    "description": "Boots ที่ถูกสลักพลังเวทย์ของ Varmundt Flame Rune\nถูกประทับตราและขยายพลังด้วย Flame Essence\nเมื่ออัพเกรดถึงขั้น 7, ATK + 5%, P.ATK +2.\nเมื่ออัพเกรดถึงขั้น 9, ลดระยะเวลาร่ายแบบแปรผัน 10%, ลดระยะเวลาร่ายแบบคงที่ 0.3 วินาที\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางกายภาพระยะใกล้ 10%, ลดระยะเวลาร่ายแบบคงที่ลงอีก 0.2 วินาที\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] ATK + 5%.\n[Grade C] ลดระยะเวลาร่ายแบบคงที่ลงอีก 0.3 วินาที\n[Grade B] ATK + 5%, P.ATK + 5.\n[Grade A] ลดระยะเวลาร่ายแบบคงที่ลงอีก 0.2 วินาที, P.ATK + 2.\n^ffffff_^000000\nประเภท : ^777777Shoes^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -173759,12 +173741,11 @@
   },
   "470174": {
     "id": 470174,
-    "preRelease": true,
     "aegisName": "Plain_Rune_Boots",
     "name": "Plain Rune Boots [1]",
     "unidName": "Boots",
     "resName": "Plain_Rune_Boots",
-    "description": "Boots ที่ถูกสลักพลังเวทย์ของ Varmundt Plain Rune\nถูกประทับตราและขยายพลังด้วย Plain Essence\nเมื่ออัพเกรดถึงขั้น 7, MHP + 10%, P.ATK +2.\nเมื่ออัพเกรดถึงขั้น 9, ลดระยะเวลาร่ายแบบแปรผัน 10%, ลดระยะเวลาร่ายแบบคงที่ 0.3 วินาที\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางกายภาพต่อศัตรูทุกขนาด 10%, ลดระยะเวลาร่ายแบบคงที่ลงอีก 0.2 วินาที\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] MHP + 5%\n[Grade C] ลดระยะเวลาร่ายแบบคงที่ลงอีก 0.3 วินาที\n[Grade B] MHP + 7%, ลดระยะเวลาร่ายแบบแปรผันลงอีก 5%\n[Grade A] ลดระยะเวลาร่ายแบบคงที่ลงอีก 0.2 วินาที, P.ATK + 2.\n^ffffff_^000000\nประเภท : ^777777Shoes^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -173806,12 +173787,11 @@
   },
   "470175": {
     "id": 470175,
-    "preRelease": true,
     "aegisName": "Ice_Rune_Boots",
     "name": "Ice Rune Boots [1]",
     "unidName": "Boots",
     "resName": "Ice_Rune_Boots",
-    "description": "Boots ที่ถูกสลักพลังเวทย์ของ Varmundt Ice Rune\nถูกประทับตราและขยายพลังด้วย Ice Essence\nเมื่ออัพเกรดถึงขั้น 7, ATK + 5%, P.ATK +2.\nเมื่ออัพเกรดถึงขั้น 9, Critical Damage + 10%, ลดระยะเวลาร่ายแบบคงที่ 0.3 วินาที\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางกายภาพระยะไกล 5%, ลดระยะร่ายแบบคงที่ลงอีก 0.4 วินาที\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] ATK + 5%.\n[Grade C] ลดระยะร่ายแบบคงที่ลงอีก 0.3 วินาที\n[Grade B] ATK + 5%, P.ATK + 5.\n[Grade A] C.RATE + 1, P.ATK + 2.\n^ffffff_^000000\nประเภท : ^777777Shoes^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -173855,12 +173835,11 @@
   },
   "470176": {
     "id": 470176,
-    "preRelease": true,
     "aegisName": "Death_Rune_Boots",
     "name": "Death Rune Boots [1]",
     "unidName": "Boots",
     "resName": "Death_Rune_Boots",
-    "description": "Boots ที่ถูกสลักพลังเวทย์ของ Varmundt Death Rune\nถูกประทับตราและขยายพลังด้วย Death Essence\nเมื่ออัพเกรดถึงขั้น 7, MATK + 5%, S.MATK + 2.\nเมื่ออัพเกรดถึงขั้น 9, ลดระยะเวลาร่ายแบบแปรผัน 10%, ลดระยะเวลาร่ายแบบคงที่ 0.3 วินาที\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางเวทมนตร์ทุกธาตุ 10%, ลดระยะเวลาร่ายแบบคงที่ลงอีก 0.2 วินาที\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] MATK + 5%.\n[Grade C] ลดระยะเวลาร่ายแบบคงที่ลงอีก 0.3 วินาที\n[Grade B] MATK + 5%, S.MATK + 5.\n[Grade A] ลดระยะเวลาร่ายแบบคงที่ลงอีก 0.2 วินาที, S.MATK + 2.\n^ffffff_^000000\nประเภท : ^777777Shoes^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -174439,12 +174418,11 @@
   },
   "470208": {
     "id": 470208,
-    "preRelease": true,
     "aegisName": "FateSin_Boots_IQ",
     "name": "Boots of Good and Evil (Inquisitor) [1]",
     "unidName": "Shoes",
     "resName": "FateSin_Boots_IQ",
-    "description": "Boots imbued with the power of good and evil.\n------------------------\nMHP + 500, MSP + 100.\n------------------------\nFor every 2 refine level, MHP + 1%, MSP + 1%.\n------------------------\nWhen refined to +7 or higher, ATK + 7%.\n------------------------\nWhen refined to +9 or higher, increase melee and long-ranged physical damage by 10%.\n------------------------\nWhen refined to +11 or higher, reduce Fixed Casting Time by 0.5 seconds.\n------------------------\n[Grade Bonus]\n[Grade D] RES + 50, MRES + 50.\n[Grade C] Increase physical damage against all size enemies by 10%.\n[Grade B] P.ATK + 7, S.MATK + 7.\n[Grade A] Reduce Fixed Casting Time by additional 0.5 seconds.\n------------------------\nType: Shoes\nDef: 20\nWeight: 60\nArmor Level: 2\nRequired Level: 210\nClass: Inquisitor",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -174566,12 +174544,11 @@
   },
   "470210": {
     "id": 470210,
-    "preRelease": true,
     "aegisName": "FateSin_Boots_BO",
     "name": "Boots of Good and Evil (Biolo) [1]",
     "unidName": "Shoes",
     "resName": "FateSin_Boots_BO",
-    "description": "Boots imbued with the power of good and evil.\n------------------------\nMHP + 500, MSP + 100.\n------------------------\nFor every 2 refine level, MHP + 1%, MSP + 1%.\n------------------------\nWhen refined to +7 or higher, ATK + 7%.\n------------------------\nWhen refined to +9 or higher, increase melee and long-ranged physical damage by 10%.\n------------------------\nWhen refined to +11 or higher, reduce Fixed Casting Time by 0.5 seconds.\n------------------------\n[Grade Bonus]\n[Grade D] RES + 50, MRES + 50.\n[Grade C] Increase physical damage against all size enemies by 10%.\n[Grade B] P.ATK + 7, S.MATK + 7.\n[Grade A] Reduce Fixed Casting Time by additional 0.5 seconds.\n------------------------\nType: Shoes\nDef: 20\nWeight: 60\nArmor Level: 2\nRequired Level: 210\nClass: Biolo",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -174764,12 +174741,11 @@
   },
   "470213": {
     "id": 470213,
-    "preRelease": true,
     "aegisName": "FateSin_Boots_EM",
     "name": "Boots of Good and Evil (Elemental Master) [1]",
     "unidName": "Shoes",
     "resName": "FateSin_Boots_EM",
-    "description": "Boots imbued with the power of good and evil.\n------------------------\nMHP + 500, MSP + 100.\n------------------------\nFor every 2 refine level, MHP + 1%, MSP + 1%.\n------------------------\nWhen refined to +7 or higher, MATK + 7%.\n------------------------\nWhen refined to +9 or higher, increase all property magic damage by 10%.\n------------------------\nWhen refined to +11 or higher, reduce Fixed Casting Time by 0.5 seconds.\n------------------------\n[Grade Bonus]\n[Grade D] RES + 50, MRES + 50.\n[Grade C] Increase magic damage against all size enemies by 10%.\n[Grade B] P.ATK + 7, S.MATK + 7.\n[Grade A] Reduce Fixed Casting Time by additional 0.5 seconds.\n------------------------\nType: Shoes\nDef: 20\nWeight: 60\nArmor Level: 2\nRequired Level: 210\nClass: Elemental Master",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -178767,12 +178743,11 @@
   },
   "480230": {
     "id": 480230,
-    "preRelease": true,
     "aegisName": "Flame_Rune_Hood",
     "name": "Flame Rune Manteau [1]",
     "unidName": "Hood",
     "resName": "Flame_Rune_Hood",
-    "description": "Manteau ที่ถูกสลักพลังเวทย์ของ Varmundt Flame Rune\nถูกประทับตราและขยายพลังด้วย Flame Essence\nเมื่ออัพเกรดถึงขั้น 7, ลดระยะเวลาร่ายแบบแปรผัน 10%.\nเมื่ออัพเกรดถึงขั้น 9, Critical Damage + 10%\nเมื่ออัพเกรดถึงขั้น 11, ATK + 10%.\n^ffffff_^000000\nเมื่อสวมใส่ร่วมกับ Flame Rune Armor, Flame Rune Boots,\nทุก ๆ Base STR 30, POW + 1.\nเพิ่ม Damage ทางกายภาพระยะใกล้ 10%\nลดระยะเวลาร่ายแบบแปรผัน 10%\n^ffffff_^000000\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] ATK + 5%.\n[Grade C] ATK + 5%, P.ATK + 5.\n[Grade B] เพิ่ม Damage ทางกายภาพระยะใกล้ 10%\n[Grade A] ลด Delay หลังใช้สกิล 10%, P.ATK + 2.\n^ffffff_^000000\nประเภท : ^777777Garment^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 515,
@@ -178818,12 +178793,11 @@
   },
   "480231": {
     "id": 480231,
-    "preRelease": true,
     "aegisName": "Plain_Rune_Hood",
     "name": "Plain Rune Manteau [1]",
     "unidName": "Hood",
     "resName": "Plain_Rune_Hood",
-    "description": "Manteau ที่ถูกสลักพลังเวทย์ของ Varmundt Plain Rune\nถูกประทับตราและขยายพลังด้วย Plain Essence\nเมื่ออัพเกรดถึงขั้น 7, MHP + 3%.\nเมื่ออัพเกรดถึงขั้น 9, ลดระยะเวลาร่ายแบบแปรผัน 10%\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางกายภาพต่อศัตรูทุกเผ่า 10%\n^ffffff_^000000\nเมื่อสวมใส่ร่วมกับ Plain Rune Armor, Plain Rune Boots,\nทุก ๆ Base VIT 30, STA + 1.\nMHP + 20%.\nลด Damage ทางกายภาพที่ได้รับจากศัตรูธาตุ Earth 10%\n^ffffff_^000000\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] MHP + 5%.\n[Grade C] MHP + 5%, RES + 5, MRES + 5.\n[Grade B] ลด Delay หลังใช้สกิล 5%, RES + 5, MRES + 5.\n[Grade A] ลด Delay หลังใช้สกิลลงอีก 10%, P.ATK + 2.\n^ffffff_^000000\nประเภท : ^777777Garment^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 515,
@@ -178873,12 +178847,11 @@
   },
   "480232": {
     "id": 480232,
-    "preRelease": true,
     "aegisName": "Ice_Rune_Hood",
     "name": "Ice Rune Manteau [1]",
     "unidName": "Hood",
     "resName": "Ice_Rune_Hood",
-    "description": "Manteau ที่ถูกสลักพลังเวทย์ของ Varmundt Ice Rune\nถูกประทับตราและขยายพลังด้วย Ice Essence\nเมื่ออัพเกรดถึงขั้น 7, ATK + 5%.\nเมื่ออัพเกรดถึงขั้น 9, Critical Damage + 10%\nเมื่ออัพเกรดถึงขั้น 11, เพิ่ม Damage ทางกายภาพระยะไกล 10%\n^ffffff_^000000\nเมื่อสวมใส่ร่วมกับ Ice Rune Armor, Ice Rune Boots,\nBase DEX 30, CON + 1.\nเพิ่ม Damage ทางกายภาพระยะไกล 10%\nลดระยะเวลาร่ายแบบแปรผัน 15%\n^ffffff_^000000\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] ATK + 5%.\n[Grade C] ATK + 5%, P.ATK + 5.\n[Grade B] เพิ่ม Damage ทางกายภาพระยะไกล 10%\n[Grade A] ลด Delay หลังใช้สกิลลงอีก 10%, P.ATK + 2.\n^ffffff_^000000\nประเภท : ^777777Garment^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 515,
@@ -178924,12 +178897,11 @@
   },
   "480233": {
     "id": 480233,
-    "preRelease": true,
     "aegisName": "Death_Rune_Hood",
     "name": "Death Rune Manteau [1]",
     "unidName": "Hood",
     "resName": "Death_Rune_Hood",
-    "description": "Manteau ที่ถูกสลักพลังเวทย์ของ Varmundt Death Rune\nถูกประทับตราและขยายพลังด้วย Death Essence\nเมื่ออัพเกรดถึงขั้น 7, ลดระยะเวลาร่ายแบบแปรผัน 10%\nเมื่ออัพเกรดถึงขั้น 9, เพิ่ม Damage ทางเวทมนตร์ทุกธาตุ 10%\nเมื่ออัพเกรดถึงขั้น 11, MATK + 10%.\n^ffffff_^000000\nเมื่อสวมใส่ร่วมกับ Death Rune Robe, Death Rune Boots,\nBase INT 30, SPL + 1.\nเพิ่ม Damage ทางเวทมนตร์ทุกธาตุ 10%\nลดระยะเวลาร่ายแบบแปรผัน 10%\n^ffffff_^000000\n^CC3D3D[Option เพิ่มเติมตาม Grade]^000000\n[Grade D] MATK + 5%.\n[Grade C] MATK + 5%, S.MATK + 5.\n[Grade B] เพิ่ม Damage ทางเวทมนตร์ทุกธาตุ 10%\n[Grade A] ลด Delay หลังใช้สกิล 10%, S.MATK + 2.\n^ffffff_^000000\nประเภท : ^777777Garment^000000  พลังป้องกัน : ^77777745^000000\nน้ำหนัก : ^777777100^000000\nเลเวล Armor : ^7777772^000000\nเลเวลที่ต้องการ : ^777777230^000000\nอาชีพที่ใส่ได้ : ^777777ทุกอาชีพ^000000",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 515,
@@ -209095,12 +209067,11 @@
   },
   "550116": {
     "id": 550116,
-    "preRelease": true,
     "aegisName": "Lightforce_Foxtail_Wand",
     "name": "Lightforce Foxtail Wand [2]",
     "unidName": "Rod",
     "resName": "Fate_Foxtail",
-    "description": "A foxtail wand that radiates the power of light.\n          \nIndestructible in battle.\n          \nATK + 5%, POW + 2.\n          \nChulho Sonic Claw damage +5%.\n------------------------\nWhen refine level 5 or more, Chulho Sonic Claw damage +10%.\n------------------------\nWhen refine level 7 or more, Ranged physical damage +5%.\n------------------------\nWhen refine level 9 or more, Chulho Sonic Claw damage +10% additional.\n------------------------\nWhen refine level 10 or more, CRI +10.\n------------------------\nWhen refine level 11 or more, Chulho Sonic Claw damage +5% additional, Hogogong Strike damage +15%.\n------------------------\n[Bonus by Grade]\n[Grade D] Ranged physical damage +10%.\n[Grade C] Physical damage to all size enemies +10%.\n[Grade B] Physical damage to all race enemies +10%.\n[Grade A] Physical damage to all property enemies +10%.\n------------------------\nType : One-handed Staff\nAttack : 330\nWeight : 150\nWeapon Level : 5\nRequired Level : 215\nClass : Spirit Handler",
+    "description": "",
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 265,
@@ -212886,12 +212857,11 @@
   },
   "570036": {
     "id": 570036,
-    "preRelease": true,
     "aegisName": "Crime_Violine",
     "name": "Crime Violin [2]",
     "unidName": "Violin",
     "resName": "Sins_Cello",
-    "description": "A violin infused with the souls of malice, radiating overwhelming power.\n------------------------\nMATK + 220.\n------------------------\nMATK + 5%, SPL + 2.\n------------------------\nIncreases Metallic Fury damage by 5%.\n------------------------\nWhen refined to +5 or higher, increases Metallic Fury damage by 10%.\n------------------------\nWhen refined to +7 or higher, increases all property magic damage by 5%.\n------------------------\nWhen refined to +9 or higher, increases Metallic Fury damage by 10%.\n------------------------\nWhen refined to +10 or higher, reduces variable casting time by 10%.\n------------------------\nWhen refined to +11 or higher, increases Metallic Fury damage by 5%, and Sound Blend damage by 15%.\n------------------------\n[Grade Bonus]\n[Grade D] Increases all property magic damage by 10%.\n[Grade C] Increases magic damage against all size enemies by 10%.\n[Grade B] Increases magic damage against all race enemies by 10%.\n[Grade A] Increases magic damage against all property enemies by 10%.\n------------------------\nType : Instrument\nAttack : 120\nWeight : 110\nWeapon Level : 5\nRequired Level : 215\nClass : Troubadour",
+    "description": "",
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 269,
@@ -214308,12 +214278,11 @@
   },
   "580037": {
     "id": 580037,
-    "preRelease": true,
     "aegisName": "Crime_Whip",
     "name": "Crime Whip [2]",
     "unidName": "Rope",
     "resName": "Sins_Whip",
-    "description": "A whip infused with accumulated evil souls, radiating immense power.\n------------------------\nMATK + 220.\n------------------------\nMATK + 5%, SPL + 2.\n------------------------\nIncreases Metallic Fury damage by 5%.\n------------------------\nWhen refined to +5 or higher, increases Metallic Fury damage by 10%.\n------------------------\nWhen refined to +7 or higher, increases all property magic damage by 5%.\n------------------------\nWhen refined to +9 or higher, increases Metallic Fury damage by 10%.\n------------------------\nWhen refined to +10 or higher, reduces variable casting time by 10%.\n------------------------\nWhen refined to +11 or higher, increases Metallic Fury damage by 5%, and Sound Blend damage by 15%.\n------------------------\n[Grade Bonus]\n[Grade D] Increases all property magic damage by 10%.\n[Grade C] Increases magic damage against all size enemies by 10%.\n[Grade B] Increases magic damage against all race enemies by 10%.\n[Grade A] Increases magic damage against all property enemies by 10%.\n------------------------\nType : Whip\nAttack : 120\nWeight : 110\nWeapon Level : 5\nRequired Level : 215\nClass : Trouvere",
+    "description": "",
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 270,
@@ -228801,12 +228770,11 @@
   },
   "840021": {
     "id": 840021,
-    "preRelease": true,
     "aegisName": "Justice_Bomber",
     "name": "Justice Bomber [2]",
     "unidName": "Destroyer",
     "resName": "Fate_Launcher",
-    "description": "A grenade launcher of justice that punishes evil.\n          \nATK + 5%, CON + 2.\n          \nWild Fire damage +5%.\n------------------------\nWhen refine level 5 or more, Wild Fire damage +10%.\n------------------------\nWhen refine level 7 or more, Ranged physical damage +5%.\n------------------------\nWhen refine level 9 or more, Wild Fire damage +10% additional.\n------------------------\nWhen refine level 10 or more, Global Cooldown -10%.\n------------------------\nWhen refine level 11 or more, Wild Fire damage +5% additional, Ranged physical damage +15%.\n------------------------\n[Bonus by Grade]\n[Grade D] Ranged physical damage +10%.\n[Grade C] Physical damage to all size enemies +10%.\n[Grade B] Physical damage to all race enemies +10%.\n[Grade A] Physical damage to all property enemies +10%.\n------------------------\nType : Grenade Launcher\nAttack : 330\nWeight : 260\nWeapon Level : 5\nRequired Level : 215\nClass : Night Watch",
+    "description": "",
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 277,

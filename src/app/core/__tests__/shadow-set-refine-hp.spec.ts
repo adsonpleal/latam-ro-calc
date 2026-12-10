@@ -40,9 +40,9 @@ const shadowPieces = Object.entries(items)
   }));
 
 describe('shadow set — the per-refine HP comes from the piece script', () => {
-  it('lists the expected pieces (560 with the line, 21 without)', () => {
-    expect(shadowPieces.length).toBe(581);
-    expect(shadowPieces.filter((p) => p.promises).length).toBe(560);
+  it('lists the expected pieces (568 with the line, 21 without)', () => {
+    expect(shadowPieces.length).toBe(589);
+    expect(shadowPieces.filter((p) => p.promises).length).toBe(568);
   });
 
   it('every piece promising +10 per refine declares "1---10"', () => {

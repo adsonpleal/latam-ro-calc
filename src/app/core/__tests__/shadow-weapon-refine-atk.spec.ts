@@ -44,25 +44,27 @@ const shadowWeapons = Object.entries<any>(items)
   }));
 
 /**
- * The fifteen that declare the step without printing that exact line, each for its own
- * reason, so a sixteenth cannot appear by a copied script:
+ * The nineteen that declare the step without printing that exact line, each for its own
+ * reason, so a twentieth cannot appear by a copied script:
  *
  * - 24425 Manopla Sombria Perfeita promises "ATQ +4" and spends the step to get there —
  *   asserted below.
- * - 24589-24600 and 24739, the Apoio set, open with "Não pode ser refinado" and give a
- *   flat "ATQ e ATQM +10", so their step never pays in game.
+ * - 24589-24600 and 24739-24743, the Apoio set, open with "Não pode ser refinado" and
+ *   give a flat "ATQ e ATQM +10", so their step never pays in game. The client named the
+ *   last four (Estelar, Ninja, Rebelde, Xamânico) on 10/12/2026.
  * - 24416 Manopla Sombria Transcendente prints no refine line at all, like the Armadura
  *   Sombria Transcendente in `shadow-set-refine-hp.spec.ts`.
  */
 const DECLARES_WITHOUT_THE_LINE = [
   '24416', '24425',
   '24589', '24590', '24591', '24592', '24593', '24594',
-  '24595', '24596', '24597', '24598', '24599', '24600', '24739',
+  '24595', '24596', '24597', '24598', '24599', '24600',
+  '24739', '24740', '24741', '24742', '24743',
 ];
 
 describe('shadow weapon — the per-refine ATQ/ATQM comes from the piece script', () => {
-  it('lists the expected pieces (146 of 180 with the line)', () => {
-    expect(shadowWeapons.length).toBe(180);
+  it('lists the expected pieces (146 of 184 with the line)', () => {
+    expect(shadowWeapons.length).toBe(184);
     expect(shadowWeapons.filter((p) => p.promises).length).toBe(146);
   });
 
@@ -78,7 +80,7 @@ describe('shadow weapon — the per-refine ATQ/ATQM comes from the piece script'
     const known = new Set(DECLARES_WITHOUT_THE_LINE);
     // Compared as a set difference rather than as an ordered list: `extra` follows
     // `item.json`'s own key order, so a deep-equal would report a reshuffle of that file as
-    // a fifteen-element diff instead of naming the piece that actually arrived.
+    // a nineteen-element diff instead of naming the piece that actually arrived.
     const unexplained = shadowWeapons
       .filter((p) => !p.promises && (p.atk || p.matk) && !known.has(p.id))
       .map((p) => `${p.id} ${p.name}`);
