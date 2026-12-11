@@ -429,6 +429,13 @@ export class ElementalMaster extends Sorcerer {
     //   inputType: 'dropdown',
     //   dropdown: genSkillList(10)
     // },
+    // Modo Passivo auto-casts its spirit's spell "nv.1 ou no maior nível aprendido"
+    // (SPIRIT_AUTO_CASTS), and `learnedLevel` only reads this list, so a spell missing
+    // here always fired at Nv. 1. Cold Bolt is already learnable from Mage. Max levels
+    // are the client descriptions' "Nível máximo".
+    ...([['Fire Bolt', 10], ['Lightening Bolt', 10], ['Earth Spike', 5], ['Poison Burst', 5]] as const).map(([name, maxLevel]) => ({
+      label: `${name} aprendido`, name, inputType: 'dropdown' as const, dropdown: genSkillList(maxLevel),
+    })),
   ];
 
   constructor() {
