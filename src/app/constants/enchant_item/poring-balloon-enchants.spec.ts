@@ -11,9 +11,10 @@ import { poringBalloonSlot3, poringBalloonSlot4 } from './poring_balloon';
  * card names seven; the wiki table lists ten balloons together and they roll the same
  * stones, so all of them get the row — plus 19095, which the wiki does not carry at all.
  *
- * Slot 3 is the eleven "Mestre" stones. They carry no script because the engine has no
- * key for experience or drop rate, and they are listed anyway so the picker offers the
- * roll the game offers. See poring_balloon.ts.
+ * Slot 3 is the eleven "Mestre" stones. The ten race stones carry no script because the
+ * engine has no key for race-specific experience, and they are listed anyway so the picker
+ * offers the roll the game offers; "Mestre dos Mestres" carries the general EXP key. See
+ * poring_balloon.ts.
  *
  * https://browiki.org/wiki/Predefini%C3%A7%C3%A3o:Bal%C3%B5es_Poring
  */
@@ -119,15 +120,17 @@ describe('Balões Poring — enchant pool', () => {
     }
   });
 
-  // The other half of the same statement: slot 3 is deliberately inert. If one of these
-  // ever grows a script it means a real bonus was mistaken for an EXP rate, or an EXP key
-  // was invented for the engine — both worth stopping on.
-  it('carries the Mestre stones as listed-but-inert, with no script at all', () => {
+  // The other half of the same statement: slot 3 carries EXP and nothing else. If a race
+  // stone ever grows a script it means a real bonus was mistaken for an EXP rate, or a
+  // race-EXP key was invented for the engine — both worth stopping on. Mestre dos Mestres
+  // ("EXP adquirida ao derrotar monstros +5%") is the general rate the engine does model.
+  it('carries the race Mestre stones as listed-but-inert, and only EXP on Mestre dos Mestres', () => {
     expect(poringBalloonSlot3).toHaveLength(11);
     for (const aegisName of poringBalloonSlot3) {
       const item = byAegisName.get(aegisName);
       expect(item, `${aegisName} is not in item.json`).toBeDefined();
-      expect(Object.keys(item.script ?? {}), `${aegisName} should carry no bonus`).toEqual([]);
+      const expected = aegisName === 'aegis_311004' ? { expGainPercent: ['5'] } : {};
+      expect(item.script ?? {}, `${aegisName} should carry only its EXP rate`).toEqual(expected);
       expect(latam[item.id].description).toContain('EXP adquirida');
     }
   });

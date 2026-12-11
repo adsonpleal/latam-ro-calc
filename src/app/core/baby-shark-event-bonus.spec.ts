@@ -13,7 +13,7 @@ import { eventDay, isEventRunning, readUntilCondition } from './event-window';
  * last whole day it pays; the three items carry their event block behind `UNTIL[2026-10-11]`.
  * The announcement lists the event bonus on the two cards; the head is a quest reward it does
  * not describe, and its block comes from the client text.
- * EXP and DROP rates are not modelled for any item, so those halves stay out.
+ * The EXP halves ride the same window (exp-gain-items.spec.ts); DROP rate is not modelled.
  *
  *  - [Visual] Cabeça do Baby Shark (401367): ATQ e ATQM +50, CRIT +10, conjuração variável
  *    -10%, dano físico e mágico contra todas as propriedades **e** todos os tamanhos +10%;

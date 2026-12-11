@@ -19582,6 +19582,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "5"
+      ],
       "hp": [
         "1---100"
       ],
@@ -25805,6 +25808,10 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "4",
+        "EQUIP_ID[22101]4"
+      ],
       "fct": [
         "EQUIP[Angel Poring Shoes]REFINE[boot==12]0.4"
       ]
@@ -25918,6 +25925,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "5"
+      ],
       "spCostPercent": [
         "-10"
       ],
@@ -26778,6 +26788,10 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-99]10",
+        "LEVEL[100]4"
+      ],
       "allStatus": [
         "1"
       ],
@@ -26813,6 +26827,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "5"
+      ],
       "aspdPercent": [
         "EQUIP[Candy Bag Backpack (Physical)]===5"
       ],
@@ -29194,6 +29211,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "allStatus": [
         "1"
       ],
@@ -29288,6 +29308,10 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-99]10",
+        "LEVEL[100]4"
+      ],
       "atkPercent": [
         "2---1"
       ],
@@ -29320,6 +29344,10 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-99]10",
+        "LEVEL[100]4"
+      ],
       "range": [
         "2---1"
       ],
@@ -29352,6 +29380,10 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-99]10",
+        "LEVEL[100]4"
+      ],
       "matkPercent": [
         "3---2"
       ],
@@ -38087,6 +38119,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[24341]3"
+      ],
       "hp": [
         "1---10"
       ],
@@ -62032,6 +62067,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "5"
+      ],
       "allStatus": [
         "1"
       ]
@@ -62058,6 +62096,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "5"
+      ],
       "allStatus": [
         "1"
       ]
@@ -188218,6 +188259,10 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-174]10",
+        "LEVEL[175]5"
+      ],
       "allStatus": [
         "1"
       ],
@@ -188248,6 +188293,10 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-174]10",
+        "LEVEL[175]5"
+      ],
       "allStatus": [
         "1"
       ],
@@ -234775,7 +234824,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "410099": {
     "id": 410099,
@@ -234957,6 +235010,10 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "5",
+        "EQUIP_ID[22101]5"
+      ],
       "fct": [
         "EQUIP[Angel Poring Shoes]REFINE[boot==12]0.4"
       ]
@@ -243255,6 +243312,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "4---1"
+      ],
       "hp": [
         "1---10"
       ]
@@ -243281,6 +243341,11 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "4---1",
+        "EQUIP_ID[24208]1",
+        "EQUIP_ID[24208]REFINE[shadowShield,shadowBoot==15]1"
+      ],
       "hp": [
         "1---10"
       ]
@@ -243307,6 +243372,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "1---1"
+      ],
       "hp": [
         "1---10"
       ]
@@ -243333,6 +243401,11 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "1---1",
+        "EQUIP_ID[24210]10",
+        "EQUIP_ID[24210]REFINE[shadowShield,shadowBoot==15]10"
+      ],
       "hp": [
         "1---10"
       ]
@@ -243359,6 +243432,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "hp": [
         "1---10"
       ]
@@ -243385,6 +243461,11 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1",
+        "EQUIP_ID[24212]5",
+        "EQUIP_ID[24212]REFINE[shadowShield,shadowBoot==15]5"
+      ],
       "hp": [
         "1---10"
       ]
@@ -243411,6 +243492,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "3---1"
+      ],
       "hp": [
         "1---10"
       ]
@@ -243437,6 +243521,11 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "3---1",
+        "EQUIP_ID[24214]2",
+        "EQUIP_ID[24214]REFINE[shadowShield,shadowBoot==15]2"
+      ],
       "hp": [
         "1---10"
       ]
@@ -245218,6 +245307,12 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1",
+        "10===5",
+        "LEVEL[1-174]20",
+        "LEVEL[175]10"
+      ],
       "hp": [
         "1---10"
       ]
@@ -245396,6 +245491,12 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1",
+        "10===5",
+        "LEVEL[1-174]20",
+        "LEVEL[175]10"
+      ],
       "atk": [
         "1---1"
       ],
@@ -245424,7 +245525,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "1"
+      ]
+    }
   },
   "2206": {
     "id": 2206,
@@ -251309,7 +251414,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "10"
+      ]
+    }
   },
   "5801": {
     "id": 5801,
@@ -251635,6 +251744,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "10===5"
+      ],
       "hpPercent": [
         "1",
         "2---1"
@@ -252753,6 +252865,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "hpPercent": [
         "4---1",
         "12===3"
@@ -252790,6 +252905,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "hpPercent": [
         "4---1",
         "12===3"
@@ -252826,7 +252944,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "19146": {
     "id": 19146,
@@ -252848,7 +252970,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "19147": {
     "id": 19147,
@@ -252871,6 +252997,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "5"
+      ],
       "dex": [
         "2"
       ]
@@ -252896,7 +253025,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "19149": {
     "id": 19149,
@@ -252918,7 +253051,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "19150": {
     "id": 19150,
@@ -252940,7 +253077,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "19151": {
     "id": 19151,
@@ -252962,7 +253103,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "19152": {
     "id": 19152,
@@ -252984,7 +253129,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "19153": {
     "id": 19153,
@@ -253007,6 +253156,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "5"
+      ],
       "autoCast": [
         {
           "skillId": 13,
@@ -253041,7 +253193,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "19164": {
     "id": 19164,
@@ -253429,6 +253585,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "3---3"
+      ],
       "atk": [
         "2---15"
       ],
@@ -253473,6 +253632,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "3---3"
+      ],
       "matk": [
         "2---15"
       ],
@@ -253511,7 +253673,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "2"
+      ]
+    }
   },
   "420160": {
     "id": 420160,
@@ -273616,6 +273782,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "5"
+      ],
       "subrace_all": [
         "-5"
       ],
@@ -273884,7 +274053,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "LEVEL[1-50]5"
+      ]
+    }
   },
   "28380": {
     "id": 28380,
@@ -274477,6 +274650,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22124&&28448]2"
+      ],
       "atkPercent": [
         "4"
       ]
@@ -274503,6 +274679,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15183&&28447]2"
+      ],
       "str": [
         "3"
       ],
@@ -274556,6 +274735,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22125&&28450]2"
+      ],
       "atkPercent": [
         "5"
       ]
@@ -274582,6 +274764,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15184&&28449]2"
+      ],
       "str": [
         "4"
       ],
@@ -274635,6 +274820,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22126&&28452]2"
+      ],
       "atkPercent": [
         "5"
       ]
@@ -274661,6 +274849,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15185&&28451]2"
+      ],
       "str": [
         "4"
       ],
@@ -274845,6 +275036,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22124&&28458]2"
+      ],
       "matkPercent": [
         "4"
       ]
@@ -274871,6 +275065,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15183&&28457]2"
+      ],
       "int": [
         "3"
       ],
@@ -274924,6 +275121,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22125&&28460]2"
+      ],
       "matkPercent": [
         "5"
       ]
@@ -274950,6 +275150,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15184&&28459]2"
+      ],
       "int": [
         "4"
       ],
@@ -275003,6 +275206,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22126&&28462]2"
+      ],
       "matkPercent": [
         "5"
       ]
@@ -275029,6 +275235,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15185&&28461]2"
+      ],
       "int": [
         "4"
       ],
@@ -275240,6 +275449,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22124&&28468]2"
+      ],
       "range": [
         "3"
       ]
@@ -275266,6 +275478,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15183&&28467]2"
+      ],
       "dex": [
         "3"
       ],
@@ -275319,6 +275534,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22125&&28470]2"
+      ],
       "range": [
         "4"
       ]
@@ -275345,6 +275563,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15184&&28469]2"
+      ],
       "dex": [
         "4"
       ],
@@ -275398,6 +275619,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22126&&28472]2"
+      ],
       "range": [
         "4"
       ]
@@ -275424,6 +275648,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15185&&28471]2"
+      ],
       "dex": [
         "4"
       ],
@@ -275635,6 +275862,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22124&&28478]2"
+      ],
       "healPower": [
         "4"
       ]
@@ -275661,6 +275891,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15183&&28477]2"
+      ],
       "vit": [
         "3"
       ],
@@ -275714,6 +275947,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22125&&28480]2"
+      ],
       "healPower": [
         "5"
       ]
@@ -275740,6 +275976,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15184&&28479]2"
+      ],
       "vit": [
         "4"
       ],
@@ -275793,6 +276032,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[22126&&28482]2"
+      ],
       "healPower": [
         "5"
       ]
@@ -275819,6 +276061,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "EQUIP_ID[15185&&28481]2"
+      ],
       "vit": [
         "4"
       ],
@@ -279209,6 +279454,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "str": [
         "2"
       ],
@@ -279238,6 +279486,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "agi": [
         "2"
       ],
@@ -279267,6 +279518,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "agi": [
         "2"
       ],
@@ -279296,6 +279550,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "spCostPercent": [
         "2----1"
       ],
@@ -282228,6 +282485,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "str": [
         "2---1"
       ]
@@ -282254,6 +282514,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "agi": [
         "2---1"
       ]
@@ -282280,6 +282543,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "dex": [
         "2---1"
       ]
@@ -282306,6 +282572,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "int": [
         "2---1"
       ]
@@ -284592,6 +284861,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "hpPercent": [
         "2---2"
       ]
@@ -284618,6 +284890,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "flee": [
         "2---3"
       ]
@@ -284644,6 +284919,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "spCostPercent": [
         "2----1"
       ]
@@ -284670,6 +284948,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "cri": [
         "2---2"
       ]
@@ -284836,6 +285117,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "allStatus": [
         "1"
       ],
@@ -284865,6 +285149,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "allStatus": [
         "1"
       ],
@@ -284894,6 +285181,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "allStatus": [
         "1"
       ],
@@ -284923,6 +285213,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "allStatus": [
         "1"
       ],
@@ -284952,6 +285245,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "allStatus": [
         "1"
       ],
@@ -284981,6 +285277,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "allStatus": [
         "1"
       ],
@@ -285010,6 +285309,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "allStatus": [
         "1"
       ],
@@ -285039,6 +285341,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "2---1"
+      ],
       "allStatus": [
         "1"
       ],
@@ -285917,6 +286222,10 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "4---3",
+        "USED[Dancer||Gypsy||Wanderer||Trouvere||Rogue||Stalker||ShadowChaser||AbyssChaser||Monk||Champion||Sura||Inquisitor||Assassin||AssassinCross||GuillotineCross||ShadowCross]4---3"
+      ],
       "atk": [
         "2---8",
         "USED[Dancer||Gypsy||Wanderer||Trouvere||Rogue||Stalker||ShadowChaser||AbyssChaser||Monk||Champion||Sura||Inquisitor||Assassin||AssassinCross||GuillotineCross||ShadowCross]2---8"
@@ -287119,6 +287428,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "def": [
         "1---12"
       ]
@@ -287145,6 +287457,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "LEVEL[1-100]4"
+      ],
       "spPercent": [
         "1---2"
       ]
@@ -296589,7 +296904,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "1"
+      ]
+    }
   },
   "19534": {
     "id": 19534,
@@ -314411,6 +314730,11 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "UNTIL[2026-11-22]===5",
+        "UNTIL[2026-11-22]EQUIP_ID[31368]5",
+        "UNTIL[2026-11-22]EQUIP_ID[31580]5"
+      ],
       "range": [
         "UNTIL[2026-11-22]===10"
       ],
@@ -342710,7 +343034,11 @@
     "requiredLevel": null,
     "location": null,
     "compositionPos": 65535,
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "5"
+      ]
+    }
   },
   "311076": {
     "id": 311076,
@@ -364403,6 +364731,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "UNTIL[2026-10-11]===15"
+      ],
       "atk": [
         "LEVEL[1-200]SUM[level==10]---10",
         "LEVEL[201]===200"
@@ -364450,6 +364781,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "UNTIL[2026-10-11]===15"
+      ],
       "matk": [
         "LEVEL[1-200]SUM[level==10]---10",
         "LEVEL[201]===200"
@@ -367118,7 +367452,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "10"
+      ]
+    }
   },
   "15100": {
     "id": 15100,
@@ -368184,7 +368522,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "10"
+      ]
+    }
   },
   "22014": {
     "id": 22014,
@@ -369305,7 +369647,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "10"
+      ]
+    }
   },
   "480824": {
     "id": 480824,
@@ -369328,6 +369674,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "10"
+      ],
       "atk": [
         "level:1---1"
       ],
@@ -369702,6 +370051,9 @@
       "all"
     ],
     "script": {
+      "expGainPercent": [
+        "UNTIL[2026-10-11]===5"
+      ],
       "atk": [
         "UNTIL[2026-10-11]===50"
       ],
@@ -370603,7 +370955,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "expGainPercent": [
+        "10"
+      ]
+    }
   },
   "2981": {
     "id": 2981,
