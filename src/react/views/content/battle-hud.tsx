@@ -233,15 +233,16 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "className": ["habps clickable"].filter(Boolean).join(' '),
 "tooltip": {text: t('hud.skillsPerSecTip'), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false},
 "activateWithKeys": true}}>{t('hud.skillsPerSec', { value: displayPipe("number", vm.heroHitsPerSec, ["1.0-2"], services) })}
-{(() => { const __condition33 = (vm.heroHitsPerSecSim !== null);  return __condition33 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
+{(() => { const __condition33 = (vm.heroHitsPerSecSim !== null);  return __condition33 ? <><><Render tag="span" props={{"className": ["vsarrow"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", vm.heroHitsPerSecSim, ["1.0-2"], services)])}</Render></></> : null; })()}</Render></Render></> : cycleLen({}); })()}
 
-{(() => { const __condition34 = vm.rotationView?.ttk; const ttk = __condition34; return __condition34 ? <><Render tag="div" props={{"className": ["hud-meta"].filter(Boolean).join(' ')}}>{' '}{t('ac.diesIn')}{' '}
-<Render tag="b" props={{}}>{interpolate(["",""], [ttk.text])}</Render>
-<Render tag="span" props={{"className": ["hud-sep"].filter(Boolean).join(' ')}}>{"·"}</Render>
-<Render tag="span" props={{}}>{interpolate([""," ",""], [displayPipe("number", vm.rotationView.cyclesToKill, ["1.0-0"], services),vm.killCountLabel])}</Render></Render></> : null; })()}
-{(() => { const __condition35 = !(vm.rotationView?.ttk);  return __condition35 ? <><Render tag="div" props={{"className": ["hud-meta"].filter(Boolean).join(' ')}}>{t('ac.diesIn')}{' '}
-<Render tag="b" props={{}}>{"—"}</Render></Render></> : null; })()}
+{(() => { const v = vm.rotationView; const v2 = vm.comparedRotationView; const kills = (view: any) => view?.ttk ? displayPipe("number", view.cyclesToKill, ["1.0-0"], services) : "—"; return <Render tag="div" props={{"className": ["hud-meta"].filter(Boolean).join(' ')}}>{t('ac.diesIn')}{' '}
+<Render tag="b" props={{}}>{v?.ttk?.text ?? "—"}</Render>
+{v2 ? <><Render tag="span" props={{"className": ["vsarrow"].filter(Boolean).join(' ')}}>{"→"}</Render>
+<Render tag="b" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{v2.ttk?.text ?? "—"}</Render></> : null}
+{(v?.ttk || v2?.ttk) ? <><Render tag="span" props={{"className": ["hud-sep"].filter(Boolean).join(' ')}}>{"·"}</Render>
+<Render tag="span" props={{}}>{kills(v)}{v2 ? <><Render tag="span" props={{"className": ["vsarrow"].filter(Boolean).join(' ')}}>{"→"}</Render>
+<Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{kills(v2)}</Render></> : null}{' '}{vm.killCountLabel}</Render></> : null}</Render>; })()}
 {(() => { const __condition36 = vm.showsFirstCycle;  return __condition36 ? <><Render tag="div" props={{"click": (event: any) => vm.action(() => { const $event = event; firstCyclePanel.toggle($event) }),
 "className": ["hud-meta clickable dotted"].filter(Boolean).join(' '),
 "activateWithKeys": true}}>{' '}{t('hud.firstCycleChip')}{' '}

@@ -1,0 +1,6 @@
+{
+  "type": "patch",
+  "logs": ["No Resumo de Batalha, ao comparar itens, o \"Morre em\" passou a mostrar também o tempo e os usos da comparação, e o \"Hab./s\" mostra o valor da comparação mesmo quando ele não muda. Reportado por cctavio."],
+  "logs_es": ["En el Resumen de Batalla, al comparar ítems, «Muere en» ahora muestra también el tiempo y los usos de la comparación, y «Hab./s» muestra el valor de la comparación aunque no cambie. Reportado por cctavio."],
+  "logs_en": ["In the Battle Summary, when comparing items, \"Dies in\" now also shows the comparison's time and uses, and \"Skills/s\" shows the comparison value even when it does not change. Reported by cctavio."]
+}
