@@ -21,7 +21,7 @@ import { equipStatusOf, makeCalculator } from './__tests__/make-calculator';
  *
  * Both partners are prizes of the same festival's raffle on that page, and divine-pride lists
  * the two combos (Sweet_Potato_In_Mouth_ATK / _MATK) against these ids.
- * EXP and DROP rates are not modelled for any item, so those lines stay out.
+ * The EXP lines ride the same window (exp-gain-items.spec.ts); DROP rate is not modelled.
  */
 
 const items = JSON.parse(readFileSync('src/assets/demo/data/item.json', 'utf8'));
