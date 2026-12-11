@@ -1,0 +1,12 @@
+{
+  "type": "patch",
+  "logs": [
+    "Mascotes que faltavam na lista de Pet foram adicionados, com os bônus por lealdade da descrição do cliente: Ovo de Angelgolt, Ovo de Marionete Demoníaca, Ovo de Poltergeist Sangrento, Ovo de Relógio e Ovo de Celine Kimi."
+  ],
+  "logs_es": [
+    "Se agregaron a la lista de Mascota los huevos que faltaban, con los bonos por lealtad de la descripción del cliente: Huevo de Angelgolt, Huevo de Marioneta Bailarina, Huevo de Bebé Fantasma Malicioso, Huevo de Reloj y Huevo de Celine Kimi."
+  ],
+  "logs_en": [
+    "Pets missing from the Pet list were added, with the loyalty bonuses from the client description: Angelgolt Egg, Dancing Marionette Egg, Malicious Baby Ghost Egg, Clock Egg and Celine Kimi Egg."
+  ]
+}
