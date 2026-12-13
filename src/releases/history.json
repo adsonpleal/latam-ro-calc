@@ -1,5 +1,18 @@
 [
   {
+    "v": "0.1.244-beta",
+    "date": "13-12-2026",
+    "logs": [
+      "Armas de Apoio: as 39 armas do Evento de Evolução passaram a oferecer os encantamentos da Lenore — no 4º slot Pedra de Crítico 5, Pedra da Precisão 5, Anti-Atraso 5 ou Pedra da Variação 5, e no 3º slot Pedra do Guerreiro 5, Mira Apurada 5 ou Pedra do Mágico 5."
+    ],
+    "logs_es": [
+      "Armas de Apoyo: las 39 armas del Evento de Evolución ahora ofrecen los encantamientos de Lenore — en el 4.º slot Filoso 5, Piedra de la Precisión 5, Retraso tras ataque Nv. 5 o Piedra de la Variación 5, y en el 3.er slot Piedra del Guerrero 5, Arquero Experto 5 o Piedra del Mago 5."
+    ],
+    "logs_en": [
+      "Booster weapons: the 39 weapons of the Evolution Event now offer Lenore's enchants — in the 4th slot Sharp 5, Accuracy Stone 5, Attack Delay Lv. 5 or Variable Cast Stone 5, and in the 3rd slot Warrior Stone 5, Expert Archer 5 or Mage Stone 5."
+    ]
+  },
+  {
     "v": "0.1.243-beta",
     "date": "10-12-2026",
     "logs": [

@@ -1,6 +1,6 @@
 {
   "name": "ro-calculator",
-  "version": "0.1.243-beta",
+  "version": "0.1.244-beta",
   "license": "MIT",
   "scripts": {
     "prepare": "node scripts/setup-hooks.mjs",
