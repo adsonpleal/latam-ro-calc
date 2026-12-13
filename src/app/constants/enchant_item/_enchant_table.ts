@@ -99,6 +99,7 @@ import { angelRibbonWing3, angelRibbonWing4 } from './angel_ribbon_wing';
 import { explorerEngineEnchants, littleGardenSlot4 } from './explorer_league';
 import { anni5th } from './anniversary5th';
 import { bp7_2, bp7_4 } from './bp7';
+import { BOOSTER_WEAPONS, boosterWeapon3, boosterWeapon4 } from './booster_weapon';
 import { cirAutumnGarment2, cirAutumnGarment3, cirAutumnGarment4, cirAutumnSummer2, cirAutumnWinter2, cirSpringGarment2, cirSpringGarment3, cirSpringGarment4, manAutumnGarment2, manAutumnGarment3, manAutumnGarment4, manAutumnSummer2, manAutumnWinter2, manSpringGarment2, manSpringGarment3, manSpringGarment4, signetAcc3, signetAcc4, stellarAcc2, stellarAcc3, stellarAcc4 } from './constellation_tower';
 import { crafted3, crafted4 } from './crafted_weapon';
 import { dimGlaArmor2, dimGlaArmor3, dimGlaArmor4, dimGlaBoot2, dimGlaBoot3, dimGlaBoot4, dimGlaGarment2, dimGlaGarment3, dimGlaGarment4, dimWeapon2, dimWeapon3, dimWeapon4 } from './dim_glacier';
@@ -1954,6 +1955,8 @@ export const EnchantTable: EntTable[] = [
   { name: "S_BP8_Magic_S", enchants: [null, null, nebularShadow2, nebularShadow34] },
 
   { name: "Nebula_Nec_LT_TH", enchants: [null, null, nebularPendant3, nebularPendant4] },
+
+  ...BOOSTER_WEAPONS.map((name): EntTable => ({ name, enchants: [null, null, boosterWeapon3, boosterWeapon4] })),
 ];
 
 Object.freeze(EnchantTable);
