@@ -1,0 +1,6 @@
+{
+  "type": "patch",
+  "logs": ["Elementalista: Implosão Tóxica, Lanças de Fogo, Relâmpago e Coluna de Pedra entraram em \"Aprenda para ganhar bônus\". A autoconjuração do Modo Passivo usa o maior nível aprendido da magia do elemental, mas só Lanças de Gelo podia ser aprendida, então Serpens, Ardor, Procella e Terremotus conjuravam sempre no nível 1."],
+  "logs_es": ["Elementalista: Ráfaga Venenosa, Lanzas de Fuego, Relámpago y Pico de Tierra entraron en \"Aprende para ganar bonificaciones\". El autolanzamiento del Modo Pasivo usa el mayor nivel aprendido del hechizo del elemental, pero solo Lanzas de Hielo podía aprenderse, así que Serpens, Ardor, Procella y Terremotus lanzaban siempre en el nivel 1."],
+  "logs_en": ["Elemental Master: Poison Burst, Fire Bolt, Lightning Bolt and Earth Spike were added to \"Learn to get bonuses\". The Passive Mode autocast uses the highest learned level of the elemental's spell, but only Cold Bolt could be learned, so Serpens, Ardor, Procella and Terremotus always cast at level 1."]
+}
