@@ -321681,6 +321681,39 @@
       ]
     }
   },
+  "9170": {
+    "id": 9170,
+    "aegisName": "성속성알",
+    "name": "Ovo de Angelgolt",
+    "unidName": "Ovo de Angelgolt",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 518,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": null,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "vct": [
+        "LOYALTY[1]===2",
+        "LOYALTY[2]===3",
+        "LOYALTY[3]===4",
+        "LOYALTY[4]===5"
+      ],
+      "m_my_element_holy": [
+        "LOYALTY[3]===3",
+        "LOYALTY[4]===5"
+      ]
+    }
+  },
   "9171": {
     "id": 9171,
     "aegisName": "Timeholder_Egg",
@@ -321718,6 +321751,73 @@
       ]
     }
   },
+  "9178": {
+    "id": 9178,
+    "aegisName": "염속성알",
+    "name": "Ovo de Marionete Demoníaca",
+    "unidName": "Ovo de Marionete Demoníaca",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 518,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": null,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "vct": [
+        "LOYALTY[1]===1",
+        "LOYALTY[2]===2",
+        "LOYALTY[3]===3",
+        "LOYALTY[4]===3"
+      ],
+      "subele_neutral": [
+        "LOYALTY[3]===1",
+        "LOYALTY[4]===2"
+      ]
+    }
+  },
+  "9180": {
+    "id": 9180,
+    "aegisName": "염속성알",
+    "name": "Ovo de Poltergeist Sangrento",
+    "unidName": "Ovo de Poltergeist Sangrento",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 518,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": null,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "cri": [
+        "LOYALTY[1]===3",
+        "LOYALTY[2]===5",
+        "LOYALTY[3]===7",
+        "LOYALTY[4]===9"
+      ],
+      "melee": [
+        "LOYALTY[2]===1",
+        "LOYALTY[3]===2",
+        "LOYALTY[4]===3"
+      ]
+    }
+  },
   "9187": {
     "id": 9187,
     "aegisName": "성속성알",
@@ -321744,6 +321844,80 @@
         "LOYALTY[4]===2"
       ],
       "m_my_element_holy": [
+        "LOYALTY[3]===1",
+        "LOYALTY[4]===2"
+      ]
+    }
+  },
+  "9190": {
+    "id": 9190,
+    "aegisName": "지속성알",
+    "name": "Ovo de Relógio",
+    "unidName": "Ovo de Relógio",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 518,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": null,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "aspdPercent": [
+        "LOYALTY[3]===1",
+        "LOYALTY[4]===1"
+      ],
+      "flee": [
+        "LOYALTY[4]===3"
+      ]
+    }
+  },
+  "9195": {
+    "id": 9195,
+    "aegisName": "Xm_Celine_Kimi_Egg",
+    "name": "Ovo de Celine Kimi",
+    "unidName": "Ovo de Celine Kimi",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 2,
+    "itemSubTypeId": 518,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": null,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "p_element_all": [
+        "LOYALTY[1]===2",
+        "LOYALTY[2]===3",
+        "LOYALTY[3]===4",
+        "LOYALTY[4]===5"
+      ],
+      "m_element_all": [
+        "LOYALTY[1]===2",
+        "LOYALTY[2]===3",
+        "LOYALTY[3]===4",
+        "LOYALTY[4]===5"
+      ],
+      "vct": [
+        "LOYALTY[2]===1",
+        "LOYALTY[3]===2",
+        "LOYALTY[4]===3"
+      ],
+      "acd": [
         "LOYALTY[3]===1",
         "LOYALTY[4]===2"
       ]
