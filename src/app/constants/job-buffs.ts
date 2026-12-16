@@ -1,6 +1,6 @@
 import { ActiveSkillModel } from '../jobs/_character-base.abstract';
 import { ElementType } from './element-type.const';
-import { BragisPoemFn, DarkClawFn, GloriaFn, ImproveConcentrationFn, ShieldSpellFn, SwingDanceFn } from './share-active-skills';
+import { BragisPoemFn, DarkClawFn, GloriaFn, ImproveConcentrationFn, ShieldSpellFn, SuffragiumFn, SwingDanceFn } from './share-active-skills';
 import { ArtistPartyBuffs } from './artist-party-buffs';
 import { ArgutusTelumBuff, ArgutusVitaBuff, LaudaAgnusBuff, LaudaRamusBuff, PresensAciesBuff, SacramentumBuff } from './cleric-party-buffs';
 
@@ -194,10 +194,11 @@ const JobBuffsList: ActiveSkillModel[] = [
   LaudaAgnusBuff,
   LaudaRamusBuff,
   SacramentumBuff,
-  // Both of these are cast by a class of their own as well as received from a party, so the
+  // Each of these is cast by a class of its own as well as received from a party, so the
   // same factory feeds this list and that class's own list; `supersededBuffNames` is what
   // keeps the Sacerdote line and the Arqueiro line from being offered the row twice.
   GloriaFn(),
+  SuffragiumFn(),
   ImproveConcentrationFn(),
   {
     name: 'Adrenaline Rush',

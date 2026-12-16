@@ -87,7 +87,7 @@ export const BUFF_BONUS_LABELS: Record<string, string> = {
   pAtk: 'P.ATQ', sMatk: 'S.ATQM', cRate: 'T.CRIT',
   hit: 'Precisão', cri: 'Crítico', criDmg: 'Dano crítico', perfectHit: 'Precisão perfeita',
   perfectDodge: 'Esquiva Perfeita', flatDmg: 'Dano fixo',
-  aspd: 'Vel.Atq', aspdPercent: 'Vel.Atq %', skillAspd: 'Vel.Atq (hab.)',
+  aspd: 'Vel.Atq', aspdPercent: 'Vel.Atq %', skillAspd: 'Vel.Atq (hab.)', aspdFixed: 'Vel.Atq fixa',
   vct: 'Conj. Variável', vctBySkill: 'Conj. Variável (hab.)', acd: 'Pós-conjuração', fctPercent: 'Conj. Fixa %',
   str: 'FOR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DES', luk: 'SOR',
   // Concentrar grants its DES/AGI as a percentage of the stat, not as flat points.
