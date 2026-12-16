@@ -51,6 +51,7 @@ export const catalog: TranslatedCatalog = {
   'topbar.references': 'Referencias',
   'topbar.report': 'Reportar',
   'topbar.follow': 'Seguir',
+  'topbar.privacy': 'Privacidad y cookies',
   'topbar.mcpServer': 'Servidor MCP',
   'topbar.myItems': 'Mis objetos',
   'topbar.referenceWriter': '[ por {writer} ]',

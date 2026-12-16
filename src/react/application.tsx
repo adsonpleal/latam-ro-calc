@@ -1,5 +1,6 @@
 import { createElement, useEffect, useSyncExternalStore } from 'react';
 import { ApplicationServices, ServicesProvider } from './services/application';
+import { attachBuildToReportLinks } from './services/report-link';
 import { CalculatorSession } from './state/calculator-session';
 import { useCalculator } from './state/use-calculator';
 import { registerCalculatorViews } from './views/calculator-views';
@@ -20,6 +21,8 @@ registerViews({
 function Calculator({ services, session }: { services: ApplicationServices; session: CalculatorSession }) {
   const vm = useCalculator(session);
   useEffect(() => { session.start(); }, [session]);
+  // Every "Reportar" link on the page, the top bar's included.
+  useEffect(() => attachBuildToReportLinks(document, session.autoCastIssuesReportUrl, () => session.openBuildUrl()), [session]);
   useEffect(() => { if (!vm.isBooting) session.viewReady(); }, [session, vm.isBooting]);
   // Mount the large editor once the initial solve is complete. Data preparation
   // otherwise repeatedly renders an empty/intermediate editor behind the splash.

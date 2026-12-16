@@ -53,6 +53,7 @@ export const ptBR = {
   'topbar.references': 'Referências',
   'topbar.report': 'Reportar',
   'topbar.follow': 'Acompanhar',
+  'topbar.privacy': 'Privacidade e cookies',
   'topbar.mcpServer': 'Servidor MCP',
   'topbar.myItems': 'Meus itens',
   'topbar.referenceWriter': '[ por {writer} ]',
