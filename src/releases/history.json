@@ -1,5 +1,30 @@
 [
   {
+    "v": "0.1.245-beta",
+    "date": "16-12-2026",
+    "logs": [
+      "No Resumo de Batalha, ao comparar itens, o \"Morre em\" passou a mostrar também o tempo e os usos da comparação, e o \"Hab./s\" mostra o valor da comparação mesmo quando ele não muda. Reportado por cctavio.",
+      "Elementalista: Implosão Tóxica, Lanças de Fogo, Relâmpago e Coluna de Pedra entraram em \"Aprenda para ganhar bônus\". A autoconjuração do Modo Passivo usa o maior nível aprendido da magia do elemental, mas só Lanças de Gelo podia ser aprendida, então Serpens, Ardor, Procella e Terremotus conjuravam sempre no nível 1.",
+      "O bônus \"EXP ao derrotar monstros\" da busca de itens passou a listar os equipamentos que concedem EXP: de 9 para 113 itens, entre eles os balões Poring, as Mochilas de Amistr, os equipamentos Esmeralda, os conjuntos sombrios de EXP e os conjuntos do Éden. Cada valor segue a descrição do item no jogo, com refino, nível de base e conjunto. Reportado por Mentha.",
+      "Mascotes que faltavam na lista de Pet foram adicionados, com os bônus por lealdade da descrição do cliente: Ovo de Angelgolt, Ovo de Marionete Demoníaca, Ovo de Poltergeist Sangrento, Ovo de Relógio e Ovo de Celine Kimi.",
+      "O Bônus Aleatório de CRÍT fixo (como o CRÍT +1~10 dos equipamentos sombrios) agora aparece como \"CRÍT +N\", o nome do jogo, em vez de \"Taxa Crít. +N %\", que fazia parecer que ele não existia. Reportado por Rabbit."
+    ],
+    "logs_es": [
+      "En el Resumen de Batalla, al comparar ítems, «Muere en» ahora muestra también el tiempo y los usos de la comparación, y «Hab./s» muestra el valor de la comparación aunque no cambie. Reportado por cctavio.",
+      "Elementalista: Ráfaga Venenosa, Lanzas de Fuego, Relámpago y Pico de Tierra entraron en \"Aprende para ganar bonificaciones\". El autolanzamiento del Modo Pasivo usa el mayor nivel aprendido del hechizo del elemental, pero solo Lanzas de Hielo podía aprenderse, así que Serpens, Ardor, Procella y Terremotus lanzaban siempre en el nivel 1.",
+      "El bono \"EXP al derrotar monstruos\" de la búsqueda de ítems ahora lista los equipos que otorgan EXP: de 9 a 113 ítems, entre ellos los globos Poring, las Mochilas de Amistr, los equipos Esmeralda, los conjuntos sombríos de EXP y los conjuntos del Éden. Cada valor sigue la descripción del ítem en el juego, con refinamiento, nivel base y conjunto. Reportado por Mentha.",
+      "Se agregaron a la lista de Mascota los huevos que faltaban, con los bonos por lealtad de la descripción del cliente: Huevo de Angelgolt, Huevo de Marioneta Bailarina, Huevo de Bebé Fantasma Malicioso, Huevo de Reloj y Huevo de Celine Kimi.",
+      "La Bonificación Aleatoria de CRÍT fijo (como el CRÍT +1~10 de los equipos sombríos) ahora aparece como \"CRÍT +N\", el nombre del juego, en lugar de \"Taxa Crít. +N %\", que hacía parecer que no existía. Reportado por Rabbit."
+    ],
+    "logs_en": [
+      "In the Battle Summary, when comparing items, \"Dies in\" now also shows the comparison's time and uses, and \"Skills/s\" shows the comparison value even when it does not change. Reported by cctavio.",
+      "Elemental Master: Poison Burst, Fire Bolt, Lightning Bolt and Earth Spike were added to \"Learn to get bonuses\". The Passive Mode autocast uses the highest learned level of the elemental's spell, but only Cold Bolt could be learned, so Serpens, Ardor, Procella and Terremotus always cast at level 1.",
+      "The item search's \"EXP from defeating monsters\" bonus now lists the equipment that grants EXP: from 9 to 113 items, including the Poring balloons, the Mochilas de Amistr, the Esmeralda gear, the shadow EXP sets and the Éden sets. Each value follows the item's in-game description, with refine, base level and set conditions. Reported by Mentha.",
+      "Pets missing from the Pet list were added, with the loyalty bonuses from the client description: Angelgolt Egg, Dancing Marionette Egg, Malicious Baby Ghost Egg, Clock Egg and Celine Kimi Egg.",
+      "The flat CRIT random bonus (such as the CRIT +1~10 on shadow gear) now shows as \"CRÍT +N\", the in-game name, instead of \"Taxa Crít. +N %\", which made it look missing. Reported by Rabbit."
+    ]
+  },
+  {
     "v": "0.1.244-beta",
     "date": "13-12-2026",
     "logs": [
