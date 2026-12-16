@@ -1,0 +1,6 @@
+{
+  "type": "patch",
+  "logs": ["A Pedra de Encantamento 1 passou a reduzir 3% da Conjuração variável, como diz a descrição do item. Reportado por Tio Pedrão."],
+  "logs_es": ["La Piedra de Encantamiento 1 ahora reduce un 3% de la Conjuración Variable, tal como dice la descripción del ítem. Reportado por Tio Pedrão."],
+  "logs_en": ["The Spell 1 enchant stone now reduces variable cast time by 3%, as its own item description states. Reported by Tio Pedrão."]
+}

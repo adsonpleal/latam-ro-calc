@@ -54,8 +54,12 @@ export interface Worn {
   bootCard?: number;
   accRight?: number;
   accRightCard?: number;
+  /** Enchant slots 1-3 of the right accessory, by enchant item id. */
+  accRightEnchants?: number[];
   accLeft?: number;
   accLeftCard?: number;
+  /** Enchant slots 1-3 of the left accessory, by enchant item id. */
+  accLeftEnchants?: number[];
   garment?: number;
   garmentRefine?: number;
   garmentGrade?: string;
@@ -153,6 +157,11 @@ export function wornBonus(worn: Worn): Record<string, number> {
   if (worn.accRight) {
     items[worn.accRight] = withSlot(worn.accRight, 2, 510);
     model.accRight = worn.accRight;
+    // Enchants ride the same slot, one model field per position (1-based, like the UI).
+    (worn.accRightEnchants ?? []).forEach((enchant, i) => {
+      items[enchant] = db[enchant];
+      model[`accRightEnchant${i + 1}`] = enchant;
+    });
   }
   if (worn.accRightCard) {
     items[worn.accRightCard] = withSlot(worn.accRightCard, 6, 0);
@@ -161,6 +170,10 @@ export function wornBonus(worn: Worn): Record<string, number> {
   if (worn.accLeft) {
     items[worn.accLeft] = withSlot(worn.accLeft, 2, 511);
     model.accLeft = worn.accLeft;
+    (worn.accLeftEnchants ?? []).forEach((enchant, i) => {
+      items[enchant] = db[enchant];
+      model[`accLeftEnchant${i + 1}`] = enchant;
+    });
   }
   if (worn.accLeftCard) {
     items[worn.accLeftCard] = withSlot(worn.accLeftCard, 6, 0);
