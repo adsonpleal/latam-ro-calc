@@ -981,6 +981,17 @@
 :is(app-battle-hud, .ui-scope-app-battle-hud, app-battle-monster-card) .hud-sep{
   margin: 0 4px;
 }
+/* The compared side of the meta lines (Hab./s, Ciclo, Morre em) in the same yellow as the
+   figures above them, so "→ 4,3s" reads as the comparison rather than as more grey text. */
+:is(app-battle-hud, .ui-scope-app-battle-hud, app-battle-monster-card) .hud-hero-meta .sim{
+  color: var(--yellow-200, #fde4a5);
+  font-weight: 700;
+}
+:is(app-battle-hud, .ui-scope-app-battle-hud, app-battle-monster-card) .hud-hero-meta .vsarrow{
+  margin: 0 3px;
+  font-weight: 400;
+  color: var(--text-color-secondary);
+}
 :is(app-battle-hud, .ui-scope-app-battle-hud, app-battle-monster-card) .hud-meta.dotted{
   border-bottom: 1px dotted var(--text-color-secondary);
   align-self: flex-start;

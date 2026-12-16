@@ -34,8 +34,6 @@ import {
   TimeToKill,
 } from '../../app/layout/pages/ro-calculator/battle-hud/battle-hud.logic';
 
-/** Hab./s is rendered to 2 decimals, so anything below this reads as "no change". */
-const HITS_PER_SEC_EPSILON = 0.005;
 import { DamageFormulaCalc, DamageFormulaNode } from '../../app/models/damage-summary.model';
 import { formatNumber } from '../../app/utils/format-number';
 import { ReductionCategory, ReductionRow } from '../../app/layout/pages/ro-calculator/reduction-breakdown';
@@ -501,7 +499,7 @@ export class BattleHudComponent extends ViewState {
   }
 
   get cycle2(): RotationCycle | null {
-    return this.isComparing ? this.rotationView2?.cycle ?? null : null;
+    return this.comparedRotationView?.cycle ?? null;
   }
 
   /** A one-entry rotation reads as "spam this skill", so the panel promotes Hab./s and
@@ -510,10 +508,16 @@ export class BattleHudComponent extends ViewState {
     return this.rotation?.length === 1;
   }
 
+  /** The compared build's rotation, only while there is a comparison to show it for. */
+  get comparedRotationView(): RotationView | null {
+    return this.isComparing ? this.rotationView2 : null;
+  }
+
   /** Unit for the kill count next to "Morre em" — "1 usos" was the one place the panel
-   *  printed a plural for a single thing. */
+   *  printed a plural for a single thing. In a comparison it agrees with the compared
+   *  count, the number it sits beside. */
   get killCountLabel(): string {
-    const one = this.rotationView?.cyclesToKill === 1;
+    const one = (this.comparedRotationView ?? this.rotationView)?.cyclesToKill === 1;
     if (this.isSingleEntryRotation) return this.text(one ? 'hud.use' : 'hud.uses');
     return this.text(one ? 'hud.cycle' : 'hud.cycles');
   }
@@ -617,17 +621,15 @@ export class BattleHudComponent extends ViewState {
     return pickHitsPerSec(this.totalSummary, this.hasSelectedChances);
   }
 
-  // Compare build's "Hab./s", shown as `6 → 7,2` next to the current one. Null unless
-  // we're comparing AND the rate actually moved: unlike DPS/"Morre em" (which shift on
-  // any damage change), swapping most items leaves the cast/ASPD rate untouched, and
-  // rendering `6 → 6` on every comparison is noise rather than information.
+  // Compare build's "Hab./s", shown as `6 → 7,2` next to the current one, and as `6 → 6`
+  // when the compared item leaves the rate alone. It used to hide an unchanged rate, but
+  // this line stands in for "Ciclo 1,20s → 1,20s", which never hides, and a figure with
+  // no compared side read as "the comparison is broken" rather than "nothing changed"
+  // (card quNTj8N9nTqACTdvr9x4).
   // Null is the only "hide me" signal — 0 is a real answer (a compare build that cannot
   // attack at all), so the template tests `!== null` rather than truthiness.
   get heroHitsPerSecSim(): number | null {
-    if (!this.isComparing) return null;
-    const sim = pickHitsPerSec(this.totalSummary2, this.hasSelectedChances2);
-
-    return Math.abs(sim - this.heroHitsPerSec) < HITS_PER_SEC_EPSILON ? null : sim;
+    return this.isComparing ? pickHitsPerSec(this.totalSummary2, this.hasSelectedChances2) : null;
   }
 
   // heroPrimaryCurrent/heroPrimarySimulated stay standalone (not folded into the
