@@ -1,0 +1,6 @@
+{
+  "type": "patch",
+  "logs": ["O Bônus Aleatório de CRÍT fixo (como o CRÍT +1~10 dos equipamentos sombrios) agora aparece como \"CRÍT +N\", o nome do jogo, em vez de \"Taxa Crít. +N %\", que fazia parecer que ele não existia. Reportado por Rabbit."],
+  "logs_es": ["La Bonificación Aleatoria de CRÍT fijo (como el CRÍT +1~10 de los equipos sombríos) ahora aparece como \"CRÍT +N\", el nombre del juego, en lugar de \"Taxa Crít. +N %\", que hacía parecer que no existía. Reportado por Rabbit."],
+  "logs_en": ["The flat CRIT random bonus (such as the CRIT +1~10 on shadow gear) now shows as \"CRÍT +N\", the in-game name, instead of \"Taxa Crít. +N %\", which made it look missing. Reported by Rabbit."]
+}

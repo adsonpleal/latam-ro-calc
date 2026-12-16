@@ -95,3 +95,28 @@ describe('createExtraOptionList — ranged damage roll', () => {
     expect(span('melee')).toEqual(expected);
   });
 });
+
+/**
+ * The flat CRIT roll, reported as missing from shadow gear ("CRÍT 1~10 em sombrio não
+ * aparece, só aparece Taxa Crít % e Dano Crít %"). It was never missing: `cri:N` is flat
+ * CRIT (replay random option 24, summed as `equipCri` in crit-rate.ts), but the picker
+ * showed it as "Taxa Crít. +N %". The client names option 24 "CRÍT +%d" — no percent —
+ * in AddRandomOptionNameTable_ptBR (ragassets /raw/randomopt.json).
+ */
+describe('createExtraOptionList — flat CRIT roll', () => {
+  const crit = leaves('CRÍT');
+
+  it('is named the way the client names it, without a percent sign', () => {
+    expect(crit.find((leaf) => leaf.value === 'cri:10')?.label).toBe('CRÍT +10');
+    expect(crit.filter((leaf) => leaf.label.includes('%'))).toEqual([]);
+    expect(list.filter((group: any) => group.label === 'Taxa Crít.')).toEqual([]);
+  });
+
+  it('covers the shadow gear CRÍT +1~10 and keeps the old +30 ceiling', () => {
+    expect(amounts(crit, 'cri')).toEqual(Array.from({ length: 30 }, (_, k) => k + 1));
+  });
+
+  it('leaves the critical damage roll a percentage', () => {
+    expect(leaves('Dano Crít.').find((leaf) => leaf.value === 'criDmg:10')?.label).toBe('Dano Crít. +10 %');
+  });
+});
