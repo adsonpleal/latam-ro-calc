@@ -1,0 +1,12 @@
+{
+  "type": "patch",
+  "logs": [
+    "O bônus \"EXP ao derrotar monstros\" da busca de itens passou a listar os equipamentos que concedem EXP: de 9 para 113 itens, entre eles os balões Poring, as Mochilas de Amistr, os equipamentos Esmeralda, os conjuntos sombrios de EXP e os conjuntos do Éden. Cada valor segue a descrição do item no jogo, com refino, nível de base e conjunto. Reportado por Mentha."
+  ],
+  "logs_es": [
+    "El bono \"EXP al derrotar monstruos\" de la búsqueda de ítems ahora lista los equipos que otorgan EXP: de 9 a 113 ítems, entre ellos los globos Poring, las Mochilas de Amistr, los equipos Esmeralda, los conjuntos sombríos de EXP y los conjuntos del Éden. Cada valor sigue la descripción del ítem en el juego, con refinamiento, nivel base y conjunto. Reportado por Mentha."
+  ],
+  "logs_en": [
+    "The item search's \"EXP from defeating monsters\" bonus now lists the equipment that grants EXP: from 9 to 113 items, including the Poring balloons, the Mochilas de Amistr, the Esmeralda gear, the shadow EXP sets and the Éden sets. Each value follows the item's in-game description, with refine, base level and set conditions. Reported by Mentha."
+  ]
+}
