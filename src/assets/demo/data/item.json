@@ -3780,7 +3780,7 @@
         "7===2"
       ],
       "aspdPercent": [
-        "EQUIP[Encyclopedia]===1"
+        "EQUIP_ID[1564]REFINE[weapon==1]---1"
       ]
     }
   },
@@ -287376,7 +287376,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "10"
+      ]
+    }
   },
   "2195": {
     "id": 2195,
