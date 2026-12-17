@@ -234,6 +234,8 @@ export interface AspdInput {
   isEquipShield?: boolean;
   aspd: number;
   aspdPercent: number;
+  /** A Vel.Atq that replaces the computed one outright; 0 means "nobody is replacing it". */
+  aspdFixed?: number;
   totalAgi: number;
   totalDex: number;
   potionAspds: number[];
@@ -598,7 +600,7 @@ export abstract class CharacterBase {
   }
 
   calcAspd(a: AspdInput): number {
-    const { weapon, weapon2, isEquipShield, aspd, aspdPercent, totalAgi, totalDex, potionAspds, skillAspd } = a;
+    const { weapon, weapon2, isEquipShield, aspd, aspdPercent, aspdFixed = 0, totalAgi, totalDex, potionAspds, skillAspd } = a;
     const aspdByPotion = potionAspds.reduce((total, potionAspd) => total + (AspdPotionFixBonus.get(potionAspd) || 0), 0);
 
     const isAllowShield = weapon.isAllowShield();
@@ -620,7 +622,12 @@ export abstract class CharacterBase {
     // card at all (tracker n6vaoExfL7IRa7yRsDWb). Above the ceiling the bonus is simply
     // worth nothing, which is what the clamp says.
     const equip = Math.floor(Math.max(0, 195 - baseAspd2) * (aspdPercent * 0.01));
-    const final = Math.min(baseAspd2 + equip + aspd, this.maxAspd);
+    // Superestimular is the one skill that *replaces* Vel.Atq instead of adding to it, so it
+    // takes the place of the whole base+equip+flat sum rather than joining it. The class
+    // ceiling still applies — rAthena caps the fixed value by `pc_maxaspd` too — which is why
+    // the skill reads as a downgrade on a build already parked at the cap.
+    const computed = aspdFixed > 0 ? aspdFixed : baseAspd2 + equip + aspd;
+    const final = Math.min(computed, this.maxAspd);
 
     // console.log({
     //   weapon,

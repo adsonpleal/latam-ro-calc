@@ -851,6 +851,7 @@ export class DamageCalculator {
       isEquipShield: this.model.shield > 0,
       aspd: this.totalBonus.aspd,
       aspdPercent: this.totalBonus.aspdPercent,
+      aspdFixed: this.totalBonus.aspdFixed || 0,
       decreaseSkillAspdPercent: this.totalBonus.decreaseSkillAspdPercent,
     });
 

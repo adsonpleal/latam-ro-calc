@@ -1505,7 +1505,9 @@ export class Calculator {
     // `enable_skill__<id>`, whose value is the level an item GRANTS a skill at ("Habilita
     // [Meteoro Escarlate] nv.5"). Two items granting the same skill do not stack into a
     // higher level — the best grant wins.
-    const isMaxSemantics = (attr: string) => attr === 'fctPercent' || attr.startsWith('enable_skill__');
+    // `aspdFixed` is a Vel.Atq the skill REPLACES the computed one with, so two sources
+    // must not sum into a number neither of them grants (see EquipmentSummaryModel).
+    const isMaxSemantics = (attr: string) => attr === 'fctPercent' || attr === 'aspdFixed' || attr.startsWith('enable_skill__');
 
     const updateTotalStatus = (attr: keyof EquipmentSummaryModel, value: number) => {
       // A clause the parser cannot turn into a number arrives here as NaN, and NaN is

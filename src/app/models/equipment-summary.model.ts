@@ -99,6 +99,15 @@ export interface EquipmentSummaryModel {
   softMdefPercent: number;
   aspd: number;
   aspdPercent: number;
+  /**
+   * Vel.Atq. **replaced** by a flat value instead of added to — Superestimular
+   * (MH_OVERED_BOOST), the only source in the game: "Substitui a Esquiva e a velocidade de
+   * ataque do mestre e da Eira". `calcAspd` swaps it in for the whole base+equip+flat sum
+   * and still clamps it to the class's Vel.Atq ceiling, so at Nv 5 (190) a build already
+   * sitting at the 193 cap comes out slower, which is what the skill does in game.
+   * `isMaxSemantics` keeps two sources from summing into a nonsense number.
+   */
+  aspdFixed?: number;
   skillAspd: number;
   skillAspdPercent: number;
   decreaseSkillAspdPercent: number;
