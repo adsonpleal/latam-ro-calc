@@ -501,18 +501,6 @@ export class RoyalGuard extends Paladin {
     const { totalBonus, weapon, model } = params;
     const { typeName } = weapon.data;
 
-    const { masteryAtks, equipAtks } = this.bonuses;
-
-    const prefixCondition = `${typeName}_`;
-    for (const [_skillName, bonus] of Object.entries({ ...(masteryAtks || {}), ...(equipAtks || {}) })) {
-      for (const [attr, value] of Object.entries(bonus)) {
-        if (attr.startsWith(prefixCondition)) {
-          const actualAttr = attr.replace(prefixCondition, '');
-          totalBonus[actualAttr] += value;
-        }
-      }
-    }
-
     if (this.isSkillActive('Ride Peco')) {
       totalBonus.decreaseSkillAspdPercent = (totalBonus.decreaseSkillAspdPercent || 0) + (50 - this.learnLv('Cavalier Mastery') * 10);
 
