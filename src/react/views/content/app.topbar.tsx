@@ -108,9 +108,6 @@ return <><Render tag="div" props={{"className": ["layout-topbar"].filter(Boolean
     <a className="topbar-menu-row" href={vm.discordUrl} target="_blank" rel="noreferrer noopener" onClick={closeMenu}>
       <Icon name="discord" aria-hidden="true" /><span>Discord</span><Icon name="external-link" aria-hidden="true" className="topbar-menu-external" />
     </a>
-    <a className="topbar-menu-row" href={vm.privacyUrl} target="_blank" rel="noreferrer noopener" onClick={closeMenu}>
-      <Icon name="info-circle" aria-hidden="true" /><span>{t('topbar.privacy')}</span><Icon name="external-link" aria-hidden="true" className="topbar-menu-external" />
-    </a>
     <button type="button" className="topbar-menu-row" onClick={() => { closeMenu(); vm.action(() => { vm.visibleSettings = true; }); }}>
       <Icon name="cog" aria-hidden="true" /><span>{t('topbar.settings')}</span>
     </button>

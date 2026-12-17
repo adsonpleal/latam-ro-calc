@@ -2,14 +2,14 @@
   "type": "patch",
   "logs": [
     "Ao clicar em Reportar, o link da build aberta agora vai junto com o relato, para facilitar o teste. Ele não aparece no quadro público.",
-    "Novo aviso de cookies: com o seu aceite, o simulador registra como é usado e os erros que acontecem, para que sejam corrigidos mais rápido. Dá para recusar, e para mudar de ideia em Menu > Privacidade e cookies."
+    "Novo aviso de cookies: com o seu aceite, o simulador registra como é usado e os erros que acontecem, para que sejam corrigidos mais rápido. Dá para recusar, e para mudar de ideia em Privacidade e cookies, no rodapé."
   ],
   "logs_es": [
     "Al hacer clic en Reportar, el enlace de la build abierta ahora va junto con el reporte, para facilitar la prueba. No aparece en el tablero público.",
-    "Nuevo aviso de cookies: si lo aceptas, el simulador registra cómo se usa y los errores que ocurren, para corregirlos más rápido. Se puede rechazar, y cambiar de idea en Menú > Privacidad y cookies."
+    "Nuevo aviso de cookies: si lo aceptas, el simulador registra cómo se usa y los errores que ocurren, para corregirlos más rápido. Se puede rechazar, y cambiar de idea en Privacidad y cookies, al pie de la página."
   ],
   "logs_en": [
     "Clicking Report now sends the link of the open build along with the report, which makes it easier to test. It does not show on the public board.",
-    "New cookie notice: if you accept, the simulator records how it is used and the errors that happen, so they get fixed faster. You can decline, and change your mind in Menu > Privacy and cookies."
+    "New cookie notice: if you accept, the simulator records how it is used and the errors that happen, so they get fixed faster. You can decline, and change your mind in Privacy and cookies, at the bottom of the page."
   ]
 }

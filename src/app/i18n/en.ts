@@ -51,7 +51,6 @@ export const catalog: TranslatedCatalog = {
   'topbar.references': 'References',
   'topbar.report': 'Report',
   'topbar.follow': 'Follow',
-  'topbar.privacy': 'Privacy and cookies',
   'topbar.mcpServer': 'MCP server',
   'topbar.myItems': 'My items',
   'topbar.referenceWriter': '[ by {writer} ]',
@@ -941,6 +940,7 @@ export const catalog: TranslatedCatalog = {
   'ss.originAspd': 'Base (class, weapon, AGI and DEX) and other',
 
   'footer.source': 'Source on GitHub',
+  'footer.privacy': 'Privacy and cookies',
   'footer.basedOn': 'Based on ',
   'footer.basedOnTail': ' by turugrura',
   'footer.rights': 'Ragnarok Online © Gravity Co., Ltd. & Lee Myoungjin. All assets, data and images belong to their respective owners.',

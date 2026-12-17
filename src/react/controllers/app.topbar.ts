@@ -56,8 +56,6 @@ export class AppTopBarComponent extends ViewState {
   readonly issuesReportUrl = `${environment.issuesUrl}/novo?projeto=simulador`;
   readonly issuesBoardUrl = `${environment.issuesUrl}/?projeto=simulador`;
   readonly discordUrl = 'https://discord.gg/JCXTqqWq9Q';
-  /** One page for every site of the family; it is also where the cookie answer is changed. */
-  readonly privacyUrl = 'https://latam-tools.com.br/privacidade';
   // Original changelog/history at the fork point (last upstream release v3.2.19).
   readonly originalChangelogUrl =
     'https://github.com/turugrura/tong-calc-ro/blob/ba4312f/src/app/layout/app.topbar.component.ts';

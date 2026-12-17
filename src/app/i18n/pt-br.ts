@@ -53,7 +53,6 @@ export const ptBR = {
   'topbar.references': 'Referências',
   'topbar.report': 'Reportar',
   'topbar.follow': 'Acompanhar',
-  'topbar.privacy': 'Privacidade e cookies',
   'topbar.mcpServer': 'Servidor MCP',
   'topbar.myItems': 'Meus itens',
   'topbar.referenceWriter': '[ por {writer} ]',
@@ -973,6 +972,7 @@ export const ptBR = {
 
   // The page footer. The credit sentence is split either side of the tong-calc-ro link.
   'footer.source': 'Código no GitHub',
+  'footer.privacy': 'Privacidade e cookies',
   'footer.basedOn': 'Baseado no ',
   'footer.basedOnTail': ' de turugrura',
   'footer.rights': 'Ragnarok Online © Gravity Co., Ltd. & Lee Myoungjin. Todos os ativos, dados e imagens pertencem aos seus respectivos donos.',

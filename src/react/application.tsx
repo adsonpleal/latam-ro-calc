@@ -37,6 +37,8 @@ function Footer({ session }: { session: CalculatorSession }) {
   return createElement('app-footer', null, <div className="layout-footer flex-column gap-1 text-center" style={{ fontSize: '0.85rem' }}>
     <div><a href="https://latam-tools.com.br/" target="_blank" rel="noreferrer noopener">LATAM Tools</a><span className="mx-2">•</span>
       <a href="https://github.com/adsonpleal/latam-ro-calc" target="_blank" rel="noreferrer noopener">{t('footer.source')}</a><span className="mx-2">•</span>
+      {/* Also where the cookie answer is changed, so it has to be reachable at every width. */}
+      <a href="https://latam-tools.com.br/privacidade" target="_blank" rel="noreferrer noopener">{t('footer.privacy')}</a><span className="mx-2">•</span>
       {t('footer.basedOn')}<a href="https://github.com/turugrura/tong-calc-ro" target="_blank" rel="noreferrer noopener">tong-calc-ro</a>{t('footer.basedOnTail')}</div>
     <div className="text-color-secondary">{t('footer.rights')}</div>
   </div>);
