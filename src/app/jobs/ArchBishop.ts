@@ -203,21 +203,31 @@ export class ArchBishop extends HighPriest {
   protected readonly passiveSkillList3rd: PassiveSkillModel[] = [
     {
       inputType: 'dropdown',
+      // "Aumenta o CRIT e o ATQ ao usar Maças" — the client gates BOTH halves on the
+      // weapon, so the CRIT is keyed `mace_cri` and resolved by the calculator's weapon
+      // gate. As a plain `cri` it was paid with any weapon, a Book included (tracker
+      // jPHCpKRll62pPKrnkImY).
+      //
+      // `atk_Mace` keeps its own spelling on purpose: it is read by getMasteryAtk below,
+      // which gates it by weapon SUBTYPE, and mastery ATK is the class's channel rather
+      // than the equip summation's. Subtype `Mace` and type `mace` are the same weapon —
+      // a Maça de duas mãos is `Two-Handed Mace` / `twohandMace` — so the two halves sit
+      // on one gate despite the two spellings.
       label: 'Mace Mastery',
       name: 'Mace Mastery',
       isEquipAtk: true,
       dropdown: [
         { label: '-', value: 0, isUse: false },
-        { label: 'Nv 1', value: 1, isUse: true, bonus: { atk_Mace: 3, cri: 1 } },
-        { label: 'Nv 2', value: 2, isUse: true, bonus: { atk_Mace: 6, cri: 2 } },
-        { label: 'Nv 3', value: 3, isUse: true, bonus: { atk_Mace: 9, cri: 3 } },
-        { label: 'Nv 4', value: 4, isUse: true, bonus: { atk_Mace: 12, cri: 4 } },
-        { label: 'Nv 5', value: 5, isUse: true, bonus: { atk_Mace: 15, cri: 5 } },
-        { label: 'Nv 6', value: 6, isUse: true, bonus: { atk_Mace: 18, cri: 6 } },
-        { label: 'Nv 7', value: 7, isUse: true, bonus: { atk_Mace: 21, cri: 7 } },
-        { label: 'Nv 8', value: 8, isUse: true, bonus: { atk_Mace: 24, cri: 8 } },
-        { label: 'Nv 9', value: 9, isUse: true, bonus: { atk_Mace: 27, cri: 9 } },
-        { label: 'Nv 10', value: 10, isUse: true, bonus: { atk_Mace: 30, cri: 10 } },
+        { label: 'Nv 1', value: 1, isUse: true, bonus: { atk_Mace: 3, mace_cri: 1 } },
+        { label: 'Nv 2', value: 2, isUse: true, bonus: { atk_Mace: 6, mace_cri: 2 } },
+        { label: 'Nv 3', value: 3, isUse: true, bonus: { atk_Mace: 9, mace_cri: 3 } },
+        { label: 'Nv 4', value: 4, isUse: true, bonus: { atk_Mace: 12, mace_cri: 4 } },
+        { label: 'Nv 5', value: 5, isUse: true, bonus: { atk_Mace: 15, mace_cri: 5 } },
+        { label: 'Nv 6', value: 6, isUse: true, bonus: { atk_Mace: 18, mace_cri: 6 } },
+        { label: 'Nv 7', value: 7, isUse: true, bonus: { atk_Mace: 21, mace_cri: 7 } },
+        { label: 'Nv 8', value: 8, isUse: true, bonus: { atk_Mace: 24, mace_cri: 8 } },
+        { label: 'Nv 9', value: 9, isUse: true, bonus: { atk_Mace: 27, mace_cri: 9 } },
+        { label: 'Nv 10', value: 10, isUse: true, bonus: { atk_Mace: 30, mace_cri: 10 } },
       ],
     },
     {

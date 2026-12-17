@@ -527,28 +527,6 @@ export abstract class CharacterBase {
     return AspdTable[this.className]?.[`left-${weaponSubType}`] || 0;
   }
 
-  protected getDynimicBonusFromSkill(prefix: string): Record<string, number> {
-    const totalBonus = {};
-    const addBonus = (key: string, val: number) => {
-      if (totalBonus[key]) {
-        totalBonus[key] += val;
-      } else {
-        totalBonus[key] = val;
-      }
-    };
-
-    for (const bonus of [...this.passiveBonus.values(), ...this.activeBonus.values()]) {
-      for (const [attr, val] of Object.entries(bonus)) {
-        if (attr.startsWith(prefix)) {
-          const actualAttr = attr.replace(prefix, '');
-          addBonus(actualAttr, val);
-        }
-      }
-    }
-
-    return totalBonus;
-  }
-
   protected getMasteryAtkByMonsterRace(race: string) {
     const allBonus = { ...(this.bonuses?.masteryAtks || {}), ...(this.bonuses?.equipAtks || {}) };
 

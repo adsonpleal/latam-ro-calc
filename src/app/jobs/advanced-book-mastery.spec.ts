@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Calculator } from 'src/app/core/calculator';
+import { INERT_MONSTER as monster } from 'src/app/core/__tests__/make-calculator';
 import { createMainModel } from 'src/app/utils';
 import { ElementalMaster } from './ElementalMaster';
 import { Scholar } from './Scholar';
@@ -19,7 +20,8 @@ import { Sorcerer } from './Sorcerer';
  * `book_aspdPercent`) and only pay out with a Book equipped. Two separate faults hid
  * them: the ASPD was written as `book_skillAspd`, a name no consumer read, and the
  * consumers themselves sat on Sorcerer — so the Professor, who learns the skill from the
- * Sage line, got neither half. Both consumers now live on Scholar, which owns the skill.
+ * Sage line, got neither half. The ATK consumer lives on Scholar, which owns the skill;
+ * the ASPD half rides the engine-wide weapon gate (Calculator.resolveWeaponGatedBonus).
  */
 
 const db = JSON.parse(readFileSync('src/assets/demo/data/item.json', 'utf8'));
@@ -27,18 +29,12 @@ const db = JSON.parse(readFileSync('src/assets/demo/data/item.json', 'utf8'));
 const BOOK = 1588; // Metal Book — an inert host, the skill only checks the weapon type
 const DAGGER = 1201; // Knife [3] — the negative case
 
-const monster = {
-  id: 1002, name: 'Poring', spawn: 'x',
-  stats: { level: 1, health: 50, attack: { min: 7, max: 8 }, range: 1, defense: 0, magicDefense: 0, str: 1, int: 0, vit: 1, dex: 6, agi: 1, luk: 30, element: 1, elementName: 'Water', elementShortName: 'W1', race: 4, raceName: 'Plant', scale: 0, scaleName: 'Small', class: 0, criShield: 0, softDef: 0, mdef: 0, softMdef: 0, res: 0, mres: 0 },
-  data: { def: 0, mdef: 0, criShield: 0, softDef: 0, res: 0, mres: 0 },
-} as any;
-
 /** Drives the real Calculator and reports both halves of the skill's payout. */
 function payout(Cls: any, weaponId: number, advBookLv: number) {
   const cls = new Cls();
   const activeList = (cls as any)._activeSkillList as { name: string }[];
   const passiveList = (cls as any)._passiveSkillList as { name: string }[];
-  cls
+  const skills = cls
     .setLearnSkills({
       activeSkillIds: activeList.map(() => 0),
       passiveSkillIds: passiveList.map((s) => (s.name === 'Advanced Book' ? advBookLv : 0)),
@@ -50,7 +46,11 @@ function payout(Cls: any, weaponId: number, advBookLv: number) {
     .setMasterItems({ [weaponId]: db[weaponId] } as any)
     .setHpSpTable([{ jobs: {}, baseHp: Array(251).fill(1000), baseSp: Array(251).fill(100) }] as any)
     .setClass(cls)
-    .setMonster(monster);
+    .setMonster(monster)
+    // The weapon gate reads the skill bonus maps the controller hands the calculator, so
+    // the harness has to seed them the way solveSkill does.
+    .setEquipAtkSkillAtk(skills.equipAtks)
+    .setMasterySkillAtk(skills.masteryAtks);
 
   const model = createMainModel();
   model.level = 200;
