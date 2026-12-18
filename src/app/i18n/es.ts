@@ -942,6 +942,7 @@ export const catalog: TranslatedCatalog = {
   'ss.originAspd': 'Base (clase, arma, AGI y DES) y otros',
 
   'footer.source': 'Código en GitHub',
+  'footer.privacy': 'Privacidad y cookies',
   'footer.basedOn': 'Basado en ',
   'footer.basedOnTail': ' de turugrura',
   'footer.rights': 'Ragnarok Online © Gravity Co., Ltd. & Lee Myoungjin. Todos los activos, datos e imágenes pertenecen a sus respectivos dueños.',

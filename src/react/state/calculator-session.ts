@@ -2473,6 +2473,11 @@ await ((_event?: unknown) => {
     else img.style.visibility = 'hidden';
   }
 
+  /** The link of the build on screen, or null while there is none yet. For the issue tracker. */
+  openBuildUrl(): string | null {
+    return this.selectedCharacter ? this.buildShareUrl() : null;
+  }
+
   private buildShareUrl(): string {
     // Drop a rotation that is just [selectedAtkSkill]: decoding rebuilds it, so a
     // single-skill build's token stays exactly what it was before rotations existed.
