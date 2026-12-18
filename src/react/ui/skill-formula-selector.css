@@ -11,3 +11,8 @@
 .skill-formula-references li + li { margin-top: .4rem; }
 .skill-formula-references a { overflow-wrap: anywhere; }
 .skill-formula-references .ui-icon { font-size: .75rem; }
+/* The Habilidades panel mounts the selector as a head row of its own, above the panel
+   search. It is right-aligned so it reads as a control over the panel rather than as the
+   first of its rows, and it wraps rather than squeezing the select on a phone. */
+.skill-panel-formula { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; margin-bottom: .5rem; }
+.skill-panel-formula:empty { display: none; }

@@ -46,7 +46,25 @@ export function normalizeSkillFormulaVersion(value: unknown): SkillFormulaVersio
   return value === 'pre-rebalance' || value === 'rebalance-2026-02' ? value : 'current';
 }
 
-/** True while the build reads the LATAM baseline, including the model's unset default. */
+/**
+ * True while the build reads the LATAM baseline, including the model's unset default —
+ * that is, the June 2022 bundle **and nothing else**.
+ *
+ * It answers "which rebalance table?", not "is this build rebalanced at all?", and the
+ * two read alike: `rebalance-2026-02` is a rebalance and this returns false for it. Ask
+ * {@link isRebalanced} for the second question, which is what Determinação's gate wanted
+ * and did not get — card ewYzNqc7k9A95Ckur4vb.
+ */
 export function isLatamBaseline(version?: SkillFormulaVersion): boolean {
   return version !== 'pre-rebalance' && version !== 'rebalance-2026-02';
+}
+
+/**
+ * True for every rebalanced bundle — the baseline and the February 2026 preview alike.
+ *
+ * A figure a rebalance introduced and the next one left alone belongs here: it has to
+ * survive a switch to the preview, which only carries the figures that version moved.
+ */
+export function isRebalanced(version?: SkillFormulaVersion): boolean {
+  return version !== 'pre-rebalance';
 }
