@@ -1,5 +1,5 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import latam from '../../assets/demo/data/latam-items.json';
 import { ITEM_DB, wornBonus } from './__tests__/worn-bonus';
 
 /**
@@ -8,7 +8,7 @@ import { ITEM_DB, wornBonus } from './__tests__/worn-bonus';
  * "POW + 7, CON + 7." line that the shipped item does not grant; the crowns pay their trait
  * bonus only from Grade B up, and these specs exist to keep that line from coming back.
  */
-const clientText = latam as Record<string, { description?: string }>;
+const clientText: Record<string, { description?: string }> = JSON.parse(readFileSync('src/assets/demo/data/latam-items.json', 'utf8'));
 
 describe('Issgard crown bonuses', () => {
   it.each([
@@ -65,11 +65,12 @@ describe('Issgard crown bonuses', () => {
     [400107, 'pow'],
   ] as const)('pays nothing on %i trait and CON below Grade B, and +5 each from there up', (id, trait) => {
     // The POD popover listed the crown on a build with no grade at all, which is what the
-    // report was about: with the unconditional entry gone, the tiers below B pay nothing.
-    for (const grade of [undefined, 'D', 'C'] as const) {
+    // report was about. The no-grade case is asserted above; what is left to pin is that the
+    // two tiers under B pay nothing either, and that B and A both pay the clause once.
+    for (const grade of ['D', 'C'] as const) {
       const worn = wornBonus({ headUpper: id, headUpperGrade: grade });
-      expect(worn[trait], `grade ${grade ?? 'none'}`).toBe(0);
-      expect(worn.con, `grade ${grade ?? 'none'}`).toBe(0);
+      expect(worn[trait], `grade ${grade}`).toBe(0);
+      expect(worn.con, `grade ${grade}`).toBe(0);
     }
     for (const grade of ['B', 'A'] as const) {
       const worn = wornBonus({ headUpper: id, headUpperGrade: grade });
