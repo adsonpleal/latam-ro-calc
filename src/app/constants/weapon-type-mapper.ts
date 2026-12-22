@@ -82,6 +82,45 @@ export const WEAPON_TYPE_LABEL_PT_BR: Record<WeaponTypeName, string> = {
   gun: 'Arma de fogo', shuriken: 'Shuriken',
 };
 
+/**
+ * Every weapon type name: the gated-bonus parser below, and the Custom Item Studio's
+ * `weaponType` visual condition, both test membership against it.
+ *
+ * `gun` covers five subtypes, so a key gated on `gun_` applies to all of them — which is
+ * what the client means when a skill says "armas de fogo".
+ */
+export const WEAPON_TYPE_NAMES = new Set<string>(Object.values(WeaponTypeNameMapBySubTypeId));
+
+/** A skill bonus that only counts while a given weapon type is equipped. */
+export interface WeaponGatedBonusKey {
+  /** The weapon the bonus needs. */
+  weaponType: WeaponTypeName;
+  /** The bonus key it becomes once the weapon matches, e.g. `cri`. */
+  attr: string;
+}
+
+/**
+ * Split a weapon-gated skill bonus key — `<weaponType>_<attr>`, as in Mace Mastery's
+ * `mace_cri` or Adrenalina Pura's `axe_hit` — into the weapon it needs and the bonus it
+ * grants. Returns null for every other key, so a plain `cri` or an ungated `weapon_left`
+ * passes through untouched.
+ *
+ * The prefix must be a weapon type name verbatim: `twohandMace_hit` reads as twohandMace,
+ * never as a `mace` key with junk in front of it, because the match is anchored at the
+ * start of the key.
+ */
+export const parseWeaponGatedBonusKey = (key: string): WeaponGatedBonusKey | null => {
+  const at = key.indexOf('_');
+  if (at <= 0) return null;
+
+  const weaponType = key.slice(0, at);
+  if (!WEAPON_TYPE_NAMES.has(weaponType)) return null;
+
+  const attr = key.slice(at + 1);
+
+  return attr ? { weaponType: weaponType as WeaponTypeName, attr } : null;
+};
+
 /** Equipment slots a skill can demand, beyond the weapon itself. */
 const GEAR_LABEL_PT_BR: Record<string, string> = { Shield: 'Escudo', Arrow: 'Flecha', Ammo: 'Munição' };
 

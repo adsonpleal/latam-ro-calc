@@ -166,20 +166,8 @@ export class Wanderer extends Dancer {
   }
 
   override setAdditionalBonus(params: AdditionalBonusInput) {
-    const { totalBonus, weapon } = params;
-    const { typeName } = weapon.data;
-
-    const { masteryAtks, equipAtks, learnedSkillMap, activeSkillNames } = this.bonuses;
-
-    const prefixCondition = `${typeName}_`;
-    for (const [_skillName, bonus] of Object.entries({ ...(masteryAtks || {}), ...(equipAtks || {}) })) {
-      for (const [attr, value] of Object.entries(bonus)) {
-        if (attr.startsWith(prefixCondition)) {
-          const actualAttr = attr.replace(prefixCondition, '');
-          totalBonus[actualAttr] += value;
-        }
-      }
-    }
+    const { totalBonus } = params;
+    const { learnedSkillMap, activeSkillNames } = this.bonuses;
 
     const isActiveSwing = activeSkillNames.has('Swing Dance');
     const lessonLv = learnedSkillMap.get('Lesson') || 0;

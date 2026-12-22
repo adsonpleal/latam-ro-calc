@@ -399,20 +399,6 @@ export class Mechanic extends Whitesmith {
 
   override setAdditionalBonus(params: AdditionalBonusInput) {
     const { totalBonus, weapon } = params;
-    const { typeName } = weapon.data;
-
-    const { masteryAtks, equipAtks } = this.bonuses;
-
-    const prefixCondition = `${typeName}_`;
-    for (const [_skillName, bonus] of Object.entries({ ...(masteryAtks || {}), ...(equipAtks || {}) })) {
-      for (const [attr, value] of Object.entries(bonus)) {
-        if (attr.startsWith(prefixCondition)) {
-          const actualAttr = attr.replace(prefixCondition, '');
-          totalBonus[actualAttr] += value;
-        }
-      }
-    }
-
     const weaponType = weapon?.data?.typeName;
     if (weaponType === 'axe' || weaponType === 'twohandAxe') {
       totalBonus.hit = (totalBonus.hit || 0) + this.learnLv('Axe Mastery') * 3;

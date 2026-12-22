@@ -1,6 +1,6 @@
 import { ClassName } from './_class-name';
 import { ActiveSkillModel, AtkSkillModel, PassiveSkillModel } from './_character-base.abstract';
-import { AdditionalBonusInput, InfoForClass } from '../models/info-for-class.model';
+import { InfoForClass } from '../models/info-for-class.model';
 import { Swordman } from './Swordman';
 
 const jobBonusTable: Record<number, [number, number, number, number, number, number]> = {};
@@ -78,25 +78,6 @@ export class RawJob extends Swordman {
     }
 
     return sum;
-  }
-
-  override setAdditionalBonus(params: AdditionalBonusInput) {
-    const { totalBonus, weapon } = params;
-    const { typeName } = weapon.data;
-
-    const { masteryAtks, equipAtks } = this.bonuses;
-
-    const prefixCondition = `${typeName}_`;
-    for (const [_skillName, bonus] of Object.entries({ ...(masteryAtks || {}), ...(equipAtks || {}) })) {
-      for (const [attr, value] of Object.entries(bonus)) {
-        if (attr.startsWith(prefixCondition)) {
-          const actualAttr = attr.replace(prefixCondition, '');
-          totalBonus[actualAttr] += value;
-        }
-      }
-    }
-
-    return totalBonus;
   }
 
   constructor() {

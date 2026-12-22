@@ -9,6 +9,7 @@ import {
   ItemTypeEnum,
   MainItemTypeSet,
   MainItemWithRelations,
+  parseWeaponGatedBonusKey,
   WeaponAmmoMapper,
 } from 'src/app/constants';
 import { SKILL_NAME } from 'src/app/constants/skill-name';
@@ -63,6 +64,20 @@ const REFINE_DEF_BY_LEVEL = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 
 /** Cumulative refine DEF, clamped at both ends (a refine can be undefined or over the table). */
 const defByRefine = (refine: number): number =>
   REFINE_DEF_BY_LEVEL[Math.min(Math.max(Number(refine) || 0, 0), REFINE_DEF_BY_LEVEL.length - 1)];
+
+/**
+ * Copy a skill-bonus record one level deep, for the calculator's own use.
+ *
+ * Not just the outer record: the values handed in are the *skill catalog's own* dropdown
+ * `bonus` objects (see _character-base.abstract.ts getSkillBonusAndName ->
+ * `equipAtks[skill.name] = bonus`, whose source is a const like no-limit-fn.ts's
+ * `{ range: 350 }`). A shallow spread would leave those shared, so anything writing to
+ * this map — CharacterBase.clearSupersededBonusSource zeroing a superseded bonus, or
+ * prepareAllItemBonus rewriting a weapon-gated key — would permanently edit the catalog
+ * for the whole session, silently changing that skill's bonus in every later calculation.
+ */
+const copySkillBonusMaps = (skillBonus: Record<string, any>): Record<string, Record<string, any>> =>
+  Object.fromEntries(Object.entries(skillBonus).map(([skillName, bonus]) => [skillName, { ...bonus }]));
 
 const mainStatuses: (keyof EquipmentSummaryModel)[] = ['str', 'dex', 'int', 'agi', 'luk', 'vit'];
 const traitStatuses: (keyof EquipmentSummaryModel)[] = ['pow', 'sta', 'wis', 'spl', 'con', 'crt'];
@@ -608,14 +623,7 @@ export class Calculator {
   }
 
   setEquipAtkSkillAtk(equipSkillBonus: Record<string, any>) {
-    // Copy each skill's bonus map, not just the outer record: the values handed in are
-    // the *skill catalog's own* dropdown `bonus` objects (see _character-base.abstract.ts
-    // getSkillBonusAndName -> `equipAtks[skill.name] = bonus`, whose source is a const
-    // like no-limit-fn.ts's `{ range: 350 }`). A shallow spread would leave those shared,
-    // so anything writing to this map — e.g. CharacterBase.clearSupersededBonusSource
-    // zeroing a superseded bonus — would permanently edit the catalog for the whole
-    // session, silently deleting that skill's bonus from every later calculation.
-    this.equipAtkSkillBonus = Object.fromEntries(Object.entries(equipSkillBonus).map(([skillName, bonus]) => [skillName, { ...bonus }]));
+    this.equipAtkSkillBonus = copySkillBonusMaps(equipSkillBonus);
 
     return this;
   }
@@ -629,7 +637,7 @@ export class Calculator {
   }
 
   setMasterySkillAtk(masterySkillBonus: Record<string, any>) {
-    this.masteryAtkSkillBonus = { ...masterySkillBonus };
+    this.masteryAtkSkillBonus = copySkillBonusMaps(masterySkillBonus);
 
     return this;
   }
@@ -1485,6 +1493,43 @@ export class Calculator {
     return floor(base * (Number(boostPercent) / 100));
   }
 
+  /**
+   * Resolve a skill's weapon-gated bonus keys against the equipped weapon, in place.
+   *
+   * A passive whose client text reads "ao usar Maças" gates EVERY bonus it lists, not
+   * only the ATK one. The tree already had a key convention for that — `mace_cri`,
+   * `axe_hit`, `book_aspdPercent` — but the walk that applies it was copy-pasted into
+   * five classes and simply absent from the rest, so Perícia com Maça's CRIT, declared
+   * as a plain `cri`, was handed out with a Book in hand (tracker jPHCpKRll62pPKrnkImY).
+   * Resolving here instead gives every class the same gate, because this is the one
+   * place each skill's bonus map passes through on its way into `totalEquipStatus`.
+   *
+   * A matching weapon leaves the plain key behind (`mace_cri` -> `cri`), so the
+   * bonus-breakdown modal — which reads these very maps — can still name the skill as a
+   * source; a different weapon drops the key, so the modal stops naming it at all.
+   *
+   * `<weaponType>_atk` / `_matk` are left exactly as they are: the mastery ATK of a
+   * weapon-gated passive is read straight from the catalog by `getMasteryAtk` /
+   * `calcHiddenMasteryAtk`, which apply the same gate themselves. Summing it here too
+   * would pay it twice (and the loops below drop a bare `atk` for that very reason).
+   *
+   * Safe to run again on an already-resolved map: a plain key is not gated, so a second
+   * pass leaves it alone.
+   */
+  private resolveWeaponGatedBonus(bonus: Record<string, any>): void {
+    const weaponType = this.weaponData?.data?.typeName;
+
+    for (const [key, value] of Object.entries(bonus)) {
+      const gate = parseWeaponGatedBonusKey(key);
+      if (!gate || gate.attr === 'atk' || gate.attr === 'matk') continue;
+
+      delete bonus[key];
+      if (gate.weaponType !== weaponType) continue;
+
+      bonus[gate.attr] = (Number(bonus[gate.attr]) || 0) + Number(value);
+    }
+  }
+
   prepareAllItemBonus() {
     const weapon = this.equipItem.get(ItemTypeEnum.weapon);
     const baseMatk = isCustomItem(weapon) ? 0 : Number(weapon?.script?.['matk']?.[0]) || 0;
@@ -1591,6 +1636,7 @@ export class Calculator {
     }
 
     for (const [skillName, scripts] of Object.entries(this.equipAtkSkillBonus)) {
+      this.resolveWeaponGatedBonus(scripts);
       for (const [attr, value] of Object.entries(scripts)) {
         if (attr === 'propertyAtk') {
           this.propertyWindmind = value as any;
@@ -1612,6 +1658,7 @@ export class Calculator {
       }
     }
     for (const [skillName, scripts] of Object.entries(this.masteryAtkSkillBonus)) {
+      this.resolveWeaponGatedBonus(scripts);
       for (const [attr, value] of Object.entries(scripts)) {
         if (attr === 'propertyAtk') {
           this.propertyWindmind = value as any;

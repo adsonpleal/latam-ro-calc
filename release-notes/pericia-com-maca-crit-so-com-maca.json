@@ -1,0 +1,12 @@
+{
+  "type": "patch",
+  "logs": [
+    "Perícia com Maça só concede o CRIT com uma Maça equipada. O bônus vinha sendo somado com qualquer arma, Livros inclusive. Reportado por Waak."
+  ],
+  "logs_es": [
+    "Maestría de Maza solo concede el CRÍT con una Maza equipada. La bonificación se sumaba con cualquier arma, incluidos los Libros. Reportado por Waak."
+  ],
+  "logs_en": [
+    "Mace Mastery only grants its CRIT with a Mace equipped. The bonus was being added with any weapon, Books included. Reported by Waak."
+  ]
+}

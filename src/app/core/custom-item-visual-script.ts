@@ -1,5 +1,5 @@
 import { VALID_SKILL_IDS } from '../skills';
-import { WeaponTypeNameMapBySubTypeId } from '../constants/weapon-type-mapper';
+import { WEAPON_TYPE_NAMES } from '../constants/weapon-type-mapper';
 
 export type VisualConditionKind = 'none' | 'refine' | 'refineStep' | 'grade' | 'level' | 'stat' | 'statMin'
   | 'equip' | 'class' | 'skill' | 'activeSkill' | 'loyalty' | 'weaponType' | 'ammoType' | 'position' | 'spawn' | 'until';
@@ -22,7 +22,6 @@ export interface VisualItemRule {
 
 const stateOf = (rule: VisualItemRule) => JSON.stringify([rule.value, rule.conditions.filter(({ kind }) => kind !== 'none')]);
 const stats = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk', 'level', 'jobLevel']);
-const weaponTypes = new Set<string>(Object.values(WeaponTypeNameMapBySubTypeId));
 
 export function compileVisualItemRule(rule: VisualItemRule): { expression?: string; errors: string[] } {
   if (rule.source && (rule.readOnly || rule.source.state === stateOf(rule))) {
@@ -87,7 +86,7 @@ export function compileVisualItemRule(rule: VisualItemRule): { expression?: stri
         token = `LOYALTY[${n}]`;
         break;
       case 'weaponType':
-        if (!weaponTypes.has(value)) fail('selecione um tipo de arma.');
+        if (!WEAPON_TYPE_NAMES.has(value)) fail('selecione um tipo de arma.');
         token = `WEAPON_TYPE[${value}]`;
         break;
       case 'ammoType':
