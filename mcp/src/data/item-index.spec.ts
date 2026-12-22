@@ -8,8 +8,8 @@ const index = dataset.itemIndex;
 
 describe('ItemIndex composition', () => {
   it('unions both files into one row per id', () => {
-    // 12030 calculator ids + 6148 LATAM-only ids = 18178 unique.
-    expect(index.size).toBe(18178);
+    // 12039 calculator ids + 6168 LATAM-only ids = 18207 unique.
+    expect(index.size).toBe(18207);
   });
 
   it('collapses the thrice-listed enchant 4807 into one row with unioned slots', () => {
