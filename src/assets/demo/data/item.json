@@ -51835,8 +51835,7 @@
     "name": "M. Dragon Knight Shadow Armor",
     "unidName": "Shadow Armor",
     "resName": "BK_Armor_Shadow",
-    "description": "Set Bonus:\nM. Dragon Knight Shadow Armor\nMaster Shadow Shield\n\nAll Talent Status + 2.\n------------------------\nSet Bonus:\nM. Dragon Knight Shadow Armor\nM. Dragon Knight Shadow Shoes\nMaster Shadow Shield\n\nP.ATK + 1, S.MATK + 1.\n\nWhen the total refine level of set is 27 or higher,\nignore physical and magical defense of all race monsters (except Player) by 50%.\n------------------------\nSet Bonus:\nM. Dragon Knight Shadow Armor\nM. Dragon Knight Shadow Shoes\nM. Dragon Knight Shadow Earring\nM. Dragon Knight Shadow Pendant\nMaster Shadow Shield\nMaster Shadow Weapon\n\nIgnore physical and magical resistance of all race monsters (except Player) by 20%.\n------------------------\nType: Shadow Equipment\nLocation: Armor\nWeight: 0\nRequired Level: 200\nClass: Dragon Knight",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 526,
@@ -51851,6 +51850,9 @@
       "DragonKnight"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Shield]===2"
       ],
@@ -51880,8 +51882,7 @@
     "name": "M. Dragon Knight Shadow Shoes",
     "unidName": "Shadow Shoes",
     "resName": "BK_Shoes_Shadow",
-    "description": "Set Bonus:\nM. Dragon Knight Shadow Shoes\nMaster Shadow Shield\n\nAll Talent Status + 2.\n------------------------\nType: Shadow Equipment\nLocation: Shoes\nWeight: 0\nRequired Level: 200\nClass: Dragon Knight",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 528,
@@ -51896,6 +51897,9 @@
       "DragonKnight"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Shield]===2"
       ]
@@ -51907,8 +51911,7 @@
     "name": "M. Dragon Knight Shadow Earring",
     "unidName": "Shadow Earring",
     "resName": "BK_Earring_Shadow",
-    "description": "Set Bonus:\nM. Dragon Knight Shadow Earring\nMaster Shadow Weapon\n\nAll Talent Status + 2.\n------------------------\nSet Bonus:\nM. Dragon Knight Shadow Earring\nM. Dragon Knight Shadow Pendant\nMaster Shadow Weapon\n\nP.ATK + 1, S.MATK + 1.\n\nWhen the total refine level of set is 27 or higher,\nignore physical and magical defense of all race monsters (except Player) by 50%.\n------------------------\nType: Shadow Equipment\nLocation: Earring\nWeight: 0\nRequired Level: 200\nClass: Dragon Knight",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 529,
@@ -51923,6 +51926,9 @@
       "DragonKnight"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Weapon]===2"
       ],
@@ -51946,8 +51952,7 @@
     "name": "M. Dragon Knight Shadow Pendant",
     "unidName": "Shadow Pendant",
     "resName": "BK_Pendant_Shadow",
-    "description": "Set Bonus:\nM. Dragon Knight Shadow Pendant\nMaster Shadow Weapon\n\nAll Talent Status + 2.\n------------------------\nType: Shadow Equipment\nLocation: Pendant\nWeight: 0\nRequired Level: 200\nClass: Dragon Knight",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 530,
@@ -51962,6 +51967,9 @@
       "DragonKnight"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Weapon]===2"
       ]
@@ -52541,8 +52549,7 @@
     "name": "M. Inquisitor Shadow Armor",
     "unidName": "Shadow Armor",
     "resName": "BK_Armor_Shadow",
-    "description": "Set Bonus:\nM. Inquisitor Shadow Armor\nMaster Shadow Shield\n\nAll Talent Status + 2.\n------------------------\nSet Bonus:\nM. Inquisitor Shadow Armor\nM. Inquisitor Shadow Shoes\nMaster Shadow Shield\n\nP.ATK + 1, S.MATK + 1.\n\nWhen the total refine level of set is 27 or higher,\nignore physical and magical defense of all race monsters (except Player) by 50%.\n------------------------\nSet Bonus:\nM. Inquisitor Shadow Armor\nM. Inquisitor Shadow Shoes\nM. Inquisitor Shadow Earring\nM. Inquisitor Shadow Pendant\nMaster Shadow Shield\nMaster Shadow Weapon\n\nIgnore physical and magical resistance of all race monsters (except Player) by 20%.\n------------------------\nType: Shadow Equipment\nLocation: Armor\nWeight: 0\nRequired Level: 200\nClass: Inquisitor",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 526,
@@ -52557,6 +52564,9 @@
       "Inquisitor"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Shield]===2"
       ],
@@ -52586,8 +52596,7 @@
     "name": "M. Inquisitor Shadow Shoes",
     "unidName": "Shadow Shoes",
     "resName": "BK_Shoes_Shadow",
-    "description": "Set Bonus:\nM. Inquisitor Shadow Shoes\nMaster Shadow Shield\n\nAll Talent Status + 2.\n------------------------\nType: Shadow Equipment\nLocation: Shoes\nWeight: 0\nRequired Level: 200\nClass: Inquisitor",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 528,
@@ -52602,6 +52611,9 @@
       "Inquisitor"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Shield]===2"
       ]
@@ -52613,8 +52625,7 @@
     "name": "M. Inquisitor Shadow Earring",
     "unidName": "Shadow Earring",
     "resName": "BK_Earring_Shadow",
-    "description": "Set Bonus:\nM. Inquisitor Shadow Earring\nMaster Shadow Weapon\n\nAll Talent Status + 2.\n------------------------\nSet Bonus:\nM. Inquisitor Shadow Earring\nM. Inquisitor Shadow Pendant\nMaster Shadow Weapon\n\nP.ATK + 1, S.MATK + 1.\n\nWhen the total refine level of set is 27 or higher,\nignore physical and magical defense of all race monsters (except Player) by 50%.\n------------------------\nType: Shadow Equipment\nLocation: Earring\nWeight: 0\nRequired Level: 200\nClass: Inquisitor",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 529,
@@ -52629,6 +52640,9 @@
       "Inquisitor"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Weapon]===2"
       ],
@@ -52652,8 +52666,7 @@
     "name": "M. Inquisitor Shadow Pendant",
     "unidName": "Shadow Pendant",
     "resName": "BK_Pendant_Shadow",
-    "description": "Set Bonus:\nM. Inquisitor Shadow Pendant\nMaster Shadow Weapon\n\nAll Talent Status + 2.\n------------------------\nType: Shadow Equipment\nLocation: Pendant\nWeight: 0\nRequired Level: 200\nClass: Inquisitor",
-    "preRelease": true,
+    "description": "",
     "slots": 0,
     "itemTypeId": 10,
     "itemSubTypeId": 530,
@@ -52668,6 +52681,9 @@
       "Inquisitor"
     ],
     "script": {
+      "hp": [
+        "1---10"
+      ],
       "allTrait": [
         "EQUIP[Master Shadow Weapon]===2"
       ]
@@ -132877,12 +132893,11 @@
   },
   "312640": {
     "id": 312640,
-    "preRelease": true,
     "aegisName": "Justice_Vigor_WH",
     "name": "Good Vigor (Windhawk)",
     "unidName": "Good Vigor (Windhawk)",
     "resName": "C_160LV_Mechanic_Gold",
-    "description": "Set Bonus:\nGood Spell\nGood Vigor (Windhawk)\n          \nincreases Crescive Bolt damage by 20%,\nincreases Gale Storm damage by 40%,\nincreases physical damage against all property enemies by 20%,\nCRI +5.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -132975,12 +132990,11 @@
   },
   "312643": {
     "id": 312643,
-    "preRelease": true,
     "aegisName": "Injustice_Vigor_WH",
     "name": "Evil Vigor (Windhawk)",
     "unidName": "Evil Vigor (Windhawk)",
     "resName": "C_160LV_Warlock_Violet",
-    "description": "Set Bonus:\nEvil Spell\nEvil Vigor (Windhawk)\n          \nincreases Flame Trap and Solid Trap damage by 20%,\nincreases Swift Trap and Deep Blind Trap damage by 40%,\nincreases physical damage against all property enemies by 20%,\nreduces variable casting time by 5%.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -133079,12 +133093,11 @@
   },
   "312650": {
     "id": 312650,
-    "preRelease": true,
     "aegisName": "Justice_Vigor_SHC",
     "name": "Good Vigor (Shadow Cross)",
     "unidName": "Good Vigor (Shadow Cross)",
     "resName": "C_160LV_Mechanic_Gold",
-    "description": "Set Bonus:\nGood Spell\nGood Vigor (Shadow Cross)\n          \nincreases Eternal Slash damage by 20%,\nincreases Savage Impact damage by 40%,\nincreases physical damage against all property enemies by 20%,\nCRI +5.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -133176,12 +133189,11 @@
   },
   "312653": {
     "id": 312653,
-    "preRelease": true,
     "aegisName": "Injustice_Vigor_SHC",
     "name": "Evil Vigor (Shadow Cross)",
     "unidName": "Evil Vigor (Shadow Cross)",
     "resName": "C_160LV_Warlock_Violet",
-    "description": "Set Bonus:\nEvil Spell\nEvil Vigor (Shadow Cross)\n          \nincreases Impact Crater damage by 30%,\nincreases critical damage by 20%,\nincreases physical damage against all property enemies by 20%,\nASPD +5%.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -133995,12 +134007,11 @@
   },
   "312687": {
     "id": 312687,
-    "preRelease": true,
     "aegisName": "Justice_Vigor_TR",
     "name": "Good Vigor (Troubadour & Trouvere)",
     "unidName": "Good Vigor (Troubadour & Trouvere)",
     "resName": "C_160LV_Mechanic_Gold",
-    "description": "Set Bonus:\nGood Spell\nGood Vigor (Troubadour & Trouvere)\n          \nincreases Rhythm Shooting damage by 20%,\nincreases Rose Blossom damage by 40%,\nincreases physical damage against all property enemies by 20%,\nASPD +5%.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -134028,12 +134039,11 @@
   },
   "312688": {
     "id": 312688,
-    "preRelease": true,
     "aegisName": "Injustice_Vigor_TR",
     "name": "Evil Vigor (Troubadour & Trouvere)",
     "unidName": "Evil Vigor (Troubadour & Trouvere)",
     "resName": "C_160LV_Warlock_Violet",
-    "description": "Set Bonus:\nEvil Spell\nEvil Vigor (Troubadour & Trouvere)\n          \nincreases Metallic Fury damage by 20%,\nincreases Sound Blend damage by 40%,\nincreases magical damage against all property enemies by 20%,\nreduces variable casting time by 5%.",
+    "description": "",
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -152246,12 +152256,11 @@
   },
   "400382": {
     "id": 400382,
-    "preRelease": true,
     "aegisName": "GoodnEvil_Circlet_SHC",
     "name": "Crown of Good and Evil (Shadow Cross) [1]",
     "unidName": "Helm",
     "resName": "GoodnEvil_Circlet",
-    "description": "Crown imbued with the power of good and evil.\n------------------------\nFor every 3 refine level, increase physical damage against all races enemies by 5%.\n------------------------\nFor every 4 refine level, increase melee physical damage by 7%.\n------------------------\nWhen refined to +7 or higher, RES + 50.\n------------------------\nWhen refined to +9 or higher, ASPD + 10%.\n------------------------\nWhen refined to +11 or higher, ATK + 5%, reduce Fixed Casting Time by 0.3 seconds.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Shadow Cross) [1]\nThe Ripper [2]\n          \nFor every 3 refine level of Weapon, increase Impact Crater damage by 4%, increase melee physical damage by 5%.\nWhen weapon grade is B or higher, increase Impact Crater damage by additional 10%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Shadow Cross) [1]\nThe Ripper [2]\nEvil Spell\n          \nIncrease Impact Crater damage by additional 15%, increase melee physical damage by additional 20%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Shadow Cross) [1]\nShining Light Katar [2]\n          \nFor every 3 refine level of Weapon, increase Eternal Slash damage by 4%, increase Savage Impact damage by 5%.\nWhen weapon grade is B or higher, increase Eternal Slash damage by additional 10%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Shadow Cross) [1]\nShining Light Katar [2]\nGood Spell\n          \nIncrease Eternal Slash damage by additional 15%, increase Savage Impact damage by additional 20%.\n------------------------\n[Grade Bonus]\n[Grade D] MHP + 5%.\n[Grade C] P.ATK + 3, S.MATK + 3.\n[Grade B] P.ATK + 2, S.MATK + 2, POW + 2, SPL + 2.\n[Grade A] RES + 50, MRES + 50, When refined to +12 or higher, reduce Fixed Casting Time by additional 0.2 seconds.\n------------------------\nType : Headgear\nDef : 10\nLocation : Upper\nWeight : 10\nArmor Level : 2\nRequired Level : 215\nClass : Shadow Cross",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 512,
@@ -152272,7 +152281,7 @@
       ],
       "melee": [
         "4---7",
-        "EQUIP[The Ripper]REFINE[weapon==3]---5",
+        "EQUIP[The Ripper]REFINE[weapon==3]---10",
         "EQUIP_ID[610044&&312021]===20"
       ],
       "res": [
@@ -152415,12 +152424,11 @@
   },
   "400384": {
     "id": 400384,
-    "preRelease": true,
     "aegisName": "GoodnEvil_Circlet_WH",
     "name": "Crown of Good and Evil (Windhawk) [1]",
     "unidName": "Helm",
     "resName": "GoodnEvil_Circlet",
-    "description": "Crown imbued with the power of good and evil.\n------------------------\nFor every 3 refine level, increase physical damage against all races enemies by 5%.\n------------------------\nFor every 4 refine level, increase melee and long-range physical damage by 7%.\n------------------------\nWhen refined to +7 or higher, RES + 50.\n------------------------\nWhen refined to +9 or higher, CRI + 5, reduce Variable Casting Time by 5%.\n------------------------\nWhen refined to +11 or higher, ATK + 5%, reduce Fixed Casting Time by 0.3 seconds.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Windhawk) [1]\nUnderworld Knife [2]\n          \nFor every 3 refine level of Weapon, increase Flame Trap and Solid Trap damage by 4%, increase Swift Trap and Deep Blind Trap damage by 5%.\nWhen weapon grade is B or higher, increase Flame Trap and Solid Trap damage by additional 10%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Windhawk) [1]\nUnderworld Knife [2]\nEvil Spell\n          \nIncrease Flame Trap and Solid Trap damage by additional 15%, increase Swift Trap and Deep Blind Trap damage by additional 20%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Windhawk) [1]\nAngel Wing Bow [2]\n          \nFor every 3 refine level of Weapon, increase Crescive Bolt damage by 4%, increase Gale Storm damage by 5%.\nWhen weapon grade is B or higher, increase Crescive Bolt damage by additional 10%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Windhawk) [1]\nAngel Wing Bow [2]\nGood Spell\n          \nIncrease Crescive Bolt damage by additional 15%, increase Gale Storm damage by additional 20%.\n------------------------\n[Grade Bonus]\n[Grade D] MHP + 5%.\n[Grade C] P.ATK + 3, S.MATK + 3.\n[Grade B] P.ATK + 2, S.MATK + 2, CON + 2, SPL + 2.\n[Grade A] RES + 50, MRES + 50, When refined to +12 or higher, reduce Fixed Casting Time by additional 0.2 seconds.\n------------------------\nType : Headgear\nDef : 10\nLocation : Upper\nWeight : 10\nArmor Level : 2\nRequired Level : 215\nClass : Windhawk",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 512,
@@ -152438,9 +152446,6 @@
     "script": {
       "p_race_all": [
         "3---5"
-      ],
-      "melee": [
-        "4---7"
       ],
       "range": [
         "4---7"
@@ -152503,7 +152508,7 @@
         "GRADE[headUpper==C]===3",
         "GRADE[headUpper==B]===2"
       ],
-      "con": [
+      "pow": [
         "GRADE[headUpper==B]===2"
       ],
       "spl": [
@@ -152513,12 +152518,11 @@
   },
   "400385": {
     "id": 400385,
-    "preRelease": true,
     "aegisName": "GoodnEvil_Circlet_TR",
     "name": "Crown of Good and Evil (Trouvere & Troubadour) [1]",
     "unidName": "Helm",
     "resName": "GoodnEvil_Circlet",
-    "description": "Crown imbued with the power of good and evil.\n------------------------\nFor every 3 refine level, increase physical and magic damage against all races enemies by 5%.\n------------------------\nFor every 4 refine level, increase long-range physical and all property magic damage by 7%.\n------------------------\nWhen refined to +7 or higher, RES + 50.\n------------------------\nWhen refined to +9 or higher, reduce variable casting time by 10%.\n------------------------\nWhen refined to +11 or higher, ATK + 5%, MATK + 5%, reduce Fixed Casting Time by 0.3 seconds.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Trouvere Troubadour) [1]\nCrime Violin [2]\nOR\nCrime Whip [2]\n          \nFor every 3 refine level of Weapon, increase Metallic Fury damage by 4%, and Sound Blend damage by 5%.\nWhen weapon grade is B or higher, increase Metallic Fury damage by additional 10%.\nWhen equipped with Evil Spell, increase Metallic Fury damage by additional 15% and Sound Blend damage by additional 20%.\n------------------------\nSet Bonus:\nCrown of Good and Evil (Trouvere Troubadour) [1]\nLight Power Harp [2]\nOR\nLight Power Spark [2]\n          \nFor every 3 refine level of Weapon, increase Rhythm Shooting damage by 4%, and Rose Blossom damage by 5%.\nWhen weapon grade is B or higher, increase Rhythm Shooting damage by additional 10%.\nWhen equipped with Good Spell, increase Rhythm Shooting damage by additional 15% and Rose Blossom damage by additional 20%.\n------------------------\n[Grade Bonus]\n[Grade D] MHP + 5%.\n[Grade C] P.ATK + 3, S.MATK + 3.\n[Grade B] P.ATK + 2, S.MATK + 2, CON + 2, SPL + 2.\n[Grade A] RES + 50, MRES + 50, When refined to +12 or higher, reduce Fixed Casting Time by additional 0.2 seconds.\n------------------------\nType : Headgear\nDef : 10\nLocation : Upper\nWeight : 10\nArmor Level : 2\nRequired Level : 215\nClass : Trouvere, Troubadour",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 512,
@@ -152596,7 +152600,7 @@
         "GRADE[headUpper==C]===3",
         "GRADE[headUpper==B]===2"
       ],
-      "con": [
+      "pow": [
         "GRADE[headUpper==B]===2"
       ],
       "spl": [
@@ -174849,12 +174853,11 @@
   },
   "470214": {
     "id": 470214,
-    "preRelease": true,
     "aegisName": "FateSin_Boots_WH",
     "name": "Boots of Good and Evil (Windhawk) [1]",
     "unidName": "Shoes",
     "resName": "FateSin_Boots_WH",
-    "description": "Boots imbued with the power of good and evil.\n------------------------\nMHP + 500, MSP + 100.\n------------------------\nFor every 2 refine level, MHP + 1%, MSP + 1%.\n------------------------\nWhen refined to +7 or higher, ATK + 7%.\n------------------------\nWhen refined to +9 or higher, increase melee and long-ranged physical damage by 10%.\n------------------------\nWhen refined to +11 or higher, reduce Fixed Casting Time by 0.5 seconds.\n------------------------\n[Grade Bonus]\n[Grade D] RES + 50, MRES + 50.\n[Grade C] Increase physical damage against all size enemies by 10%.\n[Grade B] P.ATK + 7, S.MATK + 7.\n[Grade A] Reduce Fixed Casting Time by additional 0.5 seconds.\n------------------------\nType: Shoes\nDef: 20\nWeight: 60\nArmor Level: 2\nRequired Level: 210\nClass: Windhawk",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -175040,12 +175043,11 @@
   },
   "470222": {
     "id": 470222,
-    "preRelease": true,
     "aegisName": "FateSin_Boots_SHC",
     "name": "Boots of Good and Evil (Shadow Cross) [1]",
     "unidName": "Shoes",
     "resName": "FateSin_Boots_SHC",
-    "description": "Boots imbued with the power of good and evil.\n------------------------\nMHP + 500, MSP + 100.\n------------------------\nFor every 2 refine level, MHP + 1%, MSP + 1%.\n------------------------\nWhen refined to +7 or higher, ATK + 7%.\n------------------------\nWhen refined to +9 or higher, increase melee physical damage by 10%.\n------------------------\nWhen refined to +11 or higher, reduce Fixed Casting Time by 0.5 seconds.\n------------------------\n[Grade Bonus]\n[Grade D] RES + 50, MRES + 50.\n[Grade C] Increase physical damage against all size enemies by 10%.\n[Grade B] P.ATK + 7, S.MATK + 7.\n[Grade A] Reduce Fixed Casting Time by additional 0.5 seconds.\n------------------------\nType: Shoes\nDef: 20\nWeight: 60\nArmor Level: 2\nRequired Level: 210\nClass: Shadow Cross",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -175237,12 +175239,11 @@
   },
   "470225": {
     "id": 470225,
-    "preRelease": true,
     "aegisName": "FateSin_Boots_TR",
     "name": "Boots of Good and Evil (Troubadour & Trouvere) [1]",
     "unidName": "Shoes",
     "resName": "FateSin_Boots_TR",
-    "description": "Boots imbued with the power of good and evil.\n------------------------\nMHP + 500, MSP + 100.\n------------------------\nFor every 2 refine level, MHP + 1%, MSP + 1%.\n------------------------\nWhen refined to +7 or higher, ATK, MATK + 7%.\n------------------------\nWhen refined to +9 or higher, increase long-ranged physical and all property magic damage by 10%.\n------------------------\nWhen refined to +11 or higher, reduce Fixed Casting Time by 0.5 seconds.\n------------------------\n[Grade Bonus]\n[Grade D] RES + 50, MRES + 50.\n[Grade C] Increase physical and magical damage against all size enemies by 10%.\n[Grade B] P.ATK + 7, S.MATK + 7.\n[Grade A] Reduce Fixed Casting Time by additional 0.5 seconds.\n------------------------\nType: Shoes\nDef: 20\nWeight: 60\nArmor Level: 2\nRequired Level: 210\nClass: Troubadour and Trouvere",
+    "description": "",
     "slots": 1,
     "itemTypeId": 2,
     "itemSubTypeId": 516,
@@ -218685,12 +218686,11 @@
   },
   "610044": {
     "id": 610044,
-    "preRelease": true,
     "aegisName": "The_Reaper",
     "name": "The Ripper [2]",
     "unidName": "Jur",
     "resName": "Sins_Katar",
-    "description": "An ominous Katar once used by a person known as the Grim Reaper.\n------------------------\nATK + 5%, POW + 2.\n------------------------\nIncrease Impact Crater damage by 5%.\n------------------------\nWhen refined to +5 or higher, increase Impact Crater damage by additional 10%.\n------------------------\nWhen refined to +7 or higher, increase melee physical damage by 5%.\n------------------------\nWhen refined to +9 or higher, increase Impact Crater damage by additional 10%.\n------------------------\nWhen refined to +10 or higher, ASPD + 10%.\n------------------------\nWhen refined to +11 or higher, increase Impact Crater damage by additional 5% and melee physical damage by 15%.\n------------------------\n[Grade Bonus]\n[Grade D] Increase melee physical damage by 10%.\n[Grade C] Increase physical damage against all sizes enemies by 10%.\n[Grade B] Increase physical damage against all races enemies by 10%.\n[Grade A] Increase physical damage against all property enemies by 10%.\n------------------------\nType : Katar\nAttack : 290\nWeight : 110\nWeapon Level : 5\nRequired Level : 215\nClass : Shadow Cross",
+    "description": "",
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 272,
@@ -225141,12 +225141,11 @@
   },
   "700065": {
     "id": 700065,
-    "preRelease": true,
     "aegisName": "Angel_Wing_Bow",
     "name": "Angel Wing Bow [2]",
     "unidName": "Bow",
     "resName": "Fate_Bow",
-    "description": "A bow said to be made of an angel's wings.\n------------------------\nATK + 5%, CON + 2.\n------------------------\nIncrease Crescive Bolt damage by 5%.\n------------------------\nWhen refined to +5 or higher, increase Crescive Bolt damage by additional 10%.\n------------------------\nWhen refined to +7 or higher, increase long-range physical damage by 5%.\n------------------------\nWhen refined to +9 or higher, increase Crescive Bolt damage by additional 10%.\n------------------------\nWhen refined to +10 or higher, CRI + 10.\n------------------------\nWhen refined to +11 or higher, increase Crescive Bolt damage by additional 5% and Gale Storm damage by 15%.\n------------------------\n[Grade Bonus]\n[Grade D] Increase long-range physical damage by 10%.\n[Grade C] Increase physical damage against all sizes enemies by 10%.\n[Grade B] Increase physical damage against all races enemies by 10%.\n[Grade A] Increase physical damage against all property enemies by 10%.\n------------------------\nType : Bow\nAttack : 290\nWeight : 150\nWeapon Level : 5\nRequired Level : 215\nClass : Windhawk",
+    "description": "",
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 267,
@@ -227491,12 +227490,11 @@
   },
   "820020": {
     "id": 820020,
-    "preRelease": true,
     "aegisName": "Outlaw_Cursed_Shotgun",
     "name": "Outlaw Cursed Shotgun [2]",
     "unidName": "Single Shotgun",
     "resName": "Sins_Shotgun",
-    "description": "A shotgun imbued with the curse of an outlaw.\n          \nATK + 5%, CON + 2.\n          \nSplash attack.\n          \nWild Fire damage +5%.\n------------------------\nWhen refine level 5 or more, Wild Fire damage +10%.\n------------------------\nWhen refine level 7 or more, Ranged physical damage +5%.\n------------------------\nWhen refine level 9 or more, Wild Fire damage +10% additional.\n------------------------\nWhen refine level 10 or more, Attack Speed increased (after-cast delay -10%).\n------------------------\nWhen refine level 11 or more, Wild Fire damage +5% additional, Ranged physical damage +15%.\n------------------------\n[Bonus by Grade]\n[Grade D] Ranged physical damage +10%.\n[Grade C] Physical damage to all size enemies +10%.\n[Grade B] Physical damage to all race enemies +10%.\n[Grade A] Physical damage to all property enemies +10%.\n------------------------\nType : Shotgun\nAttack : 280\nWeight : 250\nWeapon Level : 5\nRequired Level : 215\nClass : Night Watch",
+    "description": "",
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 276,
@@ -228252,12 +228250,11 @@
   },
   "830026": {
     "id": 830026,
-    "preRelease": true,
     "aegisName": "Lighting_Splatter",
     "name": "Lightning Splatter [2]",
     "unidName": "Drifter",
     "resName": "Fate_Gatling",
-    "description": "A Gatling Gun once used by the Order of Light.\n          \nATK + 5%, CON + 2.\n          \nMagazine for One damage +5%.\n------------------------\nWhen refine level 5 or more, Magazine for One damage +10%.\n------------------------\nWhen refine level 7 or more, Ranged physical damage +5%.\n------------------------\nWhen refine level 9 or more, Magazine for One damage +10% additional.\n------------------------\nWhen refine level 10 or more, Global Cooldown -10%.\n------------------------\nWhen refine level 11 or more, Magazine for One damage +5% additional, Ranged physical damage +15%.\n------------------------\n[Bonus by Grade]\n[Grade D] Ranged physical damage +10%.\n[Grade C] Physical damage to all size enemies +10%.\n[Grade B] Physical damage to all race enemies +10%.\n[Grade A] Physical damage to all property enemies +10%.\n------------------------\nType : Gatling Gun\nAttack : 295\nWeight : 300\nWeapon Level : 5\nRequired Level : 215\nClass : Night Watch",
+    "description": "",
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 275,
@@ -384460,5 +384457,330 @@
       "all"
     ],
     "script": {}
+  },
+  "550247": {
+    "id": 550247,
+    "aegisName": "Luz_Divina_LT",
+    "name": "Luz Divina",
+    "unidName": "Luz Divina",
+    "resName": "",
+    "description": "",
+    "slots": 3,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 5,
+    "defense": null,
+    "weight": 100,
+    "requiredLevel": 195,
+    "location": null,
+    "compositionPos": null,
+    "canGrade": true,
+    "usableClass": [
+      "Cardinal"
+    ],
+    "script": {
+      "matk": [
+        "210",
+        "2---20"
+      ],
+      "hplus": [
+        "1---1"
+      ],
+      "healPower": [
+        "1---6"
+      ],
+      "dmg_taken_range": [
+        "10",
+        "2---3"
+      ],
+      "subrace_dragon": [
+        "7===10"
+      ],
+      "subrace_player_human": [
+        "7===10"
+      ],
+      "subrace_demihuman": [
+        "7===10"
+      ],
+      "cd__5269": [
+        "11===9"
+      ],
+      "hpPercent": [
+        "GRADE[weapon==D]===10"
+      ],
+      "perfectDodge": [
+        "GRADE[weapon==C]===20"
+      ],
+      "acd": [
+        "GRADE[weapon==A]===15"
+      ]
+    }
+  },
+  "550248": {
+    "id": 550248,
+    "aegisName": "Turtle_Foxtail_LT",
+    "name": "Cauda de Tartaruga",
+    "unidName": "Cauda de Tartaruga",
+    "resName": "",
+    "description": "",
+    "slots": 3,
+    "itemTypeId": 1,
+    "itemSubTypeId": 265,
+    "itemLevel": 5,
+    "attack": 5,
+    "defense": null,
+    "weight": 100,
+    "requiredLevel": 195,
+    "location": null,
+    "compositionPos": null,
+    "canGrade": true,
+    "usableClass": [
+      "SpiritHandler"
+    ],
+    "script": {
+      "matk": [
+        "380",
+        "2---20"
+      ],
+      "hplus": [
+        "1---1"
+      ],
+      "healPower": [
+        "1---6"
+      ],
+      "healReceived": [
+        "10"
+      ],
+      "def": [
+        "2---30"
+      ],
+      "mdef": [
+        "2---3"
+      ],
+      "subrace_dragon": [
+        "7===10"
+      ],
+      "subrace_player_human": [
+        "7===10"
+      ],
+      "subrace_demihuman": [
+        "7===10"
+      ],
+      "hpPercent": [
+        "GRADE[weapon==D]===10"
+      ],
+      "perfectDodge": [
+        "GRADE[weapon==C]===20"
+      ],
+      "acd": [
+        "GRADE[weapon==A]===15"
+      ]
+    }
+  },
+  "481046": {
+    "id": 481046,
+    "aegisName": "Wolfchev_Coat_LT",
+    "name": "Casaco de Wolfchev",
+    "unidName": "Casaco de Wolfchev",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 515,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 50,
+    "weight": 100,
+    "requiredLevel": 235,
+    "location": "Garment",
+    "compositionPos": null,
+    "canGrade": true,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "allStatus": [
+        "5",
+        "2---1"
+      ],
+      "atk": [
+        "3---15"
+      ],
+      "matk": [
+        "3---15"
+      ],
+      "p_element_all": [
+        "4---4"
+      ],
+      "m_element_all": [
+        "4---4"
+      ],
+      "acd": [
+        "9===5"
+      ],
+      "vct": [
+        "9===15"
+      ],
+      "atkPercent": [
+        "11===7"
+      ],
+      "matkPercent": [
+        "11===7"
+      ],
+      "aspdPercent": [
+        "11===15",
+        "EQUIP_ID[4677||4681]SUM[str==10]---2"
+      ],
+      "allTrait": [
+        "GRADE[garment==D]===5"
+      ],
+      "hpPercent": [
+        "GRADE[garment==C]===10"
+      ],
+      "spPercent": [
+        "GRADE[garment==C]===10"
+      ],
+      "res": [
+        "GRADE[garment==B]===50"
+      ],
+      "mres": [
+        "GRADE[garment==B]===50"
+      ],
+      "p_size_all": [
+        "GRADE[garment==A]===10"
+      ],
+      "m_size_all": [
+        "GRADE[garment==A]===10"
+      ],
+      "subele_neutral": [
+        "EQUIP_ID[4677||4681]20",
+        "EQUIP_ID[4680||4679]20",
+        "EQUIP_ID[4672||4675]20",
+        "EQUIP_ID[4678||4671]20",
+        "EQUIP_ID[4683||4676||4673]20",
+        "EQUIP_ID[4674||4682]20"
+      ],
+      "sta": [
+        "EQUIP_ID[4677||4681]SUM[str==10]---1"
+      ],
+      "wis": [
+        "EQUIP_ID[4677||4681]SUM[str==10]---1"
+      ],
+      "pow": [
+        "EQUIP_ID[4680||4679]SUM[agi==10]---1"
+      ],
+      "melee": [
+        "EQUIP_ID[4680||4679]SUM[agi==10]---2"
+      ],
+      "hplus": [
+        "EQUIP_ID[4672||4675]SUM[vit==10]---1"
+      ],
+      "hp": [
+        "EQUIP_ID[4672||4675]SUM[vit==10]---200"
+      ],
+      "spl": [
+        "EQUIP_ID[4678||4671]SUM[int==10]---1"
+      ],
+      "m_my_element_all": [
+        "EQUIP_ID[4678||4671]SUM[int==10]---2"
+      ],
+      "con": [
+        "EQUIP_ID[4683||4676||4673]SUM[dex==10]---1"
+      ],
+      "range": [
+        "EQUIP_ID[4683||4676||4673]SUM[dex==10]---2"
+      ],
+      "crt": [
+        "EQUIP_ID[4674||4682]SUM[luk==10]---1"
+      ],
+      "criDmg": [
+        "EQUIP_ID[4674||4682]SUM[luk==10]---2"
+      ]
+    }
+  },
+  "401708": {
+    "id": 401708,
+    "aegisName": "Quartz_Crown_LT",
+    "name": "Coroa de Gemas",
+    "unidName": "Coroa de Gemas",
+    "resName": "",
+    "description": "",
+    "slots": 1,
+    "itemTypeId": 2,
+    "itemSubTypeId": 512,
+    "itemLevel": 2,
+    "attack": null,
+    "defense": 10,
+    "weight": 150,
+    "requiredLevel": 210,
+    "location": "Upper",
+    "compositionPos": null,
+    "canGrade": true,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "pow": [
+        "5",
+        "GRADE[headUpper==D]===5"
+      ],
+      "con": [
+        "5"
+      ],
+      "spPercent": [
+        "-10"
+      ],
+      "vct": [
+        "10",
+        "EQUIP_ID[27294]7"
+      ],
+      "atk": [
+        "2---25",
+        "9===40"
+      ],
+      "mdef": [
+        "2---10"
+      ],
+      "criDmg": [
+        "7===25"
+      ],
+      "perfectHit": [
+        "7===25"
+      ],
+      "atkPercent": [
+        "9===10",
+        "GRADE[headUpper==D]===5"
+      ],
+      "pAtk": [
+        "11===12",
+        "GRADE[headUpper==B]===2",
+        "GRADE[headUpper==A]3---2"
+      ],
+      "p_element_all": [
+        "11===12"
+      ],
+      "p_size_all": [
+        "GRADE[headUpper==C]===12"
+      ],
+      "fct": [
+        "GRADE[headUpper==B]===0.5"
+      ],
+      "p_race_all": [
+        "GRADE[headUpper==A]3---3"
+      ],
+      "p_class_boss": [
+        "EQUIP_ID[27294]10"
+      ],
+      "res": [
+        "EQUIP_ID[4651]50"
+      ],
+      "mres": [
+        "EQUIP_ID[4651]50"
+      ],
+      "sp": [
+        "EQUIP_ID[4651]2000"
+      ]
+    }
   }
 }

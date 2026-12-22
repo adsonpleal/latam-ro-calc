@@ -100,10 +100,10 @@ describe('items-desc-mcp answers everything the raw lookup used to', () => {
 describe('the index the Worker builds matches the one the box built', () => {
   const dataset = loadDatasetFromDisk();
 
-  it('indexes the same number of items — 12030 distinct ids plus 6148 LATAM-only', () => {
+  it('indexes the same number of items — 12039 distinct ids plus 6168 LATAM-only', () => {
     expect(dataset.itemIndex.size).toBe(calcIds.size + Object.keys(latamExtra).length);
-    // Includes the client items named by patch 1632 and the costume record added with them.
-    expect(dataset.itemIndex.size).toBe(18178);
+    // Includes the client items named up to patch 1652.
+    expect(dataset.itemIndex.size).toBe(18207);
   });
 
   it('indexes the same monsters, including the ones with no stat block', () => {

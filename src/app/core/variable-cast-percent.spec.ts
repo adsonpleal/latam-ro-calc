@@ -54,7 +54,7 @@ const comparable = carriers.filter((id) => entriesOf(id).length === 1 && isPlain
 
 describe('the variable-cast sweep', () => {
   it('finds the records whose description states a single figure', () => {
-    expect(carriers.length).toBe(588);
+    expect(carriers.length).toBe(593);
     expect(comparable.length).toBe(167);
   });
 

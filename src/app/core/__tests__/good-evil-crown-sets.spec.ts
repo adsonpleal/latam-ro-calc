@@ -131,16 +131,33 @@ describe('400374 Coroa do Bem e do Mal (Cavaleiro Draconiano)', () => {
  * were silent — the items were unreachable, so nothing exercised them — and all three
  * are single numbers or a single key, exactly the kind that a re-port would reintroduce.
  */
-describe('audit fixes against the iRO description', () => {
-  it('gives the ranged crowns CON, not POW, at grade B', () => {
-    // Abyss Chaser, Windhawk and Trouvere/Troubadour read "P.ATK + 2, S.MATK + 2,
-    // CON + 2, SPL + 2"; the other 19 crowns read POW there and the port copied those.
-    for (const id of [400383, 400384, 400385]) {
+describe('audit fixes against the published descriptions', () => {
+  it('gives the Abyss Chaser crown CON, not POW, at grade B', () => {
+    // The only crown whose LATAM text reads "CON e FEI +2".
+    const script = ITEM_DB[400383].script;
+    expect(script['con']).toEqual(['GRADE[headUpper==B]===2']);
+    expect(script['pow']).toBeUndefined();
+    expect(script['spl']).toEqual(['GRADE[headUpper==B]===2']);
+  });
+
+  /**
+   * iRO prints CON for these two and the records followed it while they were previews. The
+   * LATAM client shipped them in patch 1652 reading "POD e FEI +2" in pt-BR, es and en, and
+   * the client is the authority for an item it ships.
+   */
+  it('gives the Windhawk and Trouvere/Troubadour crowns POW at grade B, as LATAM prints', () => {
+    for (const id of [400384, 400385]) {
       const script = ITEM_DB[id].script;
-      expect(script['con']).toEqual(['GRADE[headUpper==B]===2']);
-      expect(script['pow']).toBeUndefined();
+      expect(script['pow']).toEqual(['GRADE[headUpper==B]===2']);
+      expect(script['con']).toBeUndefined();
       expect(script['spl']).toEqual(['GRADE[headUpper==B]===2']);
     }
+  });
+
+  it('pays the Windhawk crown ranged damage only, not melee', () => {
+    // LATAM: "Dano físico à distância +7%". iRO's "melee and long-range" is not in it.
+    const bonus = wornBonus({ headUpper: 400384, headUpperRefine: 8 });
+    expect([bonus['range'], bonus['melee'] ?? 0]).toEqual([14, 0]);
   });
 
   it('keeps POW at grade B on the other crowns', () => {
@@ -150,12 +167,12 @@ describe('audit fixes against the iRO description', () => {
     }
   });
 
-  it('pays the Shadow Cross crown 5% melee per 3 weapon refines, not 10%', () => {
-    // "increase Impact Crater damage by 4%, increase melee physical damage by 5%".
+  it('pays the Shadow Cross crown 10% melee per 3 weapon refines, as LATAM prints', () => {
+    // "Dano de [Impacto Cratera] +4%. Dano físico corpo a corpo +10%." — iRO pays 5%.
     const bonus = wornBonus({ headUpper: 400382, weapon: 610044, weaponRefine: 9 });
     const base = wornBonus({ weapon: 610044, weaponRefine: 9 });
 
-    expect(bonus['melee'] - (base['melee'] ?? 0)).toBe(15); // 3 steps x 5%
+    expect(bonus['melee'] - (base['melee'] ?? 0)).toBe(30); // 3 steps x 10%
   });
 
   it('pays Victory Sword 10% melee at grade D, not 5%', () => {
