@@ -1,5 +1,36 @@
 [
   {
+    "v": "0.1.248-beta",
+    "date": "22-12-2026",
+    "logs": [
+      "Dados do cliente atualizados com o patch sequência 1652: nomes e descrições de itens revisados em português, espanhol e inglês, entre eles as Máscaras e os Cachecóis de Apoio, que antes se chamavam Dínamo.",
+      "Adicionados quatro itens novos do cliente: Coroa de Gemas, Casaco de Wolfchev, Luz Divina e Cauda de Tartaruga.",
+      "Os conjuntos Magistral dos Dragões e dos Inquisidores, as Coroas, Botas e Essências Ambivalentes de Executor, Falcão dos Ventos, Maestro e Diva, e as armas Estripador Infernal, Asa Celestial, Escopeta Infernal e Submetralhadora Celestial saíram da prévia: 24 itens agora aparecem com o nome e a descrição do cliente.",
+      "As nove Almas dos conjuntos Magistral dos Dragões e dos Inquisidores, como Alma Alada e Alma Inquisidora, passaram a aparecer nos encantamentos.",
+      "Coroa Ambivalente Executora: o conjunto com o Estripador Infernal dá dano físico corpo a corpo +10% a cada 3 refinos da arma, não +5%.",
+      "Coroa Ambivalente Falcoeira: o bônus a cada 4 refinos vale só para dano físico à distância, e o Grau B dá POD e FEI +2, não CON e FEI. O mesmo acerto de Grau B vale para a Coroa Ambivalente Harmônica.",
+      "Os conjuntos Magistral dos Dragões e dos Inquisidores passaram a contar o HP máx. +10 por refino de cada peça."
+    ],
+    "logs_es": [
+      "Datos del cliente actualizados con el parche secuencia 1652: nombres y descripciones de ítems revisados en portugués, español e inglés, entre ellos las Máscaras y las Bufandas de Apoyo, que antes se llamaban Evolutivas.",
+      "Agregados cuatro ítems nuevos del cliente: Corona de Gemas, Abrigo de Wolfchev, Luz Divina y Tortuga Colgante.",
+      "Los conjuntos Magistrales de Dragón y de Inquisidor, las Coronas, Botas y Esencias Ambivalentes de Ejecutor, Cazavientos, Maestro y Diva, y las armas Desgarrador Infernal, Ala Celestial, Escopeta Infernal y Subfusil Celestial salieron de la vista previa: 24 ítems ya aparecen con el nombre y la descripción del cliente.",
+      "Las nueve Almas de los conjuntos Magistrales de Dragón y de Inquisidor, como Alma Alada y Alma Inquisidora, ya aparecen en los encantamientos.",
+      "Corona Ambivalente Ejecutora: el conjunto con el Desgarrador Infernal da daño físico cuerpo a cuerpo +10% cada 3 refinos del arma, no +5%.",
+      "Corona Ambivalente Cazavientos: el bono cada 4 refinos vale solo para daño físico a distancia, y el Grado B da POD y HEC +2, no CON y HEC. La misma corrección del Grado B vale para la Corona Ambivalente Armónica.",
+      "Los conjuntos Magistrales de Dragón y de Inquisidor ahora cuentan el HP máx. +10 por refino de cada pieza."
+    ],
+    "logs_en": [
+      "Client data updated with patch sequence 1652: item names and descriptions revised in Portuguese, Spanish and English; the Booster Masks and Booster Scarves, for example, were renamed in Portuguese and Spanish.",
+      "Added four new client items: Gemstone Crown, Wolfchev Coat, Divine Light and Turtle Tail.",
+      "The Master Dragon Knight and Master Inquisitor shadow sets, the Shadow Cross, Windhawk and Maestro & Diva Crowns and Boots of Good and Evil with their Good and Evil Vigors, and the weapons The Ripper, Angel Wing Bow, Outlaw Cursed Shotgun and Lightning Splatter are out of preview: 24 items now show the client's name and description.",
+      "The nine Souls of the Master Dragon Knight and Master Inquisitor sets, such as Dragon Knight Soul (Servant Weapon) and Inquisitor Soul (Faith), now appear among the enchants.",
+      "Crown of Good and Evil (Shadow Cross): the set with The Ripper grants melee physical damage +10% every 3 weapon refines, not +5%.",
+      "Crown of Good and Evil (Windhawk): the bonus every 4 refines applies to ranged physical damage only, and Grade B grants POW and SPL +2, not CON and SPL. The same Grade B fix applies to Crown of Good and Evil (Maestro & Diva).",
+      "The Master Dragon Knight and Master Inquisitor shadow sets now count each piece's Max HP +10 per refine."
+    ]
+  },
+  {
     "v": "0.1.247-beta",
     "date": "17-12-2026",
     "logs": [
