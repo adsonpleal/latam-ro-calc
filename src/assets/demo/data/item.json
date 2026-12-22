@@ -118238,6 +118238,7 @@
     "unidName": "Bishop's Blessing (Attack Speed)",
     "resName": "Cassock_Luk",
     "description": "Increases attack speed (reduces delay after attack by 3%).\r\nIncreases attack speed (reduces delay after attack by additional 3%) depends on grade of enchanted weapon.",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -118262,6 +118263,7 @@
     "unidName": "Bishop's Blessing (Variable Casting)",
     "resName": "Cassock_Int",
     "description": "Reduces variable casting time by 3%.\r\nReduces variable casting time by additional 3% depends on grade of enchanted weapon.",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -118286,6 +118288,7 @@
     "unidName": "Bishop's Blessing (Global Cooldown)",
     "resName": "Cassock_Dex",
     "description": "Reduces global cooldown by 3%.\r\nReduces global cooldown by additional 3% depends on grade of enchanted weapon.",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -118310,6 +118313,7 @@
     "unidName": "Bishop's Blessing (Perfect Hit)",
     "resName": "Cassock_Agi",
     "description": "Perfect Hit + 3.\r\nAdditional Perfect Hit + 3 depends on grade of enchanted weapon.",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -118334,6 +118338,7 @@
     "unidName": "Bishop's Blessing (Cri)",
     "resName": "Cassock_Str",
     "description": "Cri + 3.\r\nAdditional Cri + 3 depends on grade of enchanted weapon.",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -118358,6 +118363,7 @@
     "unidName": "Warped Spell (Melee)",
     "resName": "사념의파편",
     "description": "Increases melee physical damage by 5%.\r\nIncreases melee physical damage by additional 5% depends on grade of enchanted weapon.",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -118382,6 +118388,7 @@
     "unidName": "Warped Spell (Magic)",
     "resName": "원념의파편",
     "description": "Increases all property magical damage by 5%.\r\nIncreases all property magical damage by additional 5% depends on grade of enchanted weapon.",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -118406,6 +118413,7 @@
     "unidName": "Warped Spell (Long Ranged)",
     "resName": "에너지파편",
     "description": "Increases long ranged physical damage by 5%.\r\nIncreases long ranged physical damage by additional 5% depends on grade of enchanted weapon.",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 11,
     "itemSubTypeId": 0,
@@ -197924,6 +197932,7 @@
     "unidName": "Sword",
     "resName": "F_Ein_1HSWORD",
     "description": "Atk + 10%.\r\nIncreases Cart Cannon damage by 20%, increases Mayhemic Thorns damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 70, reduces variable casting time by 10%.\r\nIf refine rate is 9 or higher, increases Cart Cannon damage by additional 15%, increases Mayhemic Thorns damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Cart Cannon and Mayhemic Thorns by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Cart Cannon damage by additional 10%, increases Mayhemic Thorns damage by additional 10%, increases SP consumption of Cart Cannon and Mayhemic Thorns by additional 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Cart Cannon damage by 10%, increases Mayhemic Thorns damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Cart Cannon damage by additional 10%, increases Mayhemic Thorns damage by additional 10%.\r\n\r\nClass: ^777777Sword^000000 Attack: ^777777230^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Biolo^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 257,
@@ -198265,6 +198274,7 @@
     "unidName": "Sword",
     "resName": "Mocadas_G_Sword",
     "description": "Matk + 230.\r\nMatk + 5%.\r\nIncreases Cross Rain damage by 10%.\r\nIf refine rate is 7 or higher, reduces skill cooldown of Genesis Ray by 1 second.\r\nIf refine rate is 9 or higher, increases Cross Rain damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Cross Rain damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases magical damage against small size enemies by 15%.\r\n[Grade C] increases magical damage against medium size enemies by 15%.\r\n[Grade B] increases magical damage against large size enemies by 15%.\r\n[Grade A] S.Matk + 5, reduces skill cooldown of Genesis Ray by 0.5 seconds.\r\n\r\nClass: ^777777Sword^000000 Attack: ^777777100^000000\r\nWeight: ^777777150^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Imperial Guard^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 257,
@@ -200645,6 +200655,7 @@
     "unidName": "Dagger",
     "resName": "F_Ein_1HMAGGER",
     "description": "Matk + 200.\r\nMatk + 10%.\r\nIncreases fire and neutral property magical damage by 20%, increase Abyss Square damage by 20%.\r\nIf refine rate is 7 or higher, Matk + 70, increases attack speed (reduces delay after attack by 10%)\r\nIf refine rate is 9 or higher, increases fire and neutral property magical damage by additional 15%, increases Abyss Square damage by additional 10%, increases magical damage against all size enemies by 15%, increases SP consumption of Abyss Square by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases fire and neutral property magical damage by additional 10%, increases Abyss Square damage by additional 10%, increases SP consumption of Abyss Square by 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] S.Matk + 10.\r\n[Grade C] Increases fire and neutral property magical damage by 10%, increases Abyss Square damage by 10%.\r\n[Grade B] Increases magical damage against all property enemies by 10%.\r\n[Grade A] Increases fire and neutral property magical damage by additional 10%, increases Abyss Square damage by additional 10%.\r\n\r\nClass: ^777777Dagger^000000 Attack: ^777777200^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Abyss Chaser^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 256,
@@ -200831,6 +200842,7 @@
     "unidName": "Dagger",
     "resName": "Mocadas_C_Sword",
     "description": "Atk + 5%.\r\nIncreases Deft Stab damage by 10%.\r\nIf refine rate is 7 or higher, increases melee physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Deft Stab damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Deft Stab damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Dagger^000000 Attack: ^777777215^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Abyss Chaser^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 256,
@@ -200878,6 +200890,7 @@
     "unidName": "Dagger",
     "resName": "Mocadas_Knife",
     "description": "When equipped with Muqaddas Kanjar,\r\nAtk + 5%.\r\nIncreases Shadow Flash damage by 10%.\r\nIf the sum of refine rate is 14 or higher, increases melee physical damage by 10%.\r\nIf the sum of refine rate is 18 or higher, increases Shadow Flash damage by additional 10%.\r\nIf the sum of refine rate is 22 or higher, increases Shadow Flash damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Dagger^000000 Attack: ^777777200^000000\r\nWeight: ^777777150^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Shinkiro, Shiranui^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 256,
@@ -200895,15 +200908,15 @@
     ],
     "script": {
       "atkPercent": [
-        "EQUIP[Muqaddas Kanjar]===5"
+        "EQUIP_ID[510104]===5"
       ],
       "5482": [
-        "EQUIP[Muqaddas Kanjar]===10",
-        "EQUIP[Muqaddas Kanjar]REFINE[weapon,leftWeapon==18]===10",
-        "EQUIP[Muqaddas Kanjar]REFINE[weapon,leftWeapon==22]===10"
+        "EQUIP_ID[510104]===10",
+        "EQUIP_ID[510104]REFINE[weapon,leftWeapon==18]===10",
+        "EQUIP_ID[510104]REFINE[weapon,leftWeapon==22]===10"
       ],
       "melee": [
-        "EQUIP[Muqaddas Kanjar]REFINE[weapon,leftWeapon==14]===10"
+        "EQUIP_ID[510104]REFINE[weapon,leftWeapon==14]===10"
       ],
       "p_size_s": [
         "GRADE[me==D]===15"
@@ -200926,6 +200939,7 @@
     "unidName": "Dagger",
     "resName": "Mocadas_Degger",
     "description": "Must be equipped with Muqaddas Nazar.\r\nClass: ^777777Dagger^000000 Attack: ^777777150^000000\r\nWeight: ^777777150^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Shinkiro, Shiranui^000000",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 1,
     "itemSubTypeId": 256,
@@ -200949,6 +200963,7 @@
     "unidName": "Dagger",
     "resName": "F_Ein_1HDAGGER",
     "description": "When equipped with Flush Metal Detector Mk47-2,\r\nAtk + 10%.\r\nIncreases Cross Impact damage by 20%, increase Shadow Stab damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 70, increases attack speed (reduces delay after attack by 10%)\r\nIf refine rate is 9 or higher, increases Cross Impact damage by additional 15%, increases Shadow Stab damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Cross Impact and Shadow Stab by 15.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Cross Impact damage by additional 10%, increases Shadow Stab damage by additional 10%, increases SP consumption of Cross Impact and Shadow Stab by additional 15.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Cross Impact damage by 10%, increases Shadow Stab damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Cross Impact damage by additional 10%, increases Shadow Stab damage by additional 10%.\r\n\r\nClass: ^777777Dagger^000000 Attack: ^777777200^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Shadow Cross^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 256,
@@ -200965,33 +200980,33 @@
     ],
     "script": {
       "atkPercent": [
-        "EQUIP[Flush Metal Detector Mk47-2]===10"
+        "EQUIP_ID[510106]===10"
       ],
       "2022": [
-        "EQUIP[Flush Metal Detector Mk47-2]===20",
-        "EQUIP[Flush Metal Detector Mk47-2]9===15",
-        "EQUIP[Flush Metal Detector Mk47-2]11===10",
+        "EQUIP_ID[510106]===20",
+        "EQUIP_ID[510106]9===15",
+        "EQUIP_ID[510106]11===10",
         "GRADE[me==C]===10",
         "GRADE[me==A]===10"
       ],
       "atk": [
-        "EQUIP[Flush Metal Detector Mk47-2]7===70"
+        "EQUIP_ID[510106]7===70"
       ],
       "aspdPercent": [
-        "EQUIP[Flush Metal Detector Mk47-2]7===10"
+        "EQUIP_ID[510106]7===10"
       ],
       "5291": [
-        "EQUIP[Flush Metal Detector Mk47-2]===20",
-        "EQUIP[Flush Metal Detector Mk47-2]9===10",
-        "EQUIP[Flush Metal Detector Mk47-2]11===10",
+        "EQUIP_ID[510106]===20",
+        "EQUIP_ID[510106]9===10",
+        "EQUIP_ID[510106]11===10",
         "GRADE[me==C]===10",
         "GRADE[me==A]===10"
       ],
       "p_size_all": [
-        "EQUIP[Flush Metal Detector Mk47-2]9===15"
+        "EQUIP_ID[510106]9===15"
       ],
       "acd": [
-        "EQUIP[Flush Metal Detector Mk47-2]11===15"
+        "EQUIP_ID[510106]11===15"
       ],
       "pAtk": [
         "GRADE[me==D]===10"
@@ -201008,6 +201023,7 @@
     "unidName": "Dagger",
     "resName": "F_Ein_1HDAGGER2",
     "description": "Must be equipped with Flush Metal Detector Mk47.\r\n\r\nClass: ^777777Dagger^000000 Attack: ^777777200^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Shadow Cross^000000",
+    "preRelease": true,
     "slots": 0,
     "itemTypeId": 1,
     "itemSubTypeId": 256,
@@ -201721,6 +201737,7 @@
     "unidName": "Axe",
     "resName": "Mocadas_Axe",
     "description": "Can't be destroyed.\r\nAtk + 5%.\r\nIncreases Triple Laser damage by 10%.\r\nIf refine rate is 7 or higher, increases long ranged physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Triple Laser damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Triple Laser damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Axe^000000 Attack: ^777777250^000000\r\nWeight: ^777777600^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Meister^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 261,
@@ -202495,6 +202512,7 @@
     "unidName": "Spear",
     "resName": "F_Ein_1HSPEAR",
     "description": "Atk + 10%.\r\nIncreases Vanishing Point damage by 20%, increase Shield Shooting damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 70, increases attack speed (reduces delay after attack by 10%)\r\nIf refine rate is 9 or higher, increases Vanishing Point damage by additional 15%, increases Shield Shooting damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Vanishing Point and Shield Shooting by 20.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Vanishing Point damage by additional 10%, increases Shield Shooting damage by additional 10%, increases SP consumption of Vanishing Point and Shield Shooting by additional 20.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Vanishing Point damage by 10%, increases Shield Shooting damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Vanishing Point damage by additional 10%, increases Shield Shooting damage by additional 10%.\r\n\r\nClass: ^777777Spear^000000 Attack: ^777777230^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Imperial Guard^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 259,
@@ -204710,6 +204728,7 @@
     "unidName": "Book",
     "resName": "F_Ein_1HBOOK",
     "description": "Atk + 10%, Cri + 5.\r\nIncreases Noon Blast damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 70, increases attack speed (reduces delay after attack by 10%)\r\nIf refine rate is 9 or higher, increases critical damage by 15%, increases Noon Blast damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Noon Blast by 25.\r\nIf refine rate is 11 or higher, Cri + 10, reduces global cooldown by 15%, increases Noon Blast damage by additional 10%, increases SP consumption of Noon Blast by additional 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Noon Blast damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Noon Blast damage by additional 10%.\r\n\r\nClass: ^777777Book^000000 Attack: ^777777220^000000\r\nWeight: ^77777770^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Sky Emperor^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 271,
@@ -204893,6 +204912,7 @@
     "unidName": "Book",
     "resName": "Mocadas_Spellbooks",
     "description": "Matk + 230.\r\nMatk + 5%.\r\nIncreases Lightning Land and Diamond Storm damage by 10%.\r\nIf refine rate is 7 or higher, increases water and wind property magical damage by 10%.\r\nIf refine rate is 9 or higher, increases Lightning Land and Diamond Storm damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Lightning Land and Diamond Storm damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases magical damage against small size enemies by 15%.\r\n[Grade C] increases magical damage against medium size enemies by 15%.\r\n[Grade B] increases magical damage against large size enemies by 15%.\r\n[Grade A] S.Matk + 5.\r\n\r\nClass: ^777777Book^000000 Attack: ^77777760^000000\r\nWeight: ^77777780^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Elemental Master^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 271,
@@ -204951,6 +204971,7 @@
     "unidName": "Book",
     "resName": "Mocadas_Book",
     "description": "Atk + 5%.\r\nIncreases Midnight Kick and Dawn Break damage by 10%.\r\nIf refine rate is 7 or higher, increases melee physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Midnight Kick and Dawn Break damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Midnight Kick and Dawn Break damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Book^000000 Attack: ^777777210^000000\r\nWeight: ^777777120^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Sky Emperor^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 271,
@@ -208846,6 +208867,7 @@
     "unidName": "Staff",
     "resName": "F_Ein_1H_Foxtail",
     "description": "Matk + 370, can't be destroyed.\r\nAtk + 10%, Matk + 10%.\r\nIncreases Catnip Meteor and Picky Peck damage by 20%, increases Hogogong Strike and Hyunrok Breeze damage by 20%.\r\nIf refine rate is 7 or higher, increases attack speed (reduces delay after attack by 10%), reduces variable casting time by 10%.\r\nIf refine rate is 9 or higher, increases Catnip Meteor and Picky Peck damage by additional 20%, increases Hogogong Strike and Hyunrok Breeze damage by additional 10%, increases physical and magical damage against all size enemies by 15%, increases SP consumption of Catnip Meteor, Picky Peck, Hogogong Strike and Hyunrok Breeze by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Catnip Meteor and Picky Peck damage by additional 10%, increases Hogogong Strike and Hyunrok Breeze damage by additional 10%, increases SP consumption of Catnip Meteor, Picky Peck, Hogogong Strike and Hyunrok Breeze by additional 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10, S.Matk + 10.\r\n[Grade C] Increases Catnip Meteor and Picky Peck damage by 10%, increases Hogogong Strike and Hyunrok Breeze damage by 10%.\r\n[Grade B] Increases physical and magical damage against all property enemies by 10%.\r\n[Grade A] Increases Catnip Meteor and Picky Peck damage by additional 10%, increases Hogogong Strike and Hyunrok Breeze damage by additional 10%.\r\n\r\nClass: ^777777Staff^000000 Attack: ^777777320^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Spirit Handler^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 265,
@@ -208934,6 +208956,7 @@
     "unidName": "Staff",
     "resName": "F_Ein_1HWAND",
     "description": "Matk + 220, can't be destroyed.\r\nMatk + 10%.\r\nIncreases all property magical damage by 10%, increases Exorcism of Malicious Soul damage by 20%.\r\nIf refine rate is 7 or higher, Matk + 70, reduces variable casting time by 10%.\r\nIf refine rate is 9 or higher, increases all property magical damage by additional 15%, increases Exorcism of Malicious Soul damage by additional 10%, increases magical damage against all size enemies by 15%, increases SP consumption of Exorcism of Malicious Soul by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Exorcism of Malicious Soul damage by additional 10%, increases SP consumption of Exorcism of Malicious Soul by 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] S.Matk + 10.\r\n[Grade C] Increases Exorcism of Malicious Soul damage by 10%.\r\n[Grade B] Increases magical damage against all property enemies by 10%.\r\n[Grade A] Increases Exorcism of Malicious Soul damage by additional 10%.\r\n\r\nClass: ^777777Staff^000000 Attack: ^777777160^000000\r\nWeight: ^777777120^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Soul Ascetic^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 265,
@@ -209221,6 +209244,7 @@
     "unidName": "Staff",
     "resName": "Mocadas_Rod",
     "description": "Can't be destroyed.\r\nMatk + 230.\r\nMatk + 5%.\r\nIncreases Framen damage by 10%.\r\nIf refine rate is 7 or higher, increases holy property magical damage by 10%.\r\nIf refine rate is 9 or higher, increases Framen damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Framen damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases magical damage against small size enemies by 15%.\r\n[Grade C] increases magical damage against medium size enemies by 15%.\r\n[Grade B] increases magical damage against large size enemies by 15%.\r\n[Grade A] S.Matk + 5.\r\n\r\nClass: ^777777Staff^000000 Attack: ^77777770^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Cardinal^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 265,
@@ -209271,6 +209295,7 @@
     "unidName": "Staff",
     "resName": "Mocadas_Foxtail",
     "description": "Can't be destroyed.\r\nMatk + 340.\r\nAtk/Matk + 5%.\r\nIncreases Chulho Sonic Claw and Hyunrok Cannon damage by 10%.\r\nIf refine rate is 7 or higher, increases long ranged physical damage by 10%, increases all property magical damage by 10%.\r\nIf refine rate is 9 or higher, increases Chulho Sonic Claw and Hyunrok Cannon damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Chulho Sonic Claw and Hyunrok Cannon damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical and magical damage against small size enemies by 15%.\r\n[Grade C] increases physical and magical damage against medium size enemies by 15%.\r\n[Grade B] increases physical and magical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5, S.Matk + 5.\r\n\r\nClass: ^777777Staff^000000 Attack: ^777777290^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Spirit Handler^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 265,
@@ -209344,6 +209369,7 @@
     "unidName": "Staff",
     "resName": "Mocadas_Wand",
     "description": "Can't be destroyed.\r\nMatk + 230.\r\nMatk + 5%.\r\nIncreases Talisman of Red Phoenix and Talisman of Black Tortoise damage by 10%.\r\nIf refine rate is 7 or higher, increases all property magical damage by 10%.\r\nIf refine rate is 9 or higher, increases Talisman of Red Phoenix and Talisman of Black Tortoise damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Talisman of Red Phoenix and Talisman of Black Tortoise damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases magical damage against small size enemies by 15%.\r\n[Grade C] increases magical damage against medium size enemies by 15%.\r\n[Grade B] increases magical damage against large size enemies by 15%.\r\n[Grade A] S.Matk + 5.\r\n\r\nClass: ^777777Staff^000000 Attack: ^77777790^000000\r\nWeight: ^777777110^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Soul Ascetic^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 265,
@@ -211569,6 +211595,7 @@
     "unidName": "Knuckle",
     "resName": "F_Ein_1HKNUCK",
     "description": "Atk + 10%.\r\nIncreases Knuckle Arrow damage by 20%, increases Explosion Blaster damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 70, increases attack speed (reduces delay after attack by 15%)\r\nIf refine rate is 9 or higher, increases Knuckle Arrow damage by additional 15%, increases Explosion Blaster damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Knuckle Arrow and Explosion Blaster by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Knuckle Arrow damage by additional 10%, increases Explosion Blaster damage by additional 10%, increases SP consumption of Knuckle Arrow and Explosion Blaster by additional 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Knuckle Arrow damage by 10%, increases Explosion Blaster damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Knuckle Arrow damage by additional 10%, increases Explosion Blaster damage by additional 10%.\r\n\r\nClass: ^777777Knuckle^000000 Attack: ^777777240^000000\r\nWeight: ^777777180^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Inquisitor^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 268,
@@ -211628,6 +211655,7 @@
     "unidName": "Knuckle",
     "resName": "Mocadas_Knuckle",
     "description": "MaxHP + 10%.\r\nIncreases Third Flame Bomb damage by 10%.\r\nIf refine rate is 7 or higher, increases melee physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Third Flame Bomb damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Third Flame Bomb damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Knuckle^000000 Attack: ^777777220^000000\r\nWeight: ^777777200^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Inquisitor^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 268,
@@ -212895,6 +212923,7 @@
     "unidName": "Musical Instrument",
     "resName": "F_Ein_1HLUTE",
     "description": "Increases long ranged physical damage by 10%.\r\nIncreases Severe Rainstorm damage by 20%, increases Rose Blossom damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 70, reduces variable casting time by 10%.\r\nIf refine rate is 9 or higher, increases Severe Rainstorm damage by additional 15%, increases Rose Blossom damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Severe Rainstorm and Rose Blossom by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, reduces skill cooldown of Severe Rainstorm by 2 seconds, increases Rose Blossom damage by additional 10%, increases SP consumption of Knuckle Arrow and Rose Blossom by additional 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Severe Rainstorm damage by 10%, increases Rose Blossom damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Severe Rainstorm damage by additional 10%, increases Rose Blossom damage by additional 10%.\r\n\r\nClass: ^777777Instrument^000000 Attack: ^777777200^000000\r\nWeight: ^777777140^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Troubadour^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 269,
@@ -213069,6 +213098,7 @@
     "unidName": "Musical Instrument",
     "resName": "Mocadas_Instrument",
     "description": "Matk + 230.\r\nMatk + 5%.\r\nIncreases Metallic Fury damage by 10%.\r\nIf refine rate is 7 or higher, increases all property magical damage by 10%.\r\nIf refine rate is 9 or higher, increases Metallic Fury damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Metallic Fury damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases magical damage against small size enemies by 15%.\r\n[Grade C] increases magical damage against medium size enemies by 15%.\r\n[Grade B] increases magical damage against large size enemies by 15%.\r\n[Grade A] S.Matk + 5.\r\n\r\nClass: ^777777Instrument^000000 Attack: ^777777120^000000\r\nWeight: ^777777110^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Troubadour^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 269,
@@ -214316,6 +214346,7 @@
     "unidName": "Whip",
     "resName": "F_Ein_1HWHIP",
     "description": "Increases long ranged physical damage by 10%.\r\nIncreases Severe Rainstorm damage by 20%, increases Rose Blossom damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 70, reduces variable casting time by 10%.\r\nIf refine rate is 9 or higher, increases Severe Rainstorm damage by additional 15%, increases Rose Blossom damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Severe Rainstorm and Rose Blossom by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, reduces skill cooldown of Severe Rainstorm by 2 seconds, increases Rose Blossom damage by additional 10%, increases SP consumption of Knuckle Arrow and Rose Blossom by additional 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Severe Rainstorm damage by 10%, increases Rose Blossom damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Severe Rainstorm damage by additional 10%, increases Rose Blossom damage by additional 10%.\r\n\r\nClass: ^777777Whip^000000 Attack: ^777777200^000000\r\nWeight: ^777777140^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Trouvere^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 270,
@@ -214490,6 +214521,7 @@
     "unidName": "Whip",
     "resName": "Mocadas_Whip",
     "description": "Matk + 230.\r\nMatk + 5%.\r\nIncreases Metallic Fury damage by 10%.\r\nIf refine rate is 7 or higher, increases all property magical damage by 10%.\r\nIf refine rate is 9 or higher, increases Metallic Fury damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Metallic Fury damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases magical damage against small size enemies by 15%.\r\n[Grade C] increases magical damage against medium size enemies by 15%.\r\n[Grade B] increases magical damage against large size enemies by 15%.\r\n[Grade A] S.Matk + 5.\r\n\r\nClass: ^777777Whip^000000 Attack: ^777777100^000000\r\nWeight: ^777777110^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Trouvere^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 270,
@@ -216183,6 +216215,7 @@
     "unidName": "Mace",
     "resName": "F_Ein_1HHAMMER",
     "description": "Matk + 210, can't be destroyed.\r\nMatk + 10%.\r\nIncreases heal effectiveness by 15%, increases Adoramus damage by 20%, increases Arbitrium damage by 20%.\r\nIf refine rate is 7 or higher, increases holy property magical damage by 10%, reduces variable casting time by 10%.\r\nIf refine rate is 9 or higher, increases Adoramus damage by additional 15%, increases Arbitrium damage by additional 10%, increases magical damage against all size enemies by 15%, increases SP consumption of Adoramus and Arbitrium by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Adoramus damage by additional 10%, increases Arbitrium damage by additional 10%, increases SP consumption of Adoramus and Arbitrium Soul by 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] S.Matk + 10.\r\n[Grade C] Increases Adoramus damage by 10%, increases Arbitrium damage by 10%.\r\n[Grade B] Increases magical damage against all property enemies by 10%.\r\n[Grade A] Increases Adoramus damage by additional 10%, increases Arbitrium damage by additional 10%.\r\n\r\nClass: ^777777Mace^000000 Attack: ^777777170^000000\r\nWeight: ^777777190^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Cardinal^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 263,
@@ -216245,6 +216278,7 @@
     "unidName": "Mace",
     "resName": "Mocadas_Judgement",
     "description": "Can't be destroyed.\r\nAtk + 5%.\r\nIncreases Explosive Powder damage by 10%.\r\nIf refine rate is 7 or higher, increases melee physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Explosive Powder damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Explosive Powder damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Mace^000000 Attack: ^777777220^000000\r\nWeight: ^777777120^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Biolo^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 263,
@@ -216292,6 +216326,7 @@
     "unidName": "Mace",
     "resName": "Mocadas_Hall",
     "description": "Can't be destroyed.\r\nAtk + 5%.\r\nIncreases Mega Sonic Blow damage by 10%.\r\nIf refine rate is 7 or higher, increases melee physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Mega Sonic Blow damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Mega Sonic Blow damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Mace^000000 Attack: ^777777220^000000\r\nWeight: ^777777150^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Hyper Novice^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 263,
@@ -217345,6 +217380,7 @@
     "unidName": "Two-handed Sword",
     "resName": "F_Ein_BHSWORD",
     "description": "Atk + 15%, Cri + 10.\r\nIncreases Storm Slash damage by 20%.\r\nIf refine rate is 7 or higher, increases critical damage by 25%, increases attack speed (reduces delay after attack by 15%).\r\nIf refine rate is 9 or higher, increases critical damage by additional 15%, increases Storm Slash damage by additional 10%, increases physical damage against all size enemies by 20%, increases SP consumption of Storm Slash by 15.\r\nIf refine rate is 11 or higher, Cri + 10, reduces global cooldown by 15%, increases Storm Slash damage by additional 10%, increases SP consumption of Storm Slash by additional 15.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Storm Slash damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Storm Slash damage by additional 10%.\r\n\r\nClass: ^777777Two-handed Sword^000000 Attack: ^777777320^000000\r\nWeight: ^777777350^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Dragon Knight^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 258,
@@ -218632,6 +218668,7 @@
     "unidName": "Katar",
     "resName": "F_Ein_BHKATAR",
     "description": "Atk + 15%.\r\nIncreases Rolling Cutter damage by 20%, increases Impact Crater damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 90, increases attack speed (reduces delay after attack by 15%).\r\nIf refine rate is 9 or higher, increases Rolling Cutter damage by additional 15%, increases Impact Crater damage by additional 10%, increases physical damage against all size enemies by 20%, increases SP consumption of Impact Crater by 25, increases SP consumption of Rolling Cutter by 2.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Rolling Cutter damage by additional 10%, increases Impact Crater damage by additional 10%, increases SP consumption of Impact Crater by 25, increases SP consumption of Rolling Cutter by 2.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Rolling Cutter damage by 10%, increases Impact Crater damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Rolling Cutter damage by additional 10%, increases Impact Crater damage by additional 10%.\r\n\r\nClass: ^777777Katar^000000 Attack: ^777777340^000000\r\nWeight: ^777777200^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Shadow Cross^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 272,
@@ -218799,6 +218836,7 @@
     "unidName": "Katar",
     "resName": "Mocadas_Katar",
     "description": "Atk + 5%.\r\nIncreases Savage Impact damage by 10%.\r\nIf refine rate is 7 or higher, increases melee physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Savage Impact damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Savage Impact damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Katar^000000 Attack: ^777777300^000000\r\nWeight: ^777777125^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Shadow Cross^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 272,
@@ -219618,6 +219656,7 @@
     "unidName": "Two-handed Axe",
     "resName": "F_Ein_BHAXE",
     "description": "Atk + 15%, can't be destroyed.\r\nIncreases Arm Cannon damage by 20%, increases Spark Blaster damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 90, increases attack speed (reduces delay after attack by 15%).\r\nIf refine rate is 9 or higher, increases long ranged physical damage by 10%, increases Spark Blaster damage by additional 10%, increases physical damage against all size enemies by 20%, increases SP consumption of Arm Cannon and Explosion Blaster by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Arm Cannon damage by additional 10%, increases Spark Blaster damage by additional 10%, increases SP consumption of Arm Cannon and Spark Blaster by additional 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Arm Cannon damage by 10%, increases Spark Blaster damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Arm Cannon damage by additional 10%, increases Spark Blaster damage by additional 10%.\r\n\r\nClass: ^777777Two-handed Axe^000000 Attack: ^777777370^000000\r\nWeight: ^777777500^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Meister^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 262,
@@ -220394,6 +220433,7 @@
     "unidName": "Spear",
     "resName": "Mocadas_Spear",
     "description": "Atk + 5%.\r\nIncreases Madness Crusher damage by 10%.\r\nIf refine rate is 7 or higher, increases long ranged physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Madness Crusher damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Madness Crusher damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Two-handed Spear^000000 Attack: ^777777310^000000\r\nWeight: ^777777500^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Dragon Knight^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 260,
@@ -221866,6 +221906,7 @@
     "unidName": "Staff",
     "resName": "F_Ein_BHSTAFF",
     "description": "Matk + 350, can't be destroyed.\r\nMatk + 10%.\r\nIncreases Crimson Arrow, All Bloom, Storm Cannon and Destructive Hurricane damage by 20%.\r\nIf refine rate is 7 or higher, Matk + 90, reduces variable casting time by 15%.\r\nIf refine rate is 9 or higher, increases Crimson Arrow, All Bloom, Storm Cannon and Destructive Hurricane damage by additional 10%, increases magical damage against all size enemies by 20%, increases SP consumption of Crimson Arrow, All Bloom, Storm Cannon and Destructive Hurricane by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Crimson Arrow, All Bloom, Storm Cannon and Destructive Hurricane damage by additional 10%, increases SP consumption of Crimson Arrow, All Bloom, Storm Cannon and Destructive Hurricane Soul by 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] S.Matk + 10.\r\n[Grade C] Increases Crimson Arrow, All Bloom, Storm Cannon and Destructive Hurricane damage by 10%.\r\n[Grade B] Increases magical damage against all property enemies by 10%.\r\n[Grade A] Increases Crimson Arrow, All Bloom, Storm Cannon and Destructive Hurricane damage by additional 10%.\r\n\r\nClass: ^777777Two-handed Staff^000000 Attack: ^777777180^000000\r\nWeight: ^777777120^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Arch Mage^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 266,
@@ -222060,6 +222101,7 @@
     "unidName": "Staff",
     "resName": "Mocadas_Stem",
     "description": "Can't be destroyed.\r\nMatk + 300.\r\nMatk + 5%.\r\nIncreases Rock Down, Violent Quake, Frozen Slash and Crystal Impact damage by 10%.\r\nIf refine rate is 7 or higher, increases earth and water property magical damage by 10%.\r\nIf refine rate is 9 or higher, increases Rock Down, Violent Quake, Frozen Slash and Crystal Impact damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Rock Down, Violent Quake, Frozen Slash and Crystal Impact damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases magical damage against small size enemies by 15%.\r\n[Grade C] increases magical damage against medium size enemies by 15%.\r\n[Grade B] increases magical damage against large size enemies by 15%.\r\n[Grade A] S.Matk + 5.\r\n\r\nClass: ^777777Two-handed Staff^000000 Attack: ^77777780^000000\r\nWeight: ^777777200^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Arch Mage^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 266,
@@ -223093,6 +223135,7 @@
     "unidName": "Huuma Shuriken",
     "resName": "F_Ein_BHHuuma",
     "description": "Atk + 15%, can't be destroyed.\r\nIncreases Swirling Petal damage by 20%, increases Huuma Shuriken - Construct damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 90, reduces variable casting time by 15%.\r\nIf refine rate is 9 or higher, increases Swirling Petal damage by additional 20%, increases Huuma Shuriken - Construct damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Swirling Petal and Huuma Shuriken - Construct by 25.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, reduces skill cooldown of Swirling Petal by 1 second, increases Huuma Shuriken - Construct damage by additional 10%, increases SP consumption of Swirling Petal and Huuma Shuriken - Construct by additional 25.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Swirling Petal damage by 10%, increases Huuma Shuriken - Construct damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Swirling Petal damage by additional 10%, increases Huuma Shuriken - Construct damage by additional 10%.\r\n\r\nClass: ^777777Huuma Shuriken^000000 Attack: ^777777300^000000\r\nWeight: ^777777180^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Shinkiro, Shiranui^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 278,
@@ -225087,6 +225130,7 @@
     "unidName": "Bow",
     "resName": "F_Ein_BHBOW",
     "description": "Atk + 15%, can't be destroyed.\r\nIncreases Aimed Bolt damage by 20%, increases Gale Storm damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 90, reduces variable casting time by 15%.\r\nIf refine rate is 9 or higher, increases Aimed Bolt damage by additional 15%, increases Gale Storm damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Aimed Bolt and Gale Storm by 20.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Aimed Bolt damage by additional 10%, increases Gale Storm damage by additional 10%, increases SP consumption of Aimed Bolt and Gale Storm by additional 20.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Aimed Bolt damage by 10%, increases Gale Storm damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Aimed Bolt damage by additional 10%, increases Gale Storm damage by additional 10%.\r\n\r\nClass: ^777777Bow^000000 Attack: ^777777240^000000\r\nWeight: ^777777170^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Windhawk^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 267,
@@ -225256,6 +225300,7 @@
     "unidName": "Bow",
     "resName": "Mocadas_Bow",
     "description": "Atk + 5%.\r\nIncreases Hawk Rush damage by 10%.\r\nIf refine rate is 7 or higher, has a chance (15%) to auto-cast Focused Arrow Strike level 1 when dealing normal long ranged physical damage (if user has higher level, that level will be cast instead).\r\nIf refine rate is 9 or higher, increases Hawk Rush damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Hawk Rush damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Bow^000000 Attack: ^777777300^000000\r\nWeight: ^777777150^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Windhawk^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 267,
@@ -226108,6 +226153,7 @@
     "unidName": "Pistol",
     "resName": "F_Ein_1HGUN",
     "description": "Increases long ranged physical damage by 15%.\r\nIncreases Fire Dance damage by 20%, increases Only One Bullet damage by 20%.\r\nIf refine rate is 7 or higher, Atk + 90, increases attack speed (reduces delay after attack by 15%)\r\nIf refine rate is 9 or higher, increases Fire Dance damage by additional 20%, increases Only One Bullet damage by additional 10%, increases physical damage against all size enemies by 15%, increases SP consumption of Fire Dance and Only One Bullet by 20.\r\nIf refine rate is 11 or higher, reduces global cooldown by 15%, increases Fire Dance damage by additional 10%, increases Only One Bullet damage by additional 10%, increases SP consumption of Fire Dance and Only One Bullet by additional 20.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] P.Atk + 10.\r\n[Grade C] Increases Fire Dance damage by 10%, increases Only One Bullet damage by 10%.\r\n[Grade B] Increases physical damage against all property enemies by 10%.\r\n[Grade A] Increases Fire Dance damage by additional 10%, increases Only One Bullet damage by additional 10%.\r\n\r\nClass: ^777777Pistol^000000 Attack: ^777777220^000000\r\nWeight: ^777777180^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Night Watch^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 273,
@@ -226957,6 +227003,7 @@
     "unidName": "Rifle",
     "resName": "Mocadas_Rifle",
     "description": "Atk + 5%.\r\nIncreases Only One Bullet damage by 10%.\r\nIf refine rate is 7 or higher, increases long ranged physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Only One Bullet damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Only One Bullet damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Rifle^000000 Attack: ^777777275^000000\r\nWeight: ^777777220^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Night Watch^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 274,
@@ -227602,6 +227649,7 @@
     "unidName": "Shotgun",
     "resName": "Mocadas_Shotgun",
     "description": "Atk + 5%.\r\nIncreases Wild Fire damage by 10%.\r\nIf refine rate is 7 or higher, increases long ranged physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Wild Fire damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Wild Fire damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Shotgun^000000 Attack: ^777777290^000000\r\nWeight: ^777777250^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Night Watch^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 276,
@@ -228308,6 +228356,7 @@
     "unidName": "Gatling Gun",
     "resName": "Mocadas_Gatling",
     "description": "Atk + 5%.\r\nIncreases The Vigilante at Night damage by 10%.\r\nIf refine rate is 7 or higher, increases long ranged physical damage by 10%.\r\nIf refine rate is 9 or higher, increases The Vigilante at Night damage by additional 10%.\r\nIf refine rate is 11 or higher, increases The Vigilante at Night damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Gatling Gun^000000 Attack: ^777777305^000000\r\nWeight: ^777777320^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Night Watch^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 275,
@@ -228931,6 +228980,7 @@
     "unidName": "Grenade Launcher",
     "resName": "Mocadas_Launcher",
     "description": "Atk + 5%.\r\nIncreases Spiral Shooting damage by 10%.\r\nIf refine rate is 7 or higher, increases long ranged physical damage by 10%.\r\nIf refine rate is 9 or higher, increases Spiral Shooting damage by additional 10%.\r\nIf refine rate is 11 or higher, increases Spiral Shooting damage by additional 10%.\r\n\r\n^CC3D3D[Bonus by grade]^000000\r\n[Grade D] increases physical damage against small size enemies by 15%.\r\n[Grade C] increases physical damage against medium size enemies by 15%.\r\n[Grade B] increases physical damage against large size enemies by 15%.\r\n[Grade A] P.Atk + 5.\r\n\r\nClass: ^777777Grenade Launcher^000000 Attack: ^777777340^000000\r\nWeight: ^777777250^000000\r\nWeapon Level: ^7777775^000000\r\nRequired Level: ^777777250^000000\r\nJobs: ^777777Night Watch^000000",
+    "preRelease": true,
     "slots": 2,
     "itemTypeId": 1,
     "itemSubTypeId": 277,
@@ -384784,6 +384834,64 @@
       ],
       "sp": [
         "EQUIP_ID[4651]2000"
+      ]
+    }
+  },
+  "311110": {
+    "id": 311110,
+    "aegisName": "Ice_F_Orb_Above",
+    "name": "Flor Invernal (Total)",
+    "unidName": "Flor Invernal (Total)",
+    "resName": "Ice_F_Orb_Above",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 11,
+    "itemSubTypeId": 0,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": null,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": 65535,
+    "script": {
+      "subclass_all": [
+        "7"
+      ],
+      "subele_all": [
+        "7===7"
+      ],
+      "subsize_all": [
+        "9===7"
+      ],
+      "subrace_all": [
+        "11===7"
+      ]
+    }
+  },
+  "311112": {
+    "id": 311112,
+    "aegisName": "Ice_F_Orb_M_Counter",
+    "name": "Flor Invernal (Espelho)",
+    "unidName": "Flor Invernal (Espelho)",
+    "resName": "Ice_F_Orb_M_Counter",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 11,
+    "itemSubTypeId": 0,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": null,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": 65535,
+    "script": {
+      "reduceDamageReturn": [
+        "4",
+        "7===4",
+        "9===5",
+        "11===5"
       ]
     }
   }

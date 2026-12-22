@@ -1,0 +1,15 @@
+{
+  "type": "patch",
+  "logs": [
+    "O Manto Invernal e a Sobrepeliz Invernal só ofereciam Flor Invernal (Dano) no slot 2: agora o slot também aceita Flor Invernal (Total) e Flor Invernal (Espelho), as outras duas peças que a bROWiki lista para a coluna da capa. Reportado por YuukiiBr.",
+    "As armas Flush e Muqaddas, uma por classe de 4ª, entraram como Prévia: 19 Flush, 23 Muqaddas e os 8 encantos das Muqaddas. Ficaram de fora o Flush Grinder Axe e a Muqaddas Garz, exclusivas da classe Alitea, que o simulador ainda não tem. Reportado por YuukiiBr."
+  ],
+  "logs_es": [
+    "El Manto Invernal y la Sobrepeliz Invernal solo ofrecían Flor Invernal (Dano) en el slot 2: ahora el slot también acepta Flor Invernal (Total) y Flor Invernal (Espelho), las otras dos piezas que la bROWiki lista para la columna de la capa. Reportado por YuukiiBr.",
+    "Las armas Flush y Muqaddas, una por clase de 4ª, entraron como Vista previa: 19 Flush, 23 Muqaddas y los 8 encantos de las Muqaddas. Quedaron fuera el Flush Grinder Axe y la Muqaddas Garz, exclusivas de la clase Alitea, que el simulador todavía no tiene. Reportado por YuukiiBr."
+  ],
+  "logs_en": [
+    "The Manto Invernal and the Sobrepeliz Invernal offered only Flor Invernal (Dano) in slot 2: the slot now also takes Flor Invernal (Total) and Flor Invernal (Espelho), the other two stones bROWiki lists for the garment column. Reported by YuukiiBr.",
+    "The Flush and Muqaddas weapons, one per 4th class, are now listed as Preview: 19 Flush, 23 Muqaddas and the 8 Muqaddas enchants. The Flush Grinder Axe and the Muqaddas Garz are left out, being exclusive to the Alitea class, which the simulator does not have yet. Reported by YuukiiBr."
+  ]
+}
