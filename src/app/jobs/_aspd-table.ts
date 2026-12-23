@@ -1,5 +1,5 @@
 import { WeaponSubTypeName } from '../constants/weapon-type-mapper';
-import { ClassName } from './_class-name';
+import { ClassIDEnum, ClassName } from './_class-name';
 
 type MainAspdEffect = 'base' | 'shield';
 type X = {
@@ -10,6 +10,17 @@ type Y = {
 };
 interface XX extends Y, X { }
 
+/**
+ * The classes the picker offers: the names `ClassIDEnum` and `ClassName` share. The rest
+ * of `ClassName` is markers (`ALL`, `Only_4th`) and ancestor-only jobs (`Swordman`), which
+ * no character is ever built as and which must not be forced to invent a row.
+ */
+type PlayableClassName = (typeof ClassName)[keyof typeof ClassIDEnum & keyof typeof ClassName];
+
+// `satisfies` is the guard, not the annotation: the exported type stays Partial, so the
+// two read sites in _character-base.abstract.ts keep their fallbacks, while a new playable
+// class with no row here stops being a silent 0 penalty and becomes a compile error. That
+// silence is how the Hyper Novice and then the Animista each shipped without one.
 export const AspdTable: Partial<Record<ClassName, XX>> = {
   // Transcendental and expanded-½ rows, from each class's "Velocidade de ataque" table on
   // bROWiki (https://browiki.org/wiki/<class>#Velocidade_de_ataque). A weapon bROWiki does
@@ -79,7 +90,10 @@ export const AspdTable: Partial<Record<ClassName, XX>> = {
   [ClassName.Warlock]: { base: 151, shield: -5, Dagger: -7, Sword: -15, Rod: -5, 'Two-Handed Rod': -11 },
   [ClassName.ArchMage]: { base: 151, shield: -5, Dagger: -7, Sword: -15, Rod: -5, 'Two-Handed Rod': -11 },
 
+  // https://browiki.org/wiki/Invocadores · /Animistas — bROWiki gives them one table, and
+  // it is these three rows only. The Animista's was missing, so its Cajado cost nothing.
   [ClassName.Doram]: { base: 156, shield: -7, Rod: -20 },
+  [ClassName.SpiritHandler]: { base: 156, shield: -7, Rod: -20 },
   [ClassName.SuperNovice]: { base: 156, shield: -10, Dagger: -15, Sword: -17, Mace: -10, Axe: -10, Rod: -25 },
   // Hyper Novice had no row at all and fell through to the unarmed default (base 156,
   // no weapon or shield penalty), which put a rod-and-shield build 33 ASPD above the
@@ -111,4 +125,4 @@ export const AspdTable: Partial<Record<ClassName, XX>> = {
   [ClassName.Kagerou]: { base: 156, shield: -3, Dagger: -5, Shuriken: -10, 'left-Dagger': -11, 'left-Sword': -10 },
   [ClassName.Shinkiro]: { base: 156, shield: -3, Dagger: -5, Shuriken: -10, 'left-Dagger': -11, 'left-Sword': -10 },
   [ClassName.Shiranui]: { base: 156, shield: -3, Dagger: -5, Shuriken: -10, 'left-Dagger': -11, 'left-Sword': -10 },
-} as const;
+} as const satisfies Record<PlayableClassName, XX> & Partial<Record<ClassName, XX>>;

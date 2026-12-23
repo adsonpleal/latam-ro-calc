@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { AspdTable } from './_aspd-table';
+import { CharacterBase } from './_character-base.abstract';
+import { CLASS_CTOR_BY_ID } from './_class-list';
 import { ClassName } from './_class-name';
+import { SpiritHandler } from './SpiritHandler';
 import { SuperNovice } from './SuperNovice';
 
 /** Minimal Weapon stub for calcAspd: it only reads `.data` and `.isAllowShield()`. */
 const weaponOf = (subTypeName: string, rangeType = 'melee') =>
   ({ data: { subTypeName, rangeType }, isAllowShield: () => true } as any);
 
-/** Drive the real calcAspd for a Super Novice with a given weapon, no bonuses. */
-const aspdFor = (subTypeName: string, totalAgi: number, totalDex: number) =>
-  new SuperNovice().calcAspd({
+/** Drive the real calcAspd for one character with a given weapon, no bonuses. */
+const aspdOf = (char: CharacterBase, subTypeName: string, totalAgi: number, totalDex: number, isEquipShield = false) =>
+  char.calcAspd({
     weapon: weaponOf(subTypeName),
     weapon2: undefined as any,
-    isEquipShield: false,
+    isEquipShield,
     aspd: 0,
     aspdPercent: 0,
     totalAgi,
@@ -23,6 +26,10 @@ const aspdFor = (subTypeName: string, totalAgi: number, totalDex: number) =>
     skillAspdPercent: 0,
     decreaseSkillAspdPercent: 0,
   });
+
+/** The Super Novice, shieldless — the shape the original Cajado report came in. */
+const aspdFor = (subTypeName: string, totalAgi: number, totalDex: number) =>
+  aspdOf(new SuperNovice(), subTypeName, totalAgi, totalDex);
 
 /**
  * In-game "Vel. de Atq." base-ASPD table for the Super Novice (RO LATAM).
@@ -46,6 +53,22 @@ describe('calcAspd — Super Novice Rod penalty is applied', () => {
 
   it('a Rod is 10 ASPD below a Dagger (-25 vs -15)', () => {
     expect(aspdFor('Dagger', 100, 100) - aspdFor('Rod', 100, 100)).toBe(10);
+  });
+});
+
+// The same report again, this time for the Animista (card pGiuECXdZhJRSwZNE9YX): a
+// Cajado did not slow it down. https://browiki.org/wiki/Animistas — Sem arma 156,
+// Escudo -7, Cajado -20.
+describe('calcAspd — Animista Rod and shield penalties are applied', () => {
+  const aspd = (subTypeName: string, isEquipShield = false) =>
+    aspdOf(new SpiritHandler(), subTypeName, 100, 100, isEquipShield);
+
+  it('a Rod sits exactly 20 ASPD below a penalty-free weapon (the missing -20)', () => {
+    expect(aspd('Whip') - aspd('Rod')).toBe(20);
+  });
+
+  it('a rod-and-shield Animista reads 149, not the 176 the report saw', () => {
+    expect(aspd('Rod', true)).toBe(149);
   });
 });
 
@@ -100,6 +123,10 @@ describe('AspdTable — bROWiki-authoritative values', () => {
     Kagerou: { base: 156, shield: -3, Dagger: -5, 'left-Dagger': -11, Shuriken: -10 },
     Shinkiro: { base: 156, shield: -3, Dagger: -5, 'left-Dagger': -11, Shuriken: -10 },
     Shiranui: { base: 156, shield: -3, Dagger: -5, 'left-Dagger': -11, Shuriken: -10 },
+    // Invocador and Animista share one table on bROWiki, down to the three rows it has:
+    // the Animista's was missing from the engine entirely, which is the bug this pins.
+    Doram: { base: 156, shield: -7, Rod: -20 },
+    SpiritHandler: { base: 156, shield: -7, Rod: -20 },
   };
 
   for (const [cls, vals] of Object.entries(expected)) {
@@ -111,4 +138,20 @@ describe('AspdTable — bROWiki-authoritative values', () => {
       }
     });
   }
+});
+
+// Twice now a class has fallen through to the unarmed default with nothing failing: the
+// Hyper Novice first, then the Animista. `AspdTable[className] || { base: 156, shield: 0 }`
+// reads a missing row as "no penalty on any weapon, no penalty for a shield", which is a
+// plausible number rather than a crash — so the absence itself has to be the failure.
+// Listed rather than asserted one class at a time, so adding a batch of classes reports
+// every row still owed in one run.
+describe('AspdTable — every playable class has a row', () => {
+  it('covers every class the calculator offers', () => {
+    const missing = Object.values(CLASS_CTOR_BY_ID)
+      .map((Ctor) => new Ctor().className)
+      .filter((name) => !AspdTable[name]);
+
+    expect(missing).toEqual([]);
+  });
 });
