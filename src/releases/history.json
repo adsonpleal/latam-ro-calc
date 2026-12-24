@@ -1,5 +1,21 @@
 [
   {
+    "v": "0.1.251-beta",
+    "date": "24-12-2026",
+    "logs": [
+      "A Cultivar Árvore Infernal entrou no campo Invocação do Cientista. Com a planta invocada, o Aroma Infernal que ela mantém dá Dano físico à distância +20% e Dano físico contra as raças Amorfo e Planta +50% — valores tirados da bROWiki, já que o cliente descreve o efeito sem publicar número nenhum.",
+      "Espinhos Furiosos, Impulsão Alada, Demolição Alada e Laser Triplo passam a aplicar metade do Dano Crítico de equipamento também nas fórmulas do Rebalance - 21/12/2022, como já faziam no balanceamento atual. O bônus vinha sendo contado inteiro e inflava o crítico dessas quatro habilidades."
+    ],
+    "logs_es": [
+      "La Crear Árbol del Infierno entró en el campo Invocação del Cientista. Con la planta invocada, el Aroma Infernal que ella mantiene da Daño físico a distancia +20% y Daño físico contra las razas Amorfo y Planta +50% — valores sacados de la bROWiki, ya que el cliente describe el efecto sin publicar ningún número.",
+      "Espinhos Furiosos, Impulso Alado, Demolición Alada y Laser Triplo pasan a aplicar la mitad del Daño Crítico de equipo también en las fórmulas del Rebalance - 21/12/2022, como ya hacían en el balance actual. La bonificación se contaba entera e inflaba el crítico de esas cuatro habilidades."
+    ],
+    "logs_en": [
+      "Create Hell Tree is now offered in the Cientista's Invocação field. While the plant is out, the Aroma Infernal it keeps up grants ranged physical damage +20% and physical damage against the Formless and Plant races +50% — figures taken from bROWiki, since the client describes the effect without publishing any number.",
+      "Mayhemic Thorns, Servant Weapon - Phantom, Servant Weapon - Demolition and Triple Laser now apply half of the equipment Critical Damage under the Rebalance - 21/12/2022 formulas too, as they already did on the current balance. The bonus was being counted in full and inflated those four skills' criticals."
+    ]
+  },
+  {
     "v": "0.1.250-beta",
     "date": "23-12-2026",
     "logs": [
