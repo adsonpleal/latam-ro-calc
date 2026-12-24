@@ -393,6 +393,11 @@ export function resolveRebalancedSkill(skill: AtkSkillModel, version?: SkillForm
   const patch = (historical ? REBALANCE_2022_PATCHES : REBALANCE_2026_PATCHES)[skill.name];
   if (!reference || !patch) return skill;
   return {
+    // Half the *equipment* crit damage is the engine's convention for a skill critical,
+    // and a skill the rebalance brings in has no job file to state it — see
+    // rebalance-2026.skill-crit-damage.spec.ts for the four that went without. First in
+    // the literal, so it is a default the job file and the patch still override.
+    ...(patch.canCri ? { criDmgPercentage: 0.5 } : {}),
     ...skill,
     levelList: levelListFor(skill, reference.maxLevel),
     hit: reference.hit, totalHit: reference.totalHit, damageRepeat: undefined,
@@ -404,7 +409,6 @@ export function resolveRebalancedSkill(skill: AtkSkillModel, version?: SkillForm
     // A patch replaces `part2` wholesale, which used to drop the name the job file
     // gives the second packet and leave every one of them reading `Dano adicional`.
     ...(patch.part2 ? { part2: { labelKey: skill.part2?.labelKey, ...patch.part2 } } : {}),
-    ...(historical && patch.canCri ? { criDmgPercentage: 0.5 } : {}),
     ...hyperVariant(skill),
   };
 }

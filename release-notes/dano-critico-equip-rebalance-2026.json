@@ -1,0 +1,12 @@
+{
+  "type": "patch",
+  "logs": [
+    "Espinhos Furiosos, Impulsão Alada, Demolição Alada e Laser Triplo passam a aplicar metade do Dano Crítico de equipamento também nas fórmulas do Rebalance - 21/12/2022, como já faziam no balanceamento atual. O bônus vinha sendo contado inteiro e inflava o crítico dessas quatro habilidades."
+  ],
+  "logs_es": [
+    "Espinhos Furiosos, Impulso Alado, Demolición Alada y Laser Triplo pasan a aplicar la mitad del Daño Crítico de equipo también en las fórmulas del Rebalance - 21/12/2022, como ya hacían en el balance actual. La bonificación se contaba entera e inflaba el crítico de esas cuatro habilidades."
+  ],
+  "logs_en": [
+    "Mayhemic Thorns, Servant Weapon - Phantom, Servant Weapon - Demolition and Triple Laser now apply half of the equipment Critical Damage under the Rebalance - 21/12/2022 formulas too, as they already did on the current balance. The bonus was being counted in full and inflated those four skills' criticals."
+  ]
+}

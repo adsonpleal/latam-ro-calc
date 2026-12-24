@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { Calculator } from 'src/app/core/calculator';
-import { CalculatorController } from 'src/app/core/calculator-controller';
-import { createMainModel } from 'src/app/utils';
+import { readCritDamage } from 'src/app/core/__tests__/crit-damage-probe';
 import { Shinkiro } from './Shinkiro';
 import { Shiranui } from './Shiranui';
 
@@ -29,85 +26,23 @@ import { Shiranui } from './Shiranui';
  *   criDmgToMonster  = criDmg × criDmgPercentage  <- equipment, halved  (:1301)
  */
 
-const items = JSON.parse(readFileSync('src/assets/demo/data/item.json', 'utf8'));
-const monsters = JSON.parse(readFileSync('src/assets/demo/data/monster.json', 'utf8'));
-const hpSpTable = JSON.parse(readFileSync('src/assets/demo/data/hp_sp_table.json', 'utf8'));
-
-const DUMMY_NEUTRAL = '21077';
-const SKILL = 'Shadow Flash==10';
-
-/** A bare accessory whose only effect is "Dano Crítico +N%", so nothing else can move. */
-const CRIT_DMG_ACC = 999000001;
-const withCritDamageItem = (criDmg: number) => ({
-  ...items,
-  [CRIT_DMG_ACC]: {
-    id: CRIT_DMG_ACC,
-    name: 'Test Crit Damage Accessory',
-    itemTypeId: 2,
-    itemSubTypeId: 517,
-    location: 'Accessory',
-    slots: 0,
-    defense: 0,
-    weight: 0,
-    requiredLevel: 1,
-    usableClass: ['all'],
-    script: { criDmg: [String(criDmg)] },
-  },
-});
-
 /**
  * Same character as the replay spec — CRT 100, no gear — with one accessory bolted on so
  * the equipment leg is the only thing that differs between runs.
  */
 function critOf(ClassCtor: typeof Shinkiro | typeof Shiranui, classId: number, criDmg: number) {
   const cls = new ClassCtor();
-  const { equipAtks, masteryAtks, activeSkillNames, learnedSkillMap } = cls
-    .setLearnSkills({ activeSkillIds: [], passiveSkillIds: [] })
-    .getSkillBonusAndName();
-  learnedSkillMap.set('Shadow Dance', 5);
-  learnedSkillMap.set('Shadow Flash', 10);
+  cls.setLearnSkills({ activeSkillIds: [], passiveSkillIds: [] }).getSkillBonusAndName();
 
-  const db = criDmg > 0 ? withCritDamageItem(criDmg) : items;
-  const calc = new Calculator().setMasterItems(db).setHpSpTable(hpSpTable).setClass(cls);
-
-  const bonus = cls.getJobBonusStatus(46);
-  const model: any = createMainModel();
-  model.class = classId;
-  model.level = 230;
-  model.jobLevel = 46;
-  model.str = 125; model.agi = 1; model.vit = 1; model.int = 1; model.dex = 1; model.luk = 125;
-  model.pow = 0; model.sta = 0; model.wis = 0; model.spl = 0; model.con = 0; model.crt = 100;
-  model.jobStr = bonus.str; model.jobAgi = bonus.agi;
-  model.jobVit = bonus.vit; model.jobInt = bonus.int;
-  model.jobDex = bonus.dex; model.jobLuk = bonus.luk;
-  model.jobPow = bonus.pow; model.jobSta = bonus.sta;
-  model.jobWis = bonus.wis; model.jobSpl = bonus.spl;
-  model.jobCon = bonus.con; model.jobCrt = bonus.crt;
-  if (criDmg > 0) model.accLeft = CRIT_DMG_ACC;
-  model.selectedAtkSkill = SKILL;
-
-  // Recorded before the 28/10/2026 client, so these packets measure the pre-rebalance formulas.
-  model.skillFormulaVersion = 'pre-rebalance';
-  calc.loadItemFromModel(model);
-
-  new CalculatorController().runChain(calc, {
-    monster: monsters[DUMMY_NEUTRAL],
-    equipAtks, masteryAtks,
-    buffEquips: {}, buffMasterys: {},
-    consumeData: [], aspdPotion: undefined,
-    extraOptionScripts: [],
-    activeSkillNames, learnedSkillMap,
-    selectedAtkSkill: SKILL,
-    selectedChances: [], usedHpL: false,
-  } as any);
-
-  const summary = (calc as any).damageSummary;
-  return {
-    cri: summary.skillMaxDamage as number,
-    noCri: summary.skillMaxDamageNoCri as number,
-    criDmgToMonster: summary.skillCriDmgToMonster as number,
-    percentage: summary.skillCriDmgPercentage as number,
-  };
+  return readCritDamage({
+    cls, classId, level: 230, jobLevel: 46,
+    stats: { str: 125, agi: 1, vit: 1, int: 1, dex: 1, luk: 125, pow: 0, sta: 0, wis: 0, spl: 0, con: 0, crt: 100 },
+    skill: 'Shadow Flash==10',
+    learned: { 'Shadow Dance': 5, 'Shadow Flash': 10 },
+    // Recorded before the 28/10/2026 client, so these packets measure the pre-rebalance formulas.
+    version: 'pre-rebalance',
+    criDmg,
+  });
 }
 
 describe.each([
