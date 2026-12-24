@@ -123,8 +123,9 @@ describe('AspdTable — bROWiki-authoritative values', () => {
     Kagerou: { base: 156, shield: -3, Dagger: -5, 'left-Dagger': -11, Shuriken: -10 },
     Shinkiro: { base: 156, shield: -3, Dagger: -5, 'left-Dagger': -11, Shuriken: -10 },
     Shiranui: { base: 156, shield: -3, Dagger: -5, 'left-Dagger': -11, Shuriken: -10 },
-    // Invocador and Animista share one table on bROWiki, down to the three rows it has:
-    // the Animista's was missing from the engine entirely, which is the bug this pins.
+    // Invocador and Animista share one table on bROWiki, down to the three rows it has,
+    // and rAthena groups Spirit_Handler with Summoner for the same numbers. The Animista's
+    // was missing from the engine entirely, which is the bug this pins.
     Doram: { base: 156, shield: -7, Rod: -20 },
     SpiritHandler: { base: 156, shield: -7, Rod: -20 },
   };

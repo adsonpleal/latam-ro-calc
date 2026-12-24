@@ -92,6 +92,8 @@ export const AspdTable: Partial<Record<ClassName, XX>> = {
 
   // https://browiki.org/wiki/Invocadores · /Animistas — bROWiki gives them one table, and
   // it is these three rows only. The Animista's was missing, so its Cajado cost nothing.
+  // rAthena's db/re/job_aspd.yml agrees and lists Spirit_Handler in the Summoner block
+  // itself: Fist 40, Staff 60, Shield 7 — the same -20 and -7, from the other side.
   [ClassName.Doram]: { base: 156, shield: -7, Rod: -20 },
   [ClassName.SpiritHandler]: { base: 156, shield: -7, Rod: -20 },
   [ClassName.SuperNovice]: { base: 156, shield: -10, Dagger: -15, Sword: -17, Mace: -10, Axe: -10, Rod: -25 },
