@@ -1,0 +1,12 @@
+{
+  "type": "patch",
+  "logs": [
+    "A Cultivar Árvore Infernal entrou no campo Invocação do Cientista. Com a planta invocada, o Aroma Infernal que ela mantém dá Dano físico à distância +20% e Dano físico contra as raças Amorfo e Planta +50% — valores tirados da bROWiki, já que o cliente descreve o efeito sem publicar número nenhum."
+  ],
+  "logs_es": [
+    "La Crear Árbol del Infierno entró en el campo Invocação del Cientista. Con la planta invocada, el Aroma Infernal que ella mantiene da Daño físico a distancia +20% y Daño físico contra las razas Amorfo y Planta +50% — valores sacados de la bROWiki, ya que el cliente describe el efecto sin publicar ningún número."
+  ],
+  "logs_en": [
+    "Create Hell Tree is now offered in the Cientista's Invocação field. While the plant is out, the Aroma Infernal it keeps up grants ranged physical damage +20% and physical damage against the Formless and Plant races +50% — figures taken from bROWiki, since the client describes the effect without publishing any number."
+  ]
+}
