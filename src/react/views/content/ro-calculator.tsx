@@ -4,6 +4,7 @@ import { IconName } from '../../../app/ui/icon-names';
 import { Render, displayPipe, interpolate, classNames, parseStyle, normalizeStyle, identityKey } from '../render';
 import { sanitizeHtml } from '../../ui/sanitize-html';
 import { PanelSearch } from '../../ui/panel-search';
+import { SkillFormulaSelector } from '../../ui/skill-formula-selector';
 import { TextKey } from '../../../app/i18n';
 import { useRichText, useText } from '../../state/use-text';
 import { useViewportBand } from '../../ui/viewport';
@@ -514,7 +515,12 @@ const i = __index38; const shown = con.filter((option: any) => matches(option.la
 </Render></Render></Fragment>; })}</Render></Render>
 </Render></>; })()}</Render>}</PanelSearch></Render>
 <Render tag="app-ui-accordion-tab" props={{"header": t('calc.skills'),
-"className": ["select_skill"].filter(Boolean).join(' ')}}><PanelSearch what="calc.skillsWhat" labels={[...vm.activeSkills, ...vm.passiveSkills, ...vm.skillBuffs].filter((skill: any) => vm.isSkillVisible(skill)).map((skill: any) => skill.label)}>{matches => <Render tag="div" props={{"className": ["calc-panel skill-panel"].filter(Boolean).join(' ')}}>{(() => { const sharedSkillRow = (context: any) => { const skill = context["skill"];
+"className": ["select_skill"].filter(Boolean).join(' ')}}>{/* The rebalance selector's second home. This panel is what the version decides for
+    buffs and passives, so the reader has to be able to read it and switch it here; the
+    value itself is global and Batalha's rotation head shows the same one. It sits outside
+    PanelSearch, which renders nothing at all while a query matches no row. */}
+<div className="skill-panel-formula"><SkillFormulaSelector /></div>
+<PanelSearch what="calc.skillsWhat" labels={[...vm.activeSkills, ...vm.passiveSkills, ...vm.skillBuffs].filter((skill: any) => vm.isSkillVisible(skill)).map((skill: any) => skill.label)}>{matches => <Render tag="div" props={{"className": ["calc-panel skill-panel"].filter(Boolean).join(' ')}}>{(() => { const sharedSkillRow = (context: any) => { const skill = context["skill"];
 const i = context["index"]; return <><Render tag="div" props={{"className": ["skill-control-row"].filter(Boolean).join(' ')}}><Render tag="span" props={{"tooltipPosition": "top",
 "tooltipStyleClass": "item_desc_tooltip",
 "className": ["skill-control-label"].filter(Boolean).join(' '),
@@ -664,7 +670,6 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "selectedChancesChange": (event: any) => vm.action(() => { const $event = event; (vm.selectedChances = $event);vm.onSelecteChance($event) }),
 "selectedChances2Change": (event: any) => vm.action(() => { const $event = event; (vm.selectedChances2 = $event);vm.onSelecteChance($event) }),
 "rotationChange": (event: any) => vm.action(() => { const $event = event; vm.onRotationChange($event) }),
-"skillFormulaVersionChange": (event: any) => vm.action(() => vm.onSkillFormulaVersionChange(event)),
 "stackChange": (event: any) => vm.action(() => { const $event = event; vm.onSkillStackChange($event) }),
 "optimizeClick": (event: any) => vm.action(() => { const $event = event; vm.onOptimizeRotation() }),
 "showElementTableClick": (event: any) => vm.action(() => { const $event = event; vm.onShowElementalTableClick() }),
@@ -722,7 +727,6 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "selectedChances2Change": (event: any) => vm.action(() => { const $event = event; (vm.selectedChances2 = $event);vm.onSelecteChance($event) }),
 "relieveLevelChange": (event: any) => vm.action(() => { const $event = event; (vm.relieveLevel = $event);vm.onRelieveLevelChange() }),
 "rotationChange": (event: any) => vm.action(() => { const $event = event; vm.onRotationChange($event) }),
-"skillFormulaVersionChange": (event: any) => vm.action(() => vm.onSkillFormulaVersionChange(event)),
 "stackChange": (event: any) => vm.action(() => { const $event = event; vm.onSkillStackChange($event) }),
 "optimizeClick": (event: any) => vm.action(() => { const $event = event; vm.onOptimizeRotation() }),
 "showElementTableClick": (event: any) => vm.action(() => { const $event = event; vm.onShowElementalTableClick() }),
@@ -800,7 +804,6 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "summary2": vm.totalSummary2,
 "isComparing": vm.isComparing,
 "autoCompareEnabled": vm.isCompareAutoCast,
-"skillFormulaVersionChange": (event: any) => vm.action(() => vm.onSkillFormulaVersionChange(event)),
 "selectionChange": (event: any) => vm.action(() => { const $event = event; vm.onAutoCastSelectionChange($event) }),
 "compareToggle": (event: any) => vm.action(() => { const $event = event; vm.toggleAutoCastCompare($event) }),
 "showBonusBreakdownClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown($event) }),

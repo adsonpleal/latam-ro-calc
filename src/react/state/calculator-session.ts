@@ -214,7 +214,24 @@ export function localizeItemNames(
 export class CalculatorSession extends Store<number> {
   private readonly lifetime = new Lifetime();
   private readonly chanceSettled = new Events<any>();
-  publish(): void { if (this.lifetime.active) this.set(this.getSnapshot() + 1); }
+  publish(): void {
+    if (!this.lifetime.active) return;
+    this.syncLayoutProjection();
+    this.set(this.getSnapshot() + 1);
+  }
+
+  /**
+   * The build fields the topbar reads, which is outside this session's view tree.
+   *
+   * Mirrored on every publish rather than at each of the places that move them — a
+   * version switch, a loaded build, a share link, the previews toggle forcing `current`
+   * back. `Store.set` drops a value that did not change, so the publishes that touch
+   * none of this notify nobody.
+   */
+  private syncLayoutProjection(): void {
+    this.layoutService.skillFormula.set(normalizeSkillFormulaVersion(this.model?.skillFormulaVersion));
+    this.layoutService.skillFormulaBusy.set(this.isInProcessingPreset);
+  }
   action<T>(callback: () => T): T {
     const result = callback(); this.publish();
     if (result instanceof Promise) void result.finally((_event?: unknown) => this.publish()).catch((_event?: unknown) => undefined);
@@ -949,6 +966,9 @@ await ((_event?: unknown) => {
     this.allSubs.push(this.layoutService.customItemCreate.subscribe((request) =>
       this.customStudio?.openCreate(request.kind, { slot: request.slot, compare: request.compare })));
     this.allSubs.push(this.layoutService.customItemEdit.subscribe((id) => this.openEditCustomItem(id)));
+    // The global rebalance selector writes here; `publish` below is what sends the value back.
+    this.allSubs.push(this.layoutService.skillFormulaChange.subscribe((version) =>
+      this.action(() => this.onSkillFormulaVersionChange(version))));
     // The same guard as the character band's own Salvar / Link buttons.
 
     const isCalcSubs = listenDebounced(this.isCalculatingEvent, 100, value => { ((_event?: unknown) => {
