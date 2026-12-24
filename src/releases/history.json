@@ -1,5 +1,18 @@
 [
   {
+    "v": "0.1.252-beta",
+    "date": "24-12-2026",
+    "logs": [
+      "O Animista não tinha tabela de Vel.Atq própria e ficava com a de mãos vazias, então nem o Cajado nem o Escudo reduziam a velocidade de ataque. Agora valem as penalidades que a bROWiki lista para a classe: Cajado -20 e Escudo -7."
+    ],
+    "logs_es": [
+      "El Animista no tenía tabla de Vel.Ataque propia y se quedaba con la de manos vacías, así que ni el Báculo ni el Escudo reducían la velocidad de ataque. Ahora valen las penalizaciones que la bROWiki lista para la clase: Báculo -20 y Escudo -7."
+    ],
+    "logs_en": [
+      "The Spirit Handler had no attack-speed table of its own and fell back on the bare-handed one, so neither the Staff nor the Shield reduced its ASPD. The penalties bROWiki lists for the class now apply: Staff -20 and Shield -7."
+    ]
+  },
+  {
     "v": "0.1.251-beta",
     "date": "24-12-2026",
     "logs": [
