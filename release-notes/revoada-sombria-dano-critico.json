@@ -1,0 +1,12 @@
+{
+  "type": "patch",
+  "logs": [
+    "Revoada Sombria (Executor) passa a aplicar metade do Dano Crítico de equipamento, como diz a descrição da habilidade no jogo em inglês e em espanhol. O bônus vinha sendo contado inteiro e inflava o dano da habilidade."
+  ],
+  "logs_es": [
+    "Garra Sombría Fatal (Ejecutor) pasa a aplicar la mitad del Daño Crítico de equipo, como dice la descripción de la habilidad en el juego en inglés y en español. La bonificación se contaba entera e inflaba el daño de la habilidad."
+  ],
+  "logs_en": [
+    "Fatal Shadow Claw (Executor) now applies half of the equipment Critical Damage, as the in-game skill description states in English and Spanish. The bonus was being counted in full and inflated the skill's damage."
+  ]
+}
