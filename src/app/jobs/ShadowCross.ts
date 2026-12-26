@@ -327,6 +327,7 @@ export class ShadowCross extends GuillotineCross {
       cd: 60,
       isMelee: true,
       forceCri: true,
+      criDmgPercentage: 0.5,
       formula: (input: AtkSkillFormulaInput): number => {
         const { model, skillLevel, status, monster } = input;
         const { totalPow } = status;
