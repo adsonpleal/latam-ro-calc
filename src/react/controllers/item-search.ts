@@ -4,7 +4,7 @@ import { prettyItemDesc } from '../../app/utils/pretty-item-desc';
 import { DropdownModel } from '../../app/models/dropdown.model';
 import type { CustomKind } from '../../app/core/custom-items';
 import { ItemModel } from '../../app/models/item.model';
-import { filterSearchItems, ITEM_SEARCH_BONUS_OPTIONS, ItemSearchRow } from '../../app/core/item-search';
+import { filterSearchItems, ITEM_SEARCH_BONUS_OPTIONS, ITEM_SEARCH_LEVEL_OPTIONS, ItemSearchRow } from '../../app/core/item-search';
 import { CalculatorLayout as LayoutService, ItemShop as ItemShopService } from '../services/calculator-services';
 import { SKILL_ID_BY_NAME } from 'src/app/skills';
 import { DescriptionStore as ItemDescriptionStore } from '../services/data-client';
@@ -78,9 +78,11 @@ export class ItemSearchComponent extends ViewState {
 
   isShowSearchDialog = false;
   readonly itemPositions = positions;
+  readonly itemLevels = ITEM_SEARCH_LEVEL_OPTIONS;
   readonly bonusNameList = ITEM_SEARCH_BONUS_OPTIONS;
   searchName = '';
   selectedItemPositions: string[] = [];
+  selectedItemLevels: string[] = [];
   selectedOffensiveSkills: string[] = [];
   bonusPickers: { id: number; value: string | null }[] = [{ id: 0, value: null }];
   matchAllBonuses = true;
@@ -162,6 +164,7 @@ export class ItemSearchComponent extends ViewState {
       this.layoutService.previews.getSnapshot() || !this.items[row.id]?.preRelease), {
       name: this.searchName,
       positions: this.selectedItemPositions,
+      levels: this.selectedItemLevels,
       skillIds: this.selectedOffensiveSkills.map(name => SKILL_ID_BY_NAME[name]).filter(id => id != null),
       bonuses: this.bonusPickers.map(picker => picker.value),
       matchAllBonuses: this.matchAllBonuses,

@@ -43,15 +43,63 @@ test('current level filter restricts results and preserves its selection when re
   await expect(dialog.locator('tbody tr')).toHaveCount(2);
 });
 
+// https://issues.latam-tools.com.br/t/V12z2dYz0UVFWt3TbmWL
+test('item level filter narrows to one scale and lists the levelless again once cleared', async ({ page }) => {
+  await page.route('**/items-core*.json', async route => {
+    const response = await route.fetch();
+    const items = await response.json();
+    for (const [id, itemLevel] of [[2201, 2], [2203, 1], [2205, null]]) {
+      items[id] = { ...items[2201], id, name: 'Filtro por nível ' + id, itemLevel };
+    }
+    // A weapon the opening class can hold, so both scales are listed at once and level 2
+    // has to mean one or the other.
+    items[13100] = { ...items[13100], name: 'Filtro por nível 13100', itemLevel: 2 };
+    await route.fulfill({ json: items });
+  });
+  const dialog = await openSearch(page);
+  const levels = dialog.getByRole('combobox', { name: 'Nível do item', exact: true });
+  await expect(levels).toHaveText('Todos os níveis');
+  await dialog.getByRole('searchbox', { name: 'Nome', exact: true }).fill('Filtro por nível');
+  await dialog.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(dialog.locator('tbody tr')).toHaveCount(4);
+
+  await levels.click();
+  expect(await page.getByRole('option').allTextContents()).toEqual([
+    'Arma · Nível 1', 'Arma · Nível 2', 'Arma · Nível 3', 'Arma · Nível 4', 'Arma · Nível 5',
+    'Equipamento · Nível 1', 'Equipamento · Nível 2',
+  ]);
+  await page.getByRole('option', { name: 'Equipamento · Nível 2', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await dialog.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(dialog.locator('tbody tr')).toHaveCount(1);
+  await expect(dialog.locator('tbody tr')).toContainText('Filtro por nível 2201');
+
+  await levels.click();
+  await page.getByRole('option', { name: 'Arma · Nível 2', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await dialog.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(dialog.locator('tbody tr')).toHaveCount(2);
+  await expect(dialog.locator('tbody tr')).toContainText(['Filtro por nível 13100', 'Filtro por nível 2201']);
+
+  // Cleared, the item with no level of its own is listed again.
+  await dialog.locator('.item-search-field').filter({ hasText: 'Nível do item' }).getByRole('button', { name: 'Limpar seleção' }).click();
+  await expect(levels).toHaveText('Todos os níveis');
+  await dialog.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(dialog.locator('tbody tr')).toHaveCount(4);
+  await expect(dialog.locator('tbody tr')).toContainText(['Filtro por nível 13100', 'Filtro por nível 2201', 'Filtro por nível 2203', 'Filtro por nível 2205']);
+});
+
 test('search dropdowns expose all bonus and type options, and bonus rows have no four-picker cap', async ({ page }) => {
   const dialog = await openSearch(page);
-  const [nameBox, typeBox, skillBox, serverBox] = await Promise.all(
-    [0, 1, 2, 3].map(index => dialog.locator('.item-search-field').nth(index).boundingBox()));
-  expect(nameBox!.x).toBeCloseTo(skillBox!.x, 0);
-  expect(typeBox!.x).toBeCloseTo(serverBox!.x, 0);
+  const [nameBox, typeBox, levelBox, skillBox, serverBox] = await Promise.all(
+    [0, 1, 2, 3, 4].map(index => dialog.locator('.item-search-field').nth(index).boundingBox()));
+  expect(nameBox!.x).toBeCloseTo(levelBox!.x, 0);
+  expect(levelBox!.x).toBeCloseTo(serverBox!.x, 0);
+  expect(typeBox!.x).toBeCloseTo(skillBox!.x, 0);
   expect(nameBox!.y).toBeCloseTo(typeBox!.y, 0);
-  expect(skillBox!.y).toBeCloseTo(serverBox!.y, 0);
-  expect(skillBox!.y).toBeGreaterThan(nameBox!.y);
+  expect(levelBox!.y).toBeCloseTo(skillBox!.y, 0);
+  expect(levelBox!.y).toBeGreaterThan(nameBox!.y);
+  expect(serverBox!.y).toBeGreaterThan(levelBox!.y);
   const types = dialog.getByRole('combobox', { name: 'Tipo', exact: true });
   await types.click();
   await expect(page.getByRole('option').locator('img')).toHaveCount(26);

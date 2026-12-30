@@ -72,6 +72,23 @@ describe('item search state', () => {
     expect(vm.filteredItems.map(item => item.id)).toEqual([2]);
     vm.ngOnDestroy();
   });
+  // https://issues.latam-tools.com.br/t/V12z2dYz0UVFWt3TbmWL — the matching itself is
+  // covered by item-search.spec.ts; what this pins is that the picked levels reach it.
+  it('carries the selected item levels into the search, and clearing them back out', () => {
+    const { vm } = setup();
+    vm.items = {
+      1: { id: 1, name: 'Espada Decadente', script: {}, itemTypeId: 1, itemLevel: 5 } as ItemModel,
+      2: { id: 2, name: 'Carta Poring', script: {}, itemTypeId: 6 } as ItemModel,
+    };
+    vm.equipableItems = [1, 2].map(id => ({ id, value: id, label: 'Item', position: 'headUpperList' }));
+    vm.selectedItemLevels = ['weapon:5'];
+    vm.onItemSearchFilterChange();
+    expect(vm.filteredItems.map(item => item.id)).toEqual([1]);
+    vm.selectedItemLevels = [];
+    vm.onItemSearchFilterChange();
+    expect(vm.filteredItems.map(item => item.id)).toEqual([1, 2]);
+    vm.ngOnDestroy();
+  });
   it('reads descriptions loaded after selection, and never keeps another item’s preview', () => {
     const { vm, descriptions } = setup();
     vm.onItemSearchFilterChange();

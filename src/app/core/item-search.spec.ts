@@ -4,11 +4,13 @@ import { createRawTotalBonus } from '../utils/create-raw-total-bonus';
 import { createBonusNameList } from '../utils/create-bonus-name-list';
 import { ItemModel, itemAutoCastEffectScripts,
   ITEM_AUTO_CAST_DIRECTIVE, ITEM_AUTO_CAST_EFFECT_DIRECTIVE, ITEM_AUTO_CAST_PENDING_DIRECTIVE } from '../models/item.model';
-import { filterSearchItems, isSearchableItemBonusKey, ITEM_SEARCH_BONUS_OPTIONS, ItemSearchFilters, ItemSearchRow } from './item-search';
+import { ItemTypeId } from '../constants/item.const';
+import { filterSearchItems, isSearchableItemBonusKey, itemLevelSearchValue, ITEM_SEARCH_BONUS_OPTIONS,
+  ITEM_SEARCH_LEVEL_OPTIONS, ItemSearchFilters, ItemSearchRow } from './item-search';
 
 // Parsed once: the file is ~12 MB, and three describes below read from it.
 const database = JSON.parse(readFileSync('src/assets/demo/data/item.json', 'utf8')) as Record<number, ItemModel>;
-const defaults: ItemSearchFilters = { name: '', positions: [], skillIds: [], bonuses: [], matchAllBonuses: true };
+const defaults: ItemSearchFilters = { name: '', positions: [], levels: [], skillIds: [], bonuses: [], matchAllBonuses: true };
 const makeItem = (id: number, script?: ItemModel['script'], name = 'Chapéu de Teste') => ({ id, name, script } as ItemModel);
 const row = (id: number, position = 'headUpperList'): ItemSearchRow => ({ id, value: id, label: 'Item ' + id, position });
 function search(items: ItemModel[], filters: Partial<ItemSearchFilters> = {}, rows = items.map(item => row(item.id))) {
@@ -71,6 +73,50 @@ describe('item search matching', () => {
     expect(search(items, { maxRequiredLevel: 1 })).toEqual([4, 5, 6]);
     expect(search(items)).toEqual([1, 2, 3, 4, 5, 6]);
   });
+  // https://issues.latam-tools.com.br/t/V12z2dYz0UVFWt3TbmWL — a weapon at "Nível da arma 5"
+  // and an equipment at "Nível do Equip. 2" are different scales over one `itemLevel`
+  // field, so the filter selects the pair and not the bare number.
+  describe('item level', () => {
+    const levelled = (id: number, itemTypeId: number, itemLevel: number | null) =>
+      ({ ...makeItem(id), itemTypeId, itemLevel }) as ItemModel;
+    const catalogue = [
+      levelled(1, ItemTypeId.WEAPON, 5), levelled(2, ItemTypeId.WEAPON, 2),
+      levelled(3, ItemTypeId.ARMOR, 2), levelled(4, ItemTypeId.ARMOR, 1),
+      levelled(5, ItemTypeId.CARD, null), makeItem(6),
+    ];
+
+    it('narrows to the selected scale and level, never to the number alone', () => {
+      expect(search(catalogue, { levels: ['weapon:5'] })).toEqual([1]);
+      expect(search(catalogue, { levels: ['armor:2'] })).toEqual([3]);
+      expect(search(catalogue, { levels: ['weapon:2'] })).toEqual([2]);
+      expect(search(catalogue, { levels: ['weapon:5', 'armor:2'] })).toEqual([1, 3]);
+    });
+
+    it('keeps every item, levelless ones included, while no level is selected', () => {
+      expect(search(catalogue)).toEqual([1, 2, 3, 4, 5, 6]);
+      // A card, a pet or an enchant has no level of its own and answers to no option.
+      expect(search(catalogue, { levels: ITEM_SEARCH_LEVEL_OPTIONS.map(option => option.value) })).toEqual([1, 2, 3, 4]);
+    });
+
+    it('stays restrictive beside the other filters', () => {
+      const rows = catalogue.map(item => row(item.id, item.itemTypeId === ItemTypeId.WEAPON ? 'weaponList' : 'armorList'));
+      expect(search(catalogue, { levels: ['weapon:5'], positions: ['armorList'] }, rows)).toEqual([]);
+      expect(search(catalogue, { levels: ['armor:2'], positions: ['armorList'] }, rows)).toEqual([3]);
+    });
+
+    it('offers exactly the levels the real database carries', () => {
+      const withLevel = Object.values(database).filter(item => item.itemLevel != null);
+      expect(new Set(withLevel.map(itemLevelSearchValue)))
+        .toEqual(new Set(ITEM_SEARCH_LEVEL_OPTIONS.map(option => option.value)));
+    });
+
+    it('finds the level-5 weapons and level-2 equipment of the real database', () => {
+      const items = [1341, 21063, 1101, 400105, 15282, 4001].map(id => database[id]);
+      expect(search(items, { levels: ['weapon:5'] })).toEqual([1341, 21063]);
+      expect(search(items, { levels: ['armor:2'] })).toEqual([400105, 15282]);
+    });
+  });
+
   it('keeps the level cap restrictive when bonuses use OR', () => {
     const items = [{ ...makeItem(1, { atk: ['10'] }), requiredLevel: 100 },
       { ...makeItem(2, { matk: ['10'] }), requiredLevel: 101 }, makeItem(3)];

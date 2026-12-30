@@ -48,7 +48,7 @@ describe('EXP from monsters on items', () => {
   it('lists those items under the search bonus', () => {
     const rows = [19143, 20802, 24683, 28447, 480278, 2124].map(id => ({ id, value: id, label: String(id), position: 'x' }));
     const found = filterSearchItems(db, rows, {
-      name: '', positions: [], skillIds: [], bonuses: ['expGainPercent'], matchAllBonuses: true,
+      name: '', positions: [], levels: [], skillIds: [], bonuses: ['expGainPercent'], matchAllBonuses: true,
     }).map(row => row.id);
     expect(found).toEqual([19143, 20802, 24683, 28447, 480278]);
   });

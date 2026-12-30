@@ -1,3 +1,4 @@
+import { ItemTypeId } from '../constants/item.const';
 import { DropdownModel } from '../models/dropdown.model';
 import { ItemModel, itemAutoCastEffectScripts, itemAutoCastScripts, itemBonusScriptEntries } from '../models/item.model';
 import { bonusKeyLabel } from './bonus-key-label';
@@ -7,10 +8,55 @@ export type ItemSearchRow = DropdownModel & { id: number; position: string };
 export interface ItemSearchFilters {
   name: string;
   positions: readonly string[];
+  /** `ITEM_SEARCH_LEVEL_OPTIONS` values; empty lists every level, the levelless included. */
+  levels: readonly string[];
   skillIds: readonly number[];
   bonuses: readonly (string | null)[];
   matchAllBonuses: boolean;
   maxRequiredLevel?: number;
+}
+
+/**
+ * The two scales `itemLevel` carries. The client prints them apart — "Nível da arma"
+ * runs 1 to 5 on weapons, "Nível do Equip." 1 to 2 on the rest — so a level on its own
+ * does not say what it would filter, and the filter's values name both.
+ *
+ * `armor` is `ItemTypeId.ARMOR`, which covers headgear, garments, shoes and accessories
+ * besides armour; the label players read says "Equipamento" for exactly that reason.
+ */
+export type ItemLevelScale = 'weapon' | 'armor';
+
+/**
+ * Each scale's item type and its ceiling — the one place the pair is written, so the
+ * options below and an item's own value cannot disagree. `canGradeItem` encodes the same
+ * ceilings for its own rule (a grade slot is the top level of either scale), and
+ * `item-search.spec.ts` holds them against item.json so a level the client adds later
+ * cannot ship without an option.
+ */
+const levelScales: readonly { scale: ItemLevelScale; itemTypeId: ItemTypeId; maxLevel: number }[] = [
+  { scale: 'weapon', itemTypeId: ItemTypeId.WEAPON, maxLevel: 5 },
+  { scale: 'armor', itemTypeId: ItemTypeId.ARMOR, maxLevel: 2 },
+];
+
+/**
+ * The item-level filter's options, in the order they are listed. Labels are resolved
+ * per render from `itemSearch.<scale>Level` with `level` as its parameter, so the list
+ * itself carries no text — see `itemLevels` on the search controller. Typing `scale` as
+ * `ItemLevelScale` is load-bearing: it is what checks the view's `itemSearch.${scale}Level`
+ * lookup against the catalog's key set.
+ */
+export const ITEM_SEARCH_LEVEL_OPTIONS: readonly { value: string; scale: ItemLevelScale; level: number }[] =
+  levelScales.flatMap(({ scale, maxLevel }) => Array.from({ length: maxLevel }, (_, index) =>
+    ({ value: scale + ':' + (index + 1), scale, level: index + 1 })));
+
+/**
+ * The level option an item answers to, or nothing when it carries no level of its own.
+ * Cards, pets, ammo and enchants never do, and a search with no level selected has to
+ * keep listing them.
+ */
+export function itemLevelSearchValue(item: Pick<ItemModel, 'itemTypeId' | 'itemLevel'>): string | undefined {
+  const scale = levelScales.find(entry => entry.itemTypeId === item.itemTypeId)?.scale;
+  return scale && item.itemLevel != null ? scale + ':' + item.itemLevel : undefined;
 }
 
 // Reviewed separately from createRawTotalBonus: the coverage spec fails when the
@@ -99,6 +145,8 @@ export function filterSearchItems(items: Readonly<Record<number, ItemModel>>, ro
   const rankName = createFuzzyRanker(filters.name);
   const ranks = new Map<number, number>();
   const positions = new Set(filters.positions);
+  // `string | undefined` so an item with no level of its own simply is not in the set.
+  const levels = new Set<string | undefined>(filters.levels);
   const skills = new Set(filters.skillIds);
   const bonuses = [...new Set(filters.bonuses.filter((value): value is string => !!value))];
   const listed = new Set<number>();
@@ -106,6 +154,7 @@ export function filterSearchItems(items: Readonly<Record<number, ItemModel>>, ro
     const item = items[row.id];
     if (!item || listed.has(row.id) || positions.size && !positions.has(row.position)) return false;
     if (filters.maxRequiredLevel != null && (item.requiredLevel ?? 0) > filters.maxRequiredLevel) return false;
+    if (levels.size && !levels.has(itemLevelSearchValue(item))) return false;
     const rank = rankName(item.name);
     if (!Number.isFinite(rank)) return false;
     ranks.set(row.id, rank);
