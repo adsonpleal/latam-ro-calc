@@ -2227,6 +2227,26 @@ export class Calculator {
     };
   }
 
+  /**
+   * What a craft reads off the build — card uEik1SuGqvMlFbPEiPHH.
+   *
+   * Preparar Poção's brewing rate is worked out from the job level and from DES, SOR and
+   * INT *after* equipment and buffs, which is what `status.total*` holds; the panel asks
+   * for the learned skill levels separately, because none of these crafting skills is in
+   * the simulator's catalog. The ore skills read nothing at all, but the panel still gets
+   * the same snapshot so it has one shape to solve from.
+   */
+  getCraftingInputs() {
+    const status = this.dmgCalculator.status;
+
+    return {
+      jobLevel: this.model.jobLevel,
+      dex: status.totalDex,
+      luk: status.totalLuk,
+      int: status.totalInt,
+    };
+  }
+
   getItemSummary() {
     const obj = {};
     for (const [itemType, itemData] of this.equipItem) {

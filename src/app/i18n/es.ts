@@ -183,6 +183,7 @@ export const catalog: TranslatedCatalog = {
   'calc.monsterFilter': 'Buscar por nombre o ID (ej.: 21361)',
   'calc.autoCast': 'Auto-conjuración',
   'calc.healing': 'Curación',
+  'calc.crafting': 'Creación',
   'calc.autoCastBeta': 'La auto-conjuración está en prueba beta.',
   'calc.autoCastBetaAsk': '¿Encontraste daño, probabilidad o activaciones distintos del juego? Cuéntanos.',
   'calc.reportBug': 'Error o sugerencia',

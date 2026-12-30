@@ -14,6 +14,8 @@ import { IconName } from 'src/app/ui/icon-names';
 import { TextKey, Translate } from 'src/app/i18n';
 import { PresetModel } from 'src/app/api-services/models/preset-model';
 import { SKILL_ID_BY_NAME, resolveSkillMeta } from 'src/app/skills';
+import { hasCraftingPanel } from 'src/app/core/crafting-gate';
+import { CraftingPlan } from 'src/app/core/crafting-plan';
 import { hasHealingPanel } from 'src/app/core/heal-gate';
 import { BUFF_BONUS_LABELS, bonusKeyLabel, resolveSkillKey } from 'src/app/core/bonus-key-label';
 import { AllowedCompareItemTypes } from 'src/app/app-config';
@@ -355,6 +357,15 @@ export class CalculatorSession extends Store<number> {
    */
   healInputs: any = null;
   healInputs2: any = null;
+  /**
+   * What a craft reads off the build, for the Criação panel — card uEik1SuGqvMlFbPEiPHH.
+   *
+   * A snapshot like `healInputs`, for the same reason: the chances, the costs and the
+   * profit are worked out by the panel when it renders, with code that loads on demand.
+   * Null for every class without a crafting skill. Unlike the heal rotation, the craft
+   * list itself is *not* part of the build — see `crafting-plan.ts`.
+   */
+  craftingInputs: any = null;
   /** "Redução de dano" popover data: the current build's own reductions (main stats,
    *  mode-independent) and the selected PVP target's reductions (HUD, with the WoE
    *  layer for the active mode). Recomputed on each calculate()/calculatePvp(). */
@@ -484,6 +495,9 @@ export class CalculatorSession extends Store<number> {
 
   /** UI-only preference; it is deliberately separate from saved/shareable builds. */
   rightAccordionActiveIndices = this.readRightAccordionActiveIndices();
+
+  /** The Criação panel's own list and prices, kept per browser rather than per build. */
+  craftingPlan: CraftingPlan = this.calcStorage.readCraftingPlan();
 
 
   groupMonsterList: MonsterSelectItemGroup[] = [];
@@ -1703,11 +1717,32 @@ await ((_event?: unknown) => {
     return this.hasHealingPanel ? { ...calc.getHealInputs(), hitPerSecs: summary?.calc?.hitPerSecs || 0 } : null;
   }
 
+  /**
+   * Whether the Criação panel is shown at all: only for the Ferreiro and Alquimista lines,
+   * as card uEik1SuGqvMlFbPEiPHH asks. Read by the accordion, which leaves the tab out
+   * entirely for anyone else.
+   */
+  get hasCraftingPanel(): boolean {
+    return hasCraftingPanel(this.selectedCharacter?.className);
+  }
+
+  /**
+   * Store a change the Criação panel made to its list, its levels or its prices.
+   *
+   * Nothing is recalculated and nothing touches the build: the plan is this browser's own
+   * (`ro-crafting`), so writing it and repainting is all a change needs.
+   */
+  onCraftingPlanChange(plan: CraftingPlan) {
+    this.craftingPlan = this.calcStorage.writeCraftingPlan(plan);
+    this.publish();
+  }
+
   private calculate() {
     const calc = this.prepare(this.calculator);
 
     this.totalSummary = calc.getTotalSummary();
     this.healInputs = this.healInputsOf(calc, this.totalSummary);
+    this.craftingInputs = this.hasCraftingPanel ? calc.getCraftingInputs() : null;
     this.autoCastSimulation = buildAutoCastSimulation({
       calc,
       model: this.model,

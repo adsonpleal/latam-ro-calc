@@ -5,6 +5,7 @@
  */
 import { MAX_RELIEVE_LEVEL } from '../constants/monster-relieve';
 import { CompareState, sanitizeCompareState } from './compare-state';
+import { CraftingPlan, emptyCraftingPlan, sanitizeCraftingPlan } from './crafting-plan';
 import { SlotColorLabels, sanitizeSlotColorLabels } from './slot-colors';
 
 export interface StorageLike {
@@ -16,6 +17,7 @@ const RELIEVE_LEVEL_KEY = 'monsterRelieve';
 const COMPARE_STATE_KEY = 'ro-set-compare';
 const SLOT_COLOR_LABELS_KEY = 'ro-color-labels';
 const SLOT_COLOR_SEEN_KEY = 'ro-color-seen';
+const CRAFTING_PLAN_KEY = 'ro-crafting';
 
 export class CalcStorage {
   constructor(private readonly storage: StorageLike) {}
@@ -98,5 +100,24 @@ export class CalcStorage {
 
   markSlotColorSeen(): void {
     this.storage.setItem(SLOT_COLOR_SEEN_KEY, '1');
+  }
+
+  /**
+   * The Criação panel's list, the learned levels it was told about and the prices typed
+   * into its Configurações dialog — card uEik1SuGqvMlFbPEiPHH.
+   *
+   * Here and not on the build model for the reason `crafting-plan.ts` states at length:
+   * what a material costs on this server is one person's market reading, so it must not
+   * travel in a share token nor be overwritten by someone else's build.
+   */
+  readCraftingPlan(): CraftingPlan {
+    return this.readJson(CRAFTING_PLAN_KEY, sanitizeCraftingPlan, emptyCraftingPlan());
+  }
+
+  /** Stores the plan and answers what was actually kept, so no caller sanitizes it twice. */
+  writeCraftingPlan(plan: CraftingPlan): CraftingPlan {
+    const kept = sanitizeCraftingPlan(plan);
+    this.writeJson(CRAFTING_PLAN_KEY, kept);
+    return kept;
   }
 }

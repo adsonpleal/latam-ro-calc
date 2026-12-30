@@ -739,6 +739,13 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "compareStats": vm.isCompareStats,
 "isInProcessingPreset": vm.isInProcessingPreset,
 "change": (patch: any) => vm.action(() => vm.onHealChange(patch))}}></Render></Render></Render></Render>}
+{/* Criação — card uEik1SuGqvMlFbPEiPHH. Next to Cura, as the report asked, and only for
+  the Ferreiro and Alquimista lines: `hasCraftingPanel` keeps the tab out of the accordion
+  for every other class. */}
+{vm.hasCraftingPanel && <Render tag="app-ui-accordion-tab" props={{"header": t('calc.crafting')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="app-crafting-hud" props={{"inputs": vm.craftingInputs,
+"className": vm.selectedCharacter?.className,
+"plan": vm.craftingPlan,
+"change": (plan: any) => vm.action(() => vm.onCraftingPlanChange(plan))}}></Render></Render></Render></Render>}
 <Render tag="app-ui-accordion-tab" props={{"header": t('calc.autoCast')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="div" props={{"role": "status",
 "className": ["auto-cast-beta-alert"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["auto-cast-beta-copy"].filter(Boolean).join(' ')}}><Render tag="app-icon" props={{"aria-hidden": "true",
 "name": "info-circle"}}></Render>

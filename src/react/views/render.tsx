@@ -26,6 +26,7 @@ import { BattleMonsterCard } from './battle-monster-card';
  * inside the startup bundle everyone waits on.
  */
 const HealHud = lazy(() => import('./heal-hud').then(module => ({ default: module.HealHud })));
+const CraftingHud = lazy(() => import('./crafting-hud').then(module => ({ default: module.CraftingHud })));
 import { CalcValue } from './calc-value';
 import { EquipmentChip } from './equipment-chip';
 import { StatusInput } from './status-input';
@@ -170,6 +171,7 @@ function renderElement({ tag, props: original, children }: RenderProps, { servic
     case 'app-battle-effects': rendered = <BattleEffects {...props as any} onChange={props['selectedChancesChange']}
       onCompareChange={props['selectedChances2Change']} customIcon={id => services.customItems.iconFor(id)} />; break;
     case 'app-heal-hud': rendered = <Suspense fallback={null}><HealHud {...props as any} onChange={props['change']} /></Suspense>; break;
+    case 'app-crafting-hud': rendered = <Suspense fallback={null}><CraftingHud {...props as any} onChange={props['change']} /></Suspense>; break;
     case 'app-battle-monster-card': rendered = <BattleMonsterCard {...props as any} onRelieveLevelChange={props['relieveLevelChange']}
       onBetelgeuseHpChange={props['betelgeuseHpChange']}
       onIncomingReductionClick={props['incomingReductionClick']}

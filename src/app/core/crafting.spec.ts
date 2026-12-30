@@ -1,0 +1,341 @@
+/**
+ * Every figure the Criação panel prints, pinned to the page it was read from — card
+ * uEik1SuGqvMlFbPEiPHH.
+ *
+ * The simulator carries no crafting data at all, so none of this can be cross-checked
+ * against a replay or against the client's own tables the way a damage formula can: the
+ * only guard against a number drifting is a test that names its source. Each case below
+ * therefore says which wiki table it came from, and the numbers in the test are the ones
+ * the table prints rather than something this code computed.
+ *
+ * Sources, both read 30/12/2026:
+ *  - bROWiki (the source named on the card): `browiki.org/wiki/Preparar_Poção`,
+ *    `/Trabalhar_Ferro`, `/Trabalhar_Aço`, `/Produzir_Pedra_Fundamental`.
+ *  - iRO Wiki `Potion_Creation`, which settles bROWiki's contradiction about Preparar
+ *    Poção's own weight — see the note in `crafting.ts`.
+ */
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { CRAFTING_SKILLS, CraftingSkill, craftingSkillsForClass, recipeOf } from './crafting-catalog';
+import { CRAFTING_ITEM_NAMES, craftingItemName } from './crafting-item-names';
+import {
+  CraftingCharacter, CraftingLevels, attemptCost, brewingBase, chanceMidpoint, chanceOf, craftOutcome, craftTotals,
+} from './crafting';
+import { ClassName } from '../jobs/_class-name';
+import { CRAFTING_CLASS_LINES, hasCraftingPanel } from './crafting-gate';
+
+const skill = (key: string): CraftingSkill => {
+  const found = CRAFTING_SKILLS.find((candidate) => candidate.key === key);
+  if (!found) throw new Error('no skill ' + key);
+  return found;
+};
+
+const levels = (own: number, support: CraftingLevels['support'] = {}): CraftingLevels =>
+  ({ skill: own, support });
+
+const character = (over: Partial<CraftingCharacter> = {}): CraftingCharacter =>
+  ({ jobLevel: 0, dex: 0, luk: 0, int: 0, ...over });
+
+describe('Preparar Poção follows iRO Wiki\'s brewing rate, not bROWiki\'s prose', () => {
+  const pharmacy = skill('pharmacy');
+
+  it('weighs its own level at 3 points, as bROWiki\'s own level table prints', () => {
+    // browiki.org/wiki/Preparar_Poção, "Preparar Poção" table: Nv.1 +3% … Nv.10 +30%.
+    // Its *Fórmula* line says one point a level instead; iRO Wiki's Potion_Creation agrees
+    // with the table, and the table is what the three support tables on the page match.
+    expect(brewingBase(pharmacy, levels(1), character())).toBe(3);
+    expect(brewingBase(pharmacy, levels(10), character())).toBe(30);
+  });
+
+  it('weighs Pesquisa de Poções at 1 point a level, to Nv.10', () => {
+    // Same page, "Pesquisa de Poções" table: Nv.1 +1% … Nv.10 +10%.
+    const research = pharmacy.supportSkills?.find((passive) => passive.key === 'potionResearch');
+    expect(research).toMatchObject({ id: 227, maxLevel: 10, perLevel: 1 });
+    expect(brewingBase(pharmacy, levels(0, { potionResearch: 10 }), character())).toBe(10);
+  });
+
+  it('weighs Mudança de Planos at 1 point a level, to Nv.5', () => {
+    // Same page, "Mudança de Planos" table. It is HVAN_INSTRUCT (8015), a Vanilmirth
+    // passive: the simulator has no homunculus, which is why the panel asks for the level.
+    const instruct = pharmacy.supportSkills?.find((passive) => passive.key === 'instructionChange');
+    expect(instruct).toMatchObject({ id: 8015, maxLevel: 5, perLevel: 1 });
+    expect(brewingBase(pharmacy, levels(0, { instructionChange: 5 }), character())).toBe(5);
+  });
+
+  it('reads the character at job×0,2 DES×0,1 SOR×0,1 INT×0,05', () => {
+    // irowiki.org/wiki/Potion_Creation. Checked one term at a time so a swapped pair of
+    // weights cannot hide behind a total that happens to match.
+    expect(brewingBase(pharmacy, levels(0), character({ jobLevel: 70 }))).toBeCloseTo(14, 10);
+    expect(brewingBase(pharmacy, levels(0), character({ dex: 90 }))).toBeCloseTo(9, 10);
+    expect(brewingBase(pharmacy, levels(0), character({ luk: 90 }))).toBeCloseTo(9, 10);
+    expect(brewingBase(pharmacy, levels(0), character({ int: 80 }))).toBeCloseTo(4, 10);
+  });
+
+  it('adds the per-item term as the range both wikis publish', () => {
+    // Poção Branca is a "poção básica": +15~+25. A maxed brewer at job 70 with 90 DES,
+    // 90 SOR and 80 INT has a base of 30 + 10 + 5 + 14 + 9 + 9 + 4 = 81.
+    const full = levels(10, { potionResearch: 10, instructionChange: 5 });
+    const brewer = character({ jobLevel: 70, dex: 90, luk: 90, int: 80 });
+    expect(brewingBase(pharmacy, full, brewer)).toBeCloseTo(81, 10);
+    const white = recipeOf(pharmacy, 504)!;
+    expect(white.rate).toEqual({ min: 15, max: 25 });
+    const chance = chanceOf(pharmacy, white, full, brewer);
+    expect(chance.min).toBeCloseTo(96, 10);
+    // 81 + 25 = 106, which is not a chance: the upper end clamps at 100.
+    expect(chance.max).toBe(100);
+    expect(chanceMidpoint(chance)).toBeCloseTo(98, 10);
+  });
+
+  it('never answers below 0 or above 100, whatever the build', () => {
+    const plain = recipeOf(pharmacy, 505)!;
+    expect(chanceOf(pharmacy, plain, levels(0), character())).toEqual({ min: 0, max: 0 });
+    const maxed = chanceOf(pharmacy, plain, levels(10, { potionResearch: 10, instructionChange: 5 }),
+      character({ jobLevel: 70, dex: 300, luk: 300, int: 300 }));
+    expect(maxed).toEqual({ min: 100, max: 100 });
+  });
+});
+
+/**
+ * The ore skills publish a flat chance a level and read nothing off the character, so the
+ * whole of each is its table.
+ */
+describe('the ore skills are their published level tables', () => {
+  it.each([
+    ['iron', 'BS_IRON', 94, [45, 50, 55, 60, 65]],
+    ['steel', 'BS_STEEL', 95, [35, 40, 45, 50, 55]],
+    ['enchantedStone', 'BS_ENCHANTEDSTONE', 96, [15, 20, 25, 30, 35]],
+  ] as const)('%s (%s) runs %i: the chance a level is exactly its wiki table', (key, aegis, id, table) => {
+    const entry = skill(key);
+    expect(entry.aegisName).toBe(aegis);
+    expect(entry.id).toBe(id);
+    expect(entry.maxLevel).toBe(5);
+    const recipe = entry.recipes.find((candidate) => !candidate.alwaysSucceeds)!;
+    for (let level = 1; level <= 5; level++) {
+      const chance = chanceOf(entry, recipe, levels(level), character({ jobLevel: 70, dex: 300, luk: 300, int: 300 }));
+      expect(chance, 'Nv.' + level).toEqual({ min: table[level - 1], max: table[level - 1] });
+    }
+  });
+
+  it('shows the Nv.1 figure for a skill not learned yet, rather than nothing', () => {
+    const iron = skill('iron');
+    expect(chanceOf(iron, iron.recipes[0], levels(0), character())).toEqual({ min: 45, max: 45 });
+  });
+
+  it('gives Fragmento Estelar 100%, which bROWiki states outright', () => {
+    // browiki.org/wiki/Produzir_Pedra_Fundamental: "Fragmento Estelar sempre será 100% de
+    // sucesso." — so it ignores the level table its four siblings follow.
+    const stone = skill('enchantedStone');
+    const fragment = recipeOf(stone, 1000)!;
+    expect(fragment.alwaysSucceeds).toBe(true);
+    expect(chanceOf(stone, fragment, levels(1), character())).toEqual({ min: 100, max: 100 });
+  });
+});
+
+describe('the recipes are the ones the wiki prints', () => {
+  it('Trabalhar Ferro turns 1 Minério de Ferro into 1 Ferro, burning a Mini-Fornalha', () => {
+    const iron = skill('iron');
+    expect(iron.catalysts).toEqual([{ id: 612, amount: 1 }]);
+    expect(recipeOf(iron, 998)!.materials).toEqual([{ id: 1002, amount: 1 }]);
+  });
+
+  it('Trabalhar Aço takes 5 Ferro and 1 Carvão', () => {
+    expect(recipeOf(skill('steel'), 999)!.materials).toEqual([{ id: 998, amount: 5 }, { id: 1003, amount: 1 }]);
+  });
+
+  it('Produzir Pedra Fundamental takes 10 of one ore for each stone', () => {
+    for (const recipe of skill('enchantedStone').recipes) {
+      const label = String(recipe.productId);
+      expect(recipe.materials, label).toHaveLength(1);
+      expect(recipe.materials[0].amount, label).toBe(10);
+    }
+  });
+
+  it('Preparar Poção burns one Vasilha de Mistura an attempt, Manual aside', () => {
+    // The Manual de Criação is a requisite the alchemist keeps; only the bowl is consumed.
+    expect(skill('pharmacy').catalysts).toEqual([{ id: 7134, amount: 1 }]);
+  });
+
+  it('every recipe names a product id and at least one material', () => {
+    for (const entry of CRAFTING_SKILLS) {
+      for (const recipe of entry.recipes) {
+        const label = String(recipe.productId);
+        expect(recipe.productId, label).toBeGreaterThan(0);
+        expect(recipe.materials.length, label).toBeGreaterThan(0);
+        for (const used of recipe.materials) {
+          expect(used.id, label).toBeGreaterThan(0);
+          expect(used.amount, label).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('offers each product once per skill, which the list depends on', () => {
+    // The stored plan keys a row by skill + product, so a repeated product would be a row
+    // that can be added but never removed.
+    for (const entry of CRAFTING_SKILLS) {
+      const ids = entry.recipes.map((recipe) => recipe.productId);
+      expect([...new Set(ids)], entry.key).toHaveLength(ids.length);
+    }
+  });
+
+  it('gives every brewing recipe a per-item term and no ore recipe one', () => {
+    for (const entry of CRAFTING_SKILLS) {
+      for (const recipe of entry.recipes) {
+        const label = String(recipe.productId);
+        if (entry.formula === 'pharmacy') expect(recipe.rate, label).toBeDefined();
+        else expect(recipe.rate, label).toBeUndefined();
+      }
+    }
+  });
+});
+
+/**
+ * The names the panel prints are the client's own, in all three languages, and they are
+ * copied out of the files `tools/build-web-data.mjs` reads as its source rather than typed.
+ * This reads those files back: a name that drifts from the client — or an id added to a
+ * recipe without a name — fails here rather than reaching a player as a wrong word.
+ */
+describe('the item names are the client\'s own', () => {
+  const clientNames = (file: string): Record<string, { name: string }> =>
+    JSON.parse(readFileSync(join(process.cwd(), 'src/assets/demo/data', file), 'utf8'));
+  const SOURCES = [
+    ['pt-BR', clientNames('latam-items.json')],
+    ['es', clientNames('latam-items-es.json')],
+    ['en', clientNames('latam-items-en.json')],
+  ] as const;
+
+  it.each(SOURCES)('%s matches latam-items for every id', (locale, source) => {
+    for (const [id, names] of Object.entries(CRAFTING_ITEM_NAMES)) {
+      expect(source[id], id).toBeDefined();
+      expect(names[locale], locale + ' ' + id).toBe(source[id].name);
+    }
+  });
+
+  it('names every id any recipe uses, products and catalysts included', () => {
+    const used = new Set<number>();
+    for (const entry of CRAFTING_SKILLS) {
+      for (const material of entry.catalysts) used.add(material.id);
+      for (const recipe of entry.recipes) {
+        used.add(recipe.productId);
+        for (const material of recipe.materials) used.add(material.id);
+      }
+    }
+    const missing = [...used].filter((id) => !CRAFTING_ITEM_NAMES[id]);
+    expect(missing).toEqual([]);
+    // And nothing left over: a name with no recipe is dead weight in the panel's chunk.
+    const extra = Object.keys(CRAFTING_ITEM_NAMES).map(Number).filter((id) => !used.has(id));
+    expect(extra).toEqual([]);
+  });
+
+  it('answers the reader\'s language, and falls back to pt-BR', () => {
+    expect(craftingItemName(504, 'pt-BR')).toBe('Poção Branca');
+    expect(craftingItemName(504, 'es')).toBe('Poción Blanca');
+    expect(craftingItemName(504, 'en')).toBe('White Potion');
+    // An id the table does not hold cannot reach the panel, but it must not blank a row.
+    expect(craftingItemName(1, 'en')).toBe('1');
+  });
+});
+
+describe('the cost of an attempt', () => {
+  const iron = skill('iron');
+  const recipe = recipeOf(iron, 998)!;
+
+  it('prices the materials and the catalyst, marking which is which', () => {
+    const cost = attemptCost(iron, recipe, { 1002: 300, 612: 1000 });
+    expect(cost.lines).toEqual([
+      { id: 1002, amount: 1, unitPrice: 300, total: 300 },
+      { id: 612, amount: 1, unitPrice: 1000, total: 1000, catalyst: true },
+    ]);
+    expect(cost.total).toBe(1300);
+  });
+
+  it('multiplies by the amount the recipe asks for', () => {
+    const steel = skill('steel');
+    // 5 Ferro at 1 500 + 1 Carvão at 300, no price on the furnace yet.
+    expect(attemptCost(steel, recipeOf(steel, 999)!, { 998: 1500, 1003: 300 }).total).toBe(7800);
+  });
+
+  it('reads an unpriced material as zero rather than as a blank panel', () => {
+    expect(attemptCost(iron, recipe, {}).total).toBe(0);
+  });
+});
+
+describe('what a quantity of items is expected to cost and earn', () => {
+  it('divides by the chance, because a failed attempt spends the materials too', () => {
+    // A thousand potions at 70%: 1 428,57… attempts, and the panel is worth having
+    // precisely because that is not a thousand.
+    const outcome = craftOutcome({ chance: 70, quantity: 1000, attemptCost: 1300, salePrice: 2500 });
+    expect(outcome.perAttempt).toBeCloseTo(0.7, 10);
+    expect(outcome.attempts).toBeCloseTo(1000 / 0.7, 6);
+    expect(outcome.cost).toBeCloseTo(1300 * 1000 / 0.7, 4);
+    expect(outcome.revenue).toBe(2_500_000);
+    expect(outcome.costPerItem).toBeCloseTo(1300 / 0.7, 8);
+    expect(outcome.profitPerItem).toBeCloseTo(2500 - 1300 / 0.7, 8);
+    expect(outcome.profit).toBeCloseTo(outcome.revenue - outcome.cost, 4);
+  });
+
+  it('keeps the attempts fractional, so the cost is not quietly rounded up', () => {
+    // Rounding 1 428,57 up to 1 429 before multiplying would add 557 zeny of materials
+    // that nobody spends; at a million items the drift is the thing being measured.
+    const outcome = craftOutcome({ chance: 70, quantity: 1000, attemptCost: 1300, salePrice: 0 });
+    expect(Number.isInteger(outcome.attempts)).toBe(false);
+    expect(outcome.cost).toBeLessThan(1300 * 1429);
+  });
+
+  it('answers zeros for a chance of zero instead of an infinity', () => {
+    const outcome = craftOutcome({ chance: 0, quantity: 1000, attemptCost: 1300, salePrice: 2500 });
+    expect(outcome).toMatchObject({ attempts: 0, cost: 0, revenue: 0, profit: 0 });
+    expect(Number.isFinite(outcome.profitPerItem)).toBe(true);
+  });
+
+  it('reports a loss when the materials cost more than the item sells for', () => {
+    const outcome = craftOutcome({ chance: 50, quantity: 100, attemptCost: 1000, salePrice: 1500 });
+    // Two attempts an item: 2 000 a piece against a 1 500 sale.
+    expect(outcome.costPerItem).toBe(2000);
+    expect(outcome.profit).toBe(-50_000);
+  });
+
+  it('adds several crafts up for the strip over the list', () => {
+    const one = craftOutcome({ chance: 50, quantity: 10, attemptCost: 100, salePrice: 500 });
+    const two = craftOutcome({ chance: 25, quantity: 4, attemptCost: 200, salePrice: 1000 });
+    expect(craftTotals([one, two])).toEqual({
+      cost: one.cost + two.cost,
+      revenue: one.revenue + two.revenue,
+      profit: one.profit + two.profit,
+      attempts: one.attempts + two.attempts,
+    });
+  });
+
+  it('adds nothing up to zeros, which is what an empty list shows', () => {
+    expect(craftTotals([])).toEqual({ cost: 0, revenue: 0, profit: 0, attempts: 0 });
+  });
+});
+
+describe('which classes see the panel', () => {
+  it('offers it to the Ferreiro and Alquimista lines, and to nobody else', () => {
+    // Ferreiro and Alquimista themselves are not classes in this simulator — the trees
+    // start at Mestre-Ferreiro and Criador — so the gate is the six that exist.
+    expect([...CRAFTING_CLASS_LINES]).toEqual([
+      ClassName.Whitesmith, ClassName.Mechanic, ClassName.Meister,
+      ClassName.Creator, ClassName.Genetic, ClassName.Biolo,
+    ]);
+    for (const className of CRAFTING_CLASS_LINES) expect(hasCraftingPanel(className), className).toBe(true);
+    for (const className of [ClassName.ArchBishop, ClassName.RuneKnight, ClassName.Ranger]) {
+      expect(hasCraftingPanel(className), className).toBe(false);
+    }
+  });
+
+  it('gives the Ferreiro line the three ore skills and the Alquimista line the brewing one', () => {
+    expect(craftingSkillsForClass(ClassName.Whitesmith).map((entry) => entry.key))
+      .toEqual(['iron', 'steel', 'enchantedStone']);
+    expect(craftingSkillsForClass(ClassName.Biolo).map((entry) => entry.key)).toEqual(['pharmacy']);
+    expect(craftingSkillsForClass(ClassName.ArchBishop)).toEqual([]);
+  });
+
+  it('lists no skill for a class the gate keeps out, so the tab can never be empty', () => {
+    for (const className of CRAFTING_CLASS_LINES) {
+      expect(craftingSkillsForClass(className).length, className).toBeGreaterThan(0);
+    }
+  });
+});
