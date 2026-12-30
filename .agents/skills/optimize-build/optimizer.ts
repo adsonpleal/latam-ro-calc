@@ -18,6 +18,7 @@ import { SKILL_ID_BY_NAME } from 'src/app/skills';
 import { getHeadGearSlots } from 'src/app/utils/head-gear-slots';
 import { loadDatasetFromDisk } from '../../../mcp/src/data/dataset.node';
 import { classifyItem } from '../../../mcp/src/data/slot-classifier';
+import { config } from '../../../mcp/src/config';
 import { resolveBuild, ResolvedBuild } from '../../../mcp/src/engine/build-input';
 import { buildProblems, pointBudget } from '../../../mcp/src/engine/legality';
 import { castDamage } from '../../../mcp/src/engine/project';
@@ -56,10 +57,13 @@ interface Profile {
   monster: number;
   relieveLevel: number;
   effects: string[];
-  refineCap: number;
-  shadowRefineCap: number;
+  /** Highest refine, shadow refine and grade the player can reach. Omitted: as far as the item goes. */
+  refineCap?: number;
+  shadowRefineCap?: number;
   /** '' for none, or D/C/B/A. */
-  gradeCap: string;
+  gradeCap?: string;
+  /** Refine a new piece arrives at in a `goal` plan. Omitted: that of the piece it replaces. */
+  newRefine?: number;
   /** Share of each roll's range the random bonuses are assumed to reach: 1 is the best roll. */
   baQuality: number;
   skills: { active: Record<string, number>; passive: Record<string, number>; buffs: Record<string, number> };
@@ -78,11 +82,11 @@ interface Profile {
    * cards, enchants and rolls of the piece are still optimised. Wins over the deny lists.
    */
   only?: Record<string, number[]>;
-  /** Items worn without any enchant, e.g. because the player finds theirs too hard to get. */
+  /** Items worn without any enchant. */
   plain?: number[];
-  /** Refine cap of one slot, over `refineCap`/`shadowRefineCap`: a piece the player owns at +4. */
+  /** Refine cap of one slot, over `refineCap`/`shadowRefineCap`. */
   refineCaps?: Record<string, number>;
-  /** Refine of one item, over the slot caps: a +13 booster weapon, honor gear at the +9 its ticket gives. */
+  /** Refine cap of one item, over the slot caps: gear that is handed out at a fixed refine. */
   itemRefineCaps?: Record<string, number>;
   /**
    * Regexes of bonus keys that count for nothing, on gear, cards, enchants and rolls: a build that
@@ -116,16 +120,13 @@ interface Profile {
   mvpCards?: boolean;
   /** Bonuses against one race, element or size count for nothing: a build for any target. */
   generic?: boolean;
-  /** A named list of gear-lists.json: the pieces a returning player gets, at the refine they come with. */
-  gearList?: string;
+  /**
+   * Hold these slots to the items whose name matches, for a request like "only gear from event X".
+   * `refineCaps` pairs a name pattern with the refine that gear comes at; the first match wins.
+   */
+  gearList?: { slots: string[]; names: string[]; refineCaps?: [string, number][] };
 }
 
-/** Starting points for what a player can reach; whatever the profile states wins. */
-const TIERS: Record<string, Partial<Profile>> = {
-  booster: { gearList: 'booster', refineCap: 9, shadowRefineCap: 0, gradeCap: '', baQuality: 0.5, mvpCards: false },
-  mid: { refineCap: 9, shadowRefineCap: 7, gradeCap: '', baQuality: 0.5, mvpCards: false },
-  bis: {},
-};
 const ONE_TARGET = '^(chance__)?[mp]_(race|element|size)_(?!all$)';
 
 /** A build a separate start ended on: material to cross with, and the measure of how lucky a run was. */
@@ -156,19 +157,18 @@ interface Pool {
   slots: string[][];
 }
 
-const DEFAULT_PROFILE: Omit<Profile, 'class'> = {
-  level: 250,
-  jobLevel: 50,
-  monster: 21077,
+/**
+ * No limits: what a player cannot or will not wear is theirs to say, in the profile of that request.
+ * Level and job come from the class.
+ */
+const DEFAULT_PROFILE: Omit<Profile, 'class' | 'level' | 'jobLevel'> = {
+  monster: config.defaultTargetId,
   relieveLevel: 0,
   effects: [],
-  refineCap: 11,
-  shadowRefineCap: 10,
-  gradeCap: 'D',
   baQuality: 1,
   skills: { active: {}, passive: {}, buffs: {} },
   consumables: [],
-  denyNames: ['\\[Apoio\\]', '\\[VR\\]', 'Promocional', '^\\[Evento\\]'],
+  denyNames: [],
   denyIds: [],
   locked: [],
   minStats: {},
@@ -218,7 +218,6 @@ const hasSetClause = (id: number) => Object.values((ds.items[id]?.script ?? {}) 
 const enchantLimits = new Map<number, { repeat?: Record<string, number>; only?: number[]; never?: number[]; most?: number }>(
   (JSON.parse(readFileSync(`${HERE}/enchant-limits.json`, 'utf8')) as { groups: { items: number[]; repeat?: Record<string, number>; only?: number[]; never?: number[]; most?: number }[] }).groups.flatMap((g) => g.items.map((id) => [id, g] as const)),
 );
-const gearLists = JSON.parse(readFileSync(`${HERE}/gear-lists.json`, 'utf8')) as Record<string, { slots: string[]; names: string[]; refineCaps: [string, number][] }>;
 const poolFile = JSON.parse(readFileSync(`${HERE}/ba-pools.json`, 'utf8')) as { pools: Pool[]; missing: { combiner: string; items: number[] }[] };
 /** `m_race_*race*:1~5` in the file stands for one roll per race; the engine only knows the real keys. */
 const WILDCARDS: Record<string, string[]> = {
@@ -275,8 +274,8 @@ class World {
     dropIgnoredKeys([...(profile.ignoreKeys ?? []), ...(profile.generic ? [ONE_TARGET] : [])]);
     this.deny = profile.denyNames.map((r) => new RegExp(r, 'i'));
     if (profile.gearList) {
-      const list = gearLists[profile.gearList] ?? fail(`gearList "${profile.gearList}" is not in gear-lists.json`);
-      this.list = { slots: list.slots, names: list.names.map((n) => new RegExp(n)), refineCaps: list.refineCaps.map(([n, cap]) => [new RegExp(n), cap]) };
+      const list = profile.gearList;
+      this.list = { slots: list.slots, names: list.names.map((n) => new RegExp(n)), refineCaps: (list.refineCaps ?? []).map(([n, cap]) => [new RegExp(n), cap]) };
     }
     this.slots = (profile.slots ?? DEFAULT_SLOTS).filter((s) => !profile.locked.includes(s));
 
@@ -337,13 +336,17 @@ class World {
     else {
       const d = deriveSlot({ descriptor, item: ds.items[id], mapEnchant, refineList: REFINE_LIST, shadowRefineList: SHADOW_REFINE_LIST });
       const maxRefine = d.refineList.length ? Number(d.refineList[d.refineList.length - 1].value) : 0;
-      const cap = this.profile.itemRefineCaps?.[id] ?? this.profile.refineCaps?.[slot] ?? this.list?.refineCaps.find(([r]) => r.test(ds.items[id].name))?.[1] ?? (descriptor.group === 'shadow' ? this.profile.shadowRefineCap : this.profile.refineCap);
+      const cap = this.profile.itemRefineCaps?.[id] ?? this.profile.refineCaps?.[slot] ?? this.list?.refineCaps.find(([r]) => r.test(ds.items[id].name))?.[1] ?? (descriptor.group === 'shadow' ? this.profile.shadowRefineCap : this.profile.refineCap) ?? Infinity;
+      const refine = Math.min(maxRefine, cap);
+      const grades = ['', ...d.gradeList.map((g) => String(g.value))];
+      const gradeCap = GRADE_ORDER.indexOf(this.profile.gradeCap ?? 'A');
       const pools = (poolsByItem.get(id) ?? []).filter(() => d.optionSlots > 0);
       made = {
         cards: d.cardSlots,
         enchants: d.enchantLists.map((l) => (l ?? []).map((o) => Number(o.value)).filter((e) => !this.profile.plain?.includes(id) && this.allowed(e) && (enchantLimits.get(id)?.only?.includes(e) ?? true) && !enchantLimits.get(id)?.never?.includes(e))),
-        refine: Math.min(maxRefine, cap),
-        grade: d.gradeList.length && this.profile.refineCap >= 11 ? this.profile.gradeCap : '',
+        refine,
+        // Grading takes a +11 piece, so someone who cannot refine that far has no grade unless they say so.
+        grade: this.profile.gradeCap !== undefined || refine >= 11 ? GRADE_ORDER.filter((g, i) => i <= gradeCap && grades.includes(g)).at(-1)! : '',
         pools,
         optionSlots: d.optionSlots,
       };
@@ -1268,9 +1271,9 @@ const has = (name: string) => args.includes(`--${name}`);
 
 function loadProfile(file: string): Profile {
   const raw = readJson(file);
-  if (raw.tier && !TIERS[raw.tier]) throw new Error(`profile.tier: one of ${Object.keys(TIERS).join(', ')}`);
-  const profile = { ...DEFAULT_PROFILE, ...TIERS[raw.tier ?? 'bis'], ...raw, skills: { ...DEFAULT_PROFILE.skills, ...raw.skills } } as Profile;
-  if (!ds.classes.has(profile.class)) throw new Error(`Class ${profile.class} is not on LATAM`);
+  const info = ds.classes.list().find((c: any) => c.id === raw.class) as any;
+  if (!info) throw new Error(`Class ${raw.class} is not on LATAM`);
+  const profile = { ...DEFAULT_PROFILE, level: info.maxLevel, jobLevel: info.maxJobLevel, ...raw, skills: { ...DEFAULT_PROFILE.skills, ...raw.skills } } as Profile;
   const char = ds.classes.newInstance(profile.class);
   // applySkillMaps drops a misspelt name without a word; the search would then run unbuffed.
   for (const [kind, defs] of [['active', char.activeSkills], ['passive', char.passiveSkills]] as const) {
@@ -1498,11 +1501,8 @@ const commands: Record<string, () => void> = {
     if (doubts.length) print(`connector would warn: ${doubts.join(' | ')}`);
     for (const odd of oddRolls(w, run.best)) print(`owned roll outside the tables, kept as it is: ${odd}`);
     print('\nWith less than assumed');
-    const softer = clone(w.pin(run.best));
-    for (const [slot, p] of Object.entries(softer.pieces)) if (p.refine) p.refine = Math.max(0, p.refine - (slot.startsWith('shadow') ? 3 : 2));
-    const free = new World({ ...w.profile, pin: undefined }, run.atkSkill);
-    const soft = free.measure(softer).dps;
-    print(`  refines 2 lower, shadow 3 lower: ${shown(w, soft)} (${((soft / m.dps - 1) * 100).toFixed(1)}%)`);
+    const soft = lowerRefines(w, run.best);
+    print(`  refines 2 lower: ${shown(w, soft)} (${((soft / m.dps - 1) * 100).toFixed(1)}%)`);
     for (const [label, change] of [['average rolls', { baQuality: 0.5 }], ['no grade', { gradeCap: '' }], ['job level 10 lower', { jobLevel: Math.max(1, w.profile.jobLevel - 10) }]] as [string, Partial<Profile>][]) {
       const lw = new World({ ...w.profile, ...change }, run.atkSkill);
       const v = lw.measure(legalizeCaps(lw, run.best)).dps;
@@ -1537,15 +1537,15 @@ const commands: Record<string, () => void> = {
     const preset: any = toPreset(m, rb.char);
     const profile: any = {
       class: m.class, level: m.level, jobLevel: m.jobLevel, monster: share.battle?.monster ?? DEFAULT_PROFILE.monster,
-      relieveLevel: share.battle?.relieveLevel ?? 0, effects: share.battle?.effects ?? [], refineCap: 11, shadowRefineCap: 10, gradeCap: 'D', baQuality: 1,
+      relieveLevel: share.battle?.relieveLevel ?? 0, effects: share.battle?.effects ?? [], baQuality: 1,
       skills: { active: onlySet(preset.activeSkillMap), passive: onlySet(preset.passiveSkillMap), buffs: onlySet(preset.skillBuffMap) },
       consumables: (m.consumables ?? []).filter(Boolean), propertyAtk: m.propertyAtk || null, ...(m.aspdPotion ? { aspdPotion: m.aspdPotion } : {}),
-      atkSkills: [m.selectedAtkSkill], minStats: {}, denyNames: DEFAULT_PROFILE.denyNames,
+      atkSkills: [m.selectedAtkSkill], minStats: {},
     };
     const w = new World({ ...DEFAULT_PROFILE, ...profile }, m.selectedAtkSkill);
     const state = importBuild(w, { preset: share.preset, customItems: share.items });
-    // A list that denies what the player already wears would call their own build unwearable.
-    profile.denyNames = profile.denyNames.filter((r: string) => !Object.values(state.pieces).some((p) => new RegExp(r, 'i').test(nameOf(p.id))));
+    // What they already reach is the best guess at what they can: their own refines and grades, not ours.
+    Object.assign(profile, reached(state));
     if (has('fill')) {
       Object.assign(profile, { only: {}, pin: {}, minStats: Object.fromEntries([...BASE_STATS, ...TRAITS].map((k) => [k, state.stats[k] ?? 0])) });
       for (const [slot, p] of Object.entries(state.pieces)) {
@@ -1558,6 +1558,7 @@ const commands: Record<string, () => void> = {
     const { statPoints, traitPoints } = pointBudget(rb);
     print(`${out}: ${rb.classInfo.name} ${m.level}/${m.jobLevel}, ${m.selectedAtkSkill}, target ${w.target.name}`);
     print(`points left: ${statPoints.left} stat, ${traitPoints?.left ?? 0} trait`);
+    print(`limits read off their gear, edit them in the profile: ${Object.entries(reached(state)).map(([k, v]) => `${k} ${v || 'none'}`).join(', ') || 'none'}`);
     print(describe(state));
     for (const p of [...rb.warnings, ...buildProblems(rb, ds)]) print(`warning: ${p}`);
   },
@@ -1613,8 +1614,7 @@ const commands: Record<string, () => void> = {
     };
     const swaps = (state: State): Move[] => w.slots.filter((slot) => !profile.pin?.[slot]).flatMap((slot) => (w.candidates[slot] ?? []).filter((id) => id !== state.pieces[slot]?.id).map((id) => {
       // Bare but for the refine the old piece had: every card, enchant and roll on it is one more change.
-      // Nor does it arrive past +9: from there on the refine is what costs, so it is counted apart.
-      const refine = Math.min(w.offer(slot, id).refine, state.pieces[slot]?.refine ?? 7, 9);
+      const refine = Math.min(w.offer(slot, id).refine, profile.newRefine ?? state.pieces[slot]?.refine ?? 0);
       return { at: slot, what: `${slot}: ${refine ? `+${refine} ` : ''}${nameOf(id)} (${id})`, apply: (st: State) => s.equip(st, slot, { id, refine }) };
     }));
     /** The moves worth repeating at every step: a few per place, so one slot cannot crowd out the rest. */
@@ -1627,7 +1627,7 @@ const commands: Record<string, () => void> = {
     const shortlist = [...best(owned, [...w.slots.flatMap((slot) => inside(owned, slot)), ...swaps(owned)], 70)];
     print(`${shortlist.length} single changes help, the best: ${shortlist.slice(0, 5).map((m) => m.what).join('; ')} [${Math.round((Date.now() - t0) / 1000)}s]`);
     type Plan = { state: State; did: Move[] };
-    // What the player already wears is a fact: a +13 weapon over the cap for new gear is no reason to replace it.
+    // What the player already wears is a fact: being over a cap meant for new gear is no reason to replace it.
     const already = new Set(violations(w, w.pin(owned)));
     const broken = (state: State) => violations(w, w.pin(state)).filter((v) => !already.has(v));
     const met = (p: Plan) => w.measure(p.state).dps >= 100 && !broken(p.state).length;
@@ -1703,14 +1703,14 @@ const commands: Record<string, () => void> = {
         return lw.measure(legalizeCaps(lw, run.best)).dps;
       };
       const skill: any = w.char.atkSkills.find((a: any) => a.value === run.atkSkill);
-      return { run, w, m, label: skill?.label ?? run.atkSkill, low: at({ refineCap: 9, shadowRefineCap: 7, gradeCap: '', baQuality: 0.5 }) };
+      return { run, w, m, label: skill?.label ?? run.atkSkill, low: at({ gradeCap: '', baQuality: 0.5 }), lower: lowerRefines(w, run.best) };
     }).sort((a, b) => b.m.dps - a.m.dps);
     const n = (v: number) => Math.round(v).toLocaleString('pt-BR');
-    print('| # | Skill | DPS | Damage | Uses/s | Weapon | Same build at +9, no grade, average rolls | Starts apart | Rounds | ' + against.map((m: any) => `DPS on ${m.name} | `).join('') + 'Link |');
-    print(`|${'---|'.repeat(10 + against.length)}`);
+    print('| # | Skill | DPS | Damage | Uses/s | Weapon | No grade, average rolls | Refines 2 lower | Starts apart | Rounds | ' + against.map((m: any) => `DPS on ${m.name} | `).join('') + 'Link |');
+    print(`|${'---|'.repeat(11 + against.length)}`);
     rows.forEach((r, i) => {
       const bad = violations(r.w, r.run.best);
-      print(`| ${i + 1} | ${r.label} | ${n(r.m.dps)} | ${n(r.m.damage)} | ${(r.m.dps / r.m.damage).toFixed(2)} | ${nameOf(r.run.best.pieces.weapon?.id)} | ${n(r.low)} | ${spread(r.run)} | ${r.run.rounds}${r.run.done ? '' : ' (not converged)'}${bad.length ? ' ILLEGAL' : ''} | ${r.w.against(r.run.best, against).map((dps) => `${n(dps)} | `).join('')}[open](${r.w.share(r.run.best)}) |`);
+      print(`| ${i + 1} | ${r.label} | ${n(r.m.dps)} | ${n(r.m.damage)} | ${(r.m.dps / r.m.damage).toFixed(2)} | ${nameOf(r.run.best.pieces.weapon?.id)} | ${n(r.low)} | ${n(r.lower)} | ${spread(r.run)} | ${r.run.rounds}${r.run.done ? '' : ' (not converged)'}${bad.length ? ' ILLEGAL' : ''} | ${r.w.against(r.run.best, against).map((dps) => `${n(dps)} | `).join('')}[open](${r.w.share(r.run.best)}) |`);
     });
   },
 };
@@ -1737,6 +1737,28 @@ const spread = (run: Run): string => {
   const all = (run.elites ?? []).map((e) => e.dps);
   return all.length > 1 ? `${((1 - Math.min(...all) / Math.max(...all)) * 100).toFixed(0)}%` : '-';
 };
+
+/** DPS of the same build with every refine two lower: what it is worth to a player who stops short. */
+function lowerRefines(w: World, state: State): number {
+  const softer = clone(w.pin(state));
+  for (const p of Object.values(softer.pieces)) if (p.refine) p.refine = Math.max(0, p.refine - 2);
+  return new World({ ...w.profile, pin: undefined }, w.atkSkill).measure(softer).dps;
+}
+
+/** The highest refine, shadow refine and grade a build wears. A group it does not wear sets no limit. */
+function reached(state: State): Pick<Profile, 'refineCap' | 'shadowRefineCap' | 'gradeCap'> {
+  const worn = Object.entries(state.pieces).filter(([slot]) => DESCRIPTOR.get(slot) && DESCRIPTOR.get(slot)!.refine !== 'none');
+  const top = (shadow: boolean) => {
+    const all = worn.filter(([slot]) => (DESCRIPTOR.get(slot)!.group === 'shadow') === shadow).map(([, p]) => p.refine ?? 0);
+    return all.length ? Math.max(...all) : undefined;
+  };
+  const caps = {
+    refineCap: top(false),
+    shadowRefineCap: top(true),
+    gradeCap: worn.length ? GRADE_ORDER[Math.max(...worn.map(([, p]) => GRADE_ORDER.indexOf(p.grade ?? '')))] : undefined,
+  };
+  return Object.fromEntries(Object.entries(caps).filter(([, v]) => v !== undefined));
+}
 
 /** The same pieces under lower caps, rolls scaled to match. */
 function legalizeCaps(w: World, state: State): State {

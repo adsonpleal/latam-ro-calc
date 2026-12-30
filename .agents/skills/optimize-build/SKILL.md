@@ -1,6 +1,6 @@
 ---
 name: optimize-build
-description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS or booster list, or a ranking of a class's skills by DPS on RO LATAM.
+description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS list, or a ranking of a class's skills by DPS on RO LATAM.
 ---
 
 # Optimize a build
@@ -19,23 +19,28 @@ Every command below is `node .agents/skills/optimize-build/run.mjs <command>`, f
 
 ## 0. Ask first, once
 
-What made past runs waste hours was a limit the player named only after seeing the result. Ask
-these in **one** message, with your default beside each, and leave out what the request already
-answers. If nobody can answer, use the defaults and list them in the report.
+The skill has **no limits of its own**. Left alone it wears anything on LATAM, at the highest refine,
+grade and roll the item takes. Every limit belongs to the player and to this one request: it goes in
+the profile, never in this skill, and never carries over from another player's build.
 
-| Question | Default | Profile field |
+What makes a run waste hours is a limit named only after the result. Ask these in **one** message
+and leave out what the request already answers. An unanswered one stays without a limit, and the
+report says so. Refine and grade matter most: with neither, the result is the ceiling of the class
+(+18, grade A), not a build most players can make.
+
+| Question | Unanswered | Profile field |
 |---|---|---|
-| What can you get: booster/event gear, mid, or no limit? | no limit (`bis`) | `tier`: `booster`, `mid`, `bis` |
-| MVP cards? | yes in `bis`, no in the others | `mvpCards` |
-| What do you own already, and at what refine, grade and rolls? | nothing | `only`, `pin`, `refineCaps`, `itemRefineCaps` |
-| Enchants or rolls you will not farm? | none | `plain`, `baQuality`, `denyNames` |
-| Which monsters, and in how many hits? | 21077, Dummy - Neutro | `monster`, `monsters`, `goal` |
-| Stats you must keep (VIT for HP, DEX for cast)? | none | `minStats` |
-| Pet? Slots to leave free? | pet allowed | `empty` |
-| Anything the build needs besides damage (HP, ASPD, sustain)? | no | `minStats`; check it in the report |
+| Level and job? | the class's maximum | `level`, `jobLevel` |
+| What refine and grade can you reach? | the item's maximum | `refineCap`, `shadowRefineCap`, `gradeCap` |
+| Any gear, or only some (an event, a set, what you own)? | any | `gearList`, `only`, `pin`, `refineCaps`, `itemRefineCaps` |
+| Cards, enchants or rolls you will not farm? | any, best rolls | `mvpCards`, `denyNames`, `denyIds`, `plain`, `baQuality` |
+| Which monsters, and in how many hits? | the simulator's dummy | `monster`, `monsters`, `goal` |
+| Good against anything, or only that target? | that target | `generic`, `ignoreKeys` |
+| Stats you must keep (HP, cast, ASPD)? | none | `minStats` |
+| Slots to leave free? | none | `empty` |
 
-Other parameters: level 250, job 50, patience 20 rounds, significant gain +0,5%, refine +11, shadow
-+10, grade D, best rolls. **Level changes the answer**: gear, points and crit all move, so confirm it.
+**Level changes the answer**: gear, points and crit all move, so confirm it. The loop itself has two
+settings: `--patience` (20 rounds) and `--min-gain` (0,5%).
 
 ## 1. Understand what multiplies what
 
@@ -87,18 +92,17 @@ documented in `docs/item-json.md`.
 
 ```json
 {
-  "class": 4256, "level": 230, "jobLevel": 50, "tier": "bis",
-  "monster": 21077, "refineCap": 11, "shadowRefineCap": 10, "gradeCap": "D", "baQuality": 1,
-  "skills": { "active": { "Magnificat": 5 }, "passive": { "Meditation": 10 }, "buffs": { "Competentia": 5 } },
-  "consumables": [12883], "propertyAtk": null, "minStats": { "vit": 1 }
+  "class": <id>,
+  "skills": { "active": { "<name>": <lv> }, "passive": { "<name>": <lv> }, "buffs": { "<name>": <lv> } },
+  "consumables": [<item id>]
 }
 ```
 
+That is a whole profile: everything else is optional, and only what the player said goes in.
+
 **Who it is for**
-- `"tier": "booster"` holds the weapon, armor, accessories, shadow gear and costume stones to what
-  `gear-lists.json` names (event, [Apoio] and honor gear) at the refine it comes with. Hats, shield,
-  pet and cards stay open at +9, so look at what it picked there and deny what a new player cannot get; `"mid"` is +9, no grade, average rolls, no MVP cards. Any field you write
-  wins over the tier. If the list is old, refresh it from the pages it cites.
+- `"refineCap"`, `"shadowRefineCap"`, `"gradeCap"` (`""` for none) and `"baQuality"` (0.5 is an average
+  roll) hold the build to what they reach.
 - Switch on the passives, and the buffs **the character itself can keep up**. A buff from
   another class is a party build: leave it out and say so. The same buff can exist as a
   passive, an active and a `buffs` entry — read the class file, do not count it twice.
@@ -107,22 +111,26 @@ documented in `docs/item-json.md`.
 
 **What it is against**
 - `"monsters": [a, b, c]` scores the geometric mean over all of them: use the map the player farms.
-- `"goal": [{ "id": 20924, "casts": 2 }]` scores the hardest target by the **weakest** roll, with a
+- `"goal": [{ "id": <monster>, "casts": 2 }]` scores the hardest target by the **weakest** roll, with a
   critical counted only at 100% rate. 100% means met, the rest is margin.
 - `"generic": true` makes bonuses against one race, element or size count for nothing.
 - Prefer real monsters to the dummy whenever the player names a place. On the dummy, never let
   its race, size or element carry the build without saying so.
 
 **What it may touch**
-- `"only": { "armor": [450218] }`: the slot holds nothing else, but its cards, enchants and rolls are
-  still optimised. `"plain": [19480]` wears an item without enchants. `"refineCaps": { "shield": 4 }`
-  and `"itemRefineCaps": { "550011": 13 }` hold a slot or an item at a refine.
+- `"gearList": { "slots": [...], "names": ["<regex>"], "refineCaps": [["<regex>", <refine>]] }` holds
+  those slots to the items whose name matches, at the refine they are handed out with: "only the gear
+  of event X". Read the names and refines off the event's bROWiki page and put them in the profile.
+- `"only": { "<slot>": [<item>] }`: the slot holds nothing else, but its cards, enchants and rolls are
+  still optimised. `"plain": [<item>]` wears an item without enchants. `"refineCaps": { "<slot>": <n> }`
+  and `"itemRefineCaps": { "<item>": <n> }` cap one slot or one item. `"mvpCards": false` leaves MVP
+  cards out; `"denyNames"` (regexes) and `"denyIds"` leave out anything else.
 - `"pin"` keeps parts the player has:
-  `"pin": { "weapon": { "refine": 13, "grade": "", "cards": [300241, 300241], "options": [null, "criDmg:20"] } }`.
+  `"pin": { "<slot>": { "refine": <n>, "grade": "", "cards": [<id>, null], "options": [null, "<key>:<value>"] } }`.
   A null position is free; enchant position 0 exists only on weapons. A pinned roll is never refused
   for being outside the tables: the player has it, and `check` says so. `locked` alone is not
   enough: set moves still swap cards on a locked piece.
-- `"empty": ["pet"]` leaves a slot free. Give every variation its own file name.
+- `"empty": ["<slot>"]` leaves a slot free. Give every variation its own file name.
 - Pick one element endow per physical skill with `propertyAtk`, if the class can have it.
 - `toggles --profile … --skill …` later shows what each switch was worth.
 
@@ -144,8 +152,8 @@ Turn each idea into a seed, in one JSON array:
 
 ```json
 [
-  { "label": "guide X, Vil Invernal set", "build": { "share": "https://simulador…/s/…" } },
-  { "label": "my idea", "build": { "stats": { "int": 130 }, "gear": { "weapon": 550089, "armor": 450178 } } }
+  { "label": "guide X, set Y", "build": { "share": "https://simulador…/s/…" } },
+  { "label": "my idea", "build": { "stats": { "<stat>": 130 }, "gear": { "weapon": <id>, "armor": <id> } } }
 ]
 ```
 
@@ -160,8 +168,7 @@ client's "[Itens afetados]") and, position by position, `key:min~max` (from bROW
 of the first position does not come in the second, and all rolls of an item come from **one**
 combiner.
 
-`pools --profile <file>` lists wearable items that can roll but have no table yet (today only the
-"de Apoio" weapons). The search leaves those **without rolls**, which undervalues them. bROWiki refuses
+`pools --profile <file>` lists wearable items that can roll but have no table yet. The search leaves those **without rolls**, which undervalues them. bROWiki refuses
 plain fetches (403): open it in a browser; its `/api.php?action=query&prop=revisions…` gives
 the page source, and the search page finds a combiner by its quoted name. Only bROWiki, irowiki and
 hazyforest are accepted as sources. No source, no entry: say the item ran without rolls.
@@ -177,7 +184,7 @@ the app offers. Two ways that still goes wrong:
   `enchant-limits.json` holds the repeat limits bROWiki prints and, where the app offers modules the
   wiki does not list for an item, the ones it takes (`only`), never takes (`never`) and how many
   fit in all (`most`). Compare the **number of enchant slots** and the top level of each with
-  bROWiki: the app offered two on Coelho Macabro-LT, which takes one, and that alone was worth 12%.
+  bROWiki: one slot too many in the app has been worth 12% of a build.
 
 Two copies of an accessory with a set clause are refused: the engine would count the set twice.
 
@@ -187,11 +194,11 @@ One process per skill, each writing its own file, so run them in parallel — le
 of cores free — and in the background:
 
 ```
-optimize --profile <file> --skill "Arbitrium==10" --seeds <seeds.json> --patience 20
+optimize --profile <file> --skill "<Name==Lv>" --seeds <seeds.json> --patience 20
 ```
 
 It begins with `--starts 3` separate searches, because one start finds one hilltop: the same search
-with other dice once ended anywhere from 235M to 279M. The main walk then goes on from the best,
+with other dice has ended 20% apart. The main walk then goes on from the best,
 borrowing pieces from the others. A round is one attempt to escape the current best — a seed, a
 piece of another start, another weapon, an item set, a noisy pass, several slots replaced at once, or a
 full rescan — followed by a local search over items, cards, enchants, grades, rolls and stat points.
@@ -211,8 +218,8 @@ changed profile restarts the count.
 For **each** skill:
 
 ```
-diagnose --profile <file> --skill "Arbitrium==10"
-slot     --profile <file> --skill "Arbitrium==10" --slot weapon --top 15
+diagnose --profile <file> --skill "<Name==Lv>"
+slot     --profile <file> --skill "<Name==Lv>" --slot weapon --top 15
 ```
 
 `diagnose` prints what +10 of each modifier is worth now, the bucket size that implies, and
@@ -269,14 +276,15 @@ first, then:
 
 - per skill, the build in a few lines: weapon, sets, what carries it, stats and traits, what limits
   its rhythm, and which pieces are hard to get;
-- what you assumed, from the §0 table: tier, caps, rolls, buffs, consumables, target;
+- the limits the player gave, and which rows of the §0 table ran without one; buffs, consumables, target;
 - what could not be verified: items with no known LATAM source, items that ran without rolls,
   skills that did not converge or whose starts ended far apart;
 - if it ran on the dummy, what that hides: it has no DEF, MDEF, RES or TENM and is Medium,
   Formless, Neutral and counts as a boss.
 
-Nothing here changes `src/`; the only tracked files a run may extend are `ba-pools.json`,
-`enchant-limits.json` and `gear-lists.json`.
+Nothing here changes `src/`. The only tracked files a run may extend are `ba-pools.json` and
+`enchant-limits.json`, and only with what the game does for everyone, from an accepted source. What one
+player wants, owns or refuses stays in their profile under `.scratch/`.
 
 ## 8. A build they already have
 
@@ -286,24 +294,27 @@ import --from <their link, short ones too> --out .scratch/optimize-build/<name>.
 
 writes a profile with their class, level, skills, buffs, consumables, target and procs, a seed with
 their gear, and prints what the simulator thinks is wrong with it. Read that first: a build that
-already breaks a rule cannot be the baseline. Then, by request:
+already breaks a rule cannot be the baseline. The caps it writes are the highest refine, shadow refine
+and grade **they already wear**; change them when they say what else they reach. Then, by request:
 
 - **"Minimal changes to kill X in N hits."** Put `goal` in the profile (and `level`, if they gave one),
   then `goal --profile <file> --from <link>`. It prints the plan with the fewest changes, where one
   card, enchant, roll, refine or piece is one change and redistributing points is one more, and the
   link to each. A build that spends more points than the level gives starts with them redistributed;
   say so, because their own link shows a higher number than that level allows.
-  It keeps the stats that do no damage (VIT, INT and so on for a physical skill) and brings a new
-  piece at +9 at most, a higher refine being one more change. Read the line `with <slot> at +N` under
-  each plan: one that falls apart two refines lower is not the cheap one, however short its list. `--max-changes 6`, `--width 5` to look wider. When it cannot be met, say what the
-  closest one reaches, and offer the goal that can ("3 hits, 4 on the Amitera").
+  It keeps the stats that do no damage for this skill unless `minStats` says otherwise. A new piece
+  comes at the refine of the one it replaces (+0 in an empty slot), and refining it further is one more change; if they say
+  what refine they can make, that is `"newRefine"`. Read the line `with <slot> at +N` under each plan:
+  one that falls apart two refines lower is not the cheap one, however short its list.
+  `--max-changes 6`, `--width 5` to look wider. When it cannot be met, say what the closest one
+  reaches, and offer the goal that can.
 - **"Fill the empty slots."** `import --fill` pins everything they wear and leaves only the gaps open;
   then `optimize` on that profile. Drop what `diagnose` shows as 0%.
 - **"Improve this build."** `import` without `--fill`, then `optimize --seeds <name>-seed.json`.
-- **"Make that comparison the main build", "no points left over", "no pet".** One edit: change the
+- **One small edit** ("make that comparison the main build", "leave this slot empty"): change the
   build and send it through the connector's `calculate` or `share_link`, then `validate_build`, which
   counts the points left. If one change answers it, `optimize_slot` is enough.
 
 Change only what was asked. Give the new link, the list of changes, and the numbers before and
-after on the same target. Keep every limit from earlier in the conversation ("no pet", "no MVP
-cards"): write it in the profile the moment they say it.
+after on the same target. Keep every limit they gave earlier in the conversation: write it in the
+profile the moment they say it.
