@@ -37214,6 +37214,13 @@
       "2288": [
         "EQUIP[Shadow Chaser Weapon Shadow]20"
       ],
+      "aspdPercent": [
+        "ACTIVE_SKILL[Shadow Spell]1---1"
+      ],
+      "aspd": [
+        "ACTIVE_SKILL[Shadow Spell]7===1",
+        "ACTIVE_SKILL[Shadow Spell]9===1"
+      ],
       "atkPercent": [
         "EQUIP[Shadow Chaser Weapon Shadow]2"
       ],
