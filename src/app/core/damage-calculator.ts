@@ -12,6 +12,7 @@ import { StatusSummary } from 'src/app/models/status-summary.model';
 import type { TextKey } from 'src/app/i18n';
 import { SKILL_ID_BY_NAME, resolveSkillMeta } from 'src/app/skills';
 import { resolveRebalancedSkill } from 'src/app/skills/rebalance-2026';
+import { applyRosSkill } from 'src/app/ros/ros-skills';
 import { applyPreviewBuffs } from 'src/app/skills/preview-275';
 import { calcDmgDps, calcSkillAspd, engineHitsPerSec, floor, formatCalcNumber, isSkillCanEDP, round, stackRange } from 'src/app/utils';
 import { computeBasicCritRate, computeSkillCritRate, EMPTY_CRIT_RATE } from './crit-rate';
@@ -1046,8 +1047,9 @@ export class DamageCalculator {
     }
     if (parts.woe !== 1) {
       total = floor(total * parts.woe);
-      push?.('Redução da guerra', total);
-      emit?.('pvpWoeReduction', 'Redução da guerra', total, [], { multiplier: parts.woe });
+      const label = this.pvp.mode === 'ros' ? 'Redução do RO Stars' : 'Redução da guerra';
+      push?.(label, total);
+      emit?.('pvpWoeReduction', label, total, [], { multiplier: parts.woe });
     }
     return total;
   }
@@ -2845,7 +2847,7 @@ export class DamageCalculator {
     // link or saved simulation built before the merge still carries it. Without the alias
     // leg such a rotation row resolves to nothing, which `isValidSkill` below reads as
     // "basic attack only" — the row would silently stop dealing damage.
-    let skillData = args.skillData ? applyPreviewBuffs(resolveRebalancedSkill(args.skillData, this.infoForClass.model.skillFormulaVersion))
+    let skillData = args.skillData ? this.resolveGivenSkill(args.skillData)
       : findRotationSkill(this._class.getAtkSkills(this.infoForClass.model.skillFormulaVersion), skillValue);
     const isValidSkill = !!_skillName && !!skillLevelStr && typeof skillData?.formula === 'function';
 
@@ -3178,6 +3180,13 @@ export class DamageCalculator {
     return { basicDmg, misc, skillDmg, skillAspd, basicAspd };
   }
 
+  /** A skill handed in rather than looked up, put through the same layers the class catalog applies. */
+  private resolveGivenSkill(skill: AtkSkillModel): AtkSkillModel {
+    const resolved = applyPreviewBuffs(resolveRebalancedSkill(skill, this.infoForClass.model.skillFormulaVersion));
+
+    return this._class.isRosMode ? applyRosSkill(resolved) : resolved;
+  }
+
   /** Combo Rápido casts three *different* skills, each through its own damage path.
    * Garra de Tigre is the ordinary version, not the stronger manual combo version.
    * https://browiki.org/wiki/Combo_R%C3%A1pido (tracker PciDnRUoYW6FMh3lNXp4)
@@ -3215,7 +3224,7 @@ export class DamageCalculator {
     const max = pieces.reduce((sum, piece) => sum + piece.damage.skillMaxDamage * piece.damage.skillTotalHit, 0);
     // The sequence itself lasts four seconds even when its cooldown is shorter.
     const timing = calcSkillAspd({
-      skillData: { ...flashSkill, cd: 18 - flashLevel * 3 },
+      skillData: flashSkill,
       status: this.status,
       totalEquipStatus: this.totalBonus,
       skillLevel: flashLevel,

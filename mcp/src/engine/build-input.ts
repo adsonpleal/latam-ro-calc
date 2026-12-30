@@ -15,6 +15,7 @@ import { closest } from '../data/text';
 import { applyJobBonus, applySkillMaps, clampLevels, resolveAtkSkill } from './derive';
 import { applyPreset } from './preset';
 import { parseShare } from './share';
+import { normalizeRosBuild } from 'src/app/ros/ros-runtime';
 import { CustomItemDefinition, validateCustomItems } from 'src/app/core/custom-items';
 import { ItemModel } from 'src/app/models/item.model';
 import { ShareBattle } from 'src/app/core/share-codec';
@@ -178,6 +179,28 @@ function checkSkillNames(input: BuildInput, char: CharacterBase, warnings: strin
 }
 
 /**
+ * A build made in RO Stars mode, held to the tournament's rules: the same gate the site
+ * puts it through, so both read the same build out of the same link.
+ */
+function resolveRosBuild(asked: MainModel, input: BuildInput, dataset: Dataset, warnings: string[]): { model: MainModel; items: Record<number, ItemModel> } {
+  const ros = dataset.ros();
+  const model = normalizeRosBuild(asked, ros);
+
+  for (const key of ITEM_ID_KEYS) {
+    if (asked[key] && !model[key]) warnings.push(`${key}: ${ros.items[asked[key]]?.name ?? `item ${asked[key]}`} não vale no modo ROS e foi retirado.`);
+  }
+  for (const { key } of EQUIPMENT_SLOTS) {
+    const [from, to] = [Number(asked[`${key}Refine`]) || 0, Number(model[`${key}Refine`]) || 0];
+    if (model[key] && from > to) warnings.push(`${key}Refine: o limite no modo ROS é +${to}; a build pedia +${from}.`);
+  }
+  if (input.atkSkill !== undefined && model.selectedAtkSkill !== input.atkSkill) {
+    throw new Error(`A habilidade "${input.atkSkill}" não pode ser usada nesta build do modo ROS (classe, bloqueio do torneio ou nível na árvore).`);
+  }
+
+  return { model, items: ros.items };
+}
+
+/**
  * share/preset → MainModel → derived state → a fresh class instance, ready to solve.
  * Mirrors `loadItemSet`'s ordering: clamp, then job bonus, then skills, then skill choice.
  */
@@ -202,14 +225,16 @@ export function resolveBuild(input: BuildInput, dataset: Dataset): ResolvedBuild
   }
   const customItems = validation.items;
   // The shared map is read-only, so only a build with its own items pays for a copy.
-  const items: Record<number, ItemModel> = customItems.length ? { ...dataset.items, ...Object.fromEntries(customItems.map((item) => [item.id, item])) } : dataset.items;
-  const model = applyPreset(base) as any;
+  let items: Record<number, ItemModel> = customItems.length ? { ...dataset.items, ...Object.fromEntries(customItems.map((item) => [item.id, item])) } : dataset.items;
+  let model = applyPreset(base) as any;
+  if (model.rosMode) items = dataset.ros().items;
   applyOverrides(model, input, warnings, dataset, items);
+  if (model.rosMode) ({ model, items } = resolveRosBuild(model, input, dataset, warnings) as { model: any; items: typeof items });
 
   if (!dataset.classes.has(model.class)) {
     throw new Error(`Classe ${model.class} não existe ou não está disponível no LATAM. Use list_classes para ver as opções.`);
   }
-  const char = dataset.classes.newInstance(model.class);
+  const char = dataset.classes.newInstance(model.class).setRosMode(!!model.rosMode);
 
   assertRefines(model);
 
@@ -233,5 +258,5 @@ export function resolveBuild(input: BuildInput, dataset: Dataset): ResolvedBuild
   }
   model.rawOptionTxts = toRawOptionTxtList(model, items);
 
-  return { model: model as ResolvedBuild['model'], char, classInfo: dataset.classes.get(model.class), warnings, items, customItems, battle };
+  return { model: model as ResolvedBuild['model'], char, classInfo: dataset.classes.get(model.class), warnings, items, customItems: model.rosMode ? [] : customItems, battle };
 }

@@ -48,7 +48,9 @@ export function listCandidates(dataset: Dataset, rb: ResolvedBuild, slot: string
 function matching(dataset: Dataset, rb: ResolvedBuild, slot: string, { slotTag, query, mvpCards }: CandidateQuery): { id: number; reqLv?: number }[] {
   const { kind, tag, descriptor, index } = FIELD_INFO.get(slot)!;
   const search = (wanted: SlotTag) =>
-    dataset.itemIndex.search({ slot: wanted, query, mvpCards, maxLevel: rb.model.level, limit: 100000 }, wanted === 'pet' ? undefined : rb.char).rows;
+    dataset.itemIndex.search({ slot: wanted, query, mvpCards, maxLevel: rb.model.level, limit: 100000 }, wanted === 'pet' ? undefined : rb.char).rows
+      // A ROS build wears what the tournament store sells, and is resolved without the rest.
+      .filter((row) => !rb.model.rosMode || dataset.ros().catalog.sells(row.id, rb.model.class));
 
   if (kind === 'item') return search(slotTag ?? tag!);
 

@@ -10,6 +10,8 @@
  * stores the map and `getItem()` only reads, so there is nothing to copy — which is what
  * keeps a multi-megabyte parse off the per-request path.
  */
+import type { ItemModel } from 'src/app/models/item.model';
+import { createRosContext, RosBuildContext, RosData, RosSkillTreeData } from 'src/app/ros/ros-runtime';
 import { ClassRegistry } from './class-registry';
 import { ItemIndex } from './item-index';
 import { MonsterIndex } from './monster-index';
@@ -39,6 +41,9 @@ export interface DatasetSources {
   latamMonsters: Record<string, string>;
   hpSpTable: any;
   classes: number[];
+  /** ros-data and ros-skill-trees: what a build made in RO Stars mode is resolved with. */
+  rosData: RosData;
+  rosSkillTrees: RosSkillTreeData;
 }
 
 export interface Dataset {
@@ -51,6 +56,8 @@ export interface Dataset {
   classes: ClassRegistry;
   itemIndex: ItemIndex;
   monsterIndex: MonsterIndex;
+  /** The RO Stars rules over this dataset's items. Built on the first ROS build. */
+  ros(): RosBuildContext;
   /**
    * The best description available for an id: the pt-BR text when LATAM has one, the
    * item.json English text otherwise. Async because the map is ~7 MB and only two tools
@@ -65,15 +72,23 @@ export interface Dataset {
  */
 export function buildDataset(src: DatasetSources, loadDescriptions: () => Promise<Record<string, string>>): Dataset {
   let descriptions: Promise<Record<string, string>> | undefined;
+  let ros: RosBuildContext | undefined;
+  const classes = new ClassRegistry(src.classes);
 
   return {
     items: src.items,
     latamExtra: src.latamExtra,
     monsters: src.monsters,
     hpSpTable: src.hpSpTable,
-    classes: new ClassRegistry(src.classes),
+    classes,
     itemIndex: new ItemIndex(src.items, src.latamExtra, findMvpCards(src.items, src.monsters, src.latamMonsters)),
     monsterIndex: new MonsterIndex(src.monsters, src.latamMonsters),
+    ros: () => (ros ??= createRosContext({
+      data: src.rosData,
+      trees: src.rosSkillTrees,
+      items: src.items as Record<number, ItemModel>,
+      characterOf: (classId) => classes.newInstance(classId),
+    })),
     async description(id: number): Promise<string | undefined> {
       descriptions ??= loadDescriptions();
       return (await descriptions)[id];

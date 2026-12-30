@@ -53,6 +53,10 @@ const positions = [
   { value: 'shadowPendantList', iconKind: 'shadowPendant' },
 ] as const satisfies readonly { value: string; iconKind: CustomKind }[];
 
+/** Positions the RO Stars store has nothing for. */
+const NOT_IN_ROS = /^(enchants|petList|costumeList|shadow)/;
+const rosPositions = positions.filter(({ value }) => !NOT_IN_ROS.test(value));
+
 export class ItemSearchComponent extends ViewState {
   items: Record<number, ItemModel> = {};
   selectedCharacter?: { className: string };
@@ -77,7 +81,8 @@ export class ItemSearchComponent extends ViewState {
   ) { super(); }
 
   isShowSearchDialog = false;
-  readonly itemPositions = positions;
+  get rosMode(): boolean { return this.layoutService.rosMode.getSnapshot(); }
+  get itemPositions(): readonly (typeof positions)[number][] { return this.rosMode ? rosPositions : positions; }
   readonly bonusNameList = ITEM_SEARCH_BONUS_OPTIONS;
   searchName = '';
   selectedItemPositions: string[] = [];

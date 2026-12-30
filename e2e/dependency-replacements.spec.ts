@@ -12,6 +12,8 @@ test('modal focus cycles in both directions and returns to its trigger', async (
   const trigger = page.getByRole('button', { name: 'Meus itens', exact: true });
   await trigger.click();
   const dialog = page.getByRole('dialog');
+  // Its content is a chunk of its own, which this click may beat.
+  await expect(dialog).toBeVisible();
   const focusables = dialog.locator('button, input, select, textarea, a[href], [tabindex]').filter({ visible: true });
   const enabled = await focusables.evaluateAll(elements => elements.filter(el => (el as HTMLElement).tabIndex >= 0 && !el.matches(':disabled')).map(el => ({ tag: el.tagName, text: el.textContent })));
   expect(enabled.length).toBeGreaterThan(2);

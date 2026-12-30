@@ -19,6 +19,7 @@ const i = context["i"]; return <><div className="picker__item"><Render tag="butt
 "src": displayPipe("iconUrl", row.icon, ["item"], services),
 "missingIcon": true}}></Render></> : null; })()}</Render></> : null; })()}
 <Render tag="span" props={{"className": ["picker__label",(!(!(row.elementClass)) ? "picker__label--tag" : ''),classNames(row.elementClass)].filter(Boolean).join(' ')}}>{interpolate(["",""], [row.label])}</Render>
+{row.price == null ? null : <span className="picker__price">{displayPipe('number', row.price, [], services)}</span>}
 {(() => { const __condition3 = row.preRelease;  return __condition3 ? <><Render tag="span" props={{"tooltipPosition": "top",
 "className": ["pre_release_tag"].filter(Boolean).join(' '),
 "tooltip": {text: t('eq.preReleaseTooltip'), position: "top", className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}>{t('eq.preReleaseTag')}</Render></> : null; })()}

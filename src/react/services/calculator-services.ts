@@ -21,12 +21,19 @@ export class CalculatorData {
   getItemDescriptions(locale: Locale): Promise<void> { return this.client.loadDescriptions(locale); }
   getItemNames(locale: Locale): Promise<Record<string, string>> { return this.client.loadItemNames(locale); }
   getSkillDescriptions(): Promise<void> { return this.client.loadSkillDescriptions(); }
+  getRosData<T>(): Promise<T> { return this.client.load('rosData'); }
+  getRosSkillTrees<T>(): Promise<T> { return this.client.load('rosSkillTrees'); }
+  getRosSkillText<T>(): Promise<T> { return this.client.load('rosSkillText'); }
 }
 export class CalculatorLayout {
   readonly previews: PreviewPreferences;
   constructor(storage: StorageLike | undefined = typeof localStorage === 'undefined' ? undefined : localStorage) {
     this.previews = new PreviewPreferences(storage);
   }
+  /** Whether the calculator is in RO Stars mode. The session writes it; the topbar reads it. */
+  readonly rosMode = new Store(false);
+  /** The topbar's switch, asking the session for a mode. */
+  readonly rosModeRequest = new Events<boolean>();
   readonly customItemsOpen = new Events<void>();
   readonly customItemCreate = new Events<{ kind: string; slot: string; compare: boolean }>();
   readonly customItemEdit = new Events<number>();

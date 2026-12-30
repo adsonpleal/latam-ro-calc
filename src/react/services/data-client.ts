@@ -5,9 +5,19 @@ import { setSkillDescriptions } from '../../app/skills';
 
 export class DescriptionStore extends Store<number> {
   private descriptions: Record<string, string> = {};
+  private overlay: ((id: number, text: string | undefined) => string | undefined) | null = null;
   constructor() { super(0); }
   get version(): number { return this.getSnapshot(); }
-  get(id: number | string | undefined): string | undefined { return id == null ? undefined : this.descriptions[id]; }
+  get(id: number | string | undefined): string | undefined {
+    if (id == null) return undefined;
+    return this.overlay ? this.overlay(Number(id), this.descriptions[id]) : this.descriptions[id];
+  }
+  /** Reads every description through `overlay` until it is taken off: RO Stars rewrites a few. */
+  setOverlay(overlay: ((id: number, text: string | undefined) => string | undefined) | null): void {
+    if (this.overlay === overlay) return;
+    this.overlay = overlay;
+    this.set(this.getSnapshot() + 1);
+  }
   setDescriptions(descriptions: Record<string, string>): void {
     const custom = Object.fromEntries(Object.entries(this.descriptions).filter(([id]) => Number(id) >= 1_000_000_000_000));
     this.descriptions = { ...descriptions, ...custom };

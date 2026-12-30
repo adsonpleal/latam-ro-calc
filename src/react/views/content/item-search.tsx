@@ -12,6 +12,7 @@ import { SelectButton } from '../../ui/select-button';
 import { Table } from '../../ui/table';
 import { hoverless, useViewportBand } from '../../ui/viewport';
 import { sanitizeHtml } from '../../ui/sanitize-html';
+import { formatNumber } from '../../../app/utils/format-number';
 
 export function Content({ vm, services }: { vm: ItemSearchComponent; services: ApplicationServices }) {
   const t = useText();
@@ -49,6 +50,7 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
     </span>;
   const itemIcon = (id: number) => iconUrl(id, 'item', customId => services.customItems.iconFor(customId));
   const equipTargets = vm.equipTargetOptions;
+  const rosPrice = services.itemPicker.rosPriceOf?.(vm.activeFilteredItem?.id);
   const description = <div className="item-description-card" role="region" aria-label={t('itemSearch.itemDescription')} tabIndex={0}>
     {!vm.activeFilteredItem ? <div className="item-description-empty">
       <Icon name="arrow-circle-left" />
@@ -60,7 +62,9 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
           <strong>{vm.activeItem?.name}</strong>
           {vm.activeItem?.custom ? <span>{t('itemSearch.customItem', { id: vm.activeFilteredItem.id })}</span> : <div>
             <a href={vm.divinePrideItemUrl} target="_blank" rel="noopener noreferrer">{t('itemSearch.itemId', { id: vm.activeFilteredItem.id })}</a>
-            <a href={vm.marketItemUrl} target="_blank" rel="noopener noreferrer"><Icon name="shopping-cart" /> {t('itemSearch.market')}</a>
+            {vm.rosMode
+              ? rosPrice !== undefined && <span className="ros-price">{t('ros.price', { price: formatNumber(rosPrice, 0, 0) })}</span>
+              : <a href={vm.marketItemUrl} target="_blank" rel="noopener noreferrer"><Icon name="shopping-cart" /> {t('itemSearch.market')}</a>}
           </div>}
         </div>
       </div>
@@ -122,11 +126,11 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
                 optionLabel="label" optionValue="value" placeholder={t('itemSearch.skillPlaceholder')} filter showClear resetFilterOnHide
                 value={vm.selectedOffensiveSkills} onChange={value => action(() => { vm.selectedOffensiveSkills = value; })} />
             </div>
-            <div className="item-search-field">
+            {!vm.rosMode && <div className="item-search-field">
               <label className="calc-field-label" htmlFor="item-search-server">{t('itemSearch.server')}</label>
               <Select inputId="item-search-server" ariaLabel={t('itemSearch.server')} options={vm.shopServerOptions} optionLabel="label" optionValue="value"
                 value={vm.selectedShopServer} onChange={value => action(() => { vm.selectedShopServer = value; })} />
-            </div>
+            </div>}
           </div>
           {!phone && levelFilter}
           <div className="calc-section-heading item-search-bonus-heading">

@@ -15,6 +15,20 @@ import { normalizeSkillFormulaVersion } from '../skills/skill-formula-version';
 export const MAX_HEAL_RECEIVED = 1000;
 export const MAX_HEAL_TARGET_HP = 10_000_000;
 
+/** Whole numbers in range under numeric keys, and nothing else. Which ids and how many of
+ *  each the rules allow is `normalizeRosBuild`'s to say, with the tree and the store at hand. */
+const countMap = (raw: unknown, key: RegExp, max: number): Record<string, number> =>
+  Object.fromEntries(Object.entries(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {})
+    .map(([id, count]) => [id, Math.min(max, Math.floor(Number(count)))] as const)
+    .filter(([id, count]) => key.test(id) && count > 0));
+
+/** The RO Stars fields of a stored build. A normal build has none, whatever its save says. */
+function sanitizeRosFields(raw: Pick<MainModel, 'rosMode' | 'rosSkillTree' | 'rosCart'>): Pick<MainModel, 'rosMode' | 'rosSkillTree' | 'rosCart'> {
+  if (Number(raw.rosMode) !== 1) return { rosMode: 0, rosSkillTree: {}, rosCart: {} };
+
+  return { rosMode: 1, rosSkillTree: countMap(raw.rosSkillTree, /^\d{1,5}$/, 10), rosCart: countMap(raw.rosCart, /^\d{1,7}(:\d)?$/, 999) };
+}
+
 /**
  * Turn a stored build — a share token's sparse delta, the `ro-set` autosave, a named
  * save or an imported replay — into a complete `MainModel`: every field the save does
@@ -100,6 +114,10 @@ export function normalizeSavedModel(savedData: Record<string, any> | null | unde
   // the one gate a hand-edited share token passes through, so a slot key the grid does
   // not draw or a colour outside the palette is dropped rather than stored.
   rawModel.slotColors = sanitizeSlotColors(rawModel.slotColors);
+  const ros = sanitizeRosFields(rawModel);
+  rawModel.rosMode = ros.rosMode;
+  rawModel.rosSkillTree = ros.rosSkillTree;
+  rawModel.rosCart = ros.rosCart;
   rawModel.skillFormulaVersion = normalizeSkillFormulaVersion(rawModel.skillFormulaVersion);
 
   return rawModel;

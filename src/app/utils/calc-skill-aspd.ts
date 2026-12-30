@@ -30,7 +30,7 @@ const HIT_PER_SEC_PRECISION = 6;
  */
 export type SkillTimingModel = Pick<AtkSkillModel,
   'name' | 'acd' | 'fct' | 'vct' | 'cd' |
-  'hitEveryNSec' | 'isMatk' | 'element' | 'timingUnknown' | 'ignoreAspdFloor'>;
+  'hitEveryNSec' | 'isMatk' | 'element' | 'timingUnknown' | 'ignoreAspdFloor' | 'releasedCd'>;
 
 export const calcSkillAspd = (params: {
   skillData: SkillTimingModel;
@@ -67,7 +67,7 @@ export const calcSkillAspd = (params: {
   // skill the spellbook cannot hold came out with no recarga at all: Espíritos Ancestrais
   // read "Recarga 0s" with the toggle on (card yZwUijZVK81HxNrvkVrV).
   if (totalEquipStatus['releasedSkill'] && isMemorizableSkill(id)) {
-    skillCd = 0;
+    skillCd = skillData.releasedCd ?? 0;
     skillFct = 0;
     skillVct = 0;
   }

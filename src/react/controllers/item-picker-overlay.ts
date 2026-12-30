@@ -16,6 +16,8 @@ interface PickerRow {
   icon?: string | number | null;
   elementClass?: string;
   preRelease?: boolean;
+  /** What the RO Stars store asks for it; absent outside that mode. */
+  price?: number;
   group?: boolean;
   children?: readonly OptionTreeNode[];
   create?: boolean;
@@ -316,6 +318,7 @@ private readonly host: { nativeElement: HTMLElement },
         request.colourClasses?.[String(option.value)] ??
         (request.elementColoured && option.element ? `property_${option.element}` : undefined),
       preRelease: !!option['preRelease'],
+      price: option['price'],
     }));
     if (!request.items || !request.iconKey) return matches;
     const custom = matches.filter((row) => !!request.items?.[Number(row.value)]?.custom);

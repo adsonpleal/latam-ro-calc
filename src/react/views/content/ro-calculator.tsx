@@ -1,5 +1,6 @@
-import { Fragment, useRef, useState } from 'react';
-import { Icon } from '../../ui/primitives';
+import { Fragment, Suspense, lazy, useRef, useState } from 'react';
+import { Icon, Tag } from '../../ui/primitives';
+import { useTooltip } from '../../ui/tooltip';
 import { IconName } from '../../../app/ui/icon-names';
 import { Render, displayPipe, interpolate, classNames, parseStyle, normalizeStyle, identityKey } from '../render';
 import { sanitizeHtml } from '../../ui/sanitize-html';
@@ -32,9 +33,16 @@ function PaneSwitcher({ pane, onPane }: { pane: Pane; onPane: (pane: Pane) => vo
       onClick={() => onPane(entry.key)}><Icon name={entry.icon} aria-hidden="true" /><span>{t(entry.label)}</span></button>)}
   </nav>;
 }
+/** RO Stars' bar, cart and skill tree: their own chunks, asked for only in that mode. */
+const RosDock = lazy(() => import('../ros-dock').then(module => ({ default: module.RosDock })));
+const RosSkillPrompt = lazy(() => import('../ros-dock').then(module => ({ default: module.RosSkillPrompt })));
+const RosSkillTree = lazy(() => import('../ros-skill-tree').then(module => ({ default: module.RosSkillTree })));
 export function Content({vm, services}: {vm: any; services: any}) {
 const t = useText();
 const rich = useRichText();
+const rosLevelTooltip = useTooltip({ text: t('ros.levelTooltip'), position: 'bottom', showDelay: 300 });
+/** Replacing offers the saves of this mode only; the list itself shows every one. */
+const shownSims: any[] = (vm.isReplacingSim ? vm.replaceableSims : vm.savedSims) ?? [];
 const [pane, setPane] = useState<Pane>('build');
 // Summary groups folded on a phone, by title; wider screens always show every group.
 const [foldedGroups, setFoldedGroups] = useState<Record<string, boolean>>({});
@@ -185,7 +193,11 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "className": ["job_img"].filter(Boolean).join(' ')}}></Render>
 <Render tag="div" props={{"className": ["text_ellips"].filter(Boolean).join(' ')}}>{interpolate(["",""], [job.label])}</Render></Render></>; }}}>
 </Render></Render>
-<Render tag="div" props={{"className": ["char_levels",(vm.isEditingCompareStats ? "char_levels--compare" : '')].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["ui-inputgroup joined_field"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["ui-inputgroup-addon joined_caption char_addon",(vm.otherStatsText("level") ? "char_addon--other" : '')].filter(Boolean).join(' '),
+{vm.rosMode ? <dl className="char_levels ros-levels" {...rosLevelTooltip.triggerProps} tabIndex={0}>
+  <div className="ros-level"><dt>{t('calc.level')}</dt><dd>{vm.model.level}</dd></div>
+  <div className="ros-level"><dt>{t('calc.jobLevel')}</dt><dd>{vm.model.jobLevel}</dd></div>
+  {rosLevelTooltip.tooltip}
+</dl> : <Render tag="div" props={{"className": ["char_levels",(vm.isEditingCompareStats ? "char_levels--compare" : '')].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["ui-inputgroup joined_field"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["ui-inputgroup-addon joined_caption char_addon",(vm.otherStatsText("level") ? "char_addon--other" : '')].filter(Boolean).join(' '),
 "tooltip": {text: (vm.otherStatsText("level") ? t('calc.levelOther', { side: vm.statsOtherLabel, value: vm.otherStatsText("level") }) : ""), position: 'right', className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}>{t('calc.level')}
 {(() => { const __condition18 = vm.otherStatsText("level");  return __condition18 ? <><Render tag="span" props={{"className": ["char_addon_other"].filter(Boolean).join(' ')}}>{interpolate(["",""], [vm.otherStatsText("level")])}</Render></> : null; })()}</Render>
 <Render tag="app-ui-dropdown" props={{"inputId": "level",
@@ -210,16 +222,16 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "filter": true,
 "resetFilterOnHide": true,
 "value": vm.statsModel["jobLevel"],
-"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.statsModel["jobLevel"] = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.onStatsJobLevelChange() }))({value, originalEvent: event}); })}}></Render></Render></Render>
+"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.statsModel["jobLevel"] = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.onStatsJobLevelChange() }))({value, originalEvent: event}); })}}></Render></Render></Render>}
 <Render tag="div" props={{"className": ["char_points"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["char_point_box"].filter(Boolean).join(' '),
 "tooltip": {text: vm.pointsHint, position: 'right', className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}><Render tag="span" props={{"className": ["char_point_label"].filter(Boolean).join(' ')}}>{t('calc.statPoints')}</Render>
 <Render tag="span" props={{"className": ["char_point_row"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["char_point_value",((vm.availablePoints < 0) ? "char_point_neg" : '')].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", vm.availablePoints, [], services)])}</Render>
 {(() => { const __condition20 = vm.isCompareStats;  return __condition20 ? <><Render tag="span" props={{"className": ["char_point_value char_point_value--compare",((vm.availablePoints2 < 0) ? "char_point_neg" : '')].filter(Boolean).join(' ')}}>{interpolate(["⇄ ",""], [displayPipe("number", vm.availablePoints2, [], services)])}</Render></> : null; })()}</Render></Render>
-<Render tag="div" props={{"hidden": !(vm.isAllowTraitStat),
+{!vm.rosMode && <Render tag="div" props={{"hidden": !(vm.isAllowTraitStat),
 "className": ["char_point_box"].filter(Boolean).join(' '),
 "tooltip": {text: vm.traitPointsHint, position: 'right', className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}><Render tag="span" props={{"className": ["char_point_label"].filter(Boolean).join(' ')}}>{t('calc.traitPoints')}</Render>
 <Render tag="span" props={{"className": ["char_point_row"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["char_point_value",((vm.availableTraitPoints < 0) ? "char_point_neg" : '')].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", vm.availableTraitPoints, [], services)])}</Render>
-{(() => { const __condition21 = vm.isCompareStats;  return __condition21 ? <><Render tag="span" props={{"className": ["char_point_value char_point_value--compare",((vm.availableTraitPoints2 < 0) ? "char_point_neg" : '')].filter(Boolean).join(' ')}}>{interpolate(["⇄ ",""], [displayPipe("number", vm.availableTraitPoints2, [], services)])}</Render></> : null; })()}</Render></Render></Render></Render>
+{(() => { const __condition21 = vm.isCompareStats;  return __condition21 ? <><Render tag="span" props={{"className": ["char_point_value char_point_value--compare",((vm.availableTraitPoints2 < 0) ? "char_point_neg" : '')].filter(Boolean).join(' ')}}>{interpolate(["⇄ ",""], [displayPipe("number", vm.availableTraitPoints2, [], services)])}</Render></> : null; })()}</Render></Render>}</Render></Render>
 <Render tag="div" props={{"className": ["stats_row"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["attr_cell",(vm.isEditingCompareStats ? "attr_cell--compare" : '')].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["stats_compare_bar"].filter(Boolean).join(' ')}}><Render tag="button" props={{"type": "button",
 "aria-pressed": vm.isCompareStats,
 "disabled": vm.isInProcessingPreset,
@@ -236,7 +248,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "aria-pressed": (vm.statsSide === "compare"),
 "click": (event: any) => vm.action(() => { const $event = event; (vm.statsSide = "compare") }),
 "className": ["stats_side stats_side--compare",((vm.statsSide === "compare") ? "stats_side--active" : '')].filter(Boolean).join(' ')}}>{t('calc.sideCompare')}</Render></Render></> : null; })()}</Render>
-<Render tag="div" props={{"className": ["attr_grid"].filter(Boolean).join(' ')}}><Render tag="app-status-input" props={{"label": t('stat.str'),
+<Render tag="div" props={{"className": ["attr_grid", vm.rosMode ? "attr_grid--ros" : ''].filter(Boolean).join(' ')}}><Render tag="app-status-input" props={{"label": t('stat.str'),
 "dropdownList": vm.mainStatusList,
 "value": vm.statsModel["str"],
 "otherValue": vm.otherStatsValue("str"),
@@ -246,7 +258,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["str"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.str'),"keys": vm.statBreakdownKeys("str"),"valueClass": "summary_value"}) }),
 "compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.str'),"keys": vm.statBreakdownKeys("str"),"valueClass": "summary_value","compare": true}) })}}></Render>
-<Render tag="app-status-input" props={{"label": t('stat.pow'),
+{!vm.rosMode && <Render tag="app-status-input" props={{"label": t('stat.pow'),
 "badgeSeverity": "danger",
 "disabled": !(vm.isAllowTraitStat),
 "dropdownList": vm.traitStatusList,
@@ -257,7 +269,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "compareExtraValue": (vm.isComparing ? (vm.compareJobBonus("jobPow") + (vm.totalSummary2?.pow || 0)) : null),
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["pow"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.pow'),"keys": vm.statBreakdownKeys("pow"),"valueClass": "summary_stat_yellow"}) }),
-"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.pow'),"keys": vm.statBreakdownKeys("pow"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>
+"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.pow'),"keys": vm.statBreakdownKeys("pow"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>}
 <Render tag="app-status-input" props={{"label": t('stat.agi'),
 "dropdownList": vm.mainStatusList,
 "value": vm.statsModel["agi"],
@@ -268,7 +280,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["agi"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.agi'),"keys": vm.statBreakdownKeys("agi"),"valueClass": "summary_value"}) }),
 "compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.agi'),"keys": vm.statBreakdownKeys("agi"),"valueClass": "summary_value","compare": true}) })}}></Render>
-<Render tag="app-status-input" props={{"label": t('stat.sta'),
+{!vm.rosMode && <Render tag="app-status-input" props={{"label": t('stat.sta'),
 "badgeSeverity": "danger",
 "disabled": !(vm.isAllowTraitStat),
 "dropdownList": vm.traitStatusList,
@@ -279,7 +291,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "compareExtraValue": (vm.isComparing ? (vm.compareJobBonus("jobSta") + (vm.totalSummary2?.sta || 0)) : null),
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["sta"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.sta'),"keys": vm.statBreakdownKeys("sta"),"valueClass": "summary_stat_yellow"}) }),
-"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.sta'),"keys": vm.statBreakdownKeys("sta"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>
+"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.sta'),"keys": vm.statBreakdownKeys("sta"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>}
 <Render tag="app-status-input" props={{"label": t('stat.vit'),
 "dropdownList": vm.mainStatusList,
 "value": vm.statsModel["vit"],
@@ -290,7 +302,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["vit"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.vit'),"keys": vm.statBreakdownKeys("vit"),"valueClass": "summary_value"}) }),
 "compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.vit'),"keys": vm.statBreakdownKeys("vit"),"valueClass": "summary_value","compare": true}) })}}></Render>
-<Render tag="app-status-input" props={{"label": t('stat.wis'),
+{!vm.rosMode && <Render tag="app-status-input" props={{"label": t('stat.wis'),
 "badgeSeverity": "danger",
 "disabled": !(vm.isAllowTraitStat),
 "dropdownList": vm.traitStatusList,
@@ -301,7 +313,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "compareExtraValue": (vm.isComparing ? (vm.compareJobBonus("jobWis") + (vm.totalSummary2?.wis || 0)) : null),
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["wis"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.wis'),"keys": vm.statBreakdownKeys("wis"),"valueClass": "summary_stat_yellow"}) }),
-"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.wis'),"keys": vm.statBreakdownKeys("wis"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>
+"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.wis'),"keys": vm.statBreakdownKeys("wis"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>}
 <Render tag="app-status-input" props={{"label": t('stat.int'),
 "dropdownList": vm.mainStatusList,
 "value": vm.statsModel["int"],
@@ -312,7 +324,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["int"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.int'),"keys": vm.statBreakdownKeys("int"),"valueClass": "summary_value"}) }),
 "compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.int'),"keys": vm.statBreakdownKeys("int"),"valueClass": "summary_value","compare": true}) })}}></Render>
-<Render tag="app-status-input" props={{"label": t('stat.spl'),
+{!vm.rosMode && <Render tag="app-status-input" props={{"label": t('stat.spl'),
 "badgeSeverity": "danger",
 "disabled": !(vm.isAllowTraitStat),
 "dropdownList": vm.traitStatusList,
@@ -323,7 +335,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "compareExtraValue": (vm.isComparing ? (vm.compareJobBonus("jobSpl") + (vm.totalSummary2?.spl || 0)) : null),
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["spl"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.spl'),"keys": vm.statBreakdownKeys("spl"),"valueClass": "summary_stat_yellow"}) }),
-"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.spl'),"keys": vm.statBreakdownKeys("spl"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>
+"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.spl'),"keys": vm.statBreakdownKeys("spl"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>}
 <Render tag="app-status-input" props={{"label": t('stat.dex'),
 "dropdownList": vm.mainStatusList,
 "value": vm.statsModel["dex"],
@@ -334,7 +346,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["dex"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.dex'),"keys": vm.statBreakdownKeys("dex"),"valueClass": "summary_value"}) }),
 "compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.dex'),"keys": vm.statBreakdownKeys("dex"),"valueClass": "summary_value","compare": true}) })}}></Render>
-<Render tag="app-status-input" props={{"label": t('stat.con'),
+{!vm.rosMode && <Render tag="app-status-input" props={{"label": t('stat.con'),
 "badgeSeverity": "danger",
 "disabled": !(vm.isAllowTraitStat),
 "dropdownList": vm.traitStatusList,
@@ -345,7 +357,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "compareExtraValue": (vm.isComparing ? (vm.compareJobBonus("jobCon") + (vm.totalSummary2?.con || 0)) : null),
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["con"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.con'),"keys": vm.statBreakdownKeys("con"),"valueClass": "summary_stat_yellow"}) }),
-"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.con'),"keys": vm.statBreakdownKeys("con"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>
+"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.con'),"keys": vm.statBreakdownKeys("con"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>}
 <Render tag="app-status-input" props={{"label": t('stat.luk'),
 "dropdownList": vm.mainStatusList,
 "value": vm.statsModel["luk"],
@@ -356,7 +368,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["luk"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.luk'),"keys": vm.statBreakdownKeys("luk"),"valueClass": "summary_value"}) }),
 "compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.luk'),"keys": vm.statBreakdownKeys("luk"),"valueClass": "summary_value","compare": true}) })}}></Render>
-<Render tag="app-status-input" props={{"label": t('stat.crt'),
+{!vm.rosMode && <Render tag="app-status-input" props={{"label": t('stat.crt'),
 "badgeSeverity": "danger",
 "disabled": !(vm.isAllowTraitStat),
 "dropdownList": vm.traitStatusList,
@@ -367,7 +379,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "compareExtraValue": (vm.isComparing ? (vm.compareJobBonus("jobCrt") + (vm.totalSummary2?.crt || 0)) : null),
 "valueChange": (event: any) => vm.action(() => { const $event = event; (vm.statsModel["crt"] = $event);vm.onStatsBaseChange() }),
 "extraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.crt'),"keys": vm.statBreakdownKeys("crt"),"valueClass": "summary_stat_yellow"}) }),
-"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.crt'),"keys": vm.statBreakdownKeys("crt"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render></Render></Render>
+"compareExtraClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown({"label": t('stat.crt'),"keys": vm.statBreakdownKeys("crt"),"valueClass": "summary_stat_yellow","compare": true}) })}}></Render>}</Render></Render>
 <Render tag="div" props={{"className": ["summary_cell"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["stats_summary"].filter(Boolean).join(' ')}}>{(() => { let reductionPanel: any = vm["reductionPanel"];
 let sustainPanel: any = vm["sustainPanel"]; return <>{(() => { const __condition23 = vm.isCalculating;  return __condition23 ? <><Render tag="div" props={{"className": ["loading_block"].filter(Boolean).join(' ')}}><Render tag="app-icon" props={{"name": "spinner",
 "style": normalizeStyle(Object.assign({}, parseStyle("font-size: 2rem")))}}></Render></Render></> : null; })()}
@@ -422,6 +434,7 @@ let sustainPanel: any = vm["sustainPanel"]; return <>{(() => { const __condition
 "activateWithKeys": row.compareClickable}}>{interpolate(["→ "," ",""], [row.compare.text,row.compare.deltaText])}</Render></> : null; })()}</Render></Render></Fragment>; })}</Render></Render></>; })()}</Render></Render></Render></Render>
 <Render tag="app-equipment-grid" props={{"items": vm.items,
 "mapEnchant": vm.mapEnchant,
+"rosRefineCap": vm.rosRefineCap,
 "model": vm.model,
 "model2": vm.model2,
 "lists": vm.slotLists,
@@ -454,7 +467,8 @@ let sustainPanel: any = vm["sustainPanel"]; return <>{(() => { const __condition
 "src": displayPipe("iconUrl", option.value, ["item"], services),
 "className": ["calc-option-icon"].filter(Boolean).join(' '),
 "missingIcon": true}}></Render></> : null; })()}
-<Render tag="span" props={{"className": ["text_ellips"].filter(Boolean).join(' ')}}>{interpolate(["",""], [option?.label])}</Render></Render>
+<Render tag="span" props={{"className": ["text_ellips"].filter(Boolean).join(' ')}}>{interpolate(["",""], [option?.label])}</Render>
+{option && vm.rosPriceOf(option.value) !== undefined && <span className="ros-price">{displayPipe('number', vm.rosPriceOf(option.value), [], services)} z</span>}</Render>
 {(() => { const __condition37 = (option && vm.items?.[option.value]?.custom);  return __condition37 ? <><Render tag="button" props={{"type": "button",
 "tooltipPosition": "top",
 "aria-label": t('calc.editCustomItem', { name: option.label }),
@@ -462,13 +476,13 @@ let sustainPanel: any = vm["sustainPanel"]; return <>{(() => { const __condition
 "className": ["ui-tag consumable-custom-tag"].filter(Boolean).join(' '),
 "tooltip": {text: t('calc.customItemTooltip'), position: "top", className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}>{t('calc.customTag')}</Render></> : null; })()}</Render></>; }; return <>
 <Render tag="section" props={{"hidden": !vm.consumableList.some((option: any) => matches(option.label)), "className": ["calc-panel-section consumable-stack"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["calc-section-heading"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('calc.stackableItems')}</Render>
-<Render tag="button" props={{"type": "button",
+{!vm.rosMode && <Render tag="button" props={{"type": "button",
 "icon": "plus",
 "label": t('calc.createItem'),
 "aria-label": t('calc.createConsumable'),
 "click": (event: any) => vm.action(() => { const $event = event; vm.openCreateConsumable() }),
 "className": ["ui-button-text ui-button-sm consumable-create"].filter(Boolean).join(' '),
-"button": true}}></Render></Render>
+"button": true}}></Render>}</Render>
 <Render tag="app-ui-listbox" props={{"options": vm.consumableList.filter((option: any) => matches(option.label)),
 "multiple": true,
 "metaKeySelection": false,
@@ -514,7 +528,7 @@ const i = __index38; const shown = con.filter((option: any) => matches(option.la
 </Render></Render></Fragment>; })}</Render></Render>
 </Render></>; })()}</Render>}</PanelSearch></Render>
 <Render tag="app-ui-accordion-tab" props={{"header": t('calc.skills'),
-"className": ["select_skill"].filter(Boolean).join(' ')}}><PanelSearch what="calc.skillsWhat" labels={[...vm.activeSkills, ...vm.passiveSkills, ...vm.skillBuffs].filter((skill: any) => vm.isSkillVisible(skill)).map((skill: any) => skill.label)}>{matches => <Render tag="div" props={{"className": ["calc-panel skill-panel"].filter(Boolean).join(' ')}}>{(() => { const sharedSkillRow = (context: any) => { const skill = context["skill"];
+"className": ["select_skill"].filter(Boolean).join(' ')}}><PanelSearch what="calc.skillsWhat" labels={[...vm.activeSkills, ...vm.passiveSkills, ...vm.skillBuffs].filter((skill: any) => vm.isSkillVisible(skill)).map((skill: any) => skill.label)}>{matches => <Render tag="div" props={{"className": ["calc-panel skill-panel"].filter(Boolean).join(' ')}}>{vm.rosMode && <Suspense fallback={null}><RosSkillPrompt vm={vm} /></Suspense>}{(() => { const sharedSkillRow = (context: any) => { const skill = context["skill"];
 const i = context["index"]; return <><Render tag="div" props={{"className": ["skill-control-row"].filter(Boolean).join(' ')}}><Render tag="span" props={{"tooltipPosition": "top",
 "tooltipStyleClass": "item_desc_tooltip",
 "className": ["skill-control-label"].filter(Boolean).join(' '),
@@ -601,7 +615,7 @@ const i = __index50; if (!(vm.isSkillVisible(skill) && matches(skill.label))) re
 <Render tag="section" props={{"hidden": !vm.skillBuffs.some((skill: any) => vm.isSharedBuffRow(skill) && matches(skill.label)), "className": ["calc-panel-section"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["calc-section-heading"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('calc.buffs')}</Render></Render>
 {(vm.skillBuffs ?? []).map((__entry54: any, __index54: number, __array54: any[]) => { const skill = __entry54;
 const i = __index54; return <Fragment key={identityKey(__entry54)}><>{(() => { const __condition55 = vm.isSharedBuffRow(skill) && matches(skill.label);  return __condition55 ? <>{sharedSkillRow({"skill": skill,"index": i})}</> : null; })()}</></Fragment>; })}</Render>
-{(() => { const __condition56 = vm.skillBuffs.some((skill: any) => vm.isMonsterDebuffRow(skill) && matches(skill.label)) || vm.activeSkills.some((skill: any) => skill.isDebuff && (vm.isSkillVisible(skill) && matches(skill.label)));  return __condition56 ? <><Render tag="section" props={{"className": ["calc-panel-section"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["calc-section-heading"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('calc.monsterDebuffs')}</Render></Render>
+{(() => { const __condition56 = vm.skillBuffs.some((skill: any) => vm.isMonsterDebuffRow(skill) && matches(skill.label)) || vm.activeSkills.some((skill: any) => skill.isDebuff && (vm.isSkillVisible(skill) && matches(skill.label)));  return __condition56 ? <><Render tag="section" props={{"className": ["calc-panel-section"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["calc-section-heading"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t(vm.rosMode ? 'ros.targetDebuffs' : 'calc.monsterDebuffs')}</Render></Render>
 {(vm.skillBuffs ?? []).map((__entry57: any, __index57: number, __array57: any[]) => { const skill = __entry57;
 const i = __index57; return <Fragment key={identityKey(__entry57)}><>{(() => { const __condition58 = vm.isMonsterDebuffRow(skill) && matches(skill.label);  return __condition58 ? <>{sharedSkillRow({"skill": skill,"index": i})}</> : null; })()}</></Fragment>; })}
 {(vm.activeSkills ?? []).map((__entry59: any, __index59: number, __array59: any[]) => { const skill = __entry59;
@@ -610,7 +624,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "optionValue": "value",
 "options": vm.pvpModeOptions,
 "value": vm.pvpMode,
-"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.pvpMode = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.calculatePvp() }))({value, originalEvent: event}); }),
+"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.pvpMode = vm.rosMode ? 'ros' : $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.calculatePvp() }))({value, originalEvent: event}); }),
 "template_item": (context: any) => { const item = context["$implicit"]; return <><Render tag="span" props={{"tooltipPosition": "top",
 "tooltipStyleClass": "item_desc_tooltip",
 "style": normalizeStyle(Object.assign({}, parseStyle("display: block; width: 100%; text-align: center"))),
@@ -629,7 +643,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "showClear": true,
 "value": vm.selectedPvpTargetId,
 "onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.selectedPvpTargetId = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.calculatePvp() }))({value, originalEvent: event}); })}}></Render></Render></Render></Render></Render>
-{(() => { const __condition61 = (vm.pvpTargets.length === 0);  return __condition61 ? <><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="p" props={{"className": ["pvp-empty-message"].filter(Boolean).join(' ')}}>{rich('calc.pvpEmpty')}</Render></Render></> : null; })()}
+{(() => { const __condition61 = (vm.pvpTargets.length === 0);  return __condition61 ? <><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="p" props={{"className": ["pvp-empty-message"].filter(Boolean).join(' ')}}>{rich(vm.rosMode ? 'ros.pvpEmpty' : 'calc.pvpEmpty')}</Render></Render></> : null; })()}
 {(() => { const __condition62 = vm.pvpSummary;  return __condition62 ? <><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="app-battle-hud" props={{"totalSummary": vm.pvpSummary,
 "totalSummary2": vm.pvpSummary2,
 "isEnableCompare": vm.isEnableCompare,
@@ -670,7 +684,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "showElementTableClick": (event: any) => vm.action(() => { const $event = event; vm.onShowElementalTableClick() }),
 "showBonusBreakdownClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown($event) }),
 "reductionRowClick": (event: any) => vm.action(() => { const $event = event; vm.openReductionRow($event,true) })}}></Render></Render></> : null; })()}</Render></Render>
-<Render tag="app-ui-accordion-tab" props={{"header": t('calc.battle')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-selectors-row"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-selectors-col"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["joined_field battle-target-field"].filter(Boolean).join(' ')}}><Render tag="app-ui-dropdown" props={{"inputId": "monsterOpponentHud",
+{!vm.rosMode && <Render tag="app-ui-accordion-tab" props={{"header": t('calc.battle')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-selectors-row"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-selectors-col"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["joined_field battle-target-field"].filter(Boolean).join(' ')}}><Render tag="app-ui-dropdown" props={{"inputId": "monsterOpponentHud",
 "filterBy": "label,searchVal",
 "filterPlaceholder": t('calc.monsterFilter'),
 "scrollHeight": "400px",
@@ -726,7 +740,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "stackChange": (event: any) => vm.action(() => { const $event = event; vm.onSkillStackChange($event) }),
 "optimizeClick": (event: any) => vm.action(() => { const $event = event; vm.onOptimizeRotation() }),
 "showElementTableClick": (event: any) => vm.action(() => { const $event = event; vm.onShowElementalTableClick() }),
-"showBonusBreakdownClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown($event) })}}></Render></Render></Render></Render>
+"showBonusBreakdownClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown($event) })}}></Render></Render></Render></Render>}
 {/* Cura — card c3W2qySdAGV69qMOyM5w. Sits directly below Batalha, and only for the
   ArchBishop line: `hasHealingPanel` leaves the tab out of the accordion entirely for
   every other class rather than rendering it empty. */}
@@ -738,8 +752,9 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "compareItemNames": vm.compareItemNames,
 "compareStats": vm.isCompareStats,
 "isInProcessingPreset": vm.isInProcessingPreset,
+"levelCap": vm.rosHealLevelCap,
 "change": (patch: any) => vm.action(() => vm.onHealChange(patch))}}></Render></Render></Render></Render>}
-<Render tag="app-ui-accordion-tab" props={{"header": t('calc.autoCast')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="div" props={{"role": "status",
+{!vm.rosMode && <Render tag="app-ui-accordion-tab" props={{"header": t('calc.autoCast')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="div" props={{"role": "status",
 "className": ["auto-cast-beta-alert"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["auto-cast-beta-copy"].filter(Boolean).join(' ')}}><Render tag="app-icon" props={{"aria-hidden": "true",
 "name": "info-circle"}}></Render>
 <Render tag="div" props={{"className": ["auto-cast-beta-text"].filter(Boolean).join(' ')}}><Render tag="b" props={{}}>{t('calc.autoCastBeta')}</Render>
@@ -804,7 +819,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "selectionChange": (event: any) => vm.action(() => { const $event = event; vm.onAutoCastSelectionChange($event) }),
 "compareToggle": (event: any) => vm.action(() => { const $event = event; vm.toggleAutoCastCompare($event) }),
 "showBonusBreakdownClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdown($event) }),
-"elementTableClick": (event: any) => vm.action(() => { const $event = event; vm.onShowElementalTableClick() })}}></Render></Render></Render></Render>
+"elementTableClick": (event: any) => vm.action(() => { const $event = event; vm.onShowElementalTableClick() })}}></Render></Render></Render></Render>}
 <Render tag="app-ui-accordion-tab" props={{"header": t('calc.skillBonusTab')}}><Render tag="app-misc-detail" props={{"elementTable": vm.elementTable,
 "raceTable": vm.raceTable,
 "sizeTable": vm.sizeTable,
@@ -832,12 +847,12 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 {(() => { const __condition66 = false;  return __condition66 ? <><Render tag="app-ui-accordion-tab" props={{"header": "Resumo de Equipamentos"}}><Render tag="div" props={{"className": ["grid grid-nogutter"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-6 json_display"].filter(Boolean).join(' ')}}><Render tag="pre" props={{"dangerouslySetInnerHTML": {__html: sanitizeHtml(displayPipe("prettyjson", vm.itemSummary, [[true,3]], services) ?? '')}}}></Render></Render>
 <Render tag="div" props={{"className": ["col-6 json_display"].filter(Boolean).join(' ')}}><Render tag="pre" props={{"dangerouslySetInnerHTML": {__html: sanitizeHtml(displayPipe("prettyjson", vm.itemSummary2, [[true,3]], services) ?? '')}}}></Render></Render></Render></Render></> : null; })()}
 <Render tag="app-ui-accordion-tab" props={{"header": t('calc.itemDescriptionsTab')}}><Render tag="div" props={{"className": ["item-description-panel"].filter(Boolean).join(' ')}}><Render tag="aside" props={{"className": ["item-description-sidebar"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["calc-section-heading"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('itemSearch.server')}</Render></Render>
-<Render tag="div" props={{"className": ["item-description-server"].filter(Boolean).join(' ')}}><Render tag="app-ui-dropdown" props={{"optionLabel": "label",
+{!vm.rosMode && <Render tag="div" props={{"className": ["item-description-server"].filter(Boolean).join(' ')}}><Render tag="app-ui-dropdown" props={{"optionLabel": "label",
 "optionValue": "value",
 "styleClass": "w-full",
 "options": vm.shopServerOptions,
 "value": vm.selectedShopServer,
-"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.selectedShopServer = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.onSelectShopServer() }))({value, originalEvent: event}); })}}></Render></Render>
+"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.selectedShopServer = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.onSelectShopServer() }))({value, originalEvent: event}); })}}></Render></Render>}
 {(() => { const __condition67 = (vm.isEnableCompare && vm.equipCompareItems?.length);  return __condition67 ? <><Render tag="div" props={{"className": ["item_label_compare"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["calc-section-heading item-description-heading"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('calc.sideCompare')}</Render></Render>
 <Render tag="app-ui-listbox" props={{"styleClass": "item-description-list",
 "options": vm.equipCompareItems,
@@ -870,7 +885,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 {(() => { const __condition71 = !(vm.items[vm.itemId]?.custom);  return __condition71 ? <><Render tag="a" props={{"target": "_blank",
 "rel": "noopener noreferrer",
 "href": vm.divinePrideItemUrl}}>{t('itemSearch.itemId', { id: vm.itemId })}</Render></> : null; })()}
-{(() => { const __condition72 = !(vm.items[vm.itemId]?.custom);  return __condition72 ? <><Render tag="a" props={{"target": "_blank",
+{(() => { const __condition72 = !vm.rosMode && !(vm.items[vm.itemId]?.custom);  return __condition72 ? <><Render tag="a" props={{"target": "_blank",
 "rel": "noopener noreferrer",
 "href": vm.marketItemUrl}}><Render tag="app-icon" props={{"name": "shopping-cart"}}></Render>
 {' '}{t('itemSearch.market')}</Render></> : null; })()}</Render></Render>
@@ -912,6 +927,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 <Render tag="span" props={{"className": ["class_switch_loss_item"].filter(Boolean).join(' ')}}>{interpolate(["",""], [loss.itemName])}</Render>
 {(() => { const __condition80 = (loss.reason === "offHand");  return __condition80 ? <><Render tag="span" props={{"className": ["class_switch_loss_note"].filter(Boolean).join(' ')}}>{t('calc.classSwitchOffHand', { to: swap.toLabel })}</Render></> : null; })()}</Render></Fragment>; })}</Render>
 <Render tag="p" props={{"className": ["m-0 mt-2 class_switch_note"].filter(Boolean).join(' ')}}>{t('calc.classSwitchLossNote')}</Render></Render></> : noLosses({}); })()}
+{vm.rosMode && Object.keys(vm.model.rosSkillTree).length > 0 && <Render tag="p" props={{"className": "mb-0 class_switch_note"}}>{t('ros.classSwitchTree')}</Render>}
 </>; })()}</></> : null; })()}
 </Render>
 <Render tag="app-ui-dialog" props={{"header": t('calc.importTitle'),
@@ -937,12 +953,12 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "className": ["ui-button-sm ui-button-warning ui-button-outlined import_choice"].filter(Boolean).join(' '),
 "button": true}}></Render>
 {(() => { const __condition81 = vm.canImportAsComparison;  return __condition81 ? <><Render tag="p" props={{"className": ["import_choice_note"].filter(Boolean).join(' ')}}>{t('calc.importAsCompareNote')}</Render></> : null; })()}
-{(() => { const __condition82 = !(vm.canImportAsComparison);  return __condition82 ? <><Render tag="p" props={{"className": ["import_choice_note"].filter(Boolean).join(' ')}}>{t('calc.importSameClassOnly', { class: vm.classLabel(vm.model.class) })}</Render></> : null; })()}</Render>
+{(() => { const __condition82 = !(vm.canImportAsComparison);  return __condition82 ? <><Render tag="p" props={{"className": ["import_choice_note"].filter(Boolean).join(' ')}}>{(vm.pendingImport?.model.rosMode === 1) === vm.rosMode ? t('calc.importSameClassOnly', { class: vm.classLabel(vm.model.class) }) : t('ros.compareOtherMode')}</Render></> : null; })()}</Render>
 <Render tag="div" props={{"className": ["flex justify-content-end mt-3"].filter(Boolean).join(' ')}}><Render tag="button" props={{"type": "button",
 "label": t('calc.cancel'),
 "click": (event: any) => vm.action(() => { const $event = event; vm.pickImportMode(null) }),
 "className": ["ui-button-sm ui-button-text"].filter(Boolean).join(' '),
-"button": true}}></Render></Render></>; }; return <>{(() => { const __condition83 = !(vm.pendingImport);  return __condition83 ? <><><Render tag="div" props={{"dragover": (event: any) => vm.action(() => { const $event = event; vm.onReplayDragOver($event) }),
+"button": true}}></Render></Render></>; }; return <>{(() => { const __condition83 = !(vm.pendingImport);  return __condition83 ? <><>{!vm.rosMode && <><Render tag="div" props={{"dragover": (event: any) => vm.action(() => { const $event = event; vm.onReplayDragOver($event) }),
 "dragleave": (event: any) => vm.action(() => { const $event = event; vm.onReplayDragLeave($event) }),
 "drop": (event: any) => vm.action(() => { const $event = event; vm.onReplayDrop($event) }),
 "click": (event: any) => vm.action(() => { const $event = event; vm.replayInput.click() }),
@@ -962,7 +978,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "hidden": true,
 "change": (event: any) => vm.action(() => { const $event = event; vm.onReplayInputChange($event) }),
 "reference": (value: any) => { replayInput = value; vm["replayInput"] = value; }}}></Render></>; })()}</Render>
-<Render tag="div" props={{"className": ["import_divider"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('calc.orPasteLink')}</Render></Render>
+<Render tag="div" props={{"className": ["import_divider"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('calc.orPasteLink')}</Render></Render></>}
 <Render tag="div" props={{"className": ["import_link"].filter(Boolean).join(' ')}}><Render tag="input" props={{"type": "text",
 "placeholder": t('calc.linkPlaceholder'),
 "autocomplete": "off",
@@ -982,8 +998,8 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 {(() => { const __condition84 = vm.replayBusy;  return __condition84 ? <><Render tag="div" props={{"className": ["mt-3 text-center"].filter(Boolean).join(' ')}}><Render tag="app-icon" props={{"name": "spinner",
 "className": ["mr-2"].filter(Boolean).join(' ')}}></Render>
 {t('calc.readingBuild')}</Render></> : null; })()}
-<Render tag="p" props={{"className": ["mt-3 mb-0 text-sm"].filter(Boolean).join(' '),
-"style": normalizeStyle(Object.assign({}, parseStyle("opacity: 0.7")))}}>{rich('calc.replayImportNote')}</Render>
+{!vm.rosMode && <Render tag="p" props={{"className": ["mt-3 mb-0 text-sm"].filter(Boolean).join(' '),
+"style": normalizeStyle(Object.assign({}, parseStyle("opacity: 0.7")))}}>{rich('calc.replayImportNote')}</Render>}
 <Render tag="p" props={{"className": ["mt-2 mb-0 text-sm"].filter(Boolean).join(' '),
 "style": normalizeStyle(Object.assign({}, parseStyle("opacity: 0.7")))}}>{rich('calc.shareImportNote')}</Render></></> : importChoice({}); })()}
 </>; })()}</Render>
@@ -1046,20 +1062,21 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "click": (event: any) => vm.action(() => { const $event = event; vm.newSimulation() }),
 "className": ["ui-button-sm ui-button-outlined mr-3"].filter(Boolean).join(' '),
 "button": true}}></Render>}</Render></>; }}}>
-{(() => { const __condition85 = (vm.savedSims.length === 0);  return __condition85 ? <><Render tag="div" props={{"className": ["p-5 text-center"].filter(Boolean).join(' '),
+{(() => { const __condition85 = (shownSims.length === 0);  return __condition85 ? <><Render tag="div" props={{"className": ["p-5 text-center"].filter(Boolean).join(' '),
 "style": normalizeStyle(Object.assign({}, parseStyle("opacity: 0.7")))}}>{rich('calc.savesEmpty')}</Render></> : null; })()}
-{(() => { const __condition86 = vm.savedSims.length;  return __condition86 ? <><Render tag="div" props={{"className": ["grid"].filter(Boolean).join(' ')}}>{(vm.savedSims ?? []).map((__entry87: any, __index87: number, __array87: any[]) => { const sim = __entry87; const canCompare = vm.canCompareSavedSim(sim); return <Fragment key={identityKey(__entry87)}><Render tag="div" props={{"className": ["col-12 sm:col-6 lg:col-4 p-2"].filter(Boolean).join(' ')}}><Render tag="div" props={{"click": (event: any) => vm.action(() => { const $event = event; vm.isReplacingSim ? vm.replaceSavedSim(sim) : vm.loadSavedSim(sim) }),
+{(() => { const __condition86 = shownSims.length;  return __condition86 ? <><Render tag="div" props={{"className": ["grid"].filter(Boolean).join(' ')}}>{shownSims.map((__entry87: any, __index87: number, __array87: any[]) => { const sim = __entry87; const canCompare = vm.canCompareSavedSim(sim); return <Fragment key={identityKey(__entry87)}><Render tag="div" props={{"className": ["col-12 sm:col-6 lg:col-4 p-2"].filter(Boolean).join(' ')}}><Render tag="div" props={{"click": (event: any) => vm.action(() => { const $event = event; vm.isReplacingSim ? vm.replaceSavedSim(sim) : vm.loadSavedSim(sim) }),
 "className": ["sim_card border_default px-3 py-2 flex flex-column align-items-center gap-1 cursor-pointer"].filter(Boolean).join(' '),
 "data-lt": "Abrir simulação salva", // analytics must not send the name they gave it
 "style": normalizeStyle(Object.assign({}, parseStyle("height: 100%"))),
-"activateWithKeys": true}}>{!vm.isReplacingSim && <Render tag="app-icon" props={{"role": "button",
+"activateWithKeys": true}}>{vm.isRosSim(sim) && <Tag value="ROS" severity="warning" className="ros-badge" />}
+{!vm.isReplacingSim && <Render tag="app-icon" props={{"role": "button",
 "tabIndex": "0",
 "name": "arrows-h",
 "aria-disabled": (canCompare ? undefined : "true"),
 "label": t('calc.compareSavedSim'),
 "click": (event: any) => vm.action(() => { const $event = event; $event.stopPropagation();vm.compareSavedSim(sim) }),
 "className": ["sim_compare"].filter(Boolean).join(' '),
-"tooltip": {text: t('calc.compareSavedSimTooltip', { detail: canCompare ? t('calc.compareSavedSimDetail') : t('calc.importSameClassOnly', { class: vm.classLabel(vm.model.class) }) }), position: "left", className: '', showDelay: 150, hideDelay: 0, escape: true, disabled: false},
+"tooltip": {text: t('calc.compareSavedSimTooltip', { detail: canCompare ? t('calc.compareSavedSimDetail') : vm.isRosSim(sim) === vm.rosMode ? t('calc.importSameClassOnly', { class: vm.classLabel(vm.model.class) }) : t('ros.compareOtherMode') }), position: "left", className: '', showDelay: 150, hideDelay: 0, escape: true, disabled: false},
 "activateWithKeys": true}}></Render>}
 <Render tag="img" props={{"src": vm.charSpriteUrl(sim.preset),
 "alt": sim.name,
@@ -1103,5 +1120,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "disabled": vm.shareShortening,
 "click": (event: any) => vm.action(() => { const $event = event; vm.copyShareUrl() }),
 "className": ["ui-button-success"].filter(Boolean).join(' '),
-"button": true}}></Render></Render></Render></>; })()}</>;
+"button": true}}></Render></Render></Render></>; })()}
+{vm.rosMode && vm.ros.cart && <Suspense fallback={null}><RosDock vm={vm} services={services} /></Suspense>}
+{vm.rosTreeOpen && <Suspense fallback={null}><RosSkillTree vm={vm} /></Suspense>}</>;
 }
