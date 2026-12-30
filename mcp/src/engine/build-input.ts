@@ -9,6 +9,9 @@ import { MainModel } from 'src/app/models/main.model';
 import { createMainModel, toRawOptionTxtList } from 'src/app/utils';
 import { ClassInfo } from '../data/class-registry';
 import { Dataset } from '../data/dataset';
+import { JobBuffs } from 'src/app/constants/job-buffs';
+import { EQUIPMENT_SLOTS } from 'src/app/app-config/equipment-slots';
+import { closest } from '../data/text';
 import { applyJobBonus, applySkillMaps, clampLevels, resolveAtkSkill } from './derive';
 import { applyPreset } from './preset';
 import { parseShare } from './share';
@@ -38,7 +41,7 @@ export const ITEM_ID_KEYS: readonly string[] = [
 ] as string[];
 
 export const buildInputSchema = z
-  .object({
+  .strictObject({
     share: z
       .string()
       .optional()
@@ -53,7 +56,7 @@ export const buildInputSchema = z
       // 300 is a sanity guard, not a game rule: the pickers stop at 130 base / 100
       // trait, but a share link or a replay import can legitimately carry more, and
       // validating tighter than the app itself loads would reject valid builds.
-      .object(Object.fromEntries(STAT_KEYS.map((k) => [k, z.number().int().min(0).max(300).optional()])) as Record<string, z.ZodOptional<z.ZodNumber>>)
+      .strictObject(Object.fromEntries(STAT_KEYS.map((k) => [k, z.number().int().min(0).max(300).optional()])) as Record<string, z.ZodOptional<z.ZodNumber>>)
       .optional()
       .describe('Atributos base alocados. POD/STA/SAB/FEI/CON/CRV só valem para classes de 4ª.'),
 
@@ -61,12 +64,12 @@ export const buildInputSchema = z
       .record(z.string(), z.union([z.number().int(), z.string(), z.null()]))
       .optional()
       .describe(
-        'Equipamentos por slot: weapon, weaponRefine, weaponCard1..4, weaponEnchant0..3, headUpper, armor, shield, garment, boot, accLeft, accRight, shadow*, costume*, ammo, pet. Use null para limpar.',
+        'Equipamentos por slot: weapon, weaponRefine (0-18; 0-10 nos shadow), weaponGrade ("D" a "A"), weaponCard1..4, weaponEnchant0..3, headUpper, armor, shield, garment, boot, accLeft, accRight, shadow*, costume*, ammo, pet. Use null para limpar. item_options lista o que cada peça aceita.',
       ),
 
     atkSkill: z.string().optional().describe('Habilidade ofensiva no formato "Nome==Nível" (ex.: "Arrow Storm==10"). Veja list_skills.'),
     skills: z
-      .object({
+      .strictObject({
         active: z.record(z.string(), z.number()).optional(),
         passive: z.record(z.string(), z.number()).optional(),
         buffs: z.record(z.string(), z.number()).optional(),
@@ -74,7 +77,7 @@ export const buildInputSchema = z
       .optional()
       .describe('Níveis por NOME da habilidade (nunca por posição).'),
 
-    options: z.record(z.string(), z.string().nullable()).optional().describe('Bônus aleatórios por número de slot, no formato "attr:valor".'),
+    options: z.record(z.string(), z.string().nullable()).optional().describe('Bônus aleatórios por número de slot, no formato "attr:valor". Números: 0-2 weapon, 3-5 leftWeapon, 6-7 e 40 shield, 8-9 headUpper, 10-11 e 29 headMiddle, 36-37 headLower, 12-13 e 28 armor, 14-15 e 41 garment, 38-39 boot, 16-17 accRight, 18-19 accLeft; 1º/2º dos shadow: 20/30 weapon, 21/31 armor, 22/32 shield, 23/33 boot, 24/34 earring, 25/35 pendant.'),
     consumables: z.array(z.number().int()).optional(),
     aspdPotion: z.number().int().optional(),
     propertyAtk: z.string().optional().describe('Elemento do ataque (conversor/endow).'),
@@ -146,6 +149,34 @@ function applyOverrides(model: any, input: BuildInput, warnings: string[], datas
   }
 }
 
+/** The engine indexes its refine table with this value, so one past the end is a crash, not a number. */
+function assertRefines(model: any): void {
+  for (const { key } of EQUIPMENT_SLOTS) {
+    const refine = model[`${key}Refine`];
+    if (refine === undefined || refine === null) continue;
+    if (!Number.isInteger(refine) || refine < 0 || refine > 18) throw new Error(`${key}Refine: ${JSON.stringify(refine)} não é um refino válido. Use um inteiro de 0 a 18 (0 a 10 nos equipamentos sombrios).`);
+  }
+}
+
+/** Every `Name==Level` the class accepts as its attack skill. */
+const atkSkillValues = (char: CharacterBase): string[] =>
+  char.atkSkills.flatMap((a: any) => [a.value, ...(Array.isArray(a.values) ? a.values : []), ...(a.levelList ?? []).map((lv: any) => lv.value)]).filter(Boolean);
+
+/** applySkillMaps drops a name or level it does not know; the caller has to hear about it. */
+function checkSkillNames(input: BuildInput, char: CharacterBase, warnings: string[]): void {
+  for (const [kind, defs] of [['active', char.activeSkills], ['passive', char.passiveSkills], ['buffs', JobBuffs]] as const) {
+    for (const [name, level] of Object.entries(input.skills?.[kind] ?? {})) {
+      const def = (defs as any[]).find((d) => d.name === name);
+      if (!def) {
+        const near = closest(name, (defs as any[]).map((d) => d.name));
+        warnings.push(`skills.${kind}: "${name}" não existe para esta classe e foi ignorada${near.length ? `. Parecidas: ${near.join(', ')}` : ''}.`);
+      } else if (!def.dropdown.some((o: any) => o.value === level)) {
+        warnings.push(`skills.${kind}: ${name} não tem o nível ${level} e ficou em 0. Níveis: ${def.dropdown.map((o: any) => o.value).join(', ')}.`);
+      }
+    }
+  }
+}
+
 /**
  * share/preset → MainModel → derived state → a fresh class instance, ready to solve.
  * Mirrors `loadItemSet`'s ordering: clamp, then job bonus, then skills, then skill choice.
@@ -170,7 +201,8 @@ export function resolveBuild(input: BuildInput, dataset: Dataset): ResolvedBuild
     throw new Error(validation.errors.map((e) => `${e.path}: ${e.message}`).join('; '));
   }
   const customItems = validation.items;
-  const items: Record<number, ItemModel> = { ...dataset.items, ...Object.fromEntries(customItems.map((item) => [item.id, item])) };
+  // The shared map is read-only, so only a build with its own items pays for a copy.
+  const items: Record<number, ItemModel> = customItems.length ? { ...dataset.items, ...Object.fromEntries(customItems.map((item) => [item.id, item])) } : dataset.items;
   const model = applyPreset(base) as any;
   applyOverrides(model, input, warnings, dataset, items);
 
@@ -179,10 +211,26 @@ export function resolveBuild(input: BuildInput, dataset: Dataset): ResolvedBuild
   }
   const char = dataset.classes.newInstance(model.class);
 
+  assertRefines(model);
+
+  const asked = { level: model.level, jobLevel: model.jobLevel, atkSkill: model.selectedAtkSkill };
   clampLevels(model, char);
+  for (const key of ['level', 'jobLevel'] as const) {
+    if (input[key] !== undefined && model[key] !== asked[key]) warnings.push(`${key} ${asked[key]} não vale para esta classe; calculado no ${model[key]}.`);
+  }
   applyJobBonus(model, char);
   applySkillMaps(model, char);
-  resolveAtkSkill(model, char);
+  checkSkillNames(input, char, warnings);
+  if (!resolveAtkSkill(model, char)) {
+    // Compared without the level: "Petito" is close to Petitio, and far from "Petitio==10".
+    const bare = (value: string) => value.split('==')[0];
+    const values = atkSkillValues(char);
+    const near = closest(bare(asked.atkSkill), values.map(bare)).map((name) => values.filter((value) => bare(value) === name).at(-1));
+    const hint = near.length ? ` Parecidas: ${near.join(', ')}.` : '';
+    // Another skill's damage under this name would be worse than no answer.
+    if (input.atkSkill !== undefined) throw new Error(`A habilidade "${input.atkSkill}" não existe para esta classe.${hint} Veja list_skills.`);
+    warnings.push(`A habilidade do link, "${asked.atkSkill}", não existe para esta classe; calculado com ${model.selectedAtkSkill}.`);
+  }
   model.rawOptionTxts = toRawOptionTxtList(model, items);
 
   return { model: model as ResolvedBuild['model'], char, classInfo: dataset.classes.get(model.class), warnings, items, customItems, battle };

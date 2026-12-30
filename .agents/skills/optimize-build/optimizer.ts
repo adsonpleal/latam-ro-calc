@@ -1,0 +1,1757 @@
+/**
+ * Build optimizer: searches gear, cards, enchants, grades, random bonuses (BAs), shadow
+ * gear, pet, costume stones and the stat/trait split for one attack skill at a time.
+ *
+ * It calls the MCP server's own `resolveBuild`/`solve`, so a number printed here is the
+ * number `calculate` returns. The connector tries one slot per call; this searches whole
+ * builds, and the connector then confirms the finalists. Run it through run.mjs, from the repo root. See SKILL.md.
+ */
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { EQUIPMENT_SLOTS, EquipmentSlotDescriptor } from 'src/app/app-config/equipment-slots';
+import { isEquipmentEnchant } from 'src/app/constants/enchant_item/equipment_enchants';
+import { collectConsumables } from 'src/app/core/calculator-controller';
+import { BaseStateCalculator } from 'src/app/core/base-state-calculator';
+import { deriveSlot } from 'src/app/core/equipment-slot-derivation';
+import { itemAllowsShield } from 'src/app/domain/weapon';
+import { ItemModel } from 'src/app/models/item.model';
+import { SKILL_ID_BY_NAME } from 'src/app/skills';
+import { getHeadGearSlots } from 'src/app/utils/head-gear-slots';
+import { loadDatasetFromDisk } from '../../../mcp/src/data/dataset.node';
+import { classifyItem } from '../../../mcp/src/data/slot-classifier';
+import { resolveBuild, ResolvedBuild } from '../../../mcp/src/engine/build-input';
+import { buildProblems, pointBudget } from '../../../mcp/src/engine/legality';
+import { castDamage } from '../../../mcp/src/engine/project';
+import { buildShareUrl, parseShare, toPreset } from '../../../mcp/src/engine/share';
+import { solve } from '../../../mcp/src/engine/solve';
+
+/** The engine logs rounding notes of its own through console.log; only ours should print. */
+const print = console.log.bind(console);
+console.log = () => {};
+
+const HERE = '.agents/skills/optimize-build';
+const APP_URL = 'https://simulador.latam-tools.com.br';
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface Piece {
+  id: number;
+  refine?: number;
+  grade?: string;
+  cards?: number[];
+  /** Aligned with the descriptor's `enchantFields`. */
+  enchants?: (number | null)[];
+  /** `"key:value"`, aligned with the descriptor's `optionIndexes`. */
+  options?: string[];
+}
+
+interface State {
+  pieces: Record<string, Piece>;
+  stats: Record<string, number>;
+}
+
+interface Profile {
+  class: number;
+  level: number;
+  jobLevel: number;
+  monster: number;
+  relieveLevel: number;
+  effects: string[];
+  refineCap: number;
+  shadowRefineCap: number;
+  /** '' for none, or D/C/B/A. */
+  gradeCap: string;
+  /** Share of each roll's range the random bonuses are assumed to reach: 1 is the best roll. */
+  baQuality: number;
+  skills: { active: Record<string, number>; passive: Record<string, number>; buffs: Record<string, number> };
+  consumables: number[];
+  aspdPotion?: number;
+  propertyAtk?: string | null;
+  /** Case-insensitive regexes tested against item, card and enchant names. */
+  denyNames: string[];
+  denyIds: number[];
+  /** Slots the search may touch. Omit for the default list. */
+  slots?: string[];
+  /** Pieces the search must keep, whatever they cost. */
+  locked: string[];
+  /**
+   * Slots that may only hold these items, e.g. a set the player already owns. Unlike `locked`, the
+   * cards, enchants and rolls of the piece are still optimised. Wins over the deny lists.
+   */
+  only?: Record<string, number[]>;
+  /** Items worn without any enchant, e.g. because the player finds theirs too hard to get. */
+  plain?: number[];
+  /** Refine cap of one slot, over `refineCap`/`shadowRefineCap`: a piece the player owns at +4. */
+  refineCaps?: Record<string, number>;
+  /** Refine of one item, over the slot caps: a +13 booster weapon, honor gear at the +9 its ticket gives. */
+  itemRefineCaps?: Record<string, number>;
+  /**
+   * Regexes of bonus keys that count for nothing, on gear, cards, enchants and rolls: a build that
+   * must not lean on the target's race or element, say. The search then has no reason to pick them.
+   */
+  ignoreKeys?: string[];
+  /**
+   * Parts of a piece the player already has, kept whatever the search picks: "fill the empty
+   * sockets of my build". A null or missing position is free; `grade: ''` keeps a piece ungraded.
+   * Pair it with `only` (same item) or `locked`, which keep the item itself.
+   */
+  pin?: Record<string, { refine?: number; grade?: string; cards?: (number | null)[]; enchants?: (number | null)[]; options?: (string | null)[] }>;
+  /** Slots that stay empty whatever the seed or a set holds: "leave the middle head free". */
+  empty?: string[];
+  minStats: Record<string, number>;
+  /** Attack skills to run, as `Name==Lv`. Empty means every one the class offers. */
+  atkSkills: string[];
+  objective: 'dps' | 'damage';
+  /**
+   * Monsters to be good against at once: the score is the geometric mean of the DPS on each, so no
+   * one of them can carry the build. Replaces `monster`, which stays the one the link opens on.
+   */
+  monsters?: number[];
+  /**
+   * "Kill each of these in N casts or fewer", counted with the weakest roll and no luck: a critical
+   * counts only at 100% rate. DPS then reads as the % of the hardest target's HP those casts take,
+   * so 100 is the goal met and anything above it is margin.
+   */
+  goal?: { id: number; casts: number }[];
+  /** false leaves every MVP card out. */
+  mvpCards?: boolean;
+  /** Bonuses against one race, element or size count for nothing: a build for any target. */
+  generic?: boolean;
+  /** A named list of gear-lists.json: the pieces a returning player gets, at the refine they come with. */
+  gearList?: string;
+}
+
+/** Starting points for what a player can reach; whatever the profile states wins. */
+const TIERS: Record<string, Partial<Profile>> = {
+  booster: { gearList: 'booster', refineCap: 9, shadowRefineCap: 0, gradeCap: '', baQuality: 0.5, mvpCards: false },
+  mid: { refineCap: 9, shadowRefineCap: 7, gradeCap: '', baQuality: 0.5, mvpCards: false },
+  bis: {},
+};
+const ONE_TARGET = '^(chance__)?[mp]_(race|element|size)_(?!all$)';
+
+/** A build a separate start ended on: material to cross with, and the measure of how lucky a run was. */
+interface Elite {
+  dps: number;
+  state: State;
+}
+
+interface Run {
+  elites?: Elite[];
+  atkSkill: string;
+  profile: Profile;
+  best: State;
+  dps: number;
+  damage: number;
+  rounds: number;
+  stale: number;
+  /** DPS the next significant improvement is measured from. */
+  anchor: number;
+  done: boolean;
+  history: { round: number; how: string; dps: number; significant: boolean }[];
+}
+
+interface Pool {
+  combiner: string;
+  source: string;
+  items: number[];
+  slots: string[][];
+}
+
+const DEFAULT_PROFILE: Omit<Profile, 'class'> = {
+  level: 250,
+  jobLevel: 50,
+  monster: 21077,
+  relieveLevel: 0,
+  effects: [],
+  refineCap: 11,
+  shadowRefineCap: 10,
+  gradeCap: 'D',
+  baQuality: 1,
+  skills: { active: {}, passive: {}, buffs: {} },
+  consumables: [],
+  denyNames: ['\\[Apoio\\]', '\\[VR\\]', 'Promocional', '^\\[Evento\\]'],
+  denyIds: [],
+  locked: [],
+  minStats: {},
+  atkSkills: [],
+  objective: 'dps',
+};
+
+const BASE_STATS = ['str', 'agi', 'vit', 'int', 'dex', 'luk'];
+const TRAITS = ['pow', 'sta', 'wis', 'spl', 'con', 'crt'];
+const COSTUME_STONES = [
+  'costumeEnchantUpper',
+  'costumeEnchantMiddle',
+  'costumeEnchantLower',
+  'costumeEnchantGarment',
+  'costumeEnchantGarment2',
+  'costumeEnchantGarment4',
+];
+const COSTUMES = ['costumeUpper', 'costumeMiddle', 'costumeLower', 'costumeGarment'];
+const HEAD = ['headUpper', 'headMiddle', 'headLower'];
+const DEFAULT_SLOTS = [
+  'weapon', 'shield', 'headUpper', 'headMiddle', 'headLower', 'armor', 'garment', 'boot', 'accRight', 'accLeft',
+  'shadowWeapon', 'shadowShield', 'shadowArmor', 'shadowBoot', 'shadowEarring', 'shadowPendant',
+  ...COSTUMES, ...COSTUME_STONES, 'pet',
+];
+const CARD_TAG: Record<string, string> = {
+  weapon: 'weaponCard', leftWeapon: 'weaponCard', shield: 'shieldCard', headUpper: 'headCard', headMiddle: 'headCard',
+  headLower: 'headCard', armor: 'armorCard', garment: 'garmentCard', boot: 'bootCard', accRight: 'accCard', accLeft: 'accCard',
+};
+const GRADE_ORDER = ['', 'D', 'C', 'B', 'A'];
+const numberList = (to: number) => Array.from({ length: to + 1 }, (_, value) => ({ label: `${value}`, value }));
+const REFINE_LIST = numberList(18) as any[];
+const SHADOW_REFINE_LIST = numberList(10) as any[];
+
+const clone = (s: State): State => JSON.parse(JSON.stringify(s));
+const DESCRIPTOR = new Map<string, EquipmentSlotDescriptor>(EQUIPMENT_SLOTS.map((d) => [d.key as string, d]));
+
+// ─── World: dataset, legality and evaluation for one profile ───────────────────
+
+const ds = loadDatasetFromDisk();
+/**
+ * The engine reads a set clause once per copy of the item; the server grants a set once. A second
+ * copy of such an accessory would be overpriced, so it is not offered.
+ */
+const hasSetClause = (id: number) => Object.values((ds.items[id]?.script ?? {}) as Record<string, unknown[]>).flat().some((line) => typeof line === 'string' && /EQUIP(_ID)?\[/.test(line));
+
+/** How often one module may repeat on an item, how many it takes in all, and which ones, where the app offers more. */
+const enchantLimits = new Map<number, { repeat?: Record<string, number>; only?: number[]; never?: number[]; most?: number }>(
+  (JSON.parse(readFileSync(`${HERE}/enchant-limits.json`, 'utf8')) as { groups: { items: number[]; repeat?: Record<string, number>; only?: number[]; never?: number[]; most?: number }[] }).groups.flatMap((g) => g.items.map((id) => [id, g] as const)),
+);
+const gearLists = JSON.parse(readFileSync(`${HERE}/gear-lists.json`, 'utf8')) as Record<string, { slots: string[]; names: string[]; refineCaps: [string, number][] }>;
+const poolFile = JSON.parse(readFileSync(`${HERE}/ba-pools.json`, 'utf8')) as { pools: Pool[]; missing: { combiner: string; items: number[] }[] };
+/** `m_race_*race*:1~5` in the file stands for one roll per race; the engine only knows the real keys. */
+const WILDCARDS: Record<string, string[]> = {
+  '*element*': ['neutral', 'water', 'earth', 'fire', 'wind', 'poison', 'holy', 'dark', 'ghost', 'undead'],
+  '*race*': ['formless', 'undead', 'brute', 'plant', 'insect', 'fish', 'demon', 'demihuman', 'angel', 'dragon'],
+  '*size*': ['s', 'm', 'l'],
+  '*attr*': ['str', 'agi', 'vit', 'int', 'dex', 'luk'],
+};
+for (const pool of poolFile.pools) {
+  pool.slots = pool.slots.map((rolls) => rolls.flatMap((roll) => {
+    const wildcard = Object.keys(WILDCARDS).find((w) => roll.includes(w));
+    return wildcard ? WILDCARDS[wildcard].map((v) => roll.replace(wildcard, v)) : [roll];
+  }));
+}
+const poolsByItem = new Map<number, Pool[]>();
+for (const pool of poolFile.pools) for (const id of pool.items) poolsByItem.set(id, [...(poolsByItem.get(id) ?? []), pool]);
+const mapEnchant = new Map<string, ItemModel>(Object.values(ds.items).filter(isEquipmentEnchant).map((i) => [i.aegisName, i]));
+const nameOf = (id?: number | null) => (id ? (ds.items[id]?.name ?? `#${id}`) : '—');
+
+const COST: number[] = [];
+{
+  const calc = new BaseStateCalculator();
+  for (let v = 0; v <= 130; v += 1) COST[v] = v < 1 ? 0 : calc.setMainStatusLevels([v]).calculate().summary.usedPoint;
+}
+
+class World {
+  readonly slots: string[];
+  readonly tags = new Map<number, string[]>();
+  readonly candidates: Record<string, number[]> = {};
+  readonly cards: Record<string, number[]> = {};
+  readonly budget: { base: number; trait: number };
+  evals = 0;
+  private readonly rb: ResolvedBuild;
+  private readonly monster: any;
+  private readonly targets: { monster: any; casts: number }[];
+  private readonly deny: RegExp[];
+  private readonly list?: { slots: string[]; names: RegExp[]; refineCaps: [RegExp, number][] };
+  private readonly cache = new Map<string, { dps: number; damage: number; score: number }>();
+
+  constructor(readonly profile: Profile, readonly atkSkill: string) {
+    this.rb = resolveBuild(
+      {
+        class: profile.class, level: profile.level, jobLevel: profile.jobLevel, atkSkill, skills: profile.skills,
+        consumables: profile.consumables, aspdPotion: profile.aspdPotion, propertyAtk: profile.propertyAtk ?? undefined,
+      } as any,
+      ds,
+    );
+    // resolveAtkSkill falls back to the class default in silence, which would optimise the wrong skill.
+    if ((this.rb.model as any).selectedAtkSkill !== atkSkill) throw new Error(`Unknown attack skill "${atkSkill}" for class ${profile.class}`);
+    this.monster = ds.monsters[profile.monster];
+    if (!this.monster) throw new Error(`Unknown monster ${profile.monster}`);
+    const aims = profile.goal ?? (profile.monsters ?? [profile.monster]).map((id) => ({ id, casts: 0 }));
+    this.targets = aims.map(({ id, casts }) => ({ monster: ds.monsters[id] ?? fail(`Unknown monster ${id}`), casts }));
+    dropIgnoredKeys([...(profile.ignoreKeys ?? []), ...(profile.generic ? [ONE_TARGET] : [])]);
+    this.deny = profile.denyNames.map((r) => new RegExp(r, 'i'));
+    if (profile.gearList) {
+      const list = gearLists[profile.gearList] ?? fail(`gearList "${profile.gearList}" is not in gear-lists.json`);
+      this.list = { slots: list.slots, names: list.names.map((n) => new RegExp(n)), refineCaps: list.refineCaps.map(([n, cap]) => [new RegExp(n), cap]) };
+    }
+    this.slots = (profile.slots ?? DEFAULT_SLOTS).filter((s) => !profile.locked.includes(s));
+
+    const summary = new BaseStateCalculator().setClass(this.rb.char).setLevel(profile.level).setMainStatusLevels([]).setTraitStatusLevels([]).calculate().summary;
+    this.budget = { base: summary.totalPoint, trait: summary.totalTraitPoint };
+
+    for (const slot of [...DEFAULT_SLOTS, 'leftWeapon', 'ammo']) {
+      const rows = ds.itemIndex.search({ slot: slot as any, maxLevel: profile.level, limit: 20000 } as any, slot === 'pet' ? undefined : this.rb.char).rows;
+      this.candidates[slot] = rows.filter((r) => r.latam && this.allowed(r.id, !this.list?.slots.includes(slot))).map((r) => r.id);
+    }
+    for (const [slot, ids] of Object.entries(profile.only ?? {})) {
+      const kept = (this.candidates[slot] ?? []).filter((id) => ids.includes(id));
+      if (!kept.length) throw new Error(`profile.only.${slot}: none of ${ids.join(', ')} can be worn under this profile`);
+      this.candidates[slot] = kept;
+    }
+    for (const slot of profile.empty ?? []) this.candidates[slot] = [];
+    for (const slot of COSTUMES) this.candidates[slot] = this.candidates[slot].filter((id) => Object.keys(ds.items[id]?.script ?? {}).length > 0);
+    for (const tag of new Set(Object.values(CARD_TAG))) {
+      this.cards[tag] = ds.itemIndex.search({ slot: tag as any, maxLevel: profile.level, limit: 20000 } as any, this.rb.char).rows
+        .filter((r) => r.latam && this.allowed(r.id) && Object.keys(ds.items[r.id]?.script ?? {}).length > 0)
+        .map((r) => r.id);
+    }
+  }
+
+  get char() {
+    return this.rb.char;
+  }
+
+  get target() {
+    return this.monster;
+  }
+
+  /** `anywhere` is for cards and enchants, which a gear list does not name. */
+  allowed(id: number, anywhere = true): boolean {
+    const item = ds.items[id];
+    if (!item || (item as any).preRelease || !(item as any).presentInLatam) return false;
+    if (Object.values(this.profile.only ?? {}).some((ids) => ids.includes(id))) return true;
+    if (this.profile.denyIds.includes(id)) return false;
+    if (this.profile.mvpCards === false && ds.itemIndex.get(id)?.mvpCard) return false;
+    if (!anywhere) return this.list!.names.some((r) => r.test(item.name));
+    return !this.deny.some((r) => r.test(item.name));
+  }
+
+  itemTags(id: number): string[] {
+    let tags = this.tags.get(id);
+    if (!tags) this.tags.set(id, (tags = classifyItem(ds.items[id]) as string[]));
+    return tags;
+  }
+
+  /** What the app would offer for this item in this slot, cut down to the profile's caps. */
+  offer(slot: string, id: number) {
+    const key = `${slot}|${id}`;
+    const hit = this.offers.get(key);
+    if (hit) return hit;
+    const descriptor = DESCRIPTOR.get(slot);
+    let made: any;
+    if (!descriptor) made = { cards: 0, enchants: [], refine: 0, grade: '', pools: [], optionSlots: 0 };
+    else {
+      const d = deriveSlot({ descriptor, item: ds.items[id], mapEnchant, refineList: REFINE_LIST, shadowRefineList: SHADOW_REFINE_LIST });
+      const maxRefine = d.refineList.length ? Number(d.refineList[d.refineList.length - 1].value) : 0;
+      const cap = this.profile.itemRefineCaps?.[id] ?? this.profile.refineCaps?.[slot] ?? this.list?.refineCaps.find(([r]) => r.test(ds.items[id].name))?.[1] ?? (descriptor.group === 'shadow' ? this.profile.shadowRefineCap : this.profile.refineCap);
+      const pools = (poolsByItem.get(id) ?? []).filter(() => d.optionSlots > 0);
+      made = {
+        cards: d.cardSlots,
+        enchants: d.enchantLists.map((l) => (l ?? []).map((o) => Number(o.value)).filter((e) => !this.profile.plain?.includes(id) && this.allowed(e) && (enchantLimits.get(id)?.only?.includes(e) ?? true) && !enchantLimits.get(id)?.never?.includes(e))),
+        refine: Math.min(maxRefine, cap),
+        grade: d.gradeList.length && this.profile.refineCap >= 11 ? this.profile.gradeCap : '',
+        pools,
+        optionSlots: d.optionSlots,
+      };
+    }
+    this.offers.set(key, made);
+    return made;
+  }
+  private readonly offers = new Map<string, { cards: number; enchants: number[][]; refine: number; grade: string; pools: Pool[]; optionSlots: number }>();
+
+  /**
+   * Sockets whose enchant repeats more often, or that are more than, the NPC allows on this item.
+   * An enchant the profile pins is there whatever `enchants` says: it counts first, so it is the
+   * other socket that gives way.
+   */
+  excess(slot: string, id: number, enchants: (number | null | undefined)[]): number[] {
+    const limit = enchantLimits.get(id);
+    if (!limit) return [];
+    const fixed = this.profile.pin?.[slot]?.enchants ?? [];
+    const all = Array.from({ length: Math.max(enchants.length, fixed.length) }, (_, i) => fixed[i] ?? enchants[i]);
+    const seen = new Map<number, number>();
+    for (const e of fixed) if (e) seen.set(e, (seen.get(e) ?? 0) + 1);
+    return all.flatMap((e, i) => {
+      if (!e || fixed[i]) return [];
+      seen.set(e, (seen.get(e) ?? 0) + 1);
+      const filled = [...seen.values()].reduce((sum, n) => sum + n, 0);
+      return seen.get(e)! > (limit.repeat ? (limit.repeat[e] ?? 1) : Infinity) || filled > (limit.most ?? Infinity) ? [i] : [];
+    });
+  }
+
+  /** The value a roll like `matkPercent:1~7` is assumed to land on. */
+  roll(entry: string): string {
+    const [, key, min, max] = entry.match(/^(.+):(\d+)~(\d+)$/)!;
+    return `${key}:${Math.floor(+min + (+max - +min) * this.profile.baQuality)}`;
+  }
+
+  /** The state with the profile's pinned parts written over whatever the search put there. */
+  pin(state: State): State {
+    const pins = this.profile.pin;
+    const empty = this.profile.empty ?? [];
+    if (!pins && !empty.length) return state;
+    const pieces = { ...state.pieces };
+    for (const slot of empty) delete pieces[slot];
+    if (!pins) return { stats: state.stats, pieces };
+    for (const [slot, pin] of Object.entries(pins)) {
+      const piece = pieces[slot];
+      if (!piece) continue;
+      const next: Piece = { ...piece };
+      if (pin.refine !== undefined) next.refine = pin.refine;
+      if (pin.grade !== undefined) next.grade = pin.grade || undefined;
+      const over = <T>(now: T[] | undefined, fixed: (T | null)[] | undefined) => {
+        if (!fixed?.some((x) => x !== null && x !== undefined)) return now;
+        const out = [...(now ?? [])];
+        fixed.forEach((x, i) => { if (x !== null && x !== undefined) out[i] = x; });
+        return out;
+      };
+      next.cards = over(piece.cards, pin.cards) as number[] | undefined;
+      next.enchants = over(piece.enchants, pin.enchants);
+      next.options = over(piece.options, pin.options) as string[] | undefined;
+      pieces[slot] = next;
+    }
+    return { stats: state.stats, pieces };
+  }
+
+  model(state: State, extraOptions: string[] = []): any {
+    state = this.pin(state);
+    const model: any = { ...this.rb.model, rawOptionTxts: [...(this.rb.model as any).rawOptionTxts] };
+    Object.assign(model, state.stats);
+    for (const [slot, piece] of Object.entries(state.pieces)) {
+      const d = DESCRIPTOR.get(slot);
+      model[slot] = piece.id;
+      if (!d) continue;
+      if (d.refine !== 'none') model[`${slot}Refine`] = piece.refine ?? 0;
+      if (piece.grade) model[`${slot}Grade`] = piece.grade;
+      d.cardFields.forEach((f, i) => (model[f] = piece.cards?.[i] ?? 0));
+      d.enchantFields.forEach((f, i) => f && (model[f] = piece.enchants?.[i] ?? 0));
+      d.optionIndexes.forEach((n, i) => piece.options?.[i] && (model.rawOptionTxts[n] = piece.options[i]));
+    }
+    model.rawOptionTxts.push(...extraOptions);
+    return model;
+  }
+
+  solve(state: State, extraOptions: string[] = [], monster = this.targets[0].monster) {
+    this.evals += 1;
+    return solve({ ...this.rb, model: this.model(state, extraOptions) }, ds, monster, this.profile.effects, this.profile.relieveLevel);
+  }
+
+  /**
+   * The skill's numbers on each target, procs included. The gear is worked out once: a change of
+   * monster does not touch it, and that is most of the time a solve takes.
+   */
+  private summaries(state: State, extraOptions: string[], targets = this.targets.map((t) => t.monster)): any[] {
+    const { effects, relieveLevel } = this.profile;
+    const calc = this.solve(state, extraOptions, targets[0]);
+    const { usedHpL } = collectConsumables(this.rb.model as any, ds.items as any);
+    return targets.map((monster, i) => {
+      if (i) calc.setMonster(monster, relieveLevel).prepareAllItemBonus();
+      return i || effects.length ? calc.calcDmgWithExtraBonus({ skillValue: this.atkSkill, isUseHpL: usedHpL } as any) : calc.getTotalSummary().dmg;
+    });
+  }
+
+  /** Share of one target's HP the allowed casts take for certain, and what they would with every cast a critical. */
+  private reach(dmg: any, { monster, casts }: { monster: any; casts: number }) {
+    const { sure, crit } = castDamage(dmg);
+    const hp = monster.stats.health / casts;
+    const critRate = Math.min(100, Number(dmg.skillCriRateToMonster) || 0);
+    // A critical never misses.
+    const accuracy = dmg.skillCanCri && critRate >= 100 ? 100 : Math.min(100, Number(dmg.skillAccuracy ?? 100));
+    // A build just short of 100% critical is nearly there, not back at its plain hit: without this
+    // slope the search never climbs that step. It stops short of 1, so it cannot pass for the goal.
+    const climb = Math.min(0.99, (crit / hp) * (critRate / 100) * 0.9);
+    const ratio = Math.max(sure / hp, climb);
+    return { ratio: accuracy < 100 ? Math.min(0.99, (ratio * accuracy) / 100) : ratio, critRate, accuracy, castsNeeded: sure > 0 ? Math.ceil(monster.stats.health / sure) : Infinity };
+  }
+
+  /** The goal, target by target. */
+  goalRows(state: State) {
+    const all = this.summaries(state, []);
+    return this.targets.map((t, i) => ({ name: t.monster.name as string, casts: t.casts, ...this.reach(all[i], t) }));
+  }
+
+  measure(state: State, extraOptions: string[] = []): { dps: number; damage: number; score: number } {
+    const key = JSON.stringify([state.pieces, state.stats, extraOptions]);
+    const hit = this.cache.get(key);
+    if (hit) return hit;
+    const out = this.profile.goal ? this.measureGoal(state, extraOptions) : this.measureAll(state, extraOptions);
+    if (this.cache.size > 60000) this.cache.clear();
+    this.cache.set(key, out);
+    return out;
+  }
+
+  private measureGoal(state: State, extraOptions: string[]) {
+    const all = this.summaries(state, extraOptions);
+    const ratios = this.targets.map((t, i) => this.reach(all[i], t).ratio);
+    const dps = Math.min(...ratios) * 100;
+    const damage = (ratios.reduce((sum, r) => sum + r, 0) / ratios.length) * 100;
+    return { dps, damage, score: dps + damage * 1e-4 };
+  }
+
+  private measureAll(state: State, extraOptions: string[]) {
+    const all = this.summaries(state, extraOptions).map((dmg) => this.read(dmg));
+    if (all.length === 1) return all[0];
+    const mean = (key: 'dps' | 'damage' | 'score') => Math.exp(all.reduce((sum, m) => sum + Math.log(Math.max(m[key], 1e-9)), 0) / all.length);
+    return { dps: mean('dps'), damage: mean('damage'), score: mean('score') };
+  }
+
+  /** DPS on monsters the profile does not aim at. */
+  against(state: State, monsters: any[]): number[] {
+    return monsters.length ? this.summaries(state, [], monsters).map((dmg) => this.read(dmg).dps) : [];
+  }
+
+  private read(dmg: any): { dps: number; damage: number; score: number } {
+    const dps = Number(dmg.skillDps) || 0;
+    // Per cast, every hit and every separate packet included: the summary's own min/max
+    // is one hit of the first packet (Arbitrium lands two, Magnus Exorcismus ten).
+    const uses = Number(dmg.skillDpsInputHitsPerSec) || 0;
+    const oneHit = (Number(dmg.skillMinDamage) + Number(dmg.skillMaxDamage)) / 2 || 0;
+    const damage = uses ? dps / uses : oneHit;
+    // A hair of the other objective breaks ties, so a capped one still has a gradient.
+    const score = this.profile.objective === 'damage' ? damage + dps * 1e-6 : dps + damage * 1e-6;
+    return { dps, damage, score };
+  }
+
+  score(state: State): number {
+    return this.measure(state).score;
+  }
+
+  share(state: State): string {
+    const { relieveLevel, effects } = this.profile;
+    const model = this.model(state);
+    return buildShareUrl(toPreset(model, this.rb.char), APP_URL, null, this.rb.customItems, { monster: this.profile.monster, relieveLevel, effects } as any);
+  }
+
+  /** The `build`/`target` arguments the connector's `calculate` takes. */
+  mcpInput(state: State) {
+    state = this.pin(state);
+    const p = this.profile;
+    const gear: Record<string, any> = {};
+    const options: Record<string, string> = {};
+    for (const [slot, piece] of Object.entries(state.pieces)) {
+      const d = DESCRIPTOR.get(slot);
+      gear[slot] = piece.id;
+      if (!d) continue;
+      if (piece.refine) gear[`${slot}Refine`] = piece.refine;
+      if (piece.grade) gear[`${slot}Grade`] = piece.grade;
+      d.cardFields.forEach((f, i) => piece.cards?.[i] && (gear[f] = piece.cards[i]));
+      d.enchantFields.forEach((f, i) => f && piece.enchants?.[i] && (gear[f] = piece.enchants[i]));
+      d.optionIndexes.forEach((n, i) => piece.options?.[i] && (options[n] = piece.options[i]));
+    }
+    return {
+      build: {
+        class: p.class, level: p.level, jobLevel: p.jobLevel, stats: state.stats, gear, options, skills: p.skills,
+        consumables: p.consumables, ...(p.aspdPotion ? { aspdPotion: p.aspdPotion } : {}), ...(p.propertyAtk ? { propertyAtk: p.propertyAtk } : {}),
+        atkSkill: this.atkSkill,
+      },
+      target: { monsterId: p.monster, relieveLevel: p.relieveLevel },
+      effects: p.effects,
+    };
+  }
+}
+
+// ─── Search ───────────────────────────────────────────────────────────────────
+
+/** Seedable, so a run can be repeated. */
+const rng = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+interface ComboSet {
+  ids: number[];
+}
+
+class Search {
+  /** Best pieces seen per slot, the pool later rounds draw from. */
+  shortlist: Record<string, number[]> = {};
+  comboShort: ComboSet[] = [];
+  /** Last piece that left a slot because a two-hander or a wide hat displaced it. */
+  private readonly bench: Record<string, Piece> = {};
+  private readonly combos: ComboSet[];
+  readonly random: () => number;
+
+  constructor(readonly w: World, seed: number) {
+    this.random = rng(seed);
+    this.combos = this.buildCombos();
+  }
+
+  private pick<T>(list: T[]): T {
+    return list[Math.floor(this.random() * list.length)];
+  }
+
+  private shuffle<T>(list: T[]): T[] {
+    const out = [...list];
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(this.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  /** Put a piece in a slot, resolving two-handers and hats that span several positions. */
+  equip(state: State, slot: string, piece: Piece): State {
+    const next: State = { stats: state.stats, pieces: { ...state.pieces } };
+    const drop = (s: string) => {
+      if (this.w.profile.locked.includes(s)) return;
+      if (next.pieces[s]) this.bench[s] = next.pieces[s];
+      delete next.pieces[s];
+    };
+    const refill = (s: string) => {
+      if (!next.pieces[s] && this.bench[s]) next.pieces[s] = this.bench[s];
+    };
+    const old = next.pieces[slot];
+    next.pieces[slot] = piece;
+    if (slot === 'weapon') {
+      if (!itemAllowsShield(ds.items[piece.id])) drop('shield');
+      else refill('shield');
+    }
+    if (slot === 'shield' && next.pieces.weapon && !itemAllowsShield(ds.items[next.pieces.weapon.id])) delete next.pieces.shield;
+    const twin = slot === 'accLeft' ? 'accRight' : slot === 'accRight' ? 'accLeft' : '';
+    if (twin && next.pieces[twin]?.id === piece.id && hasSetClause(piece.id)) drop(twin);
+    if (HEAD.includes(slot) || COSTUMES.includes(slot)) {
+      const covers = getHeadGearSlots(ds.items[piece.id] as any) as string[];
+      const family = HEAD.includes(slot) ? HEAD : COSTUMES;
+      for (const other of family) {
+        if (other === slot || !next.pieces[other]) continue;
+        const theirs = getHeadGearSlots(ds.items[next.pieces[other].id] as any) as string[];
+        if (covers.includes(other) || theirs.includes(slot)) drop(other);
+      }
+      const freed = old ? (getHeadGearSlots(ds.items[old.id] as any) as string[]) : [];
+      for (const s of freed) {
+        if (s === slot || covers.includes(s) || next.pieces[s]) continue;
+        const b = this.bench[s];
+        // Only a single-slot piece may come back on its own.
+        if (b && getHeadGearSlots(ds.items[b.id] as any).length === 1) refill(s);
+      }
+    }
+    return next;
+  }
+
+  /** Slot key a tag maps an item into, accessories going to the free hand. */
+  private slotFor(id: number, taken: Set<string>): string | undefined {
+    const tags = this.w.itemTags(id);
+    return this.w.slots.find((s) => tags.includes(s) && !taken.has(s) && this.w.candidates[s]?.includes(id));
+  }
+
+  // ── Filling a piece ──────────────────────────────────────────────────────────
+
+  private scores = new Map<string, number>();
+  private scoreBase: State = { pieces: {}, stats: {} };
+
+  /** Single-add scores are only comparable when measured on one build: start them over on this one. */
+  prepare(state: State, full = false) {
+    this.scores.clear();
+    this.cardRanks.clear();
+    this.scoreBase = state;
+    if (full) this.cardShort.clear();
+  }
+
+  /** Gain of one card/enchant/roll added alone to the current build. */
+  private gain(slot: string, kind: 'card' | 'enchant' | 'option', value: number | string): number {
+    const key = kind === 'option' ? `o|${value}` : `${slot}|${kind}|${value}`;
+    const hit = this.scores.get(key);
+    if (hit !== undefined) return hit;
+    const base = this.scoreBase;
+    let score: number;
+    if (kind === 'option') score = this.w.measure(base, [String(value)]).score;
+    else {
+      const piece = base.pieces[slot];
+      const field = kind === 'card' ? 'cards' : 'enchants';
+      const at = kind === 'card' ? 0 : DESCRIPTOR.get(slot)!.enchantFields.findIndex(Boolean);
+      const bare: Piece = { ...(piece ?? { id: this.w.candidates[slot]?.[0] ?? 0 }), cards: piece?.cards?.slice() ?? [], enchants: piece?.enchants?.slice() ?? [] };
+      const list: any[] = bare[field]!;
+      for (let i = 0; i < 4; i += 1) list[i] = i === at ? Number(value) : null;
+      score = this.w.measure({ stats: base.stats, pieces: { ...base.pieces, [slot]: bare } }).score;
+    }
+    this.scores.set(key, score);
+    return score;
+  }
+
+  private ranked(slot: string, kind: 'card' | 'enchant' | 'option', list: (number | string)[]): (number | string)[] {
+    return [...list].sort((a, b) => this.gain(slot, kind, b) - this.gain(slot, kind, a));
+  }
+
+  private cardList(slot: string): number[] {
+    return CARD_TAG[slot] ? this.w.cards[CARD_TAG[slot]] : [];
+  }
+
+  /** Draft an item with the sockets, enchants and rolls that score best one at a time. */
+  draft(slot: string, id: number): Piece {
+    const offer = this.w.offer(slot, id);
+    const piece: Piece = { id };
+    if (offer.refine) piece.refine = offer.refine;
+    if (offer.grade) piece.grade = offer.grade;
+    if (offer.cards) {
+      const best = this.cardRank(slot)[0];
+      piece.cards = best ? Array(offer.cards).fill(best) : [];
+    }
+    if (offer.enchants.some((l) => l.length)) {
+      const picks: (number | null)[] = offer.enchants.map(() => null);
+      offer.enchants.forEach((l, i) => {
+        picks[i] = (this.ranked(slot, 'enchant', l) as number[]).find((e) => !this.w.excess(slot, id, picks.map((x, j) => (j === i ? e : x))).length) ?? null;
+      });
+      piece.enchants = picks;
+    }
+    if (offer.pools.length) {
+      let top = -1;
+      for (const pool of offer.pools) {
+        const picks = pool.slots.slice(0, offer.optionSlots).map((s) => this.ranked(slot, 'option', s.map((e) => this.w.roll(e)))[0] as string);
+        const total = picks.reduce((sum, p) => sum + this.gain(slot, 'option', p), 0);
+        if (total > top) [top, piece.options] = [total, picks];
+      }
+    }
+    return piece;
+  }
+
+  private cardRanks = new Map<string, number[]>();
+  /** Leaders of the last full ranking, all that the cheap passes re-rank. */
+  private readonly cardShort = new Map<string, number[]>();
+  private cardRank(slot: string): number[] {
+    let list = this.cardRanks.get(slot);
+    if (!list) {
+      list = this.ranked(slot, 'card', this.cardShort.get(slot) ?? this.cardList(slot)) as number[];
+      this.cardRanks.set(slot, list);
+      if (!this.cardShort.has(slot)) this.cardShort.set(slot, list.slice(0, 40));
+    }
+    return list;
+  }
+
+  /** Re-pick every socket, enchant and roll of one piece against real scores. */
+  polish(state: State, slot: string, keep: ReadonlySet<number> = new Set(), width = 10): State {
+    let best = state;
+    let score = this.w.score(best);
+    const piece = () => best.pieces[slot];
+    if (!piece()) return best;
+    const offer = this.w.offer(slot, piece().id);
+    const attempt = (next: Piece) => {
+      const s: State = { stats: best.stats, pieces: { ...best.pieces, [slot]: next } };
+      const v = this.w.score(s);
+      if (v > score) [best, score] = [s, v];
+    };
+    for (let pass = 0; pass < 2; pass += 1) {
+      const before = score;
+      for (let i = 0; i < offer.cards; i += 1) {
+        if (keep.has(piece().cards?.[i] as number)) continue;
+        for (const card of this.cardRank(slot).slice(0, width)) {
+          const cards = [...(piece().cards ?? [])];
+          cards[i] = card;
+          attempt({ ...piece(), cards });
+        }
+      }
+      offer.enchants.forEach((list, i) => {
+        if (!list.length || keep.has(piece().enchants?.[i] as number)) return;
+        for (const e of (this.ranked(slot, 'enchant', list) as number[]).slice(0, width)) {
+          const enchants = [...(piece().enchants ?? offer.enchants.map(() => null))];
+          enchants[i] = e;
+          if (this.w.excess(slot, piece().id, enchants).length) continue;
+          attempt({ ...piece(), enchants });
+        }
+      });
+      for (const pool of offer.pools) {
+        // Rolls come from one combiner at a time, so a pool is tried as a whole.
+        let options = pool.slots.slice(0, offer.optionSlots).map((s, i) => {
+          const rolls = s.map((e) => this.w.roll(e));
+          const now = piece().options?.[i];
+          return now && rolls.includes(now) ? now : (this.ranked(slot, 'option', rolls)[0] as string);
+        });
+        attempt({ ...piece(), options });
+        for (let i = 0; i < options.length; i += 1) {
+          for (const roll of this.ranked(slot, 'option', pool.slots[i].map((e) => this.w.roll(e))).slice(0, width) as string[]) {
+            options = options.map((o, j) => (j === i ? roll : o));
+            attempt({ ...piece(), options });
+          }
+          if (piece().options?.length === options.length && pool.slots.every((s, j) => j >= options.length || s.some((e) => this.w.roll(e) === piece().options![j]))) {
+            options = [...piece().options!];
+          }
+        }
+      }
+      if (score <= before * 1.0001) break;
+    }
+    return best;
+  }
+
+  // ── Moves ────────────────────────────────────────────────────────────────────
+
+  /** Best item for a slot: draft every candidate, then polish the leaders. */
+  scan(state: State, slot: string, opts: { full: boolean; top?: number; noise?: number; keep?: ReadonlySet<number> }): State {
+    const list = opts.full || !this.shortlist[slot] ? this.w.candidates[slot] : this.shortlist[slot];
+    if (!list?.length) return state;
+    const drafted = list.map((id) => {
+      const next = this.equip(state, slot, this.draft(slot, id));
+      const jitter = opts.noise ? 1 + (this.random() - 0.5) * 2 * opts.noise : 1;
+      return { id, next, score: this.w.score(next) * jitter };
+    });
+    drafted.sort((a, b) => b.score - a.score);
+    if (opts.full) {
+      const seen = new Set(drafted.slice(0, 20).map((d) => d.id));
+      if (state.pieces[slot]) seen.add(state.pieces[slot].id);
+      this.shortlist[slot] = [...seen];
+    }
+    let best = state;
+    let bestScore = state.pieces[slot] && !opts.noise ? this.w.score(state) : 0;
+    for (const { next } of drafted.slice(0, opts.top ?? 4)) {
+      if (!next.pieces[slot]) continue;
+      const polished = this.polish(next, slot, opts.keep);
+      const v = this.w.score(polished);
+      if (v > bestScore) [best, bestScore] = [polished, v];
+    }
+    return best;
+  }
+
+  /** Every item set a usable item's script names: the item plus one partner per `&&` group. */
+  private buildCombos(): ComboSet[] {
+    const usable = new Set<number>();
+    for (const slot of this.w.slots) for (const id of this.w.candidates[slot] ?? []) usable.add(id);
+    for (const list of Object.values(this.w.cards)) for (const id of list) usable.add(id);
+    for (const e of mapEnchant.values()) if (this.w.allowed(e.id)) usable.add(e.id);
+    const byEnName = new Map<string, number[]>();
+    for (const id of usable) {
+      const en = (ds.items[id] as any)?.enName;
+      if (en) byEnName.set(en, [...(byEnName.get(en) ?? []), id]);
+    }
+    const seen = new Set<string>();
+    const out: ComboSet[] = [];
+    for (const id of usable) {
+      const script = JSON.stringify((ds.items[id] as any)?.script ?? {});
+      for (const [, kind, body] of script.matchAll(/(EQUIP_ID|EQUIP)\[([^\]]+)\]/g)) {
+        let sets: number[][] = [[id]];
+        for (const group of body.split('&&')) {
+          const partners = group.split('||').flatMap((n) => (kind === 'EQUIP_ID' ? [Number(n)] : (byEnName.get(n) ?? []))).filter((p) => usable.has(p) && p !== id);
+          sets = sets.flatMap((s) => partners.slice(0, 6).map((p) => [...s, p])).slice(0, 24);
+        }
+        for (const ids of sets) {
+          const key = [...ids].sort((a, b) => a - b).join();
+          if (ids.length < 2 || ids.length > 6 || seen.has(key)) continue;
+          seen.add(key);
+          out.push({ ids });
+        }
+      }
+    }
+    return out;
+  }
+
+  get comboCount() {
+    return this.combos.length;
+  }
+
+  /** Equip a whole set at once, or undefined when the parts cannot be worn together. */
+  wear(state: State, ids: number[]): State | undefined {
+    const taken = new Set<string>();
+    const equipped = new Set(Object.values(state.pieces).flatMap((p) => [p.id, ...(p.cards ?? []), ...(p.enchants ?? [])]));
+    let next = state;
+    for (const id of ids) {
+      const at = Object.entries(state.pieces).find(([, p]) => p.id === id)?.[0];
+      if (at) taken.add(at);
+    }
+    const gear = ids.filter((id) => this.w.itemTags(id).some((t) => !t.endsWith('Card') && t !== 'enchant'));
+    for (const id of gear) {
+      if (equipped.has(id)) continue;
+      const slot = this.slotFor(id, taken);
+      if (!slot) return undefined;
+      taken.add(slot);
+      next = this.equip(next, slot, this.draft(slot, id));
+    }
+    for (const id of ids) {
+      if (gear.includes(id) || Object.values(next.pieces).some((p) => p.cards?.includes(id) || p.enchants?.includes(id))) continue;
+      const isCard = this.w.itemTags(id).some((t) => t.endsWith('Card'));
+      let placed = false;
+      for (const [slot, piece] of Object.entries(next.pieces)) {
+        const offer = this.w.offer(slot, piece.id);
+        if (isCard && offer.cards && this.cardList(slot).includes(id)) {
+          const free = Array.from({ length: offer.cards }, (_, i) => i).find((i) => !ids.includes(piece.cards?.[i] as number));
+          if (free === undefined) continue;
+          const cards = [...(piece.cards ?? [])];
+          cards[free] = id;
+          next = { stats: next.stats, pieces: { ...next.pieces, [slot]: { ...piece, cards } } };
+          placed = true;
+        } else if (!isCard) {
+          const i = offer.enchants.findIndex((l, n) => l.includes(id) && !ids.includes(piece.enchants?.[n] as number));
+          if (i < 0) continue;
+          const enchants = [...(piece.enchants ?? offer.enchants.map(() => null))];
+          enchants[i] = id;
+          // A socket already holding the same limited module is the one to give up.
+          for (const j of this.w.excess(slot, piece.id, enchants)) if (j !== i) enchants[j] = null;
+          if (this.w.excess(slot, piece.id, enchants).length) enchants[enchants.indexOf(id)] = null;
+          next = { stats: next.stats, pieces: { ...next.pieces, [slot]: { ...piece, enchants } } };
+          placed = true;
+        }
+        if (placed) break;
+      }
+      if (!placed) return undefined;
+    }
+    return gear.every((id) => Object.values(next.pieces).some((p) => p.id === id)) ? next : undefined;
+  }
+
+  scanCombos(state: State, full: boolean, top = 8): State {
+    const list = full || !this.comboShort.length ? this.combos : this.comboShort;
+    const tried = list
+      .map((set) => ({ set, next: this.wear(state, set.ids) }))
+      .filter((t): t is { set: ComboSet; next: State } => !!t.next && t.next !== state)
+      .map((t) => ({ ...t, score: this.w.score(t.next) }))
+      .sort((a, b) => b.score - a.score);
+    if (full) this.comboShort = tried.slice(0, 80).map((t) => t.set);
+    let best = state;
+    let score = this.w.score(state);
+    for (const { set, next } of tried.slice(0, top)) {
+      const keep = new Set(set.ids);
+      let s = next;
+      for (const slot of Object.keys(next.pieces)) if (next.pieces[slot] !== state.pieces[slot]) s = this.polish(s, slot, keep, 6);
+      const v = this.w.score(s);
+      if (v > score) [best, score] = [s, v];
+    }
+    return best;
+  }
+
+  /** Move points between stats, and between traits, while it pays. Spends whatever is left over. */
+  tuneStats(state: State): State {
+    let best = state;
+    let score = this.w.score(best);
+    const min = (k: string) => Math.max(BASE_STATS.includes(k) ? 1 : 0, this.w.profile.minStats[k] ?? 0);
+    const cost = (k: string, v: number) => (BASE_STATS.includes(k) ? COST[v] : v);
+    for (const [group, total, cap] of [[BASE_STATS, this.w.budget.base, 130], [TRAITS, this.w.budget.trait, 100]] as const) {
+      const start = { ...best.stats };
+      for (const k of group) start[k] = Math.min(cap, Math.max(min(k), start[k] ?? 0));
+      const used = (s: Record<string, number>) => group.reduce((sum, k) => sum + cost(k, s[k]), 0);
+      // A build that overspends (a seed from elsewhere) gives back its dearest stat first.
+      while (used(start) > total) {
+        const k = [...group].filter((g) => start[g] > min(g)).sort((a, b) => start[b] - start[a])[0];
+        if (!k) break;
+        start[k] -= 1;
+      }
+      const raise = (s: Record<string, number>, k: string, limit = cap as number) => {
+        let left = total - used(s);
+        const out = { ...s };
+        while (out[k] < Math.min(cap, limit) && cost(k, out[k] + 1) - cost(k, out[k]) <= left) {
+          left -= cost(k, out[k] + 1) - cost(k, out[k]);
+          out[k] += 1;
+        }
+        return out;
+      };
+      best = { pieces: best.pieces, stats: start };
+      score = this.w.score(best);
+      for (let pass = 0; pass < 12; pass += 1) {
+        const before = score;
+        for (const to of group) {
+          const tries = [raise(best.stats, to)];
+          for (const from of group) {
+            if (from === to) continue;
+            for (const step of [1, 2, 3, 5, 10, 20, 40, 80, 130]) {
+              const low = Math.max(min(from), best.stats[from] - step);
+              if (low === best.stats[from]) continue;
+              tries.push(raise({ ...best.stats, [from]: low }, to));
+              if (best.stats[from] - step < min(from)) break;
+            }
+          }
+          for (const stats of tries) {
+            const s = { pieces: best.pieces, stats };
+            const v = this.w.score(s);
+            if (v > score * 1.000001) [best, score] = [s, v];
+          }
+        }
+        if (score <= before * 1.00001) break;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Put the points tuning left over somewhere: it only spends what raises the score, and a player
+   * who sees a point left asks for it. Never gives up more than 0,1% to reach zero.
+   */
+  spendAll(state: State): State {
+    const { budget, profile } = this.w;
+    const floor = this.w.score(state) * 0.999;
+    const stats = { ...state.stats };
+    const traitsLeft = () => budget.trait - TRAITS.reduce((n, k) => n + (stats[k] ?? 0), 0);
+    for (const k of ['con', 'sta', 'wis', 'crt', 'pow', 'spl']) stats[k] = Math.min(100, (stats[k] ?? 0) + Math.max(0, traitsLeft()));
+
+    const baseLeft = (s: Record<string, number>) => budget.base - BASE_STATS.reduce((n, k) => n + COST[Math.max(1, s[k] ?? 1)], 0);
+    const step = (v: number) => COST[v + 1] - COST[v];
+    // Bulk first, then the exact combination of single points that uses the remainder.
+    for (const k of ['vit', 'dex', 'agi', 'int', 'luk', 'str']) while (stats[k] < 130 && baseLeft(stats) - step(stats[k]) >= 60) stats[k] += 1;
+    const fill = (from: Record<string, number>) => {
+      let reach = new Map<number, Record<string, number>>([[0, from]]);
+      const left = baseLeft(from);
+      for (const k of BASE_STATS) {
+        const next = new Map(reach);
+        for (const [sum, s] of reach) {
+          for (let v = s[k], cost = sum; v < 130; v += 1) {
+            cost += step(v);
+            if (cost > left) break;
+            if (!next.has(cost)) next.set(cost, { ...s, [k]: v + 1 });
+          }
+        }
+        reach = next;
+      }
+      const spent = Math.max(...reach.keys());
+      return { stats: reach.get(spent)!, left: left - spent };
+    };
+    const options = [fill(stats)];
+    for (const k of BASE_STATS) for (const down of [1, 2]) if (stats[k] - down >= Math.max(1, profile.minStats[k] ?? 0)) options.push(fill({ ...stats, [k]: stats[k] - down }));
+    const ranked = options.filter((o, i) => i === 0 || this.w.score({ pieces: state.pieces, stats: o.stats }) >= floor).sort((a, b) => a.left - b.left);
+    return { pieces: state.pieces, stats: ranked[0].stats };
+  }
+
+  /** Local search until a whole pass over the slots, the sets and the stats gains nothing. */
+  improve(state: State, opts: { full: boolean; keep?: Set<number>; hold?: string[]; passes?: number }): State {
+    let best = state;
+    for (let pass = 0; pass < (opts.passes ?? 6); pass += 1) {
+      const before = this.w.score(best);
+      const full = opts.full && pass === 0;
+      // Ranked once per pass: the ranking only decides what polish() gets to try for real.
+      this.prepare(best, full);
+      for (const slot of this.shuffle(this.w.slots)) {
+        if (opts.hold?.includes(slot)) best = this.polish(best, slot, opts.keep);
+        else best = this.scan(best, slot, { full, top: full ? 5 : 2, keep: opts.keep });
+      }
+      if (!opts.hold) best = this.scanCombos(best, full);
+      best = this.tuneStats(best);
+      if (this.w.score(best) <= before * 1.0005) break;
+    }
+    return best;
+  }
+
+  /** A disturbed copy of the best build: the way out of a local optimum. */
+  kick(best: State, elites: Elite[] = []): { state: State; how: string } {
+    this.prepare(best);
+    const others = elites.filter((e) => JSON.stringify(e.state.pieces) !== JSON.stringify(best.pieces));
+    if (others.length && this.random() < 0.2) {
+      let state = best;
+      const from = this.pick(others).state.pieces;
+      const taken = this.shuffle(this.w.slots.filter((s) => from[s] && JSON.stringify(from[s]) !== JSON.stringify(best.pieces[s]))).slice(0, 2 + Math.floor(this.random() * 6));
+      for (const slot of taken) state = this.equip(state, slot, from[slot]);
+      return { state, how: `crossed ${taken.join(', ')} with another start` };
+    }
+    // Shares follow what past runs gained per kind: single sets rarely paid, weapons and wide changes did.
+    const roll = this.random();
+    const slots = this.w.slots.filter((s) => (this.shortlist[s]?.length ?? 0) > 1);
+    if (roll < 0.28 && this.shortlist.weapon?.length) {
+      const id = this.pick(this.shortlist.weapon);
+      const state = this.equip(best, 'weapon', this.draft('weapon', id));
+      return { state: this.improve(state, { full: false, hold: ['weapon'], passes: 1 }), how: `weapon ${nameOf(id)}` };
+    }
+    if (roll < 0.4 && this.comboShort.length) {
+      const set = this.pick(this.comboShort);
+      const worn = this.wear(best, set.ids);
+      if (worn) {
+        const hold = Object.keys(worn.pieces).filter((s) => worn.pieces[s] !== best.pieces[s]);
+        return { state: this.improve(worn, { full: false, hold, keep: new Set(set.ids), passes: 1 }), how: `set ${set.ids.map(nameOf).join(' + ')}` };
+      }
+    }
+    if (roll < 0.7) {
+      let state = best;
+      for (const slot of this.shuffle(slots)) state = this.scan(state, slot, { full: false, top: 1, noise: 0.06 });
+      return { state, how: 'noisy pass over every slot' };
+    }
+    let state = best;
+    const hit = this.shuffle(slots).slice(0, 3 + Math.floor(this.random() * 5));
+    for (const slot of hit) state = this.equip(state, slot, this.draft(slot, this.pick(this.shortlist[slot])));
+    return { state, how: `replaced ${hit.join(', ')}` };
+  }
+
+  starter(): State {
+    const magic = this.w.char.atkSkills.find((a: any) => a.value === this.w.atkSkill || a.levelList?.some((l: any) => l.value === this.w.atkSkill))?.isMatk;
+    const stats: Record<string, number> = magic ? { int: 120, dex: 120, spl: 90, con: 30 } : { str: 100, dex: 110, luk: 60, pow: 90, con: 30 };
+    for (const k of [...BASE_STATS, ...TRAITS]) stats[k] ??= BASE_STATS.includes(k) ? 1 : 0;
+    // A weapon first: a skill that needs one deals nothing until it is there, and every
+    // other slot would then score zero and be picked blind.
+    let state: State = { pieces: {}, stats };
+    this.prepare(state);
+    let top = 0;
+    for (const id of this.w.candidates.weapon ?? []) {
+      const s: State = { stats, pieces: { weapon: { id, refine: this.w.offer('weapon', id).refine } } };
+      const v = this.w.score(s);
+      if (v > top) [top, state] = [v, s];
+    }
+    return state;
+  }
+}
+
+// ─── Legality ─────────────────────────────────────────────────────────────────
+
+/** Everything about a build the game would refuse. Empty means it can be worn. */
+function violations(w: World, state: State): string[] {
+  const out: string[] = [];
+  const used = BASE_STATS.reduce((n, k) => n + COST[Math.max(1, state.stats[k] ?? 1)], 0);
+  const traits = TRAITS.reduce((n, k) => n + (state.stats[k] ?? 0), 0);
+  if (used > w.budget.base) out.push(`stat points ${used}/${w.budget.base}`);
+  if (traits > w.budget.trait) out.push(`trait points ${traits}/${w.budget.trait}`);
+  for (const k of BASE_STATS) if ((state.stats[k] ?? 1) > 130) out.push(`${k} above 130`);
+  for (const k of TRAITS) if ((state.stats[k] ?? 0) > 100) out.push(`${k} above 100`);
+  const { weapon, shield } = state.pieces;
+  if (weapon && shield && !itemAllowsShield(ds.items[weapon.id])) out.push('shield with a two-handed weapon');
+  for (const family of [HEAD, COSTUMES]) {
+    for (const slot of family) {
+      const item = state.pieces[slot] && ds.items[state.pieces[slot].id];
+      if (!item) continue;
+      for (const s of getHeadGearSlots(item as any) as string[]) if (s !== slot && state.pieces[s]) out.push(`${item.name} also covers ${s}`);
+    }
+  }
+  for (const [slot, p] of Object.entries(state.pieces)) {
+    const at = `${slot} ${nameOf(p.id)}`;
+    if (!w.candidates[slot]?.includes(p.id)) out.push(`${at}: not wearable here (class, level, LATAM presence or deny list)`);
+    const offer = w.offer(slot, p.id);
+    // What the player already owns is a fact, whatever the caps and tables say.
+    const own = w.profile.pin?.[slot];
+    if ((p.refine ?? 0) > offer.refine && own?.refine !== p.refine) out.push(`${at}: refine ${p.refine} above ${offer.refine}`);
+    if (GRADE_ORDER.indexOf(p.grade ?? '') > GRADE_ORDER.indexOf(offer.grade) && own?.grade !== p.grade) out.push(`${at}: grade ${p.grade} above "${offer.grade}"`);
+    const cards = (p.cards ?? []).filter(Boolean);
+    if (cards.length > offer.cards) out.push(`${at}: ${cards.length} cards in ${offer.cards} sockets`);
+    for (const c of cards) if (!w.cards[CARD_TAG[slot]]?.includes(c)) out.push(`${at}: card ${nameOf(c)} does not fit`);
+    (p.enchants ?? []).forEach((e, i) => e && own?.enchants?.[i] !== e && !offer.enchants[i]?.includes(e) && out.push(`${at}: enchant ${nameOf(e)} not offered at position ${i}`));
+    for (const i of w.excess(slot, p.id, p.enchants ?? [])) out.push(`${at}: enchant ${nameOf(p.enchants![i]!)} is over what enchant-limits.json allows`);
+    if (slot === 'accRight' && state.pieces.accLeft?.id === p.id && hasSetClause(p.id)) out.push(`${at}: worn twice, its set bonus would count twice`);
+    const options = (p.options ?? []).filter(Boolean);
+    const owned = own?.options ?? [];
+    if (options.length && !(p.options ?? []).every((o, i) => !o || owned[i] === o)) {
+      const fits = offer.pools.some((pool) =>
+        options.length <= Math.min(pool.slots.length, offer.optionSlots) &&
+        (p.options ?? []).every((o, i) => {
+          if (!o || owned[i] === o) return true;
+          const [key, value] = o.split(':');
+          return !!pool.slots[i]?.some((e) => {
+            const [, k, , max] = e.match(/^(.+):(\d+)~(\d+)$/)!;
+            return k === key && Number(value) <= Number(max);
+          });
+        }));
+      if (!fits) out.push(`${at}: rolls ${options.join(', ')} are in no pool of ba-pools.json`);
+    }
+  }
+  return out;
+}
+
+/** Rolls the player has that no table here explains: their word against the table, so it is said out loud. */
+const oddRolls = (w: World, state: State): string[] =>
+  Object.entries(w.profile.pin ?? {}).flatMap(([slot, pin]) => {
+    const p = state.pieces[slot];
+    const owned = pin.options?.filter(Boolean) ?? [];
+    if (!p || !owned.length) return [];
+    const bare = new World({ ...w.profile, pin: undefined }, w.atkSkill);
+    const alone = { stats: state.stats, pieces: { [slot]: { id: p.id, options: pin.options as string[] } } };
+    return violations(bare, alone).filter((v) => v.includes('rolls'));
+  });
+
+/** Worn pieces that could roll bonuses but whose table is not in ba-pools.json yet. */
+const unknownPools = (w: World, state: State): string[] =>
+  Object.entries(state.pieces).flatMap(([slot, p]) => {
+    const named = poolFile.missing.filter((m) => m.items.includes(p.id)).map((m) => m.combiner);
+    if (w.offer(slot, p.id).pools.length) return [];
+    return named.length ? [`${slot} ${nameOf(p.id)}: ${named.join(', ')}`] : slot !== 'weapon' && w.offer(slot, p.id).optionSlots ? [`${slot} ${nameOf(p.id)}`] : [];
+  });
+
+// ─── Diagnosis ────────────────────────────────────────────────────────────────
+
+/**
+ * What +10 of each modifier is worth right now. Buckets multiply each other and add up
+ * inside, so +10 on a bucket already at B gains 10/(100+B): the last column is that B, and
+ * the lowest reachable one is where the next bonus belongs.
+ */
+function marginals(w: World, state: State) {
+  const m = w.target;
+  const pick = (v: unknown, map: Record<string, string>) => map[String(v ?? '').toLowerCase()] ?? String(v ?? '').toLowerCase();
+  const size = pick(m.stats?.scaleName ?? m.data?.scaleName, { small: 's', medium: 'm', large: 'l' });
+  const race = pick(m.stats?.raceName ?? m.data?.raceName, { 'demi-human': 'demihuman' });
+  const element = String(m.stats?.elementName ?? m.data?.elementName ?? '').toLowerCase().split(' ')[0];
+  const cls = String(m.stats?.class ?? 0) === '1' ? 'boss' : 'normal';
+  const skill: any = w.char.atkSkills.find((a: any) => a.value === w.atkSkill || a.levelList?.some((l: any) => l.value === w.atkSkill));
+  const own = String(skill?.element ?? '').toLowerCase();
+  const keys = skill?.isMatk
+    ? ['matkPercent', 'sMatk', `m_size_${size}`, `m_race_${race}`, `m_element_${element}`, `m_class_${cls}`, 'm_my_element_all', ...(own ? [`m_my_element_${own}`] : []), 'matk', `m_pene_race_${race}`, `m_pene_class_${cls}`, 'pene_mres']
+    : ['atkPercent', 'pAtk', `p_size_${size}`, `p_race_${race}`, `p_element_${element}`, `p_class_${cls}`, 'melee', 'range', 'criDmg', 'cri', 'cRate', 'atk', `p_pene_race_${race}`, `p_pene_class_${cls}`, 'pene_res'];
+  const id = skill?.name && (SKILL_ID_BY_NAME as Record<string, number>)[skill.name];
+  const all = [...keys, ...(id ? [String(id)] : []), 'vct', 'fctPercent', 'acd', 'aspdPercent', ...BASE_STATS, ...TRAITS];
+  const base = w.measure(state);
+  return all.map((key) => {
+    const now = w.measure(state, [`${key}:10`]);
+    const [dmg, dps] = [now.damage / base.damage - 1, now.dps / base.dps - 1];
+    return { key, damagePct: +(dmg * 100).toFixed(2), dpsPct: +(dps * 100).toFixed(2), bucket: dmg > 0.0005 ? Math.round(10 / dmg - 100) : null };
+  }).sort((a, b) => b.dpsPct - a.dpsPct);
+}
+
+/** Cost of taking each piece, card, enchant and roll off: what the build actually leans on. */
+function contributions(w: World, state: State) {
+  const base = w.score(state);
+  const rows: { what: string; lossPct: number }[] = [];
+  const lose = (what: string, s: State) => rows.push({ what, lossPct: +((1 - w.score(s) / base) * 100).toFixed(2) });
+  const edit = (slot: string, p: Piece | undefined): State => {
+    const pieces = { ...state.pieces };
+    if (p) pieces[slot] = p;
+    else delete pieces[slot];
+    return { stats: state.stats, pieces };
+  };
+  for (const [slot, p] of Object.entries(state.pieces)) {
+    lose(`${slot}: ${nameOf(p.id)} (whole piece)`, edit(slot, undefined));
+    p.cards?.forEach((c, i) => c && lose(`${slot} card ${nameOf(c)}`, edit(slot, { ...p, cards: p.cards!.map((x, j) => (j === i ? 0 : x)) })));
+    p.enchants?.forEach((e, i) => e && lose(`${slot} enchant ${nameOf(e)}`, edit(slot, { ...p, enchants: p.enchants!.map((x, j) => (j === i ? null : x)) })));
+    p.options?.forEach((o, i) => o && lose(`${slot} roll ${o}`, edit(slot, { ...p, options: p.options!.map((x, j) => (j === i ? '' : x)) })));
+  }
+  return rows.sort((a, b) => b.lossPct - a.lossPct);
+}
+
+/** One thing a player does to their build; two moves at the same place exclude each other. */
+type Move = { at: string; what: string; apply: (state: State) => State | undefined };
+
+const full = (v: number) => Math.round(v).toLocaleString('pt-BR');
+/** A score as the reader should see it: DPS, or how far along a goal is. */
+const shown = (w: World, dps: number) => (w.profile.goal ? `${dps.toFixed(1)}% of the goal` : full(dps));
+
+const describe = (state: State): string =>
+  [
+    `stats ${[...BASE_STATS, ...TRAITS].map((k) => `${k.toUpperCase()} ${state.stats[k] ?? 0}`).join(' ')}`,
+    ...Object.entries(state.pieces).map(([slot, p]) => {
+      const extra = [
+        p.cards?.filter(Boolean).length ? `cards: ${p.cards.filter(Boolean).map(nameOf).join(' / ')}` : '',
+        p.enchants?.some(Boolean) ? `enchants: ${p.enchants.filter(Boolean).map(nameOf).join(' / ')}` : '',
+        p.options?.filter(Boolean).length ? `BA: ${p.options.filter(Boolean).join(' / ')}` : '',
+      ].filter(Boolean);
+      return `${slot}: ${p.refine ? `+${p.refine} ` : ''}${p.grade ? `[${p.grade}] ` : ''}${nameOf(p.id)} (${p.id})${extra.length ? ` — ${extra.join('; ')}` : ''}`;
+    }),
+  ].join('\n');
+
+// ─── Seeds and files ──────────────────────────────────────────────────────────
+
+/** A build someone else wrote — a share link, or the connector's `build` object — as a State. */
+function importBuild(w: World, input: any): State {
+  if (input.pieces) return { pieces: input.pieces, stats: { ...input.stats } };
+  const { model } = resolveBuild({ ...input, jobLevel: w.profile.jobLevel, class: w.profile.class, level: w.profile.level } as any, ds);
+  const m: any = model;
+  const state: State = { pieces: {}, stats: {} };
+  for (const k of [...BASE_STATS, ...TRAITS]) state.stats[k] = m[k] ?? 0;
+  for (const slot of [...DEFAULT_SLOTS, 'leftWeapon', 'ammo']) {
+    const id = m[slot];
+    if (!id || !ds.items[id]) continue;
+    const d = DESCRIPTOR.get(slot);
+    const piece: Piece = { id };
+    if (d) {
+      if (d.refine !== 'none' && m[`${slot}Refine`]) piece.refine = m[`${slot}Refine`];
+      if (m[`${slot}Grade`]) piece.grade = m[`${slot}Grade`];
+      if (d.cardFields.some((f) => m[f])) piece.cards = d.cardFields.map((f) => m[f] ?? 0);
+      if (d.enchantFields.some((f) => f && m[f])) piece.enchants = d.enchantFields.map((f) => (f && m[f]) || null);
+      const options = d.optionIndexes.map((n) => m.rawOptionTxts[n] ?? '');
+      if (options.some(Boolean)) piece.options = options;
+    }
+    state.pieces[slot] = piece;
+  }
+  return state;
+}
+
+/** Bring an imported build inside the profile: drop what cannot be worn, cap the rest. */
+function legalize(w: World, s: Search, input: State): State {
+  let state: State = { stats: { ...input.stats }, pieces: {} };
+  for (const [slot, p] of Object.entries(input.pieces)) {
+    if (!w.candidates[slot]?.includes(p.id)) {
+      print(`  seed: dropped ${slot} ${nameOf(p.id)} (not wearable under this profile)`);
+      continue;
+    }
+    const offer = w.offer(slot, p.id);
+    const piece: Piece = { id: p.id };
+    if (offer.refine) piece.refine = offer.refine;
+    if (offer.grade) piece.grade = offer.grade;
+    if (offer.cards) piece.cards = (p.cards ?? []).slice(0, offer.cards).filter((c) => w.cards[CARD_TAG[slot]].includes(c));
+    if (p.enchants) piece.enchants = offer.enchants.map((l, i) => (p.enchants![i] && l.includes(p.enchants![i]!) ? p.enchants![i] : null));
+    if (piece.enchants) for (const i of w.excess(slot, p.id, piece.enchants)) piece.enchants[i] = null;
+    if (p.options) {
+      const trial = { ...state, pieces: { [slot]: { ...piece, options: p.options } } };
+      if (!violations(w, trial).some((v) => v.includes('rolls'))) piece.options = p.options;
+    }
+    state = s.equip(state, slot, piece);
+  }
+  return s.tuneStats(state);
+}
+
+const slug = (s: string) => s.replace(/==/g, '-lv').replace(/[^\p{L}\p{N}-]+/gu, '_').replace(/^_+|_+$/g, '');
+const readJson = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
+const args = process.argv.slice(2);
+const command = args[0];
+const flag = (name: string, fallback?: string) => {
+  const i = args.indexOf(`--${name}`);
+  return i < 0 ? fallback : args[i + 1];
+};
+const has = (name: string) => args.includes(`--${name}`);
+
+function loadProfile(file: string): Profile {
+  const raw = readJson(file);
+  if (raw.tier && !TIERS[raw.tier]) throw new Error(`profile.tier: one of ${Object.keys(TIERS).join(', ')}`);
+  const profile = { ...DEFAULT_PROFILE, ...TIERS[raw.tier ?? 'bis'], ...raw, skills: { ...DEFAULT_PROFILE.skills, ...raw.skills } } as Profile;
+  if (!ds.classes.has(profile.class)) throw new Error(`Class ${profile.class} is not on LATAM`);
+  const char = ds.classes.newInstance(profile.class);
+  // applySkillMaps drops a misspelt name without a word; the search would then run unbuffed.
+  for (const [kind, defs] of [['active', char.activeSkills], ['passive', char.passiveSkills]] as const) {
+    for (const [name, lv] of Object.entries(profile.skills[kind])) {
+      const def: any = (defs as any[]).find((d) => d.name === name);
+      if (!def?.dropdown.some((o: any) => o.value === lv)) throw new Error(`profile.skills.${kind}: "${name}" level ${lv} does not exist`);
+    }
+  }
+  if (!profile.atkSkills.length) profile.atkSkills = char.atkSkills.filter((a: any) => !/^_Preview/.test(a.name)).map((a: any) => a.value);
+  return profile;
+}
+
+const dropped = new Set<string>();
+/** Drops the bonus keys the profile does not want counted from the dataset itself, so every reading agrees. */
+function dropIgnoredKeys(all: string[]) {
+  const patterns = all.filter((p) => !dropped.has(p));
+  if (!patterns.length) return;
+  for (const p of patterns) dropped.add(p);
+  const ignored = patterns.map((p) => new RegExp(p));
+  const drop = (key: string) => ignored.some((r) => r.test(key));
+  for (const item of Object.values(ds.items)) {
+    const script = item?.script as Record<string, unknown> | undefined;
+    if (script && Object.keys(script).some(drop)) item.script = Object.fromEntries(Object.entries(script).filter(([key]) => !drop(key))) as any;
+  }
+  for (const pool of poolFile.pools) pool.slots = pool.slots.map((rolls) => rolls.filter((roll) => !drop(roll.split(':')[0])));
+}
+
+const profileFile = () => flag('profile') ?? fail('--profile <file> is required');
+const runsDir = () => flag('out') ?? `${profileFile().replace(/\.json$/, '')}-runs`;
+const runFile = (atkSkill: string) => `${runsDir()}/${slug(atkSkill)}.json`;
+function fail(message: string): never {
+  console.error(message);
+  process.exit(1);
+}
+
+/** `--skill`, or the only one the profile lists. */
+function wantedSkill(): string {
+  const listed = has('profile') ? loadProfile(profileFile()).atkSkills : [];
+  return flag('skill') ?? (listed?.length === 1 ? listed[0] : fail(`--skill "<Name==Lv>" is required${listed?.length ? `: ${listed.join(', ')}` : ''}`));
+}
+
+function loadRun(): { run: Run; w: World } {
+  const file = flag('run') ?? runFile(wantedSkill());
+  if (!existsSync(file)) fail(`${file} does not exist yet: run optimize first`);
+  const run = readJson(file) as Run;
+  return { run, w: new World(has('profile') ? loadProfile(profileFile()) : run.profile, run.atkSkill) };
+}
+
+// ─── Commands ─────────────────────────────────────────────────────────────────
+
+const commands: Record<string, () => void> = {
+  /** Everything a profile has to name: attack skills, buffs, levels. */
+  skills() {
+    const id = Number(flag('class')) || ds.classes.list().find((c: any) => c.name.toLowerCase() === flag('class')?.toLowerCase())?.id;
+    if (!id) fail(`--class <id or name>. Known: ${ds.classes.list().map((c: any) => `${c.id} ${c.name}`).join(', ')}`);
+    const char = ds.classes.newInstance(id);
+    print(`class ${id}`);
+    for (const a of char.atkSkills as any[]) print(`attack  ${a.value} | ${a.label} | ${a.isMatk ? 'magic' : 'physical'}${a.levelList ? ` | levels ${a.levelList.map((l: any) => l.value).join(', ')}` : ''}`);
+    for (const a of char.activeSkills as any[]) print(`active  ${a.name} | ${a.label} | ${a.dropdown.map((d: any) => d.value).join(',')}`);
+    for (const a of char.passiveSkills as any[]) print(`passive ${a.name} | ${a.label} | ${a.dropdown.map((d: any) => d.value).join(',')}`);
+  },
+
+  /** Worth of every skill, buff and consumable a profile could switch on, against a run's best build. */
+  toggles() {
+    const { run, w } = loadRun();
+    const base = w.measure(run.best).dps;
+    const rows: [string, number][] = [];
+    const test = (label: string, change: (p: Profile) => void) => {
+      const p: Profile = JSON.parse(JSON.stringify(run.profile));
+      change(p);
+      rows.push([label, new World(p, run.atkSkill).measure(run.best).dps / base - 1]);
+    };
+    for (const kind of ['active', 'passive', 'buffs'] as const) {
+      for (const name of Object.keys(run.profile.skills[kind])) test(`without ${kind} ${name}`, (p) => delete p.skills[kind][name]);
+    }
+    for (const id of run.profile.consumables) test(`without ${nameOf(id)}`, (p) => (p.consumables = p.consumables.filter((c) => c !== id)));
+    for (const [label, gain] of rows.sort((a, b) => a[1] - b[1])) print(`${(gain * 100).toFixed(2).padStart(7)}%  ${label}`);
+  },
+
+  /** Run the search for one attack skill until `--patience` rounds pass without a real gain. */
+  optimize() {
+    const profile = loadProfile(profileFile());
+    const atkSkill = wantedSkill();
+    const patience = Number(flag('patience', '20'));
+    const minGain = Number(flag('min-gain', '0.5')) / 100;
+    const maxRounds = Number(flag('max-rounds', '400'));
+    const starts = Number(flag('starts', '3'));
+    const seedNumber = Number(flag('rng', '1'));
+    const w = new World(profile, atkSkill);
+    const s = new Search(w, seedNumber);
+    const file = runFile(atkSkill);
+    mkdirSync(runsDir(), { recursive: true });
+    const t0 = Date.now();
+    const log = (text: string) => print(`[${Math.round((Date.now() - t0) / 1000)}s ${w.evals} evals] ${text}`);
+    log(`${atkSkill}: ${w.slots.map((x) => `${x} ${w.candidates[x].length}`).join(', ')}; ${s.comboCount} sets`);
+
+    const resumed = !has('fresh') && existsSync(file) ? (readJson(file) as Run) : undefined;
+    let run: Run = resumed ?? { atkSkill, profile, best: { pieces: {}, stats: {} }, dps: 0, damage: 0, rounds: 0, stale: 0, anchor: 0, done: false, history: [] };
+    const sameProfile = JSON.stringify(run.profile) === JSON.stringify(profile);
+    run.profile = profile;
+    const save = () => writeFileSync(file, JSON.stringify(run, null, 1));
+    const round = (how: string, state: State) => {
+      const bad = violations(w, state);
+      if (bad.length) return log(`discarded an illegal build (${how}): ${bad.join('; ')}`);
+      const now = w.measure(state);
+      if (w.score(state) > (Object.keys(run.best.pieces).length ? w.score(run.best) : 0)) Object.assign(run, { best: clone(state), dps: now.dps, damage: now.damage });
+      const significant = run.dps > run.anchor * (1 + minGain);
+      run.rounds += 1;
+      run.stale = significant ? 0 : run.stale + 1;
+      if (significant) run.anchor = run.dps;
+      run.history.push({ round: run.rounds, how, dps: Math.round(now.dps), significant });
+      save();
+      log(`round ${run.rounds} (stale ${run.stale}/${patience}) ${how}: ${shown(w, now.dps)} | best ${shown(w, run.dps)}`);
+    };
+
+    if (resumed) {
+      // The data, the pools or the caps may have moved since: re-measure, never trust the file.
+      const before = run.dps;
+      run.best = legalize(w, s, run.best);
+      Object.assign(run, { dps: w.measure(run.best).dps, damage: w.measure(run.best).damage, done: false });
+      // New caps, buffs or enchant limits move the number by themselves: that is not progress, and the
+      // count restarts. Keeping the old anchor would call nothing below it a gain.
+      if (!sameProfile || Math.abs(run.dps / before - 1) > 1e-9) Object.assign(run, { stale: 0, anchor: run.dps });
+      round('resumed, full scan', s.improve(run.best, { full: true }));
+      if (!sameProfile) run.elites = [];
+    } else {
+      // One start finds one hilltop, and past runs of the same search ended up to 19% apart. Each
+      // of these walks alone for a while; the main walk then goes on from the best and borrows from the rest.
+      run.elites = [];
+      for (let n = 0; n < starts; n += 1) {
+        const solo = n ? new Search(w, seedNumber + n * 101) : s;
+        let here = solo.improve(solo.starter(), { full: true });
+        round(`start ${n + 1}, full scan`, here);
+        for (let quiet = 0; starts > 1 && quiet < 4; ) {
+          const { state, how } = solo.kick(here);
+          const next = solo.improve(state, { full: false });
+          round(`start ${n + 1}, ${how}`, next);
+          const gained = w.score(next) > w.score(here) * (1 + minGain);
+          if (w.score(next) > w.score(here) && !violations(w, next).length) here = next;
+          quiet = gained ? 0 : quiet + 1;
+        }
+        run.elites.push({ dps: w.measure(here).dps, state: clone(here) });
+        if (solo !== s) for (const slot of Object.keys(solo.shortlist)) s.shortlist[slot] = [...new Set([...(s.shortlist[slot] ?? []), ...solo.shortlist[slot].slice(0, 8)])];
+        run.stale = 0;
+        save();
+      }
+      log(`starts ended at ${run.elites.map((e) => shown(w, e.dps)).join(' | ')}`);
+    }
+
+    for (const seed of (flag('seeds') ?? '').split(',').filter(Boolean)) {
+      for (const [i, build] of [readJson(seed)].flat().entries()) {
+        log(`seed ${build.label ?? `${seed}#${i + 1}`}`);
+        // Keep the seed's own idea alive through one pass before the free search may undo it.
+        const start = legalize(w, s, importBuild(w, build.build ?? build));
+        const held = s.improve(start, { full: false, hold: Object.keys(start.pieces), passes: 1 });
+        round(`seed ${build.label ?? i + 1}`, s.improve(held, { full: false }));
+      }
+    }
+
+    // The walk may stand a little below the best: two sets that only pay together are
+    // reached through a build that is worse than either end.
+    let at = run.best;
+    while (run.stale < patience && run.rounds < maxRounds) {
+      if (run.stale > 0 && run.stale % 5 === 0) {
+        at = s.improve(at, { full: true });
+        round('full scan', at);
+      } else {
+        const { state, how } = s.kick(at, run.elites);
+        const next = s.improve(state, { full: false });
+        round(how, next);
+        if (w.score(next) >= w.score(run.best) * 0.97) at = next;
+      }
+      if (run.stale === 0 || run.stale % 4 === 0 || w.score(at) < w.score(run.best) * 0.97) at = run.best;
+    }
+    run.done = run.stale >= patience;
+    run.best = s.spendAll(run.best);
+    Object.assign(run, { dps: w.measure(run.best).dps, damage: w.measure(run.best).damage });
+    save();
+    log(run.done ? `stopped: ${patience} rounds without +${minGain * 100}%` : 'stopped: --max-rounds reached, NOT converged');
+    print(describe(w.pin(run.best)));
+  },
+
+  /** Rank every candidate for one slot of a finished build. */
+  slot() {
+    const { run, w } = loadRun();
+    const slot = flag('slot') ?? fail('--slot is required');
+    const s = new Search(w, 1);
+    const base = w.measure(run.best).dps;
+    s.prepare(run.best, true);
+    const rows = w.candidates[slot].map((id) => {
+      const next = s.polish(s.equip(run.best, slot, s.draft(slot, id)), slot);
+      return { id, dps: w.measure(next).dps, next };
+    }).sort((a, b) => b.dps - a.dps);
+    for (const r of rows.slice(0, Number(flag('top', '15')))) {
+      print(`${((r.dps / base - 1) * 100).toFixed(2).padStart(7)}%  ${describe({ stats: {}, pieces: { [slot]: r.next.pieces[slot] } }).split('\n')[1] ?? nameOf(r.id)}`);
+    }
+  },
+
+  /** Where the damage comes from and which modifier is the emptiest. */
+  diagnose() {
+    const { run, w } = loadRun();
+    const m = w.measure(run.best);
+    print(w.profile.goal ? `${run.atkSkill}: ${shown(w, m.dps)}\n` : `${run.atkSkill}: ${Math.round(m.dps)} DPS, ${Math.round(m.damage)} damage, ${(m.dps / m.damage).toFixed(3)} uses/s\n`);
+    print('+10 of         damage%   dps%   implied bucket');
+    for (const r of marginals(w, run.best)) if (r.dpsPct || r.damagePct) print(`${r.key.padEnd(22)} ${String(r.damagePct).padStart(6)} ${String(r.dpsPct).padStart(6)}   ${r.bucket ?? '-'}`);
+    print('\nDPS lost without');
+    for (const r of contributions(w, run.best)) print(`${String(r.lossPct).padStart(7)}%  ${r.what}`);
+  },
+
+  /** Print a build, its link and the connector input; refuse it if the game would. */
+  check() {
+    const { run, w } = loadRun();
+    const m = w.measure(run.best);
+    print(describe(w.pin(run.best)));
+    print(w.profile.goal ? `\n${shown(w, m.dps)}` : `\nDPS ${Math.round(m.dps)} | damage ${Math.round(m.damage)}`);
+    print(`${run.rounds} rounds, ${run.done ? 'converged' : 'NOT converged'}`);
+    if (run.elites && run.elites.length > 1) print(`separate starts ended at ${run.elites.map((e) => shown(w, e.dps)).join(' | ')}: the wider apart, the likelier something better is still out there`);
+    if (w.profile.goal) for (const r of w.goalRows(run.best)) print(`  ${r.name}: ${r.castsNeeded} casts (wanted ${r.casts}), ${(r.ratio * 100).toFixed(1)}%, critical ${r.critRate}%, accuracy ${r.accuracy}%`);
+    const bad = violations(w, w.pin(run.best));
+    const rb = resolveBuild(w.mcpInput(run.best).build as any, ds);
+    const { statPoints, traitPoints } = pointBudget(rb);
+    print(`points left: ${statPoints.left} stat, ${traitPoints?.left ?? 0} trait`);
+    // The connector's own opinion, from the app's tables: a second reader of the same build.
+    const doubts = [...rb.warnings, ...buildProblems(rb, ds)];
+    if (doubts.length) print(`connector would warn: ${doubts.join(' | ')}`);
+    for (const odd of oddRolls(w, run.best)) print(`owned roll outside the tables, kept as it is: ${odd}`);
+    print('\nWith less than assumed');
+    const softer = clone(w.pin(run.best));
+    for (const [slot, p] of Object.entries(softer.pieces)) if (p.refine) p.refine = Math.max(0, p.refine - (slot.startsWith('shadow') ? 3 : 2));
+    const free = new World({ ...w.profile, pin: undefined }, run.atkSkill);
+    const soft = free.measure(softer).dps;
+    print(`  refines 2 lower, shadow 3 lower: ${shown(w, soft)} (${((soft / m.dps - 1) * 100).toFixed(1)}%)`);
+    for (const [label, change] of [['average rolls', { baQuality: 0.5 }], ['no grade', { gradeCap: '' }], ['job level 10 lower', { jobLevel: Math.max(1, w.profile.jobLevel - 10) }]] as [string, Partial<Profile>][]) {
+      const lw = new World({ ...w.profile, ...change }, run.atkSkill);
+      const v = lw.measure(legalizeCaps(lw, run.best)).dps;
+      print(`  ${label}: ${shown(w, v)} (${((v / m.dps - 1) * 100).toFixed(1)}%)`);
+    }
+    const mvp = [...new Set(Object.values(run.best.pieces).flatMap((p) => p.cards ?? []))].filter((c) => ds.itemIndex.get(c)?.mvpCard);
+    if (mvp.length) print(`\nMVP cards worn: ${mvp.map((c) => nameOf(c)).join(', ')}`);
+    const lean = contributions(w, run.best).filter((r) => r.lossPct >= 3 && !/\broll\b/.test(r.what)).slice(0, 12);
+    print(`\nConfirm on bROWiki that LATAM hands these out, the build leans on them:\n${lean.map((r) => `  ${r.lossPct}%  ${r.what}`).join('\n')}\n`);
+    print(bad.length ? `ILLEGAL: ${bad.join('; ')}` : 'legal');
+    const open = unknownPools(w, run.best);
+    if (open.length) print(`no roll table (left empty): ${open.join(' | ')}`);
+    print(`\n${w.share(run.best)}\n\n${JSON.stringify(w.mcpInput(run.best))}`);
+    if (bad.length) process.exitCode = 1;
+  },
+
+  /** Items this profile could wear whose random bonuses nobody has written down yet. */
+  pools() {
+    const w = new World(loadProfile(profileFile()), loadProfile(profileFile()).atkSkills[0]);
+    for (const m of poolFile.missing) {
+      const ids = m.items.filter((id) => w.slots.some((s) => w.candidates[s].includes(id)) && !poolsByItem.has(id));
+      if (ids.length) print(`${m.combiner}: ${ids.map((id) => `${nameOf(id)} (${id})`).join(', ')}`);
+    }
+  },
+
+  /** A player's link as a profile to work from: `--fill` keeps what they wear and leaves only the gaps open. */
+  import() {
+    const share = parseShare(flag('from') ?? fail('--from <share link> is required'));
+    const out = flag('out') ?? fail('--out <profile.json> is required');
+    const rb = resolveBuild({ preset: share.preset, customItems: share.items } as any, ds);
+    const m: any = rb.model;
+    const preset: any = toPreset(m, rb.char);
+    const profile: any = {
+      class: m.class, level: m.level, jobLevel: m.jobLevel, monster: share.battle?.monster ?? DEFAULT_PROFILE.monster,
+      relieveLevel: share.battle?.relieveLevel ?? 0, effects: share.battle?.effects ?? [], refineCap: 11, shadowRefineCap: 10, gradeCap: 'D', baQuality: 1,
+      skills: { active: onlySet(preset.activeSkillMap), passive: onlySet(preset.passiveSkillMap), buffs: onlySet(preset.skillBuffMap) },
+      consumables: (m.consumables ?? []).filter(Boolean), propertyAtk: m.propertyAtk || null, ...(m.aspdPotion ? { aspdPotion: m.aspdPotion } : {}),
+      atkSkills: [m.selectedAtkSkill], minStats: {}, denyNames: DEFAULT_PROFILE.denyNames,
+    };
+    const w = new World({ ...DEFAULT_PROFILE, ...profile }, m.selectedAtkSkill);
+    const state = importBuild(w, { preset: share.preset, customItems: share.items });
+    // A list that denies what the player already wears would call their own build unwearable.
+    profile.denyNames = profile.denyNames.filter((r: string) => !Object.values(state.pieces).some((p) => new RegExp(r, 'i').test(nameOf(p.id))));
+    if (has('fill')) {
+      Object.assign(profile, { only: {}, pin: {}, minStats: Object.fromEntries([...BASE_STATS, ...TRAITS].map((k) => [k, state.stats[k] ?? 0])) });
+      for (const [slot, p] of Object.entries(state.pieces)) {
+        profile.only[slot] = [p.id];
+        profile.pin[slot] = { refine: p.refine ?? 0, grade: p.grade ?? '', cards: (p.cards ?? []).map((c) => c || null), enchants: (p.enchants ?? []).map((e) => e || null), options: (p.options ?? []).map((o) => o || null) };
+      }
+    }
+    writeFileSync(out, JSON.stringify(profile, null, 1));
+    writeFileSync(out.replace(/\.json$/, '-seed.json'), JSON.stringify([{ label: 'the player\'s build', build: state }], null, 1));
+    const { statPoints, traitPoints } = pointBudget(rb);
+    print(`${out}: ${rb.classInfo.name} ${m.level}/${m.jobLevel}, ${m.selectedAtkSkill}, target ${w.target.name}`);
+    print(`points left: ${statPoints.left} stat, ${traitPoints?.left ?? 0} trait`);
+    print(describe(state));
+    for (const p of [...rb.warnings, ...buildProblems(rb, ds)]) print(`warning: ${p}`);
+  },
+
+  /** The fewest changes to the player's own build that meet the profile's `goal`. */
+  goal() {
+    const profile = loadProfile(profileFile());
+    if (!profile.goal?.length) fail('the profile needs "goal": [{ "id": <monster>, "casts": 2 }]');
+    const w = new World(profile, flag('skill') ?? profile.atkSkills[0]);
+    const s = new Search(w, 1);
+    const share = parseShare(flag('from') ?? fail('--from <share link> is required'));
+    let owned = importBuild(w, { preset: share.preset, customItems: share.items });
+    const maxChanges = Number(flag('max-changes', '6'));
+    const width = Number(flag('width', '5'));
+    const t0 = Date.now();
+    const report = (state: State) => w.goalRows(state).map((r) => `${r.name} ${r.castsNeeded}/${r.casts} (${(r.ratio * 100).toFixed(1)}%, crit ${r.critRate}%)`).join(' | ');
+    print(`now: ${report(owned)}`);
+    w.profile.minStats = { ...otherwiseUsed(w, owned), ...profile.minStats };
+    const kept = Object.entries(w.profile.minStats).filter(([, v]) => v > 1);
+    if (kept.length) print(`kept, they are not there for damage: ${kept.map(([k, v]) => `${k.toUpperCase()} ${v}`).join(', ')} ("minStats" in the profile changes that)`);
+    s.prepare(owned, true);
+    const stats: Move = { at: 'stats', what: 'redistribute the stat and trait points', apply: (st) => s.spendAll(s.tuneStats(st)) };
+    // Points the level does not give have to be redone whatever else changes, so every plan starts there.
+    const overspent = violations(w, w.pin(owned)).some((v) => / points /.test(v));
+    if (overspent) {
+      owned = stats.apply(owned)!;
+      print(`the build spends more points than level ${profile.level} gives; redistributed: ${report(owned)}`);
+      s.prepare(owned, true);
+    }
+
+    const within = (state: State, slot: string, next: Partial<Piece>): State => ({ stats: state.stats, pieces: { ...state.pieces, [slot]: { ...state.pieces[slot], ...next } } });
+    const put = <T,>(list: T[] | undefined, i: number, v: T, blank: T): T[] => {
+      const out = [...(list ?? [])];
+      for (let j = 0; j < i; j += 1) out[j] ??= blank;
+      out[i] = v;
+      return out;
+    };
+    /** One thing a player does to a piece they wear. */
+    const inside = (state: State, slot: string): Move[] => {
+      const p = state.pieces[slot];
+      const pin = profile.pin?.[slot];
+      if (!p || profile.locked.includes(slot)) return [];
+      const offer = w.offer(slot, p.id);
+      const on = (next: (q: Piece) => Partial<Piece>) => (st: State) => (st.pieces[slot]?.id === p.id ? within(st, slot, next(st.pieces[slot])) : undefined);
+      const out: Move[] = [];
+      for (let i = 0; i < offer.cards; i += 1) if (!pin?.cards?.[i]) for (const c of w.cards[CARD_TAG[slot]] ?? []) if (c !== p.cards?.[i]) out.push({ at: `${slot} card ${i}`, what: `${slot}: ${nameOf(c)} in socket ${i + 1}`, apply: on((q) => ({ cards: put(q.cards, i, c, 0) })) });
+      offer.enchants.forEach((list, i) => {
+        if (!pin?.enchants?.[i]) for (const e of list) if (e !== p.enchants?.[i]) out.push({ at: `${slot} enchant ${i}`, what: `${slot}: enchant ${nameOf(e)}`, apply: (st) => { const q = st.pieces[slot]; const enchants = q?.id === p.id ? put<number | null>(q.enchants, i, e, null) : []; return q?.id === p.id && !w.excess(slot, p.id, enchants).length ? within(st, slot, { enchants }) : undefined; } });
+      });
+      if (!pin?.options?.length) for (const pool of offer.pools) pool.slots.slice(0, offer.optionSlots).forEach((rolls, i) => rolls.forEach((r) => out.push({ at: `${slot} roll ${i}`, what: `${slot}: bonus ${w.roll(r)} (${pool.combiner})`, apply: on((q) => ({ options: put(q.options, i, w.roll(r), '') })) })));
+      if (pin?.refine === undefined) for (let r = (p.refine ?? 0) + 1; r <= offer.refine; r += 1) out.push({ at: `${slot} refine`, what: `${slot}: refine to +${r}`, apply: on(() => ({ refine: r })) });
+      return out;
+    };
+    const swaps = (state: State): Move[] => w.slots.filter((slot) => !profile.pin?.[slot]).flatMap((slot) => (w.candidates[slot] ?? []).filter((id) => id !== state.pieces[slot]?.id).map((id) => {
+      // Bare but for the refine the old piece had: every card, enchant and roll on it is one more change.
+      // Nor does it arrive past +9: from there on the refine is what costs, so it is counted apart.
+      const refine = Math.min(w.offer(slot, id).refine, state.pieces[slot]?.refine ?? 7, 9);
+      return { at: slot, what: `${slot}: ${refine ? `+${refine} ` : ''}${nameOf(id)} (${id})`, apply: (st: State) => s.equip(st, slot, { id, refine }) };
+    }));
+    /** The moves worth repeating at every step: a few per place, so one slot cannot crowd out the rest. */
+    const best = (state: State, moves: Move[], keep: number) => {
+      const now = w.score(state);
+      const rows = moves.map((m) => ({ m, next: m.apply(state) })).filter((r) => r.next).map((r) => ({ m: r.m, gain: w.score(r.next!) - now })).filter((r) => r.gain > 0).sort((a, b) => b.gain - a.gain);
+      const seen = new Map<string, number>();
+      return rows.filter((r) => { const n = seen.get(r.m.at) ?? 0; seen.set(r.m.at, n + 1); return n < 3; }).slice(0, keep).map((r) => r.m);
+    };
+    const shortlist = [...best(owned, [...w.slots.flatMap((slot) => inside(owned, slot)), ...swaps(owned)], 70)];
+    print(`${shortlist.length} single changes help, the best: ${shortlist.slice(0, 5).map((m) => m.what).join('; ')} [${Math.round((Date.now() - t0) / 1000)}s]`);
+    type Plan = { state: State; did: Move[] };
+    // What the player already wears is a fact: a +13 weapon over the cap for new gear is no reason to replace it.
+    const already = new Set(violations(w, w.pin(owned)));
+    const broken = (state: State) => violations(w, w.pin(state)).filter((v) => !already.has(v));
+    const met = (p: Plan) => w.measure(p.state).dps >= 100 && !broken(p.state).length;
+    /** The same changes in another order are the same plan. */
+    const keyOf = (p: Plan) => p.did.map((m) => m.what).sort().join();
+    /**
+     * The leaders, then twice as many plans that each hold a change no earlier one has. A hat that only
+     * pays once it is refined scores below every costume at first, and the leaders alone would drop it.
+     */
+    const spreadOut = (ranked: Plan[]): Plan[] => {
+      const out = ranked.slice(0, width);
+      const held = new Set(out.flatMap((p) => p.did.map((m) => m.what)));
+      for (const p of ranked.slice(width)) {
+        if (out.length >= width * 3) break;
+        if (p.did.every((m) => held.has(m.what))) continue;
+        out.push(p);
+        p.did.forEach((m) => held.add(m.what));
+      }
+      return out;
+    };
+    let beam: Plan[] = [{ state: owned, did: overspent ? [stats] : [] }];
+    if (already.size) print(`over the limits set for new gear, but already theirs: ${[...already].join('; ')}`);
+    let done: Plan[] = beam.filter(met);
+    for (let depth = beam[0].did.length + 1; depth <= maxChanges && !done.length; depth += 1) {
+      const next = new Map<string, Plan>();
+      for (const plan of beam) {
+        const fresh = plan.did.filter((m) => w.slots.includes(m.at)).flatMap((m) => best(plan.state, inside(plan.state, m.at), 12));
+        const tune = plan.did.some((m) => m.at === 'stats') || w.measure(plan.state).dps < 80 && depth > 1 ? [] : [stats];
+        for (const m of [...shortlist, ...fresh, ...tune]) {
+          if (plan.did.some((d) => d.at === m.at)) continue;
+          const state = m.apply(plan.state);
+          if (!state) continue;
+          const made = { state, did: [...plan.did, m] };
+          const same = next.get(keyOf(made));
+          if (!same || w.score(state) > w.score(same.state)) next.set(keyOf(made), made);
+        }
+      }
+      const ranked = [...next.values()].sort((a, b) => w.score(b.state) - w.score(a.state));
+      // Points already being moved are moved again for the new gear: still the same one change.
+      beam = spreadOut(ranked).map((p) => (p.did.includes(stats) && p.did.at(-1) !== stats ? { did: p.did, state: stats.apply(p.state)! } : p));
+      beam.sort((a, b) => w.score(b.state) - w.score(a.state));
+      const kept = new Set(beam.map(keyOf));
+      done = [...beam, ...ranked.filter((p) => !kept.has(keyOf(p)))].filter(met).sort((a, b) => w.score(b.state) - w.score(a.state));
+      if (!beam.length) break;
+      print(`${depth} change${depth > 1 ? 's' : ''}: ${shown(w, w.measure(beam[0].state).dps)} with ${beam[0].did.map((m) => m.what).join(' + ')} [${Math.round((Date.now() - t0) / 1000)}s]`);
+    }
+    if (!done.length) print(`\nNot met within ${maxChanges} changes. Closest:`);
+    (done.length ? done : beam).slice(0, Number(flag('top', '3'))).forEach((p, i) => {
+      print(`\n### ${i + 1}. ${p.did.length} changes`);
+      p.did.forEach((m) => print(`- ${m.what}`));
+      print(report(p.state));
+      const softer = clone(p.state);
+      const lowered = Object.entries(softer.pieces).filter(([slot, q]) => q.refine && (q.refine !== owned.pieces[slot]?.refine || q.id !== owned.pieces[slot]?.id));
+      for (const [, q] of lowered) q.refine = Math.max(0, q.refine! - 2);
+      if (lowered.length) print(`with ${lowered.map(([slot, q]) => `${slot} at +${q.refine}`).join(', ')}: ${report(softer)}`);
+      const bad = broken(p.state);
+      if (bad.length) print(`breaks a rule: ${bad.join('; ')}`);
+      print(w.share(p.state));
+    });
+    if (!done.length) process.exitCode = 1;
+  },
+
+  /** One row per finished skill, best DPS first, plus how much the assumptions carry. */
+  table() {
+    const files = readdirSync(runsDir()).filter((f) => f.endsWith('.json'));
+    const against = (flag('against') ?? '').split(',').filter(Boolean).map((id) => ds.monsters[Number(id)] ?? fail(`Unknown monster ${id}`));
+    const rows = files.map((f) => {
+      const run = readJson(`${runsDir()}/${f}`) as Run;
+      const w = new World(run.profile, run.atkSkill);
+      const m = w.measure(run.best);
+      const at = (change: Partial<Profile>) => {
+        const lw = new World({ ...run.profile, ...change }, run.atkSkill);
+        return lw.measure(legalizeCaps(lw, run.best)).dps;
+      };
+      const skill: any = w.char.atkSkills.find((a: any) => a.value === run.atkSkill);
+      return { run, w, m, label: skill?.label ?? run.atkSkill, low: at({ refineCap: 9, shadowRefineCap: 7, gradeCap: '', baQuality: 0.5 }) };
+    }).sort((a, b) => b.m.dps - a.m.dps);
+    const n = (v: number) => Math.round(v).toLocaleString('pt-BR');
+    print('| # | Skill | DPS | Damage | Uses/s | Weapon | Same build at +9, no grade, average rolls | Starts apart | Rounds | ' + against.map((m: any) => `DPS on ${m.name} | `).join('') + 'Link |');
+    print(`|${'---|'.repeat(10 + against.length)}`);
+    rows.forEach((r, i) => {
+      const bad = violations(r.w, r.run.best);
+      print(`| ${i + 1} | ${r.label} | ${n(r.m.dps)} | ${n(r.m.damage)} | ${(r.m.dps / r.m.damage).toFixed(2)} | ${nameOf(r.run.best.pieces.weapon?.id)} | ${n(r.low)} | ${spread(r.run)} | ${r.run.rounds}${r.run.done ? '' : ' (not converged)'}${bad.length ? ' ILLEGAL' : ''} | ${r.w.against(r.run.best, against).map((dps) => `${n(dps)} | `).join('')}[open](${r.w.share(r.run.best)}) |`);
+    });
+  },
+};
+
+const onlySet = (map: Record<string, number> = {}) => Object.fromEntries(Object.entries(map).filter(([, lv]) => Number(lv) > 0));
+
+/**
+ * The points a player put where they do no damage: VIT to survive, INT for SP, AGI to dodge. Taking
+ * them is free for the search and not for the player, so "fewest changes" leaves them alone.
+ */
+function otherwiseUsed(w: World, state: State): Record<string, number> {
+  const now = w.score(state);
+  const held: Record<string, number> = {};
+  for (const [group, floor, total] of [[BASE_STATS, 1, w.budget.base], [TRAITS, 0, w.budget.trait]] as const) {
+    const idle = group.filter((k) => (state.stats[k] ?? floor) > floor && w.score({ pieces: state.pieces, stats: { ...state.stats, [k]: floor } }) >= now * 0.99);
+    const spent = idle.reduce((n, k) => n + (floor ? COST[state.stats[k]] : state.stats[k]), 0);
+    if (spent <= total) for (const k of idle) held[k] = state.stats[k];
+  }
+  return held;
+}
+
+/** How far apart separate starts of the same search ended. */
+const spread = (run: Run): string => {
+  const all = (run.elites ?? []).map((e) => e.dps);
+  return all.length > 1 ? `${((1 - Math.min(...all) / Math.max(...all)) * 100).toFixed(0)}%` : '-';
+};
+
+/** The same pieces under lower caps, rolls scaled to match. */
+function legalizeCaps(w: World, state: State): State {
+  const next = clone(state);
+  for (const [slot, p] of Object.entries(next.pieces)) {
+    const offer = w.offer(slot, p.id);
+    if (p.refine) p.refine = Math.min(p.refine, offer.refine);
+    p.grade = p.grade && offer.grade ? offer.grade : undefined;
+    p.options = p.options?.map((o, i) => {
+      const entry = offer.pools.map((pool) => pool.slots[i]?.find((e) => e.startsWith(`${o.split(':')[0]}:`))).find(Boolean);
+      return entry ? w.roll(entry) : o;
+    });
+  }
+  return next;
+}
+
+if (!commands[command]) fail(`usage: node ${HERE}/run.mjs <${Object.keys(commands).join('|')}> [...]`);
+commands[command]();

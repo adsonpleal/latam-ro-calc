@@ -44,6 +44,7 @@ export function createMcpServer(dataset: Dataset, shortener?: Shortener): McpSer
         'Simulador de dano de Ragnarok Online LATAM. Fluxo típico: list_classes → list_skills → search_items → calculate. ' +
         'Toda ferramenta que recebe uma build aceita um link do simulador em `build.share`, com overrides esparsos por cima — ' +
         'então, se a pessoa colar um link, use-o direto em vez de remontar a build. ' +
+        'Antes de montar uma peça, item_options diz os encaixes, encantes e limites dela; validate_build confere a build pronta e conta os pontos que sobram. ' +
         'Devolva sempre o `share` do resultado para que ela possa abrir e conferir no simulador.',
     },
   );
