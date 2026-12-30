@@ -244,67 +244,7 @@ export class Calculator {
   private allStatus = createRawTotalBonus();
   private totalEquipStatus = createRawTotalBonus();
   private pvpContext: PvpContext = { ...DEFAULT_PVP_CONTEXT };
-  private equipStatus: Partial<Record<ItemTypeEnum, EquipmentSummaryModel>> = {
-    weapon: { ...this.allStatus },
-    weaponCard1: { ...this.allStatus },
-    weaponCard2: { ...this.allStatus },
-    weaponCard3: { ...this.allStatus },
-    weaponCard4: { ...this.allStatus },
-    weaponEnchant1: { ...this.allStatus },
-    weaponEnchant2: { ...this.allStatus },
-    weaponEnchant3: { ...this.allStatus },
-    ammo: { ...this.allStatus },
-    headUpper: { ...this.allStatus },
-    headUpperRefine: { ...this.allStatus },
-    headUpperCard: { ...this.allStatus },
-    headUpperEnchant1: { ...this.allStatus },
-    headUpperEnchant2: { ...this.allStatus },
-    headUpperEnchant3: { ...this.allStatus },
-    headMiddle: { ...this.allStatus },
-    headMiddleCard: { ...this.allStatus },
-    headMiddleEnchant1: { ...this.allStatus },
-    headMiddleEnchant2: { ...this.allStatus },
-    headMiddleEnchant3: { ...this.allStatus },
-    headLower: { ...this.allStatus },
-    headLowerCard: { ...this.allStatus },
-    headLowerEnchant1: { ...this.allStatus },
-    headLowerEnchant2: { ...this.allStatus },
-    headLowerEnchant3: { ...this.allStatus },
-    armor: { ...this.allStatus },
-    armorRefine: { ...this.allStatus },
-    armorCard: { ...this.allStatus },
-    armorEnchant1: { ...this.allStatus },
-    armorEnchant2: { ...this.allStatus },
-    armorEnchant3: { ...this.allStatus },
-    shield: { ...this.allStatus },
-    shieldRefine: { ...this.allStatus },
-    shieldCard: { ...this.allStatus },
-    shieldEnchant1: { ...this.allStatus },
-    shieldEnchant2: { ...this.allStatus },
-    shieldEnchant3: { ...this.allStatus },
-    garment: { ...this.allStatus },
-    garmentRefine: { ...this.allStatus },
-    garmentCard: { ...this.allStatus },
-    garmentEnchant1: { ...this.allStatus },
-    garmentEnchant2: { ...this.allStatus },
-    garmentEnchant3: { ...this.allStatus },
-    boot: { ...this.allStatus },
-    bootRefine: { ...this.allStatus },
-    bootCard: { ...this.allStatus },
-    bootEnchant1: { ...this.allStatus },
-    bootEnchant2: { ...this.allStatus },
-    bootEnchant3: { ...this.allStatus },
-    accLeft: { ...this.allStatus },
-    accLeftCard: { ...this.allStatus },
-    accLeftEnchant1: { ...this.allStatus },
-    accLeftEnchant2: { ...this.allStatus },
-    accLeftEnchant3: { ...this.allStatus },
-    accRight: { ...this.allStatus },
-    accRightCard: { ...this.allStatus },
-    accRightEnchant1: { ...this.allStatus },
-    accRightEnchant2: { ...this.allStatus },
-    accRightEnchant3: { ...this.allStatus },
-  };
+  private equipStatus: Partial<Record<ItemTypeEnum, EquipmentSummaryModel>> = {};
   private extraOptions: Record<string, number>[] = [];
   private weaponData = new Weapon();
   private leftWeaponData = new Weapon();
@@ -1530,6 +1470,16 @@ export class Calculator {
     }
   }
 
+  /**
+   * A bonus map that reads 0 for every known key. The zeros live in the shared prototype:
+   * a solve makes one map per piece, card, enchant and buff, and copying every key into
+   * each was close to half of its time. Reads are the same, and listing the map gives only
+   * what the piece brings, which is what `getObjSummary` filtered it down to anyway.
+   */
+  private emptyBonus(): EquipmentSummaryModel {
+    return Object.create(this.allStatus);
+  }
+
   prepareAllItemBonus() {
     const weapon = this.equipItem.get(ItemTypeEnum.weapon);
     const baseMatk = isCustomItem(weapon) ? 0 : Number(weapon?.script?.['matk']?.[0]) || 0;
@@ -1574,7 +1524,7 @@ export class Calculator {
       }
     };
 
-    this.equipStatus['extra'] = { ...this.allStatus };
+    this.equipStatus['extra'] = this.emptyBonus();
     for (const scripts of this.extraOptions) {
       for (const [attr, value] of Object.entries(scripts)) {
         if (this.equipStatus['extra'][attr]) {
@@ -1590,7 +1540,7 @@ export class Calculator {
     this.baseEquipmentStat = {};
     this.finalMultipliers = [];
     for (const [itemType, itemData] of this.equipItem) {
-      this.equipStatus[itemType] = { ...this.allStatus };
+      this.equipStatus[itemType] = this.emptyBonus();
       if (!itemData) {
         continue;
       }
@@ -1650,7 +1600,7 @@ export class Calculator {
           continue;
         }
 
-        this.equipStatus[skillName] = { ...this.allStatus, [attr]: val };
+        this.equipStatus[skillName] = Object.assign(this.emptyBonus(), { [attr]: val });
 
         updateTotalStatus(attr as any, val);
 
@@ -1669,7 +1619,7 @@ export class Calculator {
         if (attr === 'atk') continue;
         if (attr === 'matk') continue;
 
-        this.equipStatus[skillName] = { ...this.allStatus, [attr]: val };
+        this.equipStatus[skillName] = Object.assign(this.emptyBonus(), { [attr]: val });
 
         updateTotalStatus(attr as any, val);
 
@@ -1686,7 +1636,7 @@ export class Calculator {
         const val = Number(value);
         // if (attr === 'atk' || attr === 'matk') val = 0;
 
-        this.equipStatus[buffName] = { ...this.allStatus, [attr]: val };
+        this.equipStatus[buffName] = Object.assign(this.emptyBonus(), { [attr]: val });
 
         updateTotalStatus(attr as any, value);
       }
@@ -1696,7 +1646,7 @@ export class Calculator {
         const val = Number(value);
         if (attr === 'atk' || attr === 'matk') continue;
 
-        this.equipStatus[buffName] = { ...this.allStatus, [attr]: val };
+        this.equipStatus[buffName] = Object.assign(this.emptyBonus(), { [attr]: val });
 
         updateTotalStatus(attr as any, value);
       }
@@ -2227,12 +2177,17 @@ export class Calculator {
     };
   }
 
+  /** The map with its keys in the order the breakdown lists them, not the order they were added. */
+  private inBonusOrder(bonus: EquipmentSummaryModel): EquipmentSummaryModel {
+    return { ...this.allStatus, ...bonus };
+  }
+
   getItemSummary() {
     const obj = {};
     for (const [itemType, itemData] of this.equipItem) {
       if (!itemData || !itemType) continue;
 
-      obj[itemType] = this.getObjSummary(this.equipStatus[itemType], true);
+      obj[itemType] = this.getObjSummary(this.inBonusOrder(this.equipStatus[itemType]), true);
     }
 
     return {
@@ -2245,7 +2200,7 @@ export class Calculator {
       // bonus-breakdown modal can attribute their contribution like any other source
       ...this.buffEquipAtkBonus,
       ...this.buffMasteryAtkBonus,
-      ...{ extra: this.getObjSummary(this.equipStatus['extra']) },
+      ...{ extra: this.getObjSummary(this.inBonusOrder(this.equipStatus['extra'])) },
       consumableBonuses: this.consumableBonuses,
     };
   }

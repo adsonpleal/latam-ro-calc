@@ -1,0 +1,18 @@
+{
+  "type": "patch",
+  "logs": [
+    "IAs conectadas ao simulador (MCP): comparação de builds, teste de slot e tabela de dano agora usam o monstro e os efeitos salvos no link. Os golpes para matar só contam com crítico quando a taxa contra o monstro é de 100%. Refino, habilidade, nível ou campo que não existe é recusado ou avisado, em vez de gerar um número errado.",
+    "Também no MCP, o teste de slot experimenta todos os itens que a classe pode usar e pode preencher as cartas e os encantes das melhores peças. Duas ferramentas novas: uma lista o que cabe em cada item, e a outra confere se a build é possível e quantos pontos sobram. Monstros podem ser buscados por mapa, e cartas de MVP podem ficar de fora.",
+    "O cálculo da build ficou cerca de três vezes mais rápido, com os mesmos resultados."
+  ],
+  "logs_es": [
+    "IA conectadas al simulador (MCP): la comparación de builds, la prueba de slot y la tabla de daño ahora usan el monstruo y los efectos guardados en el enlace. Los golpes para matar solo cuentan con el crítico cuando la tasa contra el monstruo es del 100%. Una refinación, habilidad, nivel o campo que no existe se rechaza o se avisa, en vez de generar un número equivocado.",
+    "También en el MCP, la prueba de slot intenta todos los objetos que la clase puede usar y puede llenar las cartas y los encantamientos de las mejores piezas. Dos herramientas nuevas: una lista lo que cabe en cada objeto, y la otra verifica si la build es posible y cuántos puntos sobran. Los monstruos pueden buscarse por mapa, y las cartas de MVP pueden quedar fuera.",
+    "El cálculo de la build quedó cerca de tres veces más rápido, con los mismos resultados."
+  ],
+  "logs_en": [
+    "AIs connected to the simulator (MCP): build comparison, slot testing and the damage table now use the monster and effects saved in the link. Hits to kill only rely on criticals when the rate against the monster is 100%. A refine, skill, level or field that does not exist is refused or flagged instead of producing a wrong number.",
+    "Also in the MCP, slot testing tries every item the class can use and can fill the cards and enchants of the best pieces. Two new tools: one lists what fits in each item, and the other checks whether the build is possible and how many points are left. Monsters can be searched by map, and MVP cards can be left out.",
+    "Calculating a build is about three times faster, with the same results."
+  ]
+}

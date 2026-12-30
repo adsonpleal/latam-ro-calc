@@ -10,7 +10,8 @@ import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { bonusKeyLabel, decodeStructuredBonusKey } from 'src/app/core/bonus-key-label';
 import { createBonusNameList } from 'src/app/utils';
-import { resolveSkillMeta } from 'src/app/skills';
+import { resolveSkillById, resolveSkillMeta } from 'src/app/skills';
+import { EQUIPMENT_SLOTS } from 'src/app/app-config/equipment-slots';
 import { elementPtBr } from 'src/app/constants/monster-i18n';
 import { itemAutoCastScripts, itemBonusScriptEntries } from 'src/app/models/item.model';
 import { config } from '../config';
@@ -18,7 +19,8 @@ import { Dataset } from '../data/dataset';
 import { ItemRow, SearchFilters } from '../data/item-index';
 import { MonsterRow } from '../data/monster-index';
 import { SLOT_TAGS } from '../data/slot-classifier';
-import { plainItemDesc } from '../data/text';
+import { foldAccents, plainItemDesc } from '../data/text';
+import { offerOf } from '../engine/legality';
 import { compact, json, paged, registerJsonTool } from './helpers';
 
 const slotEnum = z.enum(SLOT_TAGS);
@@ -34,7 +36,8 @@ const searchItemsSchema = () => ({
   classId: z.number().int().optional().describe('Só itens equipáveis por esta classe.'),
   bonus: z.array(z.string()).optional().describe('Chaves de bônus (veja list_bonus_keys).'),
   bonusMode: z.enum(['all', 'any']).optional().default('all'),
-  skill: z.string().optional().describe('Id da habilidade: acha bônus de dano, recarga e conjuração dela.'),
+  skill: z.string().optional().describe('Nome ou id da habilidade: acha bônus de dano, recarga e conjuração dela.'),
+  mvpCards: z.boolean().optional().describe('false deixa de fora as cartas de MVP; true traz só elas.'),
   minSlots: z.number().int().optional(),
   maxLevel: z.number().int().optional().describe('Nível necessário no máximo N.'),
   inCalcDb: z.boolean().optional().describe('true = só itens do calculador; false = só os que faltam cadastrar.'),
@@ -44,7 +47,8 @@ const searchItemsSchema = () => ({
 });
 
 const searchMonstersSchema = () => ({
-  query: z.string().optional(),
+  query: z.string().optional().describe('Nome ou id; se nenhum monstro tiver o nome, vale como mapa.'),
+  map: z.string().optional().describe('Código ou nome do mapa, ex.: "amicitia1", "Glastheim Antiga".'),
   minLevel: z.number().int().optional(),
   maxLevel: z.number().int().optional(),
   race: z.string().optional().describe('Chave em inglês: Formless, Undead, Brute, Plant, Insect, Fish, Demon, DemiHuman, Angel, Dragon.'),
@@ -66,7 +70,7 @@ const toItemRow = (r: ItemRow) =>
     slots: r.slots,
     db: r.inCalcDb,
     ...(r.inCalcDb
-      ? { slot: r.slotTags?.[0], lv: r.reqLv || undefined, atk: r.atk || undefined, def: r.def || undefined }
+      ? { slot: r.slotTags?.[0], lv: r.reqLv || undefined, atk: r.atk || undefined, def: r.def || undefined, mvpCard: r.mvpCard }
       : { note: 'sem dados no calculador' }),
   });
 
@@ -78,8 +82,29 @@ const toMonsterRow = (index: Dataset['monsterIndex']) => (m: MonsterRow) =>
     hp: m.hp,
     ...index.labels(m, m.element),
     mvp: m.mvp,
+    map: m.map,
     hasStats: m.hasStats ? undefined : false,
   });
+
+/** The `<prefix>__<skill id>` families an item script uses. */
+const SKILL_BONUS_PREFIX: Record<string, string> = {
+  '': 'Dano de',
+  chance__: 'Dano (por chance) de',
+  cd__: 'Recarga de',
+  acd__: 'Pós-conjuração de',
+  vct__: 'Conjuração variável de',
+  fix_vct__: 'Conjuração variável (segundos) de',
+  fct__: 'Conjuração fixa de',
+  fctPercent__: 'Conjuração fixa % de',
+  enable_skill__: 'Habilita',
+};
+
+/** The key's label, with the skill's name where the key only carries its id. */
+const itemBonusLabel = (key: string): string => {
+  const [, prefix = '', id] = key.match(/^([a-zA-Z_]*?__)?(\d+)$/) ?? [];
+  const skill = id && resolveSkillById(Number(id))?.name;
+  return skill && SKILL_BONUS_PREFIX[prefix] ? `${SKILL_BONUS_PREFIX[prefix]} ${skill}` : bonusKeyLabel(key);
+};
 
 /** Static for the process lifetime — the bonus tree has no dataset dependency. */
 let flatBonusKeys: { key: string; label: string }[] | undefined;
@@ -145,6 +170,7 @@ export function registerDiscoveryTools(server: McpServer, dataset: Dataset): voi
         aegisName: rec.aegisName,
         inCalcDb: true,
         presentInLatam: !!rec.presentInLatam,
+        mvpCard: row.mvpCard,
         slots: rec.slots || 0,
         slotTags: row.slotTags ?? [],
         requiredLevel: rec.requiredLevel ?? undefined,
@@ -157,7 +183,7 @@ export function registerDiscoveryTools(server: McpServer, dataset: Dataset): voi
         autoCasts: itemAutoCastScripts(rec.script),
         bonuses: itemBonusScriptEntries(rec.script).map(([key, values]) => ({
           key,
-          label: bonusKeyLabel(key),
+          label: itemBonusLabel(key),
           structured: decodeStructuredBonusKey(key) ?? undefined,
           values,
         })),
@@ -165,10 +191,38 @@ export function registerDiscoveryTools(server: McpServer, dataset: Dataset): voi
     );
   });
 
+  registerJsonTool<{ id: number; query?: string }>(server, 'item_options', {
+    title: 'O que um item aceita',
+    description:
+      'Encaixes de carta, encantes possíveis em cada posição, limite de refino, graus e os números de bônus aleatório de um equipamento, com o nome de cada campo de `build.gear` e `build.options`. A tabela de encantes é a do simulador: não diz a chance, o custo nem quantas vezes o mesmo encante pode se repetir. Quais bônus aleatórios saem depende do combinador usado no jogo.',
+    inputSchema: { id: z.number().int(), query: z.string().optional().describe('Filtra os encantes por nome.') },
+  }, ({ id, query }) => {
+    const item = dataset.itemIndex.record(id);
+    if (!item) return json({ error: `Item ${id} não está no calculador.` }, true);
+    const tags: string[] = dataset.itemIndex.get(id)!.slotTags ?? [];
+    const wanted = foldAccents(query ?? '');
+    const slots = EQUIPMENT_SLOTS.filter((d) => tags.includes(d.key)).map((descriptor) => {
+      const offer = offerOf(descriptor, item, dataset);
+      const maxRefine = offer.refineList.at(-1)?.value;
+      return compact({
+        slot: descriptor.key,
+        refine: maxRefine ? `${descriptor.key}Refine 0-${maxRefine}` : undefined,
+        grades: offer.gradeList.length ? offer.gradeList.map((g) => g.value) : undefined,
+        cards: offer.cardSlots ? descriptor.cardFields.slice(0, offer.cardSlots) : undefined,
+        options: offer.optionSlots ? { numbers: descriptor.optionIndexes.slice(0, offer.optionSlots), format: 'chave:valor' } : undefined,
+        enchants: descriptor.enchantFields.flatMap((field, i) => {
+          const list = (offer.enchantLists[i] ?? []).filter((o) => foldAccents(o.label).includes(wanted));
+          return field && list.length ? [{ field, items: list.map((o) => ({ id: o.value, name: o.label })) }] : [];
+        }),
+      });
+    });
+    return json({ id, name: item.name, slots, ...(slots.length ? {} : { note: 'Esse item não é um equipamento com encaixes.' }) });
+  });
+
   registerJsonTool<Record<string, any>>(server, 'search_monsters', {
     title: 'Buscar monstros',
     description:
-      'Busca monstros por nome (ou id) e atributos. Por padrão devolve só os que têm bloco de atributos no calculador, que são os únicos utilizáveis como alvo em `calculate`.',
+      'Busca monstros por nome (ou id), mapa e atributos. Por padrão devolve só os que têm bloco de atributos no calculador, que são os únicos utilizáveis como alvo em `calculate`.',
     inputSchema: searchMonstersSchema(),
   }, (args) => {
     const { total, rows } = dataset.monsterIndex.search(args);
