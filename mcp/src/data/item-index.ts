@@ -12,6 +12,7 @@ import { canUsedByClass } from 'src/app/utils';
 import { CharacterBase } from 'src/app/jobs/_character-base.abstract';
 import { ItemMap, LatamExtra } from './dataset';
 import { classifyItem, SlotTag } from './slot-classifier';
+import { SKILL_ID_BY_NAME, resolveSkillMeta } from 'src/app/skills';
 import { foldAccents, tokenize } from './text';
 
 export interface ItemRow {
@@ -26,6 +27,8 @@ export interface ItemRow {
   reqLv?: number;
   atk?: number;
   def?: number;
+  /** A card an MVP drops. */
+  mvpCard?: boolean;
 }
 
 /** Hoisted: constructing a collator per sort dominated the whole search. */
@@ -37,8 +40,10 @@ export interface SearchFilters {
   classId?: number;
   bonus?: string[];
   bonusMode?: 'all' | 'any';
-  /** Skill name or in-game id — matches damage, cooldown and cast-time bonus keys. */
+  /** Skill name (the engine's or the pt-BR one) or in-game id — matches damage, cooldown and cast-time bonus keys. */
   skill?: string;
+  /** false leaves out the cards MVPs drop, true keeps only them. */
+  mvpCards?: boolean;
   minSlots?: number;
   maxLevel?: number;
   inCalcDb?: boolean;
@@ -48,7 +53,21 @@ export interface SearchFilters {
 }
 
 /** Bonus-key families a per-skill filter should look at, mirroring the app's item search. */
-const skillKeyPrefixes = (id: number | string) => [`${id}`, `chance__${id}`, `cd__${id}`, `vct__${id}`, `fct__${id}`, `fix_vct__${id}`];
+const skillKeys = (id: number | string) => [`${id}`, `chance__${id}`, `cd__${id}`, `vct__${id}`, `fct__${id}`, `fix_vct__${id}`];
+
+/**
+ * A skill filter as ids. A name matches whole first ("Petitio"), then in part; an unknown
+ * one throws, because zero items reads as "nothing boosts this skill".
+ */
+export function resolveSkillIds(skill: string): number[] {
+  if (/^\d+$/.test(skill.trim())) return [Number(skill)];
+  const wanted = foldAccents(skill.split('==')[0]).trim();
+  const names = Object.keys(SKILL_ID_BY_NAME).map((name) => ({ id: SKILL_ID_BY_NAME[name], names: [foldAccents(name), foldAccents(resolveSkillMeta(name)?.label ?? '')] }));
+  const exact = names.filter((s) => s.names.includes(wanted));
+  const found = exact.length ? exact : names.filter((s) => s.names.some((n) => n.includes(wanted)));
+  if (!wanted || !found.length) throw new Error(`Habilidade "${skill}" não encontrada. Use o nome ou o id que list_skills devolve.`);
+  return [...new Set(found.map((s) => s.id))];
+}
 
 export class ItemIndex {
   private readonly rows: ItemRow[] = [];
@@ -57,6 +76,7 @@ export class ItemIndex {
   constructor(
     private readonly items: ItemMap,
     private readonly latamExtra: Record<string, LatamExtra>,
+    mvpCards: ReadonlySet<number> = new Set(),
   ) {
     // item.json first: index on the record's `id`, never the key. Id 4807 is
     // deliberately re-listed under 48079999/480799999 so the same enchant appears in
@@ -83,6 +103,7 @@ export class ItemIndex {
         reqLv: record.requiredLevel ?? undefined,
         atk: record.attack ?? undefined,
         def: record.defense ?? undefined,
+        mvpCard: mvpCards.has(record.id) || undefined,
       };
       this.rows.push(row);
       this.byId.set(row.id, row);
@@ -126,7 +147,7 @@ export class ItemIndex {
 
   /** True when any structural filter is set, which implies `inCalcDb`. */
   static needsCalcDb(f: SearchFilters): boolean {
-    return !!(f.slot || f.classId || f.bonus?.length || f.skill || f.minSlots !== undefined || f.maxLevel !== undefined);
+    return !!(f.slot || f.classId || f.bonus?.length || f.skill || f.mvpCards === true || f.minSlots !== undefined || f.maxLevel !== undefined);
   }
 
   search(filters: SearchFilters, char?: CharacterBase): { total: number; rows: ItemRow[] } {
@@ -136,6 +157,7 @@ export class ItemIndex {
       bonus = [],
       bonusMode = 'all',
       skill,
+      mvpCards,
       minSlots,
       maxLevel,
       latamOnly = true,
@@ -146,7 +168,7 @@ export class ItemIndex {
     const requireCalcDb = filters.inCalcDb ?? (ItemIndex.needsCalcDb(filters) || undefined);
     const terms = query ? tokenize(query) : [];
     const classFilter = char ? canUsedByClass(char) : undefined;
-    const skillKeys = skill ? skillKeyPrefixes(skill) : [];
+    const wantedSkillKeys = skill ? resolveSkillIds(skill).flatMap(skillKeys) : [];
 
     // Bounded top-k rather than sorting every match: an unfiltered search matches all
     // ~14k LATAM rows, and sorting them to return 20 cost ~36ms of blocked event loop.
@@ -160,10 +182,11 @@ export class ItemIndex {
       if (latamOnly && !row.latam) continue;
       if (terms.length && !terms.every((t) => row.norm.includes(t))) continue;
       if (slot && !row.slotTags?.includes(slot)) continue;
+      if (mvpCards !== undefined && !!row.mvpCard !== mvpCards) continue;
       if (minSlots !== undefined && (row.slots ?? 0) < minSlots) continue;
       if (maxLevel !== undefined && (row.reqLv ?? 0) > maxLevel) continue;
 
-      if (classFilter || bonus.length || skillKeys.length) {
+      if (classFilter || bonus.length || wantedSkillKeys.length) {
         const record = this.items[row.id];
         if (!record) continue;
         if (classFilter && !classFilter(record)) continue;
@@ -173,7 +196,7 @@ export class ItemIndex {
           const hits = bonus.filter((key) => script[key] !== undefined);
           if (bonusMode === 'all' ? hits.length !== bonus.length : hits.length === 0) continue;
         }
-        if (skillKeys.length && !skillKeys.some((key) => script[key] !== undefined)) continue;
+        if (wantedSkillKeys.length && !wantedSkillKeys.some((key) => script[key] !== undefined)) continue;
       }
 
       total++;

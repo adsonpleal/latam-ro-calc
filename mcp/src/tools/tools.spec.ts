@@ -42,6 +42,7 @@ describe('tool surface', () => {
         'get_item',
         'get_monster',
         'item_description',
+        'item_options',
         'list_bonus_keys',
         'list_classes',
         'list_skills',
@@ -50,6 +51,7 @@ describe('tool surface', () => {
         'search_items',
         'search_monsters',
         'share_link',
+        'validate_build',
         'validate_custom_items',
       ].sort(),
     );

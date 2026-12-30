@@ -13,6 +13,7 @@
 import { ClassRegistry } from './class-registry';
 import { ItemIndex } from './item-index';
 import { MonsterIndex } from './monster-index';
+import { findMvpCards } from './mvp-cards';
 
 /** item.json / monster.json as loaded: an object keyed by id, values untyped by design. */
 export type ItemMap = Record<string, any>;
@@ -71,7 +72,7 @@ export function buildDataset(src: DatasetSources, loadDescriptions: () => Promis
     monsters: src.monsters,
     hpSpTable: src.hpSpTable,
     classes: new ClassRegistry(src.classes),
-    itemIndex: new ItemIndex(src.items, src.latamExtra),
+    itemIndex: new ItemIndex(src.items, src.latamExtra, findMvpCards(src.items, src.monsters, src.latamMonsters)),
     monsterIndex: new MonsterIndex(src.monsters, src.latamMonsters),
     async description(id: number): Promise<string | undefined> {
       descriptions ??= loadDescriptions();
