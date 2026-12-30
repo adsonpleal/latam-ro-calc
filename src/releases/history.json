@@ -1,5 +1,24 @@
 [
   {
+    "v": "0.1.254-beta",
+    "date": "30-12-2026",
+    "logs": [
+      "Os Bônus Aleatórios de uma peça agora aparecem entre os Bônus calculados dela, em Descrições dos Itens, identificados como Bônus Aleatório desta peça — antes o painel listava só o que vinha do script do próprio item. Reportado por Desordeirando/Fabrino/Fanficno.",
+      "O Bônus Aleatório de Custo de SP era o único com valor negativo e acabava descartado na leitura, então não valia nada em nenhuma peça. Agora é aplicado normalmente.",
+      "Corrigido o dano de Golpe do Destino na fórmula \"Rebalance - 21/12/2022 - (kRO)\": o bônus de Maestria da Guarda era pago por nível da habilidade com o valor que a tabela do cliente traz apenas na linha do Nv 10, o que inflava a habilidade."
+    ],
+    "logs_es": [
+      "Los Bonus Aleatorios de una pieza ahora aparecen entre sus Bonificaciones calculadas, en Descripciones de los Objetos, identificados como Bonus Aleatorio de esta pieza — antes el panel listaba solo lo que venía del script del propio objeto. Reportado por Desordeirando/Fabrino/Fanficno.",
+      "El Bonus Aleatorio de Custo de SP era el único con valor negativo y terminaba descartado en la lectura, así que no valía nada en ninguna pieza. Ahora se aplica normalmente.",
+      "Corregido el daño de Sablazo en la fórmula \"Rebalance - 21/12/2022 - (kRO)\": el bono de Maestría de Espada y de Lanza se pagaba por nivel de la habilidad con el valor que la tabla del cliente trae solo en la fila del Nv 10, lo que inflaba la habilidad."
+    ],
+    "logs_en": [
+      "A piece's Random Options now show among its Calculated bonuses, under Item Descriptions, marked as Random option on this piece — the panel used to list only what came from the item's own script. Reported by Desordeirando/Fabrino/Fanficno.",
+      "The Custo de SP random option was the only one with a negative value and ended up discarded while being read, so it was worth nothing on any piece. It now applies normally.",
+      "Fixed Overslash damage on the \"Rebalance - 21/12/2022 - (kRO)\" formula: the Spear Sword Mastery bonus was paid per skill level using the figure the client's table only carries on its Lv 10 row, which inflated the skill."
+    ]
+  },
+  {
     "v": "0.1.253-beta",
     "date": "30-12-2026",
     "logs": [
