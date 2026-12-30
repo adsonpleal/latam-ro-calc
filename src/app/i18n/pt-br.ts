@@ -904,6 +904,7 @@ export const ptBR = {
   'cs.traitsMissingDetail': '⚠️ Esta gravação não trouxe os talentos (POD/STA/SAB/FEI/CON/CRV) — ajuste-os manualmente. Eles só entram no arquivo quando o personagem troca de mapa durante a gravação.',
   'cs.previewSuffix': ' (Prévia)',
   'cs.inactiveForTarget': 'Inativo para o alvo selecionado. Aplica-se aos monstros listados na descrição.',
+  'cs.fromRandomOption': 'Bônus Aleatório desta peça.',
   'cs.debuffOnMonster': 'Debuff no monstro',
   // Toxin names are the client's own item names (items 12717-12724), one per locale.
   'cs.toxinApplied': 'Toxina aplicada',

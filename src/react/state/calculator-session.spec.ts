@@ -12,6 +12,7 @@ import { ClassName } from '../../app/jobs/_class-name';
 import { Shinkiro } from '../../app/jobs/Shinkiro';
 import { Shiranui } from '../../app/jobs/Shiranui';
 import { ItemTypeEnum } from '../../app/constants/item-type.enum';
+import { ItemOptionNumber } from '../../app/constants/item-option-number.enum';
 import { translate } from '../../app/core/i18n';
 import { LocalePreferences } from '../services/locale';
 import { DEFAULT_CATALOG } from '../../app/i18n';
@@ -1271,5 +1272,75 @@ describe('the buff rows a class is offered', () => {
     expect(carried).toBe(5);
 
     session.dispose();
+  });
+});
+
+/**
+ * A Bônus Aleatório is not part of the item's script, so the per-slot bonus the
+ * description panel reads never carried it — the engine keeps every roll under one
+ * `extra` source. The player attaches a roll to a piece, though, and then looks for it on
+ * that piece: "coloquei esses 8% da imagem, não aparecem nos detalhes do equip"
+ * (issues.latam-tools.com.br/t/SSAkqqrzgSWYTsxCH711, by Desordeirando/Fabrino/Fanficno).
+ */
+describe('Descrições dos Itens — the piece lists its own Bônus Aleatórios', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  /** The reporter's shadow gauntlet, and a Renegado to wear it. */
+  const SHADOW_CHASER = 4;
+  const MANOPLA_DO_DESEJO = 24527;
+  // By name, not by number: the enum appends new positions to keep saved builds stable,
+  // so a hardcoded 20 would keep passing while writing into some other slot.
+  const rolls = (first?: string, second?: string) => {
+    const list = Array(ItemOptionNumber.SD_Wp_2 + 1).fill(null);
+    list[ItemOptionNumber.SD_Wp_1] = first ?? null;
+    list[ItemOptionNumber.SD_Wp_2] = second ?? null;
+    return list;
+  };
+
+  const rowsFor = async (rawOptionTxts: (string | null)[], customAttachments?: Record<string, unknown>) => {
+    const { session, storage } = makeSession();
+    storage.setItem('ro-set', JSON.stringify({
+      class: SHADOW_CHASER, level: 200, jobLevel: 1,
+      shadowWeapon: MANOPLA_DO_DESEJO, shadowWeaponRefine: 9, rawOptionTxts, customAttachments,
+    }));
+    session.start();
+    await vi.advanceTimersByTimeAsync(1500);
+    session.selectedItemDesc = ItemTypeEnum.shadowWeapon;
+    session.onSelectItemDescription();
+    const rows = session.itemBonusRows.filter(row => row.note === 'Bônus Aleatório desta peça.');
+    session.dispose();
+
+    return rows;
+  };
+
+  it('lists the reporter\'s Vel.Atq +5 % on the gauntlet it was rolled on', async () => {
+    expect(await rowsFor(rolls('aspdPercent:5'))).toEqual([
+      { label: 'Vel.Atq %', display: '+5%', isSkill: false, note: 'Bônus Aleatório desta peça.' },
+    ]);
+  });
+
+  it('lists both of the slot\'s positions, the second one included', async () => {
+    const rows = await rowsFor(rolls('aspdPercent:5', 'hp:120'));
+    expect(rows.map(row => `${row.label} ${row.display}`)).toEqual(['Vel.Atq % +5%', 'HP máx. +120']);
+  });
+
+  it('lists the SP-cost roll, which is the one the picker writes with a sign', async () => {
+    // See option-scripts.ts for why this one used to be dropped whole.
+    const rows = await rowsFor(rolls('spCostPercent:-15'));
+    expect(rows.map(row => `${row.label} ${row.display}`)).toEqual(['Custo de SP das habilidades -15%']);
+  });
+
+  it('reads the rolls of a Custom Item Studio piece, which keeps them elsewhere', async () => {
+    // A studio piece stores its rolls in its attachment's `bas`, not in `rawOptionTxts`;
+    // `customOptionScripts` is the engine's side of the same store.
+    const rows = await rowsFor(rolls(), {
+      shadowWeapon: { itemId: MANOPLA_DO_DESEJO, cards: [], enchants: [], bas: ['aspdPercent:7'] },
+    });
+    expect(rows.map(row => `${row.label} ${row.display}`)).toEqual(['Vel.Atq % +7%']);
+  });
+
+  it('says nothing on a piece with no roll on it', async () => {
+    expect(await rowsFor(rolls())).toEqual([]);
   });
 });

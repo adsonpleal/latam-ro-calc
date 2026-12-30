@@ -874,6 +874,7 @@ export const catalog: TranslatedCatalog = {
   'cs.traitsMissingDetail': '⚠️ This recording did not carry the traits (POW/STA/WIS/SPL/CON/CRT) — set them by hand. They only reach the file when the character changes map while recording.',
   'cs.previewSuffix': ' (Preview)',
   'cs.inactiveForTarget': 'Inactive against the chosen target. It applies to the monsters named in the description.',
+  'cs.fromRandomOption': 'Random option on this piece.',
   'cs.debuffOnMonster': 'Debuff on the monster',
   // Client item names (items_en, 12717-12724).
   'cs.toxinApplied': 'Applied toxin',
