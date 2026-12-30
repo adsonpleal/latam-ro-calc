@@ -1,6 +1,5 @@
 import { Fragment, Suspense, lazy, useRef, useState } from 'react';
 import { Icon, Tag } from '../../ui/primitives';
-import { useTooltip } from '../../ui/tooltip';
 import { IconName } from '../../../app/ui/icon-names';
 import { Render, displayPipe, interpolate, classNames, parseStyle, normalizeStyle, identityKey } from '../render';
 import { sanitizeHtml } from '../../ui/sanitize-html';
@@ -40,7 +39,6 @@ const RosSkillTree = lazy(() => import('../ros-skill-tree').then(module => ({ de
 export function Content({vm, services}: {vm: any; services: any}) {
 const t = useText();
 const rich = useRichText();
-const rosLevelTooltip = useTooltip({ text: t('ros.levelTooltip'), position: 'bottom', showDelay: 300 });
 /** Replacing offers the saves of this mode only; the list itself shows every one. */
 const shownSims: any[] = (vm.isReplacingSim ? vm.replaceableSims : vm.savedSims) ?? [];
 const [pane, setPane] = useState<Pane>('build');
@@ -193,14 +191,11 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "className": ["job_img"].filter(Boolean).join(' ')}}></Render>
 <Render tag="div" props={{"className": ["text_ellips"].filter(Boolean).join(' ')}}>{interpolate(["",""], [job.label])}</Render></Render></>; }}}>
 </Render></Render>
-{vm.rosMode ? <dl className="char_levels ros-levels" {...rosLevelTooltip.triggerProps} tabIndex={0}>
-  <div className="ros-level"><dt>{t('calc.level')}</dt><dd>{vm.model.level}</dd></div>
-  <div className="ros-level"><dt>{t('calc.jobLevel')}</dt><dd>{vm.model.jobLevel}</dd></div>
-  {rosLevelTooltip.tooltip}
-</dl> : <Render tag="div" props={{"className": ["char_levels",(vm.isEditingCompareStats ? "char_levels--compare" : '')].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["ui-inputgroup joined_field"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["ui-inputgroup-addon joined_caption char_addon",(vm.otherStatsText("level") ? "char_addon--other" : '')].filter(Boolean).join(' '),
-"tooltip": {text: (vm.otherStatsText("level") ? t('calc.levelOther', { side: vm.statsOtherLabel, value: vm.otherStatsText("level") }) : ""), position: 'right', className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}>{t('calc.level')}
+<Render tag="div" props={{"className": ["char_levels",(vm.isEditingCompareStats ? "char_levels--compare" : '')].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["ui-inputgroup joined_field"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["ui-inputgroup-addon joined_caption char_addon",(vm.otherStatsText("level") ? "char_addon--other" : '')].filter(Boolean).join(' '),
+"tooltip": {text: (vm.otherStatsText("level") ? t('calc.levelOther', { side: vm.statsOtherLabel, value: vm.otherStatsText("level") }) : vm.rosMode ? t('ros.levelTooltip') : ""), position: 'right', className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}>{t('calc.level')}
 {(() => { const __condition18 = vm.otherStatsText("level");  return __condition18 ? <><Render tag="span" props={{"className": ["char_addon_other"].filter(Boolean).join(' ')}}>{interpolate(["",""], [vm.otherStatsText("level")])}</Render></> : null; })()}</Render>
 <Render tag="app-ui-dropdown" props={{"inputId": "level",
+"disabled": vm.rosMode,
 "panelStyleClass": "joined-dropdown-panel",
 "filterBy": "label",
 "scrollHeight": "350px",
@@ -211,9 +206,10 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "value": vm.statsModel["level"],
 "onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.statsModel["level"] = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.onStatsLevelChange() }))({value, originalEvent: event}); })}}></Render></Render>
 <Render tag="div" props={{"className": ["ui-inputgroup joined_field"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["ui-inputgroup-addon joined_caption char_addon",(vm.otherStatsText("jobLevel") ? "char_addon--other" : '')].filter(Boolean).join(' '),
-"tooltip": {text: (vm.otherStatsText("jobLevel") ? t('calc.jobLevelOther', { side: vm.statsOtherLabel, value: vm.otherStatsText("jobLevel") }) : ""), position: 'right', className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}>{t('calc.jobLevel')}
+"tooltip": {text: (vm.otherStatsText("jobLevel") ? t('calc.jobLevelOther', { side: vm.statsOtherLabel, value: vm.otherStatsText("jobLevel") }) : vm.rosMode ? t('ros.levelTooltip') : ""), position: 'right', className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}>{t('calc.jobLevel')}
 {(() => { const __condition19 = vm.otherStatsText("jobLevel");  return __condition19 ? <><Render tag="span" props={{"className": ["char_addon_other"].filter(Boolean).join(' ')}}>{interpolate(["",""], [vm.otherStatsText("jobLevel")])}</Render></> : null; })()}</Render>
 <Render tag="app-ui-dropdown" props={{"inputId": "jobLevel",
+"disabled": vm.rosMode,
 "panelStyleClass": "joined-dropdown-panel",
 "filterBy": "label",
 "scrollHeight": "350px",
@@ -222,7 +218,7 @@ const target = context["target"]; return <><Render tag="div" props={{"className"
 "filter": true,
 "resetFilterOnHide": true,
 "value": vm.statsModel["jobLevel"],
-"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.statsModel["jobLevel"] = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.onStatsJobLevelChange() }))({value, originalEvent: event}); })}}></Render></Render></Render>}
+"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.statsModel["jobLevel"] = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.onStatsJobLevelChange() }))({value, originalEvent: event}); })}}></Render></Render></Render>
 <Render tag="div" props={{"className": ["char_points"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["char_point_box"].filter(Boolean).join(' '),
 "tooltip": {text: vm.pointsHint, position: 'right', className: '', showDelay: 300, hideDelay: 0, escape: true, disabled: false}}}><Render tag="span" props={{"className": ["char_point_label"].filter(Boolean).join(' ')}}>{t('calc.statPoints')}</Render>
 <Render tag="span" props={{"className": ["char_point_row"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["char_point_value",((vm.availablePoints < 0) ? "char_point_neg" : '')].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", vm.availablePoints, [], services)])}</Render>

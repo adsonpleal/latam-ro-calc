@@ -36,33 +36,6 @@ app-topbar .topbar-ros-short {
 
 /* ------------------------------------------------------------------- the character --- */
 
-:is(app-ro-calculator, .ui-scope-app-ro-calculator) .ros-levels {
-  align-items: stretch;
-  margin: 0;
-}
-.ros-level {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 52px;
-  padding: 0 10px;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--border-radius);
-  background: var(--surface-ground);
-}
-.ros-level dt {
-  color: var(--text-color-secondary);
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1;
-}
-.ros-level dd {
-  margin: 0;
-  font-size: 12.5px;
-  font-weight: 600;
-}
 /* Without the traits the six attributes no longer fill the cell's height. */
 :is(app-ro-calculator, .ui-scope-app-ro-calculator) .attr_grid--ros {
   row-gap: 8px;
