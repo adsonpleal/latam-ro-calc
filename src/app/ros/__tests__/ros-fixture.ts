@@ -15,6 +15,8 @@ const manifest = read<DataManifest>('assets/data-manifest.json');
 const artifact = <T>(key: DataKey): T => read<T>(manifestPath(manifest, key));
 
 export const latamItems = artifact<Record<number, ItemModel>>('itemsCore');
+/** Every item's pt-BR text. Read on demand: it is the largest file and one spec wants it. */
+export const readItemDescriptions = () => artifact<Record<number, string>>('itemsDesc');
 export const hpSpTable = artifact<unknown>('hpsp');
 export const rosData = artifact<RosData>('rosData');
 export const rosTrees = artifact<RosSkillTreeData>('rosSkillTrees');

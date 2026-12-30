@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createRawTotalBonus } from '../utils';
-import { latamItems, rosContext, rosData } from './__tests__/ros-fixture';
+import { latamItems, readItemDescriptions, rosContext, rosData } from './__tests__/ros-fixture';
 import { rosCardFits, RosCatalog, rosSlotKeysFor } from './ros-data';
 import { ROS_CLASS_IDS } from './ros-rules';
 
@@ -109,7 +109,7 @@ describe('ROS item database', () => {
   });
 
   it('puts the ROS number in the description too', () => {
-    const text = JSON.parse(readFileSync('src/assets/data/items-desc.json', 'utf8')) as Record<number, string>;
+    const text = readItemDescriptions();
     for (const [key, override] of Object.entries(rosData.overrides)) {
       if (!override.text) continue;
       const id = Number(key);
