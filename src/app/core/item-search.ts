@@ -25,6 +25,7 @@ export interface ItemSearchFilters {
  * besides armour; the label players read says "Equipamento" for exactly that reason.
  */
 export type ItemLevelScale = 'weapon' | 'armor';
+export interface ItemSearchLevelOption { value: string; scale: ItemLevelScale; level: number }
 
 /**
  * Each scale's item type and its ceiling — the one place the pair is written, so the
@@ -39,24 +40,58 @@ const levelScales: readonly { scale: ItemLevelScale; itemTypeId: ItemTypeId; max
 ];
 
 /**
- * The item-level filter's options, in the order they are listed. Labels are resolved
- * per render from `itemSearch.<scale>Level` with `level` as its parameter, so the list
+ * Every item-level option, in the order they are listed; a search narrowed to a type
+ * offers only the ones `itemSearchLevelOptions` keeps. Labels are resolved per render
+ * from `itemSearch.<scale>Level` with `level` as its parameter, so the list
  * itself carries no text — see `itemLevels` on the search controller. Typing `scale` as
  * `ItemLevelScale` is load-bearing: it is what checks the view's `itemSearch.${scale}Level`
  * lookup against the catalog's key set.
  */
-export const ITEM_SEARCH_LEVEL_OPTIONS: readonly { value: string; scale: ItemLevelScale; level: number }[] =
+export const ITEM_SEARCH_LEVEL_OPTIONS: readonly ItemSearchLevelOption[] =
   levelScales.flatMap(({ scale, maxLevel }) => Array.from({ length: maxLevel }, (_, index) =>
     ({ value: scale + ':' + (index + 1), scale, level: index + 1 })));
 
 /**
- * The level option an item answers to, or nothing when it carries no level of its own.
- * Cards, pets, ammo and enchants never do, and a search with no level selected has to
- * keep listing them.
+ * The scale an item's own level is on, or nothing when it carries no level at all.
+ * Cards, pets, ammo, enchants, costumes and shadow gear never do, and a search with no
+ * level selected has to keep listing them.
  */
+function itemLevelScale(item: Pick<ItemModel, 'itemTypeId' | 'itemLevel'> | undefined): ItemLevelScale | undefined {
+  if (item?.itemLevel == null) return undefined;
+  return levelScales.find(entry => entry.itemTypeId === item.itemTypeId)?.scale;
+}
+
+/** The level option an item answers to, or nothing when it carries no level of its own. */
 export function itemLevelSearchValue(item: Pick<ItemModel, 'itemTypeId' | 'itemLevel'>): string | undefined {
-  const scale = levelScales.find(entry => entry.itemTypeId === item.itemTypeId)?.scale;
-  return scale && item.itemLevel != null ? scale + ':' + item.itemLevel : undefined;
+  const scale = itemLevelScale(item);
+  return scale && scale + ':' + item.itemLevel;
+}
+
+/**
+ * The levels worth offering for a search narrowed to `positions`: every level of each
+ * scale those positions actually hold, and every option while no position is selected.
+ *
+ * The items decide that, not a map from the position's name, because the name does not
+ * carry the scale: a shadow weapon is shadow gear rather than a weapon and holds no level
+ * at all, and a pet egg holds none either though it is an ARMOR-type item. An empty list
+ * is a selection that holds no level anywhere, which leaves the filter nothing to ask
+ * about — the view hides it rather than offer a level that can only answer nothing.
+ */
+export function itemSearchLevelOptions(
+  items: Readonly<Record<number, ItemModel>>,
+  rows: readonly ItemSearchRow[],
+  positions: readonly string[],
+): readonly ItemSearchLevelOption[] {
+  if (!positions.length) return ITEM_SEARCH_LEVEL_OPTIONS;
+  const selected = new Set(positions);
+  const scales = new Set<ItemLevelScale>();
+  for (const row of rows) {
+    if (scales.size === levelScales.length) break;
+    if (!selected.has(row.position)) continue;
+    const scale = itemLevelScale(items[row.id]);
+    if (scale) scales.add(scale);
+  }
+  return ITEM_SEARCH_LEVEL_OPTIONS.filter(option => scales.has(option.scale));
 }
 
 // Reviewed separately from createRawTotalBonus: the coverage spec fails when the

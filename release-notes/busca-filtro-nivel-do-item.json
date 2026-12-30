@@ -1,12 +1,12 @@
 {
   "type": "patch",
   "logs": [
-    "A busca de itens ganhou o filtro Nível do item: dá para pedir só armas de um nível (de 1 a 5) ou só equipamentos de um nível (1 ou 2), e marcar vários de uma vez. Enquanto nenhum nível estiver marcado a lista continua inteira, com os itens que não têm nível, como cartas e pets. Reportado por Pazzolino."
+    "A busca de itens ganhou o filtro Nível do item: dá para pedir só armas de um nível (de 1 a 5) ou só equipamentos de um nível (1 ou 2), e marcar vários de uma vez. Os níveis oferecidos acompanham o tipo escolhido, e o filtro nem aparece nos tipos que não têm nível, como cartas e pets. Enquanto nenhum nível estiver marcado a lista continua inteira. Reportado por Pazzolino."
   ],
   "logs_es": [
-    "La búsqueda de objetos ganó el filtro Nivel del ítem: se puede pedir solo armas de un nivel (de 1 a 5) o solo equipos de un nivel (1 o 2), y marcar varios a la vez. Mientras no haya ningún nivel marcado la lista sigue entera, con los objetos que no tienen nivel, como cartas y mascotas. Reportado por Pazzolino."
+    "La búsqueda de objetos ganó el filtro Nivel del ítem: se puede pedir solo armas de un nivel (de 1 a 5) o solo equipos de un nivel (1 o 2), y marcar varios a la vez. Los niveles ofrecidos acompañan al tipo elegido, y el filtro ni aparece en los tipos que no tienen nivel, como cartas y mascotas. Mientras no haya ningún nivel marcado la lista sigue entera. Reportado por Pazzolino."
   ],
   "logs_en": [
-    "Item search gained an Item level filter: you can ask for weapons of one level (1 to 5) or equipment of one level (1 or 2), and tick several at once. While no level is ticked the list stays whole, with the items that carry no level, such as cards and pets. Reported by Pazzolino."
+    "Item search gained an Item level filter: you can ask for weapons of one level (1 to 5) or equipment of one level (1 or 2), and tick several at once. The levels on offer follow the chosen type, and the filter is not even there for types that carry no level, such as cards and pets. While no level is ticked the list stays whole. Reported by Pazzolino."
   ]
 }

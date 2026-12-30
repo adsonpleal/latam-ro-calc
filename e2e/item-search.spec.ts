@@ -87,6 +87,36 @@ test('item level filter narrows to one scale and lists the levelless again once 
   await dialog.getByRole('button', { name: 'Buscar', exact: true }).click();
   await expect(dialog.locator('tbody tr')).toHaveCount(4);
   await expect(dialog.locator('tbody tr')).toContainText(['Filtro por nível 13100', 'Filtro por nível 2201', 'Filtro por nível 2203', 'Filtro por nível 2205']);
+
+  // A weapon slot leaves only its own scale on offer.
+  const types = dialog.getByRole('combobox', { name: 'Tipo', exact: true });
+  await types.click();
+  await page.getByRole('option', { name: 'Arma', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await levels.click();
+  expect(await page.getByRole('option').allTextContents()).toEqual([
+    'Arma · Nível 1', 'Arma · Nível 2', 'Arma · Nível 3', 'Arma · Nível 4', 'Arma · Nível 5',
+  ]);
+  await page.getByRole('option', { name: 'Arma · Nível 2', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await dialog.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(dialog.locator('tbody tr')).toHaveCount(1);
+  await expect(dialog.locator('tbody tr')).toContainText('Filtro por nível 13100');
+
+  // A slot that carries no level takes the whole filter away, and the level it held with it.
+  await types.click();
+  await page.getByRole('option', { name: 'Arma', exact: true }).click();
+  await page.getByRole('option', { name: 'Carta de Arma', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(levels).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(dialog.getByText('Nenhum item encontrado.', { exact: true })).toBeVisible();
+  await types.click();
+  await page.getByRole('option', { name: 'Carta de Arma', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(levels).toHaveText('Todos os níveis');
+  await dialog.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(dialog.locator('tbody tr')).toHaveCount(4);
 });
 
 test('search dropdowns expose all bonus and type options, and bonus rows have no four-picker cap', async ({ page }) => {

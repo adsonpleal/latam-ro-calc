@@ -5,8 +5,8 @@ import { createBonusNameList } from '../utils/create-bonus-name-list';
 import { ItemModel, itemAutoCastEffectScripts,
   ITEM_AUTO_CAST_DIRECTIVE, ITEM_AUTO_CAST_EFFECT_DIRECTIVE, ITEM_AUTO_CAST_PENDING_DIRECTIVE } from '../models/item.model';
 import { ItemTypeId } from '../constants/item.const';
-import { filterSearchItems, isSearchableItemBonusKey, itemLevelSearchValue, ITEM_SEARCH_BONUS_OPTIONS,
-  ITEM_SEARCH_LEVEL_OPTIONS, ItemSearchFilters, ItemSearchRow } from './item-search';
+import { filterSearchItems, isSearchableItemBonusKey, itemLevelSearchValue, itemSearchLevelOptions,
+  ITEM_SEARCH_BONUS_OPTIONS, ITEM_SEARCH_LEVEL_OPTIONS, ItemSearchFilters, ItemSearchRow } from './item-search';
 
 // Parsed once: the file is ~12 MB, and three describes below read from it.
 const database = JSON.parse(readFileSync('src/assets/demo/data/item.json', 'utf8')) as Record<number, ItemModel>;
@@ -102,6 +102,34 @@ describe('item search matching', () => {
       const rows = catalogue.map(item => row(item.id, item.itemTypeId === ItemTypeId.WEAPON ? 'weaponList' : 'armorList'));
       expect(search(catalogue, { levels: ['weapon:5'], positions: ['armorList'] }, rows)).toEqual([]);
       expect(search(catalogue, { levels: ['armor:2'], positions: ['armorList'] }, rows)).toEqual([3]);
+    });
+
+    it('offers only the scales the selected types hold, and nothing for a type with no level', () => {
+      const items = Object.fromEntries(catalogue.map(item => [item.id, item]));
+      const rows = [row(1, 'weaponList'), row(2, 'weaponList'), row(3, 'armorList'),
+        row(4, 'accList'), row(5, 'weaponCardList'), row(6, 'petList')];
+      const offered = (positions: string[]) => itemSearchLevelOptions(items, rows, positions).map(option => option.value);
+      const everyLevel = ITEM_SEARCH_LEVEL_OPTIONS.map(option => option.value);
+      const weaponLevels = everyLevel.filter(value => value.startsWith('weapon:'));
+      expect(offered([])).toEqual(everyLevel);
+      expect(offered(['weaponList'])).toEqual(weaponLevels);
+      // An accessory is an ARMOR-type item, so it answers to the equipment scale.
+      expect(offered(['armorList', 'accList'])).toEqual(['armor:1', 'armor:2']);
+      expect(offered(['weaponList', 'armorList'])).toEqual(everyLevel);
+      // A card carries no level: it adds no scale to a selection and offers none alone.
+      expect(offered(['weaponList', 'weaponCardList'])).toEqual(weaponLevels);
+      expect(offered(['weaponCardList', 'petList'])).toEqual([]);
+    });
+
+    it('takes the scale from the item type, which leaves real shadow gear and pet eggs with none', () => {
+      // 24012 is a shadow glove, 9001 a pet egg and 5329 a costume: the first is shadow
+      // gear rather than a weapon and the second an ARMOR-type item, yet none of the three
+      // prints a level in the client — which is why the scale follows the item and not the
+      // slot it is worn in.
+      expect([24012, 9001, 5329].map(id => itemLevelSearchValue(database[id]))).toEqual([undefined, undefined, undefined]);
+      const rows = [row(24012, 'shadowWeaponList'), row(9001, 'petList'), row(1341, 'weaponList')];
+      expect(itemSearchLevelOptions(database, rows, ['shadowWeaponList', 'petList'])).toEqual([]);
+      expect(itemSearchLevelOptions(database, rows, ['weaponList']).map(option => option.level)).toEqual([1, 2, 3, 4, 5]);
     });
 
     it('offers exactly the levels the real database carries', () => {

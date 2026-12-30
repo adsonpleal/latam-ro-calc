@@ -4,7 +4,7 @@ import { prettyItemDesc } from '../../app/utils/pretty-item-desc';
 import { DropdownModel } from '../../app/models/dropdown.model';
 import type { CustomKind } from '../../app/core/custom-items';
 import { ItemModel } from '../../app/models/item.model';
-import { filterSearchItems, ITEM_SEARCH_BONUS_OPTIONS, ITEM_SEARCH_LEVEL_OPTIONS, ItemSearchRow } from '../../app/core/item-search';
+import { filterSearchItems, ITEM_SEARCH_BONUS_OPTIONS, ItemSearchLevelOption, itemSearchLevelOptions, ItemSearchRow } from '../../app/core/item-search';
 import { CalculatorLayout as LayoutService, ItemShop as ItemShopService } from '../services/calculator-services';
 import { SKILL_ID_BY_NAME } from 'src/app/skills';
 import { DescriptionStore as ItemDescriptionStore } from '../services/data-client';
@@ -78,7 +78,6 @@ export class ItemSearchComponent extends ViewState {
 
   isShowSearchDialog = false;
   readonly itemPositions = positions;
-  readonly itemLevels = ITEM_SEARCH_LEVEL_OPTIONS;
   readonly bonusNameList = ITEM_SEARCH_BONUS_OPTIONS;
   searchName = '';
   selectedItemPositions: string[] = [];
@@ -91,6 +90,10 @@ export class ItemSearchComponent extends ViewState {
   filteredItems: ItemSearchRow[] = [];
   activeFilteredItem: ItemSearchRow | null = null;
 
+  /** The levels the type filter leaves on offer; empty hides the field — see the view. */
+  get itemLevels(): readonly ItemSearchLevelOption[] {
+    return itemSearchLevelOptions(this.items, this.equipableItems, this.selectedItemPositions);
+  }
   get totalFilteredItems(): number { return this.filteredItems.length; }
   get activeItem(): ItemModel | undefined { return this.items[this.activeFilteredItem?.id]; }
   // controllerView already subscribes to DescriptionStore. Read the current value on
@@ -160,6 +163,10 @@ export class ItemSearchComponent extends ViewState {
   }
 
   onItemSearchFilterChange(): void {
+    // A level the types now selected do not carry would narrow the list from behind a
+    // field that is no longer there, so the selection follows what is on offer.
+    const levels = this.itemLevels;
+    this.selectedItemLevels = this.selectedItemLevels.filter(value => levels.some(option => option.value === value));
     this.filteredItems = filterSearchItems(this.items, this.equipableItems.filter(row =>
       this.layoutService.previews.getSnapshot() || !this.items[row.id]?.preRelease), {
       name: this.searchName,
