@@ -4234,7 +4234,35 @@ await ((_event?: unknown) => {
         this.itemBonusRows.push({ ...row, note: this.text('cs.inactiveForTarget') });
       }
     }
+    this.itemBonusRows.push(...this.randomOptionBonusRows(selectedType, isCompareItem));
     this.itemDescription = prettyItemDesc(this.itemDescriptionStore.get(itemId));
+  }
+
+  /**
+   * The Bônus Aleatórios the player put on this very piece, as rows of its own panel.
+   *
+   * A roll is not part of the item's script, so `equipStatus[slot]` — all this panel used
+   * to read — has never carried it: the engine sums every roll under one `extra` source,
+   * which is where the stat breakdowns attribute them. But a player looks for a roll where
+   * they attached it ("não aparecem nos detalhes do equip",
+   * issues.latam-tools.com.br/t/SSAkqqrzgSWYTsxCH711, by Desordeirando/Fabrino/Fanficno),
+   * so the piece lists its own, noted apart from the lines the item itself pays.
+   *
+   * A piece keeps its rolls in one of two stores and both are read here: a catalogue item
+   * in `rawOptionTxts`, at the slot's own indexes, and a Custom Item Studio one in its
+   * attachment's `bas` (`customOptionScripts` is the engine's side of that).
+   */
+  private randomOptionBonusRows(selectedType: ItemTypeEnum, isCompareItem: boolean) {
+    const model = (isCompareItem ? this.model2 : this.model) ?? ({} as any);
+    const rawOptionTxts = model.rawOptionTxts ?? [];
+    const indexes = SLOTS_BY_KEY.get(selectedType)?.optionIndexes ?? [];
+    const attachment = model.customAttachments?.[selectedType];
+    const customBas = attachment && model[selectedType] === attachment.itemId ? attachment.bas ?? [] : [];
+
+    const note = this.text('cs.fromRandomOption');
+    const scripts = parseOptionScripts([...indexes.map((index) => rawOptionTxts[index]), ...customBas].filter(Boolean));
+
+    return scripts.flatMap((script) => this.buildItemBonusRows(script).map((row) => ({ ...row, note })));
   }
 
   /** Turn a flat item-bonus summary ({ key: value }) into display rows. Skill-named

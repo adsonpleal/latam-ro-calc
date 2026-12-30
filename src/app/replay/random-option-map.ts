@@ -118,10 +118,11 @@ export function randomOptionToScript(opt: RandomOption): string | null {
 
   const attr = SCALAR_MAP[opt.id] ?? familyMap.get(opt.id) ?? null;
   if (!attr) return null;
-  // The calc's option-script parser only accepts non-negative magnitudes
-  // (`/(.+):(\d+)/`); every mapped attr is an additive bonus where the rolled
-  // value is the positive magnitude (delay/cast reductions included). Drop
-  // non-positive rolls rather than emit an unparseable string.
+  // Every attr mapped above is an additive bonus whose rolled value arrives as a positive
+  // magnitude (delay/cast reductions included), so a non-positive one is a value we have
+  // no reading for — drop it rather than guess. The parser itself no longer objects: it
+  // takes a sign since the Bônus Aleatório sweep (option-scripts.ts), which is a separate
+  // question from what the wire actually sends here.
   if (!Number.isFinite(opt.value) || opt.value <= 0) return null;
   return `${attr}:${opt.value}`;
 }

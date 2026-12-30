@@ -876,6 +876,7 @@ export const catalog: TranslatedCatalog = {
   'cs.traitsMissingDetail': '⚠️ Esta grabación no trajo los talentos (POD/STA/SAB/FEI/CON/CRV) — ajústalos a mano. Solo entran en el archivo cuando el personaje cambia de mapa durante la grabación.',
   'cs.previewSuffix': ' (Vista previa)',
   'cs.inactiveForTarget': 'Inactivo para el objetivo elegido. Se aplica a los monstruos listados en la descripción.',
+  'cs.fromRandomOption': 'Bonus Aleatorio de esta pieza.',
   'cs.debuffOnMonster': 'Debuff en el monstruo',
   // Client item names (items_es, 12717-12724). "Ovido" is the client's own spelling.
   'cs.toxinApplied': 'Toxina aplicada',
