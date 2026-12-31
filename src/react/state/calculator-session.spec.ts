@@ -6,7 +6,7 @@ import { DataClient } from '../services/data-client';
 import { CustomItems } from '../services/custom-items';
 import { Confirmations, Messages } from '../services/notifications';
 import { DataKey, DataManifest, manifestPath } from '../../app/core/data-manifest';
-import { SKILL_DESC_BY_ID } from '../../app/skills';
+import { SKILL_DESC_BY_ID, SKILL_ID_BY_NAME } from '../../app/skills';
 import { previewBuffsForClass } from '../../app/skills/preview-275';
 import { ClassName } from '../../app/jobs/_class-name';
 import { Shinkiro } from '../../app/jobs/Shinkiro';
@@ -1342,5 +1342,116 @@ describe('Descrições dos Itens — the piece lists its own Bônus Aleatórios'
 
   it('says nothing on a piece with no roll on it', async () => {
     expect(await rowsFor(rolls())).toEqual([]);
+  });
+});
+
+describe('RO Stars mode', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  const GUNGNIR = 1418;
+  const rosArtifact = (key: DataKey) => {
+    const manifest = JSON.parse(readFileSync('src/assets/data-manifest.json', 'utf8')) as DataManifest;
+    return Promise.resolve(JSON.parse(readFileSync(join('src', manifestPath(manifest, key)), 'utf8')));
+  };
+
+  async function booted() {
+    const made = makeSession({ rosData: rosArtifact('rosData'), rosSkillTrees: rosArtifact('rosSkillTrees'), rosSkillText: rosArtifact('rosSkillText') });
+    made.session.start();
+    await vi.advanceTimersByTimeAsync(1500);
+    made.session.viewReady();
+    await vi.advanceTimersByTimeAsync(300);
+    return made;
+  }
+  type Made = Awaited<ReturnType<typeof booted>>;
+
+  async function switchTo(session: Made['session'], ros: boolean) {
+    const done = session.setRosMode(ros);
+    // The first visit imports the rules, which no fake timer moves along.
+    await vi.waitFor(async () => { await vi.advanceTimersByTimeAsync(50); expect(session.rosMode).toBe(ros); }, { timeout: 20_000 });
+    await vi.advanceTimersByTimeAsync(1500);
+    await done;
+  }
+
+  it('opens an empty build of the tournament, and gives the normal one back as it was', async () => {
+    const { session, storage } = await booted();
+    session.model.str = 77;
+    // An empty rotation is given the class's first skill by any load, a refresh included.
+    session.onRotationChange({ rotation: [session.model.selectedAtkSkill], stacks: [0] });
+    session.updateItemEvent.next(1);
+    await vi.advanceTimersByTimeAsync(500);
+    const before = { build: storage.getItem('ro-set'), damage: JSON.stringify(session.totalSummary.dmg), classId: session.model.class };
+
+    await switchTo(session, true);
+    expect(session.model).toMatchObject({ rosMode: 1, level: 170, jobLevel: 60, str: 1, pow: 0 });
+    session.model.str = 100;
+    session.updateItemEvent.next(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(storage.getItem('ro-set')).toBe(before.build);
+    expect(JSON.parse(storage.getItem('ro-set-ros')!)).toMatchObject({ rosMode: 1, str: 100 });
+
+    await switchTo(session, false);
+    expect(session.model).toMatchObject({ class: before.classId, str: 77, rosMode: 0 });
+    expect(storage.getItem('ro-set')).toBe(before.build);
+    expect(JSON.stringify(session.totalSummary.dmg)).toBe(before.damage);
+
+    await switchTo(session, true);
+    expect(session.model.str).toBe(100);
+    session.dispose();
+  });
+
+  it('prices what the build wears, and sells the class only what it can use', async () => {
+    const { session } = await booted();
+    await switchTo(session, true);
+    const bill = session.ros.cart!.total;
+    session.model.weapon = GUNGNIR;
+    session.model.weaponRefine = 2;
+    session.updateItemEvent.next(1);
+    await vi.advanceTimersByTimeAsync(800);
+    const { cart } = session.ros;
+    expect(cart!.total - bill).toBe(cart!.shops.flatMap(({ lines }) => lines).find(({ id }) => id === GUNGNIR)!.subtotal + 2 * 5000);
+    session.dispose();
+  });
+
+  it('sets the passives to the level the tree gave them, and lists only the learned ones', async () => {
+    const { session } = await booted();
+    await switchTo(session, true);
+    const learned = () => session.passiveSkills
+      .map((skill, i) => ({ skill, value: session.model.passiveSkills[i] }))
+      .filter(({ skill }) => session.isSkillVisible(skill));
+    const isFixed = () => learned().every(({ skill }) => (skill as { rosFixed?: boolean }).rosFixed);
+    expect(learned().length).toBeGreaterThan(1);
+    expect(isFixed()).toBe(false);
+
+    await session.openRosTree();
+    const tree = session.ros.treeOf(session.model.class)!;
+    const passive = session.passiveSkills.map(({ name }) => tree.byId.get(SKILL_ID_BY_NAME[name]))
+      .find((skill) => skill && skill.maxLevel >= 3 && !skill.requires.length && !skill.quest && !skill.blocked)!;
+    session.onRosTreeChange({ [passive.id]: 3 });
+    session.closeRosTree();
+    expect(learned().map(({ skill, value }) => [SKILL_ID_BY_NAME[skill.name], value])).toEqual([[passive.id, 3]]);
+    expect(isFixed()).toBe(true);
+
+    session.onRosTreeChange({ [passive.id]: 2 });
+    session.closeRosTree();
+    expect(learned().map(({ value }) => value)).toEqual([2]);
+    session.dispose();
+  });
+
+  it('keeps saves of the two modes apart as targets and as something to write over', async () => {
+    const { session } = await booted();
+    session.saveName = 'Normal';
+    await session.confirmSave();
+    await switchTo(session, true);
+    session.saveName = 'Torneio';
+    await session.confirmSave();
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(session.replaceableSims.map(({ name }) => name)).toEqual(['Torneio']);
+    expect(session.pvpTargets.map(({ name }) => name)).toEqual(['Torneio']);
+    await switchTo(session, false);
+    expect(session.replaceableSims.map(({ name }) => name)).toEqual(['Normal']);
+    expect(session.pvpTargets.map(({ name }) => name)).toEqual(['Normal']);
+    session.dispose();
   });
 });

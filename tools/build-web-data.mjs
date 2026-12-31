@@ -47,6 +47,13 @@
 //
 //   hpsp / classes / item-views [.<hash>].json — reserialized, minified.
 //
+//   ros-data[.<hash>].json     the RO Stars store (prices, limits, slot versions) and
+//                              the items that only exist, or differ, on its server.
+//   ros-skill-trees[.<hash>].json  the thirteen ROS skill trees.
+//   ros-skill-text[.<hash>].json   client prose for tree skills the engine catalog lacks.
+//                              All three are fetched only by a reader in "Modo ROS",
+//                              and come from src/app/ros/data/ — see docs/ros-mode.md.
+//
 //   data-manifest.json         logical name -> emitted filename. Never hashed,
 //                              and deliberately one directory ABOVE the hashed
 //                              files so the src/_headers header globs
@@ -289,6 +296,17 @@ export function buildMonsters(monsters, latamMonsters) {
   return monsters;
 }
 
+/**
+ * What the ROS mode needs besides the item database: the store rows, with the slot
+ * versions nobody confirmed merged in, and the items of the tournament server. A row's
+ * `pt` name exists so the hand-edited files can be read; the browser already has the name
+ * of everything items-core carries, and `names` spells the rest.
+ */
+export function buildRosData(store, unconfirmed, items) {
+  const row = ({ pt: _pt, others: _others, slots: _slots, ...rest }) => rest;
+  return { store: [...unconfirmed, ...store].map(row), only: items.only, overrides: items.overrides };
+}
+
 export async function main() {
   const args = parseArgs(process.argv);
 
@@ -301,6 +319,8 @@ export async function main() {
   const hpSpTable = readJson(args.src, 'hp_sp_table.json');
   const latamClasses = readJson(args.src, 'latam-classes.json');
   const itemViews = readJson(args.src, 'item-views.json');
+
+  const rosDir = join(ROOT, 'src/app/ros/data');
 
   const { core, desc } = buildItems(items, latam, args);
   const es = buildLocaleText(items, latam, latamEs);
@@ -320,6 +340,9 @@ export async function main() {
     ['hpsp', 'hpsp', hpSpTable],
     ['classes', 'classes', latamClasses],
     ['itemViews', 'item-views', itemViews],
+    ['rosData', 'ros-data', buildRosData(readJson(rosDir, 'store.json'), readJson(rosDir, 'store-unconfirmed-slots.json'), readJson(rosDir, 'items.json'))],
+    ['rosSkillTrees', 'ros-skill-trees', readJson(rosDir, 'skill-trees.json')],
+    ['rosSkillText', 'ros-skill-text', readJson(rosDir, 'skill-descriptions.json')],
 
     // MCP-only sidecars. The browser never fetches these — they are not in EAGER_KEYS and
     // nothing in src/app reads them — but they are plain static assets, which is exactly

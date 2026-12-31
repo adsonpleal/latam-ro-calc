@@ -1,0 +1,330 @@
+{
+ "only": [
+  {
+   "id": 18959,
+   "aegisName": "ROS_18959",
+   "names": [
+    "Chapéu de Dighi-titica",
+    "Viejo Sombrero Rosa con Forma de Popó",
+    "Old Pink Poo Hat"
+   ],
+   "slots": 1,
+   "itemTypeId": 2,
+   "itemLevel": null,
+   "attack": null,
+   "compositionPos": null,
+   "description": "Nobody knows why it's old and pink. You put it on your head anyway.\nClass: Headgear\nPosition: Upper\nDefense: 0\nWeight: 120\nRequires Level: 1\nUsable By: All Jobs\nReduces damage taken from Players by 13%.\nThis item cannot be upgraded.\n\nSet Bonus\nOld Pink Poo Hat [1]\nSteel Chonchon Card\nImmune to Frozen.\nAdds a chance of inflicting Frozen on any target within 11-11 cells of the user when receiving a physical or a magical attack.\n\nSet Bonus\nOld Pink Poo Hat [1]\nSandals [1]\nChonchon Card\nMax HP + 4%\nMax SP + 4%.\nAdditional Max HP + 2% and Max SP + 2% per upgrade level of Sandals [1].",
+   "itemSubTypeId": 512,
+   "location": "Upper",
+   "defense": 0,
+   "weight": 120,
+   "requiredLevel": 1,
+   "usableClass": [
+    "all"
+   ],
+   "script": {
+    "subrace_player_human": [
+     "13"
+    ],
+    "subrace_player_doram": [
+     "13"
+    ],
+    "hpPercent": [
+     "EQUIP_ID[2402&&4009]4",
+     "EQUIP_ID[2402&&4009]REFINE[boot==1]---2"
+    ],
+    "spPercent": [
+     "EQUIP_ID[2402&&4009]4",
+     "EQUIP_ID[2402&&4009]REFINE[boot==1]---2"
+    ]
+   }
+  },
+  {
+   "id": 5362,
+   "aegisName": "ROS_5362",
+   "names": [
+    "Pergaminho de Ninpou",
+    "Pergamino de ninja",
+    "Ninja Scroll"
+   ],
+   "slots": 0,
+   "itemTypeId": 2,
+   "itemLevel": null,
+   "attack": null,
+   "compositionPos": null,
+   "description": "A scroll used by Ninjas to cast spells.\nIncrease Matk 1%.\nClass : Headgear\nLocation : Lower\nDefense : 0\nWeight : 20\nRequired Level : 1\nJobs : All",
+   "itemSubTypeId": 512,
+   "location": "Lower",
+   "defense": 0,
+   "weight": 20,
+   "requiredLevel": 1,
+   "usableClass": [
+    "all"
+   ],
+   "script": {
+    "matkPercent": [
+     "1"
+    ]
+   }
+  },
+  {
+   "id": 5361,
+   "aegisName": "ROS_5361",
+   "names": [
+    "Máscara de Fugitivo",
+    "Bufanda de gánster",
+    "Gangster Scarf"
+   ],
+   "slots": 0,
+   "itemTypeId": 2,
+   "itemLevel": null,
+   "attack": null,
+   "compositionPos": null,
+   "description": "A gangster's red scarf.\nClass: Headgear\nPosition: Lower\nDefense: 0\nWeight: 10\nRequires Level: 1\nUsable By: All Jobs except Novice\nAtk+5",
+   "itemSubTypeId": 512,
+   "location": "Lower",
+   "defense": 0,
+   "weight": 10,
+   "requiredLevel": 1,
+   "usableClass": [
+    "all"
+   ],
+   "script": {
+    "atk": [
+     "5"
+    ]
+   }
+  },
+  {
+   "id": 5445,
+   "aegisName": "ROS_5445",
+   "names": [
+    "Bengala Doce na Boca",
+    "Bastón de dulce en la boca",
+    "Candy Cane In The Mouth"
+   ],
+   "slots": 0,
+   "itemTypeId": 2,
+   "itemLevel": null,
+   "attack": null,
+   "compositionPos": null,
+   "description": "A very sweet candy cane. Brush your teeth after eating this.\nSP +5\nClass : Headgear\nDefense : 0\nEquip : Lower\nWeight : 10\nJob : All Classes",
+   "itemSubTypeId": 512,
+   "location": "Lower",
+   "defense": 0,
+   "weight": 10,
+   "requiredLevel": 1,
+   "usableClass": [
+    "all"
+   ],
+   "script": {
+    "sp": [
+     "5"
+    ]
+   }
+  },
+  {
+   "id": 5775,
+   "aegisName": "ROS_5775",
+   "names": [
+    "Donut de Chocolate",
+    "Rosquilla de Chocolate",
+    "Chocolate Donut"
+   ],
+   "slots": 0,
+   "itemTypeId": 2,
+   "itemLevel": null,
+   "attack": null,
+   "compositionPos": null,
+   "description": "Chewing on this chocolate ring-shaped fried cake will make you happy.\nMaxHP +100.\nRecover 1 HP every 10 seconds.\nClass : Headgear\nDefense : 1\nLocation : Lower\nWeight : 5\nRequired Level : 1\nJobs : All",
+   "itemSubTypeId": 512,
+   "location": "Lower",
+   "defense": 1,
+   "weight": 5,
+   "requiredLevel": 1,
+   "usableClass": [
+    "all"
+   ],
+   "script": {
+    "hp": [
+     "100"
+    ]
+   }
+  },
+  {
+   "id": 18670,
+   "aegisName": "ROS_18670",
+   "names": [
+    "Lenço da Compaixão",
+    "Pañuelo para la boca",
+    "Handkerchief In Mouth"
+   ],
+   "slots": 0,
+   "itemTypeId": 2,
+   "itemLevel": null,
+   "attack": null,
+   "compositionPos": null,
+   "description": "Nibbling on this handkerchief makes people feel compassion for you.\nClass: Headgear\nPosition: Lower\nDefense: 1\nWeight: 10\nRequires Level: 12\nUsable By: All Jobs\nReduces damage taken from Demi-Human race enemies by 3%\nReduces damage taken from Human Player race enemies by 3%",
+   "itemSubTypeId": 512,
+   "location": "Lower",
+   "defense": 1,
+   "weight": 10,
+   "requiredLevel": 12,
+   "usableClass": [
+    "all"
+   ],
+   "script": {
+    "subrace_demihuman": [
+     "3"
+    ],
+    "subrace_player_human": [
+     "3"
+    ]
+   }
+  },
+  {
+   "id": 5272,
+   "aegisName": "ROS_5272",
+   "names": [
+    "Máscara Juvenil",
+    "Máscara de lengua",
+    "Tongue Mask"
+   ],
+   "slots": 0,
+   "itemTypeId": 2,
+   "itemLevel": null,
+   "attack": null,
+   "compositionPos": null,
+   "description": "A mask with child's clownish face on it.\nA chance of auto casting level 5 Provoke when attacking physically.\nItem Class : Headgear    Defense : 2\nLocation : Mid, Lower\nWeight : 10\nAvailable Job : All",
+   "itemSubTypeId": 512,
+   "location": "Lower",
+   "locations": [
+    "Middle",
+    "Lower"
+   ],
+   "defense": 2,
+   "weight": 10,
+   "requiredLevel": 1,
+   "usableClass": [
+    "all"
+   ],
+   "script": {}
+  },
+  {
+   "id": 2176,
+   "aegisName": "ROS_2176",
+   "names": [
+    "Livro Obscuro",
+    "Libro oscuro",
+    "Dark Book"
+   ],
+   "slots": 0,
+   "itemTypeId": 2,
+   "itemLevel": null,
+   "attack": null,
+   "compositionPos": null,
+   "description": "a cursed book that makes horror\nMDEF + 5.\nwhen taken physical damage, cast special stun to all enemies within 5*5 sell bound\nif upgraded is over 7, can have +1 lv state with high chance.\nif upgraded is over 9, can have +1 lv state with high chance.\nSeries : shield Defense : 80\nWeight : 50\nLevel Requirement : 65\nJob : all",
+   "itemSubTypeId": 514,
+   "location": null,
+   "defense": 80,
+   "weight": 50,
+   "requiredLevel": 65,
+   "usableClass": [
+    "all"
+   ],
+   "script": {
+    "mdef": [
+     "5"
+    ]
+   }
+  }
+ ],
+ "overrides": {
+  "1466": {
+   "attack": 180,
+   "text": [
+    "ATQ",
+    150,
+    180
+   ]
+  },
+  "1476": {
+   "attack": 180,
+   "text": [
+    "ATQ",
+    150,
+    180
+   ]
+  },
+  "2589": {
+   "slots": 0,
+   "script": {
+    "luk": [
+     "2"
+    ],
+    "mdef": [
+     "18"
+    ],
+    "subele_dark": [
+     "30"
+    ],
+    "subele_holy": [
+     "-30"
+    ],
+    "subrace_demihuman": [
+     "10"
+    ],
+    "subrace_player_human": [
+     "10"
+    ]
+   },
+   "description": "A pair of black wings from a fallen angel.\nClass: Garment\nDefense: 18\nWeight: 20\nRequires Level: 1\nUsable By: All Jobs\nLUK+2,MDEF+18.\nReduces damage taken from Shadow property attacks by 30%.\nIncreases Holy damage taken from enemies +30%.\nReduces damage taken from Demi-Human race enemies by 10%."
+  },
+  "5068": {
+   "slots": 1
+  },
+  "5074": {
+   "slots": 1
+  },
+  "13412": {
+   "attack": 150,
+   "text": [
+    "ATQ",
+    160,
+    150
+   ]
+  },
+  "22001": {
+   "defense": 25,
+   "text": [
+    "DEF",
+    20,
+    25
+   ]
+  },
+  "22005": {
+   "defense": 25,
+   "text": [
+    "DEF",
+    20,
+    25
+   ]
+  },
+  "22009": {
+   "defense": 25,
+   "text": [
+    "DEF",
+    20,
+    25
+   ]
+  },
+  "22011": {
+   "defense": 25,
+   "text": [
+    "DEF",
+    20,
+    25
+   ]
+  }
+ }
+}

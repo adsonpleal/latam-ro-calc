@@ -76,7 +76,8 @@ export function applySkillMaps(model: MainModel, char: CharacterBase): void {
  * Returns false when the wanted skill is not the class's and the default took its place.
  */
 export function resolveAtkSkill(model: MainModel, char: CharacterBase): boolean {
-  const atkSkills = char.atkSkills;
+  // A ROS build casts below the last level, and only the ROS catalog lists those levels.
+  const atkSkills = char.isRosMode ? char.getAtkSkills() : char.atkSkills;
   const fallback = defaultAtkSkill(atkSkills);
   const wanted = model.selectedAtkSkill;
   if (!wanted) {

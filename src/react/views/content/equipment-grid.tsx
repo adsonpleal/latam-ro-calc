@@ -3,7 +3,7 @@ import { Render, interpolate, identityKey } from '../render';
 import { useText } from '../../state/use-text';
 export function Content({vm, services}: {vm: any; services: any}) {
 const t = useText();
-return <><Render tag="div" props={{"className": ["eq-grid"].filter(Boolean).join(' ')}}>{(() => { const __condition1 = vm.compareCount;  return __condition1 ? <><Render tag="div" props={{"className": ["eq-grid__ribbon"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["eq-ribbon"].filter(Boolean).join(' ')}}><Render tag="span" props={{"tooltipPosition": "right",
+return <><Render tag="div" props={{"className": ["eq-grid", vm.rosRefineCap ? "eq-grid--ros" : ''].filter(Boolean).join(' ')}}>{(() => { const __condition1 = vm.compareCount;  return __condition1 ? <><Render tag="div" props={{"className": ["eq-grid__ribbon"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["eq-ribbon"].filter(Boolean).join(' ')}}><Render tag="span" props={{"tooltipPosition": "right",
 "className": ["eq-ribbon__text"].filter(Boolean).join(' '),
 "tooltip": {text: vm.ribbonTitle, position: "right", className: '', showDelay: 350, hideDelay: 0, escape: true, disabled: false}}}>{interpolate(["⇄ ",""], [vm.ribbonText])}</Render>
 <Render tag="button" props={{"type": "button",

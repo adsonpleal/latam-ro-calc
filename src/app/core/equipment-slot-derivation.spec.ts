@@ -177,3 +177,22 @@ describe('cardsToClear', () => {
     expect(cardsToClear(0, [11, undefined, 33, undefined])).toEqual([2, 0]);
   });
 });
+
+describe('a slot in RO Stars mode', () => {
+  const deriveRos = (equipped: ItemModel | undefined, cap: number) =>
+    deriveSlot({ descriptor: slotOf(ItemTypeEnum.armor), item: equipped, mapEnchant: new AnyEnchantMap(), refineList, shadowRefineList, rosRefineCap: () => cap });
+
+  it('offers the piece’s own card sockets and refines up to its cap, and nothing else', () => {
+    const slot = deriveRos(item({ slots: 1 }), 4);
+    expect(slot.cardSlots).toBe(1);
+    expect(Math.max(...slot.refineList.map(({ value }) => Number(value)))).toBe(4);
+    expect(slot.enchantLists.every((list) => !list)).toBe(true);
+    expect(slot.gradeList).toEqual([]);
+    expect(slot.optionSlots).toBe(0);
+  });
+
+  it('offers no refine on a piece the tournament does not refine, nor on an empty slot', () => {
+    expect(deriveRos(item({}), 0).refineList).toEqual([]);
+    expect(deriveRos(undefined, 4).refineList).toEqual([]);
+  });
+});

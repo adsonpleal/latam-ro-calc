@@ -23,6 +23,8 @@ import { getHeadGearSlots } from 'src/app/utils/head-gear-slots';
 import { Dataset } from '../data/dataset';
 import { classifyItem, SlotTag } from '../data/slot-classifier';
 import { ITEM_ID_KEYS, ResolvedBuild } from './build-input';
+import { rosProblems } from './ros-report';
+import { rosRefineCap } from 'src/app/ros/ros-rules';
 
 export const MAX_REFINE = 18;
 export const MAX_SHADOW_REFINE = 10;
@@ -66,8 +68,13 @@ const enchantMap = (items: Record<number, ItemModel>): Map<string, ItemModel> =>
 };
 
 /** What the app offers for `item` in this slot: sockets, enchants by position, refine, grade, rolls. */
-export const offerOf = (descriptor: EquipmentSlotDescriptor, item: ItemModel, dataset: Dataset): SlotDerivation =>
-  deriveSlot({ descriptor, item, mapEnchant: enchantMap(dataset.items), refineList: REFINE_LIST, shadowRefineList: SHADOW_REFINE_LIST });
+export function offerOf(descriptor: EquipmentSlotDescriptor, item: ItemModel, dataset: Dataset, ros = false): SlotDerivation {
+  const offer = deriveSlot({ descriptor, item, mapEnchant: enchantMap(dataset.items), refineList: REFINE_LIST, shadowRefineList: SHADOW_REFINE_LIST });
+  if (!ros) return offer;
+  // The tournament has cards and a safe refine, and nothing else to put on a piece.
+  const cap = rosRefineCap(item);
+  return { ...offer, refineList: offer.refineList.filter(({ value }) => Number(value) <= cap), gradeList: [], enchantLists: [], optionSlots: 0 };
+}
 
 // ─── Points ──────────────────────────────────────────────────────────────────
 
@@ -163,7 +170,7 @@ export function buildProblems(rb: ResolvedBuild, dataset: Dataset): string[] {
     }
     if (isCustomItem(item)) continue;
 
-    const offer = offerOf(descriptor, item, dataset);
+    const offer = offerOf(descriptor, item, dataset, !!model.rosMode);
     const maxRefine = Number(offer.refineList.at(-1)?.value ?? 0);
     if (refine > maxRefine) out.push(`${key}Refine: ${item.name} vai até +${maxRefine} e a build usa +${refine}.`);
     if (model[`${key}Grade`] && !offer.gradeList.some((g) => g.value === model[`${key}Grade`])) out.push(`${key}Grade: ${item.name} não aceita o grau ${model[`${key}Grade`]}.`);
@@ -197,5 +204,5 @@ export function buildProblems(rb: ResolvedBuild, dataset: Dataset): string[] {
     if (problem) out.push(`options[${n}]: ${problem}.`);
   });
 
-  return [...new Set(out)];
+  return [...new Set([...out, ...rosProblems(rb, dataset)])];
 }

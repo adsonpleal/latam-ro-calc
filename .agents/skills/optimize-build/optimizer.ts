@@ -23,7 +23,12 @@ import { resolveBuild, ResolvedBuild } from '../../../mcp/src/engine/build-input
 import { buildProblems, pointBudget } from '../../../mcp/src/engine/legality';
 import { castDamage } from '../../../mcp/src/engine/project';
 import { buildShareUrl, parseShare, toPreset } from '../../../mcp/src/engine/share';
+import { rosOpponent, rosSummary } from '../../../mcp/src/engine/ros-report';
 import { solve } from '../../../mcp/src/engine/solve';
+import { WeaponTypeName, WeaponTypeNameMapBySubTypeId } from 'src/app/constants/weapon-type-mapper';
+import { PlayerTargetProfile } from 'src/app/core/pvp';
+import { computeRosCart, isRosFreeSkill, raiseRosSkill, rosCastableSkills, RosClassTree, RosSkillAccess, RosSkillLevels, rosSpentPoints } from 'src/app/ros/ros-runtime';
+import { isRosClass, ROS_BUDGET, ROS_CLOSED_SLOT_KEYS, ROS_JOB_LEVEL, ROS_LEVEL, rosRefineCap } from 'src/app/ros/ros-rules';
 
 /** The engine logs rounding notes of its own through console.log; only ours should print. */
 const print = console.log.bind(console);
@@ -82,6 +87,8 @@ interface Profile {
    * cards, enchants and rolls of the piece are still optimised. Wins over the deny lists.
    */
   only?: Record<string, number[]>;
+  /** Kinds of weapon the skill can be cast with (`bow`, `spear`…). The engine does not refuse the others. */
+  weaponTypes?: WeaponTypeName[];
   /** Items worn without any enchant. */
   plain?: number[];
   /** Refine cap of one slot, over `refineCap`/`shadowRefineCap`. */
@@ -115,7 +122,20 @@ interface Profile {
    * counts only at 100% rate. DPS then reads as the % of the hardest target's HP those casts take,
    * so 100 is the goal met and anything above it is margin.
    */
-  goal?: { id: number; casts: number }[];
+  goal?: { id?: number; player?: string; casts: number }[];
+  /**
+   * RO Stars, the tournament: level 170/60, no traits, only what its store sells, inside its budget
+   * and at its safe refines. Everything below belongs to this mode.
+   */
+  ros?: boolean;
+  /** Links of the opponents to beat, in place of `monster`. Several score as `monsters` does. */
+  players?: string[];
+  /** Skill id or pt-BR name → level. What they stand on is learned with them. */
+  skillTree?: Record<string, number>;
+  /** Supplies to buy besides what the build uses: item id → quantity. They cost money too. */
+  cart?: Record<string, number>;
+  /** Zeny the build may cost. Omitted: the tournament's 20.000.000. */
+  budget?: number;
   /** false leaves every MVP card out. */
   mvpCards?: boolean;
   /** Bonuses against one race, element or size count for nothing: a build for any target. */
@@ -125,6 +145,15 @@ interface Profile {
    * `refineCaps` pairs a name pattern with the refine that gear comes at; the first match wins.
    */
   gearList?: { slots: string[]; names: string[]; refineCaps?: [string, number][] };
+}
+
+/** What a build is measured on: a monster, or in RO Stars another player's build. */
+interface Target {
+  name: string;
+  hp: number;
+  casts: number;
+  monster: any;
+  player?: PlayerTargetProfile;
 }
 
 const ONE_TARGET = '^(chance__)?[mp]_(race|element|size)_(?!all$)';
@@ -193,6 +222,8 @@ const DEFAULT_SLOTS = [
   'shadowWeapon', 'shadowShield', 'shadowArmor', 'shadowBoot', 'shadowEarring', 'shadowPendant',
   ...COSTUMES, ...COSTUME_STONES, 'pet',
 ];
+/** No shadow gear, costumes or pet in the tournament. An arrow is bought like the rest, so it is chosen like the rest. */
+const ROS_SLOTS = [...DEFAULT_SLOTS.filter((s) => !ROS_CLOSED_SLOT_KEYS.has(s) && !COSTUME_STONES.includes(s)), 'ammo'];
 const CARD_TAG: Record<string, string> = {
   weapon: 'weaponCard', leftWeapon: 'weaponCard', shield: 'shieldCard', headUpper: 'headCard', headMiddle: 'headCard',
   headLower: 'headCard', armor: 'armorCard', garment: 'garmentCard', boot: 'bootCard', accRight: 'accCard', accLeft: 'accCard',
@@ -243,6 +274,21 @@ const COST: number[] = [];
   for (let v = 0; v <= 130; v += 1) COST[v] = v < 1 ? 0 : calc.setMainStatusLevels([v]).calculate().summary.usedPoint;
 }
 
+/** The tournament's store in place of the game's items, for the whole process: a run plays one of the two. */
+let playingRos: boolean | undefined;
+function setMode(ros: boolean) {
+  if (playingRos !== undefined && playingRos !== ros) fail('RO Stars and normal runs cannot share a folder: give one of them another --out');
+  if (ros && !playingRos) Object.assign(ds, { items: ds.ros().items, itemIndex: ds.rosIndex() });
+  playingRos = ros;
+}
+
+const opponents = new Map<string, PlayerTargetProfile>();
+function opponent(link: string): PlayerTargetProfile {
+  let profile = opponents.get(link);
+  if (!profile) opponents.set(link, (profile = rosOpponent(resolveBuild({ share: link }, ds), ds)));
+  return profile;
+}
+
 class World {
   readonly slots: string[];
   readonly tags = new Map<number, string[]>();
@@ -251,40 +297,53 @@ class World {
   readonly budget: { base: number; trait: number };
   evals = 0;
   private readonly rb: ResolvedBuild;
-  private readonly monster: any;
-  private readonly targets: { monster: any; casts: number }[];
+  private readonly targets: Target[];
   private readonly deny: RegExp[];
   private readonly list?: { slots: string[]; names: RegExp[]; refineCaps: [RegExp, number][] };
   private readonly cache = new Map<string, { dps: number; damage: number; score: number }>();
 
   constructor(readonly profile: Profile, readonly atkSkill: string) {
+    setMode(!!profile.ros);
     this.rb = resolveBuild(
       {
         class: profile.class, level: profile.level, jobLevel: profile.jobLevel, atkSkill, skills: profile.skills,
         consumables: profile.consumables, aspdPotion: profile.aspdPotion, propertyAtk: profile.propertyAtk ?? undefined,
+        ...(profile.ros ? { ros: true, skillTree: profile.skillTree, cart: profile.cart } : {}),
       } as any,
       ds,
     );
     // resolveAtkSkill falls back to the class default in silence, which would optimise the wrong skill.
     if ((this.rb.model as any).selectedAtkSkill !== atkSkill) throw new Error(`Unknown attack skill "${atkSkill}" for class ${profile.class}`);
-    this.monster = ds.monsters[profile.monster];
-    if (!this.monster) throw new Error(`Unknown monster ${profile.monster}`);
-    const aims = profile.goal ?? (profile.monsters ?? [profile.monster]).map((id) => ({ id, casts: 0 }));
-    this.targets = aims.map(({ id, casts }) => ({ monster: ds.monsters[id] ?? fail(`Unknown monster ${id}`), casts }));
+    const aims = profile.goal ?? (profile.players?.length
+      ? profile.players.map((player) => ({ player, casts: 0 }))
+      : (profile.monsters ?? [profile.monster]).map((id) => ({ id, casts: 0 }))) as NonNullable<Profile['goal']>;
+    this.targets = aims.map(({ id, player, casts }): Target => {
+      if (!player) return monsterTarget(ds.monsters[id!] ?? fail(`Unknown monster ${id}`), casts);
+      if (!profile.ros) fail('a player as the target needs "ros": true');
+      const foe = opponent(player);
+      return { name: foe.name, hp: foe.hp, casts, monster: Object.values(ds.monsters)[0], player: foe };
+    });
     dropIgnoredKeys([...(profile.ignoreKeys ?? []), ...(profile.generic ? [ONE_TARGET] : [])]);
     this.deny = profile.denyNames.map((r) => new RegExp(r, 'i'));
     if (profile.gearList) {
       const list = profile.gearList;
       this.list = { slots: list.slots, names: list.names.map((n) => new RegExp(n)), refineCaps: (list.refineCaps ?? []).map(([n, cap]) => [new RegExp(n), cap]) };
     }
-    this.slots = (profile.slots ?? DEFAULT_SLOTS).filter((s) => !profile.locked.includes(s));
+    this.slots = (profile.slots ?? (profile.ros ? ROS_SLOTS : DEFAULT_SLOTS)).filter((s) => !profile.locked.includes(s));
 
     const summary = new BaseStateCalculator().setClass(this.rb.char).setLevel(profile.level).setMainStatusLevels([]).setTraitStatusLevels([]).calculate().summary;
     this.budget = { base: summary.totalPoint, trait: summary.totalTraitPoint };
 
     for (const slot of [...DEFAULT_SLOTS, 'leftWeapon', 'ammo']) {
-      const rows = ds.itemIndex.search({ slot: slot as any, maxLevel: profile.level, limit: 20000 } as any, slot === 'pet' ? undefined : this.rb.char).rows;
+      const rows = ds.itemIndex.search({ slot: slot as any, maxLevel: profile.level, limit: 20000 } as any, slot === 'pet' ? undefined : this.rb.char).rows as { id: number; latam: boolean }[];
       this.candidates[slot] = rows.filter((r) => r.latam && this.allowed(r.id, !this.list?.slots.includes(slot))).map((r) => r.id);
+    }
+    if (profile.weaponTypes) {
+      const kinds: Record<number, WeaponTypeName> = WeaponTypeNameMapBySubTypeId;
+      const wrong = profile.weaponTypes.find((kind) => !Object.values(kinds).includes(kind));
+      if (wrong) throw new Error(`profile.weaponTypes: no "${wrong}". Known: ${[...new Set(Object.values(kinds))].join(', ')}`);
+      this.candidates.weapon = this.candidates.weapon.filter((id) => profile.weaponTypes!.includes(kinds[ds.items[id].itemSubTypeId]));
+      if (!this.candidates.weapon.length) throw new Error(`profile.weaponTypes: this class wears no ${profile.weaponTypes.join(' or ')} under this profile`);
     }
     for (const [slot, ids] of Object.entries(profile.only ?? {})) {
       const kept = (this.candidates[slot] ?? []).filter((id) => ids.includes(id));
@@ -304,14 +363,41 @@ class World {
     return this.rb.char;
   }
 
-  get target() {
-    return this.monster;
+  get target(): Target {
+    return this.targets[0];
+  }
+
+  /** Arrows, bullets and the like that this weapon takes, as the app's own picker lists them. */
+  ammoFor(state: State): number[] {
+    const weapon = state.pieces.weapon?.id;
+    if (!weapon || !this.slots.includes('ammo')) return this.candidates.ammo ?? [];
+    let list = this.ammo.get(weapon);
+    if (!list) {
+      const calc: any = this.solve({ stats: state.stats, pieces: { weapon: { id: weapon } } });
+      const kind = calc.isAllowAmmo() ? calc.getAmmoSubTypeId() : undefined;
+      this.ammo.set(weapon, (list = kind === undefined ? [] : this.candidates.ammo.filter((id) => ds.items[id].itemSubTypeId === kind)));
+    }
+    return list;
+  }
+  private readonly ammo = new Map<number, number[]>();
+
+  /** What the slot can hold beside the rest of this build. */
+  wearable = (state: State, slot: string): number[] => (slot === 'ammo' && this.profile.ros ? this.ammoFor(state) : this.candidates[slot] ?? []);
+
+  /** Zeny the whole build costs in the tournament store, refines and supplies included. */
+  cost(state: State): number {
+    return this.profile.ros ? computeRosCart(this.model(state), ds.items as any, ds.ros().catalog).total : 0;
+  }
+
+  get zeny(): number {
+    return this.profile.budget ?? ROS_BUDGET;
   }
 
   /** `anywhere` is for cards and enchants, which a gear list does not name. */
   allowed(id: number, anywhere = true): boolean {
     const item = ds.items[id];
     if (!item || (item as any).preRelease || !(item as any).presentInLatam) return false;
+    if (this.profile.ros && !ds.ros().catalog.sells(id, this.profile.class)) return false;
     if (Object.values(this.profile.only ?? {}).some((ids) => ids.includes(id))) return true;
     if (this.profile.denyIds.includes(id)) return false;
     if (this.profile.mvpCards === false && ds.itemIndex.get(id)?.mvpCard) return false;
@@ -337,18 +423,19 @@ class World {
       const d = deriveSlot({ descriptor, item: ds.items[id], mapEnchant, refineList: REFINE_LIST, shadowRefineList: SHADOW_REFINE_LIST });
       const maxRefine = d.refineList.length ? Number(d.refineList[d.refineList.length - 1].value) : 0;
       const cap = this.profile.itemRefineCaps?.[id] ?? this.profile.refineCaps?.[slot] ?? this.list?.refineCaps.find(([r]) => r.test(ds.items[id].name))?.[1] ?? (descriptor.group === 'shadow' ? this.profile.shadowRefineCap : this.profile.refineCap) ?? Infinity;
-      const refine = Math.min(maxRefine, cap);
-      const grades = ['', ...d.gradeList.map((g) => String(g.value))];
+      const ros = !!this.profile.ros;
+      const refine = Math.min(maxRefine, cap, ros ? rosRefineCap(ds.items[id]) : Infinity);
+      const grades = ['', ...(ros ? [] : d.gradeList).map((g) => String(g.value))];
       const gradeCap = GRADE_ORDER.indexOf(this.profile.gradeCap ?? 'A');
-      const pools = (poolsByItem.get(id) ?? []).filter(() => d.optionSlots > 0);
+      const pools = (poolsByItem.get(id) ?? []).filter(() => d.optionSlots > 0 && !ros);
       made = {
         cards: d.cardSlots,
-        enchants: d.enchantLists.map((l) => (l ?? []).map((o) => Number(o.value)).filter((e) => !this.profile.plain?.includes(id) && this.allowed(e) && (enchantLimits.get(id)?.only?.includes(e) ?? true) && !enchantLimits.get(id)?.never?.includes(e))),
+        enchants: (ros ? [] : d.enchantLists).map((l) => (l ?? []).map((o) => Number(o.value)).filter((e) => !this.profile.plain?.includes(id) && this.allowed(e) && (enchantLimits.get(id)?.only?.includes(e) ?? true) && !enchantLimits.get(id)?.never?.includes(e))),
         refine,
         // Grading takes a +11 piece, so someone who cannot refine that far has no grade unless they say so.
         grade: this.profile.gradeCap !== undefined || refine >= 11 ? GRADE_ORDER.filter((g, i) => i <= gradeCap && grades.includes(g)).at(-1)! : '',
         pools,
-        optionSlots: d.optionSlots,
+        optionSlots: ros ? 0 : d.optionSlots,
       };
     }
     this.offers.set(key, made);
@@ -428,29 +515,29 @@ class World {
     return model;
   }
 
-  solve(state: State, extraOptions: string[] = [], monster = this.targets[0].monster) {
+  solve(state: State, extraOptions: string[] = [], target = this.targets[0]) {
     this.evals += 1;
-    return solve({ ...this.rb, model: this.model(state, extraOptions) }, ds, monster, this.profile.effects, this.profile.relieveLevel);
+    return solve({ ...this.rb, model: this.model(state, extraOptions) }, ds, target.monster, this.profile.effects, this.profile.relieveLevel, target.player);
   }
 
   /**
    * The skill's numbers on each target, procs included. The gear is worked out once: a change of
    * monster does not touch it, and that is most of the time a solve takes.
    */
-  private summaries(state: State, extraOptions: string[], targets = this.targets.map((t) => t.monster)): any[] {
+  private summaries(state: State, extraOptions: string[], targets = this.targets): any[] {
     const { effects, relieveLevel } = this.profile;
     const calc = this.solve(state, extraOptions, targets[0]);
     const { usedHpL } = collectConsumables(this.rb.model as any, ds.items as any);
-    return targets.map((monster, i) => {
-      if (i) calc.setMonster(monster, relieveLevel).prepareAllItemBonus();
+    return targets.map(({ monster, player }, i) => {
+      if (i) (player ? calc.setPlayerTarget(player, 'ros') : calc.setMonster(monster, relieveLevel)).prepareAllItemBonus();
       return i || effects.length ? calc.calcDmgWithExtraBonus({ skillValue: this.atkSkill, isUseHpL: usedHpL } as any) : calc.getTotalSummary().dmg;
     });
   }
 
   /** Share of one target's HP the allowed casts take for certain, and what they would with every cast a critical. */
-  private reach(dmg: any, { monster, casts }: { monster: any; casts: number }) {
+  private reach(dmg: any, target: Target) {
     const { sure, crit } = castDamage(dmg);
-    const hp = monster.stats.health / casts;
+    const hp = target.hp / target.casts;
     const critRate = Math.min(100, Number(dmg.skillCriRateToMonster) || 0);
     // A critical never misses.
     const accuracy = dmg.skillCanCri && critRate >= 100 ? 100 : Math.min(100, Number(dmg.skillAccuracy ?? 100));
@@ -458,13 +545,13 @@ class World {
     // slope the search never climbs that step. It stops short of 1, so it cannot pass for the goal.
     const climb = Math.min(0.99, (crit / hp) * (critRate / 100) * 0.9);
     const ratio = Math.max(sure / hp, climb);
-    return { ratio: accuracy < 100 ? Math.min(0.99, (ratio * accuracy) / 100) : ratio, critRate, accuracy, castsNeeded: sure > 0 ? Math.ceil(monster.stats.health / sure) : Infinity };
+    return { ratio: accuracy < 100 ? Math.min(0.99, (ratio * accuracy) / 100) : ratio, critRate, accuracy, castsNeeded: sure > 0 ? Math.ceil(target.hp / sure) : Infinity };
   }
 
   /** The goal, target by target. */
   goalRows(state: State) {
     const all = this.summaries(state, []);
-    return this.targets.map((t, i) => ({ name: t.monster.name as string, casts: t.casts, ...this.reach(all[i], t) }));
+    return this.targets.map((t, i) => ({ name: t.name, casts: t.casts, ...this.reach(all[i], t) }));
   }
 
   measure(state: State, extraOptions: string[] = []): { dps: number; damage: number; score: number } {
@@ -472,6 +559,9 @@ class World {
     const hit = this.cache.get(key);
     if (hit) return hit;
     const out = this.profile.goal ? this.measureGoal(state, extraOptions) : this.measureAll(state, extraOptions);
+    // Over the budget is worth less than anything inside it, and the nearer the better: the way back in is a slope.
+    const cost = this.cost(state);
+    if (cost > this.zeny) out.score *= (0.1 * this.zeny) / cost;
     if (this.cache.size > 60000) this.cache.clear();
     this.cache.set(key, out);
     return out;
@@ -494,7 +584,7 @@ class World {
 
   /** DPS on monsters the profile does not aim at. */
   against(state: State, monsters: any[]): number[] {
-    return monsters.length ? this.summaries(state, [], monsters).map((dmg) => this.read(dmg).dps) : [];
+    return monsters.length ? this.summaries(state, [], monsters.map((m) => monsterTarget(m))).map((dmg) => this.read(dmg).dps) : [];
   }
 
   private read(dmg: any): { dps: number; damage: number; score: number } {
@@ -516,7 +606,7 @@ class World {
   share(state: State): string {
     const { relieveLevel, effects } = this.profile;
     const model = this.model(state);
-    return buildShareUrl(toPreset(model, this.rb.char), APP_URL, null, this.rb.customItems, { monster: this.profile.monster, relieveLevel, effects } as any);
+    return buildShareUrl(toPreset(model, this.rb.char), APP_URL, null, this.rb.customItems, { monster: this.targets.some((t) => t.player) ? undefined : this.profile.monster, relieveLevel, effects } as any);
   }
 
   /** The `build`/`target` arguments the connector's `calculate` takes. */
@@ -537,15 +627,17 @@ class World {
     }
     return {
       build: {
-        class: p.class, level: p.level, jobLevel: p.jobLevel, stats: state.stats, gear, options, skills: p.skills,
+        class: p.class, ...(p.ros ? { ros: true, skillTree: p.skillTree, cart: p.cart } : { level: p.level, jobLevel: p.jobLevel, options }), stats: state.stats, gear, skills: p.skills,
         consumables: p.consumables, ...(p.aspdPotion ? { aspdPotion: p.aspdPotion } : {}), ...(p.propertyAtk ? { propertyAtk: p.propertyAtk } : {}),
         atkSkill: this.atkSkill,
       },
-      target: { monsterId: p.monster, relieveLevel: p.relieveLevel },
+      target: this.targets[0].player ? { player: p.goal?.find((g) => g.player)?.player ?? p.players![0] } : { monsterId: p.monster, relieveLevel: p.relieveLevel },
       effects: p.effects,
     };
   }
 }
+
+const monsterTarget = (monster: any, casts = 0): Target => ({ name: monster.name, hp: monster.stats?.health, casts, monster });
 
 // ─── Search ───────────────────────────────────────────────────────────────────
 
@@ -604,6 +696,14 @@ class Search {
     if (slot === 'weapon') {
       if (!itemAllowsShield(ds.items[piece.id])) drop('shield');
       else refill('shield');
+      // The arrow goes with the bow.
+      if (this.w.profile.ros && this.w.slots.includes('ammo')) {
+        const fits = this.w.ammoFor(next);
+        if (!fits.includes(next.pieces.ammo?.id)) {
+          if (fits.length) next.pieces.ammo = { id: fits[0] };
+          else delete next.pieces.ammo;
+        }
+      }
     }
     if (slot === 'shield' && next.pieces.weapon && !itemAllowsShield(ds.items[next.pieces.weapon.id])) delete next.pieces.shield;
     const twin = slot === 'accLeft' ? 'accRight' : slot === 'accRight' ? 'accLeft' : '';
@@ -774,7 +874,7 @@ class Search {
 
   /** Best item for a slot: draft every candidate, then polish the leaders. */
   scan(state: State, slot: string, opts: { full: boolean; top?: number; noise?: number; keep?: ReadonlySet<number> }): State {
-    const list = opts.full || !this.shortlist[slot] ? this.w.candidates[slot] : this.shortlist[slot];
+    const list = opts.full || !this.shortlist[slot] ? this.w.wearable(state, slot) : this.shortlist[slot];
     if (!list?.length) return state;
     const drafted = list.map((id) => {
       const next = this.equip(state, slot, this.draft(slot, id));
@@ -785,7 +885,8 @@ class Search {
     if (opts.full) {
       const seen = new Set(drafted.slice(0, 20).map((d) => d.id));
       if (state.pieces[slot]) seen.add(state.pieces[slot].id);
-      this.shortlist[slot] = [...seen];
+      // Which arrow fits changes with the weapon, so it is never remembered.
+      if (slot !== 'ammo') this.shortlist[slot] = [...seen];
     }
     let best = state;
     let bestScore = state.pieces[slot] && !opts.noise ? this.w.score(state) : 0;
@@ -1004,9 +1105,38 @@ class Search {
         if (opts.hold?.includes(slot)) best = this.polish(best, slot, opts.keep);
         else best = this.scan(best, slot, { full, top: full ? 5 : 2, keep: opts.keep });
       }
-      if (!opts.hold) best = this.scanCombos(best, full);
+      if (!opts.hold) best = this.tradeDear(this.scanCombos(best, full));
       best = this.tuneStats(best);
       if (this.w.score(best) <= before * 1.0005) break;
+    }
+    return best;
+  }
+
+  /**
+   * The store asks 10.000.000 for a few cards, half the budget each. One takes the place of another
+   * only when both change at once, which no single move does: try each with every other one out.
+   */
+  private tradeDear(state: State): State {
+    const { w } = this;
+    if (!w.profile.ros) return state;
+    const priceOf = (id: number | undefined) => ds.ros().catalog.priceOf(id) ?? 0;
+    const dear = (id: number | undefined) => priceOf(id) >= w.zeny / 10;
+    let best = state;
+    for (const slot of w.slots) {
+      for (const card of this.cardList(slot).filter(dear)) {
+        const sockets = best.pieces[slot] ? w.offer(slot, best.pieces[slot].id).cards : 0;
+        if (!sockets || best.pieces[slot].cards?.includes(card)) continue;
+        const changed: string[] = [slot];
+        const pieces = Object.fromEntries(Object.entries(best.pieces).map(([key, piece]): [string, Piece] => {
+          if (key === slot) return [key, { ...piece, cards: [card, ...(piece.cards ?? []).slice(1)] }];
+          if (w.profile.locked.includes(key) || !piece.cards?.some(dear)) return [key, piece];
+          changed.push(key);
+          return [key, { ...piece, cards: piece.cards.map((id) => (dear(id) ? 0 : id)) }];
+        }));
+        let next: State = { stats: best.stats, pieces };
+        for (const key of changed) next = this.polish(next, key, new Set([card]));
+        if (w.score(next) > w.score(best)) best = next;
+      }
     }
     return best;
   }
@@ -1052,6 +1182,7 @@ class Search {
   starter(): State {
     const magic = this.w.char.atkSkills.find((a: any) => a.value === this.w.atkSkill || a.levelList?.some((l: any) => l.value === this.w.atkSkill))?.isMatk;
     const stats: Record<string, number> = magic ? { int: 120, dex: 120, spl: 90, con: 30 } : { str: 100, dex: 110, luk: 60, pow: 90, con: 30 };
+    if (!this.w.budget.trait) for (const k of TRAITS) stats[k] = 0;
     for (const k of [...BASE_STATS, ...TRAITS]) stats[k] ??= BASE_STATS.includes(k) ? 1 : 0;
     // A weapon first: a skill that needs one deals nothing until it is there, and every
     // other slot would then score zero and be picked blind.
@@ -1059,7 +1190,7 @@ class Search {
     this.prepare(state);
     let top = 0;
     for (const id of this.w.candidates.weapon ?? []) {
-      const s: State = { stats, pieces: { weapon: { id, refine: this.w.offer('weapon', id).refine } } };
+      const s = this.equip({ stats, pieces: {} }, 'weapon', { id, refine: this.w.offer('weapon', id).refine });
       const v = this.w.score(s);
       if (v > top) [top, state] = [v, s];
     }
@@ -1078,6 +1209,9 @@ function violations(w: World, state: State): string[] {
   if (traits > w.budget.trait) out.push(`trait points ${traits}/${w.budget.trait}`);
   for (const k of BASE_STATS) if ((state.stats[k] ?? 1) > 130) out.push(`${k} above 130`);
   for (const k of TRAITS) if ((state.stats[k] ?? 0) > 100) out.push(`${k} above 100`);
+  const cost = w.cost(state);
+  if (w.profile.ros && cost > w.zeny) out.push(`costs ${full(cost)} z of ${full(w.zeny)}`);
+  if (w.profile.ros && state.pieces.ammo && !w.ammoFor(state).includes(state.pieces.ammo.id)) out.push(`${nameOf(state.pieces.ammo.id)} does not go with this weapon`);
   const { weapon, shield } = state.pieces;
   if (weapon && shield && !itemAllowsShield(ds.items[weapon.id])) out.push('shield with a two-handed weapon');
   for (const family of [HEAD, COSTUMES]) {
@@ -1133,7 +1267,7 @@ const oddRolls = (w: World, state: State): string[] =>
 
 /** Worn pieces that could roll bonuses but whose table is not in ba-pools.json yet. */
 const unknownPools = (w: World, state: State): string[] =>
-  Object.entries(state.pieces).flatMap(([slot, p]) => {
+  Object.entries(w.profile.ros ? {} : state.pieces).flatMap(([slot, p]) => {
     const named = poolFile.missing.filter((m) => m.items.includes(p.id)).map((m) => m.combiner);
     if (w.offer(slot, p.id).pools.length) return [];
     return named.length ? [`${slot} ${nameOf(p.id)}: ${named.join(', ')}`] : slot !== 'weapon' && w.offer(slot, p.id).optionSlots ? [`${slot} ${nameOf(p.id)}`] : [];
@@ -1147,7 +1281,7 @@ const unknownPools = (w: World, state: State): string[] =>
  * the lowest reachable one is where the next bonus belongs.
  */
 function marginals(w: World, state: State) {
-  const m = w.target;
+  const m = w.target.player ? { stats: { scaleName: 'medium', raceName: 'player_human', elementName: 'neutral', class: 0 } } as any : w.target.monster;
   const pick = (v: unknown, map: Record<string, string>) => map[String(v ?? '').toLowerCase()] ?? String(v ?? '').toLowerCase();
   const size = pick(m.stats?.scaleName ?? m.data?.scaleName, { small: 's', medium: 'm', large: 'l' });
   const race = pick(m.stats?.raceName ?? m.data?.raceName, { 'demi-human': 'demihuman' });
@@ -1159,7 +1293,7 @@ function marginals(w: World, state: State) {
     ? ['matkPercent', 'sMatk', `m_size_${size}`, `m_race_${race}`, `m_element_${element}`, `m_class_${cls}`, 'm_my_element_all', ...(own ? [`m_my_element_${own}`] : []), 'matk', `m_pene_race_${race}`, `m_pene_class_${cls}`, 'pene_mres']
     : ['atkPercent', 'pAtk', `p_size_${size}`, `p_race_${race}`, `p_element_${element}`, `p_class_${cls}`, 'melee', 'range', 'criDmg', 'cri', 'cRate', 'atk', `p_pene_race_${race}`, `p_pene_class_${cls}`, 'pene_res'];
   const id = skill?.name && (SKILL_ID_BY_NAME as Record<string, number>)[skill.name];
-  const all = [...keys, ...(id ? [String(id)] : []), 'vct', 'fctPercent', 'acd', 'aspdPercent', ...BASE_STATS, ...TRAITS];
+  const all = [...keys, ...(id ? [String(id)] : []), 'vct', 'fctPercent', 'acd', 'aspdPercent', ...BASE_STATS, ...(w.profile.ros ? [] : TRAITS)].filter((key) => !w.profile.ros || !['pAtk', 'sMatk', 'cRate', 'pene_res', 'pene_mres'].includes(key));
   const base = w.measure(state);
   return all.map((key) => {
     const now = w.measure(state, [`${key}:10`]);
@@ -1213,7 +1347,7 @@ const describe = (state: State): string =>
 /** A build someone else wrote — a share link, or the connector's `build` object — as a State. */
 function importBuild(w: World, input: any): State {
   if (input.pieces) return { pieces: input.pieces, stats: { ...input.stats } };
-  const { model } = resolveBuild({ ...input, jobLevel: w.profile.jobLevel, class: w.profile.class, level: w.profile.level } as any, ds);
+  const { model } = resolveBuild({ ...input, class: w.profile.class, ...(w.profile.ros ? { ros: true, skillTree: w.profile.skillTree } : { ros: false, jobLevel: w.profile.jobLevel, level: w.profile.level }) } as any, ds);
   const m: any = model;
   const state: State = { pieces: {}, stats: {} };
   for (const k of [...BASE_STATS, ...TRAITS]) state.stats[k] = m[k] ?? 0;
@@ -1273,8 +1407,9 @@ function loadProfile(file: string): Profile {
   const raw = readJson(file);
   const info = ds.classes.list().find((c: any) => c.id === raw.class) as any;
   if (!info) throw new Error(`Class ${raw.class} is not on LATAM`);
-  const profile = { ...DEFAULT_PROFILE, level: info.maxLevel, jobLevel: info.maxJobLevel, ...raw, skills: { ...DEFAULT_PROFILE.skills, ...raw.skills } } as Profile;
-  const char = ds.classes.newInstance(profile.class);
+  if (raw.ros && !isRosClass(raw.class)) throw new Error(`Class ${raw.class} does not play RO Stars`);
+  const profile = { ...DEFAULT_PROFILE, level: info.maxLevel, jobLevel: info.maxJobLevel, ...raw, ...(raw.ros ? { level: ROS_LEVEL, jobLevel: ROS_JOB_LEVEL } : {}), skills: { ...DEFAULT_PROFILE.skills, ...raw.skills } } as Profile;
+  const char = ds.classes.newInstance(profile.class).setRosMode(!!profile.ros);
   // applySkillMaps drops a misspelt name without a word; the search would then run unbuffed.
   for (const [kind, defs] of [['active', char.activeSkills], ['passive', char.passiveSkills]] as const) {
     for (const [name, lv] of Object.entries(profile.skills[kind])) {
@@ -1282,8 +1417,44 @@ function loadProfile(file: string): Profile {
       if (!def?.dropdown.some((o: any) => o.value === lv)) throw new Error(`profile.skills.${kind}: "${name}" level ${lv} does not exist`);
     }
   }
+  if (profile.ros) {
+    const tree = ds.ros().treeOf(profile.class)!;
+    if (profile.skillTree) profile.skillTree = grownTree(tree, profile.skillTree);
+    const access = new RosSkillAccess(profile.class, profile.skillTree ?? {}, tree);
+    if (!profile.atkSkills.length) profile.atkSkills = rosCastableSkills(char, access).map((a) => a.value);
+    // The gate lowers a buff the tree does not reach without stopping, and the search would run without it.
+    const { model } = resolveBuild({ class: profile.class, ros: true, skillTree: profile.skillTree, skills: profile.skills } as any, ds);
+    for (const [name, lv] of Object.entries(profile.skills.active)) if ((model as any).activeSkillMap[name] !== lv) fail(`profile.skills.active: "${name}" ${lv} is not in the skill tree`);
+    return profile;
+  }
   if (!profile.atkSkills.length) profile.atkSkills = char.atkSkills.filter((a: any) => !/^_Preview/.test(a.name)).map((a: any) => a.value);
   return profile;
+}
+
+/** The skills a profile asks for, with everything they stand on. Refuses what 177 points or the tabs do not allow. */
+function grownTree(tree: RosClassTree, asked: Record<string, number>): RosSkillLevels {
+  const all = [...tree.byId.values()];
+  const wanted = Object.entries(asked).map(([key, level]) => {
+    const skill = tree.byId.get(Number(key)) ?? all.find((s) => s.label.toLowerCase() === key.toLowerCase());
+    if (!skill) return fail(`profile.skillTree: "${key}" is not in this class's tree. List it with: skills --class <id> --ros`);
+    if (level > skill.maxLevel) fail(`profile.skillTree: ${skill.label} goes to ${skill.maxLevel}`);
+    return { skill, level };
+  }).filter(({ skill }) => !isRosFreeSkill(skill)).sort((a, b) => a.skill.tab - b.skill.tab);
+  let levels: RosSkillLevels = {};
+  // A later skill can bring the points an earlier one's tab was waiting for.
+  for (let waiting = wanted; waiting.length; ) {
+    const refused: string[] = [];
+    const left = waiting.filter(({ skill, level }) => {
+      if ((levels[skill.id] ?? 0) >= level) return false;
+      const change = raiseRosSkill(tree, levels, skill.id, level) as any;
+      if (change.ok) levels = change.levels;
+      else refused.push(`${skill.label} ${level}: ${change.reason === 'gate' ? `${change.missing} more points needed in the tabs before it` : `${change.missing} points over the total`}`);
+      return !change.ok;
+    });
+    if (left.length === waiting.length) fail(`profile.skillTree cannot be learned:\n  ${refused.join('\n  ')}`);
+    waiting = left;
+  }
+  return levels;
 }
 
 const dropped = new Set<string>();
@@ -1329,8 +1500,13 @@ const commands: Record<string, () => void> = {
   skills() {
     const id = Number(flag('class')) || ds.classes.list().find((c: any) => c.name.toLowerCase() === flag('class')?.toLowerCase())?.id;
     if (!id) fail(`--class <id or name>. Known: ${ds.classes.list().map((c: any) => `${c.id} ${c.name}`).join(', ')}`);
-    const char = ds.classes.newInstance(id);
+    const char = ds.classes.newInstance(id).setRosMode(has('ros'));
     print(`class ${id}`);
+    if (has('ros')) {
+      const tree = ds.ros().treeOf(id) ?? fail(`Class ${id} does not play RO Stars`);
+      const needs = (requires: { id: number; level: number }[]) => requires.map((r) => `${tree.byId.get(r.id)?.label} ${r.level}`).join(', ');
+      tree.tabs.forEach((skills, tab) => skills.forEach((s) => print(`tree ${tab + 1}  ${s.id} ${s.label} | max ${s.maxLevel}${isRosFreeSkill(s) ? ' | free' : ''}${s.blocked ? ' | cannot be used' : ''}${s.requires.length ? ` | needs ${needs(s.requires)}` : ''}`)));
+    }
     for (const a of char.atkSkills as any[]) print(`attack  ${a.value} | ${a.label} | ${a.isMatk ? 'magic' : 'physical'}${a.levelList ? ` | levels ${a.levelList.map((l: any) => l.value).join(', ')}` : ''}`);
     for (const a of char.activeSkills as any[]) print(`active  ${a.name} | ${a.label} | ${a.dropdown.map((d: any) => d.value).join(',')}`);
     for (const a of char.passiveSkills as any[]) print(`passive ${a.name} | ${a.label} | ${a.dropdown.map((d: any) => d.value).join(',')}`);
@@ -1463,7 +1639,7 @@ const commands: Record<string, () => void> = {
     const s = new Search(w, 1);
     const base = w.measure(run.best).dps;
     s.prepare(run.best, true);
-    const rows = w.candidates[slot].map((id) => {
+    const rows = w.wearable(state, slot).map((id) => {
       const next = s.polish(s.equip(run.best, slot, s.draft(slot, id)), slot);
       return { id, dps: w.measure(next).dps, next };
     }).sort((a, b) => b.dps - a.dps);
@@ -1496,6 +1672,7 @@ const commands: Record<string, () => void> = {
     const rb = resolveBuild(w.mcpInput(run.best).build as any, ds);
     const { statPoints, traitPoints } = pointBudget(rb);
     print(`points left: ${statPoints.left} stat, ${traitPoints?.left ?? 0} trait`);
+    if (w.profile.ros) printRos(rb);
     // The connector's own opinion, from the app's tables: a second reader of the same build.
     const doubts = [...rb.warnings, ...buildProblems(rb, ds)];
     if (doubts.length) print(`connector would warn: ${doubts.join(' | ')}`);
@@ -1503,7 +1680,7 @@ const commands: Record<string, () => void> = {
     print('\nWith less than assumed');
     const soft = lowerRefines(w, run.best);
     print(`  refines 2 lower: ${shown(w, soft)} (${((soft / m.dps - 1) * 100).toFixed(1)}%)`);
-    for (const [label, change] of [['average rolls', { baQuality: 0.5 }], ['no grade', { gradeCap: '' }], ['job level 10 lower', { jobLevel: Math.max(1, w.profile.jobLevel - 10) }]] as [string, Partial<Profile>][]) {
+    if (!w.profile.ros) for (const [label, change] of [['average rolls', { baQuality: 0.5 }], ['no grade', { gradeCap: '' }], ['job level 10 lower', { jobLevel: Math.max(1, w.profile.jobLevel - 10) }]] as [string, Partial<Profile>][]) {
       const lw = new World({ ...w.profile, ...change }, run.atkSkill);
       const v = lw.measure(legalizeCaps(lw, run.best)).dps;
       print(`  ${label}: ${shown(w, v)} (${((v / m.dps - 1) * 100).toFixed(1)}%)`);
@@ -1511,7 +1688,7 @@ const commands: Record<string, () => void> = {
     const mvp = [...new Set(Object.values(run.best.pieces).flatMap((p) => p.cards ?? []))].filter((c) => ds.itemIndex.get(c)?.mvpCard);
     if (mvp.length) print(`\nMVP cards worn: ${mvp.map((c) => nameOf(c)).join(', ')}`);
     const lean = contributions(w, run.best).filter((r) => r.lossPct >= 3 && !/\broll\b/.test(r.what)).slice(0, 12);
-    print(`\nConfirm on bROWiki that LATAM hands these out, the build leans on them:\n${lean.map((r) => `  ${r.lossPct}%  ${r.what}`).join('\n')}\n`);
+    if (!w.profile.ros) print(`\nConfirm on bROWiki that LATAM hands these out, the build leans on them:\n${lean.map((r) => `  ${r.lossPct}%  ${r.what}`).join('\n')}\n`);
     print(bad.length ? `ILLEGAL: ${bad.join('; ')}` : 'legal');
     const open = unknownPools(w, run.best);
     if (open.length) print(`no roll table (left empty): ${open.join(' | ')}`);
@@ -1542,10 +1719,15 @@ const commands: Record<string, () => void> = {
       consumables: (m.consumables ?? []).filter(Boolean), propertyAtk: m.propertyAtk || null, ...(m.aspdPotion ? { aspdPotion: m.aspdPotion } : {}),
       atkSkills: [m.selectedAtkSkill], minStats: {},
     };
+    if (m.rosMode) {
+      // The tree gives the passives, and the store the limits.
+      Object.assign(profile, { ros: true, players: [], skillTree: m.rosSkillTree, cart: m.rosCart });
+      profile.skills.passive = {};
+    }
     const w = new World({ ...DEFAULT_PROFILE, ...profile }, m.selectedAtkSkill);
     const state = importBuild(w, { preset: share.preset, customItems: share.items });
     // What they already reach is the best guess at what they can: their own refines and grades, not ours.
-    Object.assign(profile, reached(state));
+    if (!profile.ros) Object.assign(profile, reached(state));
     if (has('fill')) {
       Object.assign(profile, { only: {}, pin: {}, minStats: Object.fromEntries([...BASE_STATS, ...TRAITS].map((k) => [k, state.stats[k] ?? 0])) });
       for (const [slot, p] of Object.entries(state.pieces)) {
@@ -1557,8 +1739,10 @@ const commands: Record<string, () => void> = {
     writeFileSync(out.replace(/\.json$/, '-seed.json'), JSON.stringify([{ label: 'the player\'s build', build: state }], null, 1));
     const { statPoints, traitPoints } = pointBudget(rb);
     print(`${out}: ${rb.classInfo.name} ${m.level}/${m.jobLevel}, ${m.selectedAtkSkill}, target ${w.target.name}`);
+    if (profile.ros) print('RO Stars build: put the opponents\' links in "players", or it is optimised against that monster');
     print(`points left: ${statPoints.left} stat, ${traitPoints?.left ?? 0} trait`);
-    print(`limits read off their gear, edit them in the profile: ${Object.entries(reached(state)).map(([k, v]) => `${k} ${v || 'none'}`).join(', ') || 'none'}`);
+    if (profile.ros) printRos(rb);
+    else print(`limits read off their gear, edit them in the profile: ${Object.entries(reached(state)).map(([k, v]) => `${k} ${v || 'none'}`).join(', ') || 'none'}`);
     print(describe(state));
     for (const p of [...rb.warnings, ...buildProblems(rb, ds)]) print(`warning: ${p}`);
   },
@@ -1566,7 +1750,7 @@ const commands: Record<string, () => void> = {
   /** The fewest changes to the player's own build that meet the profile's `goal`. */
   goal() {
     const profile = loadProfile(profileFile());
-    if (!profile.goal?.length) fail('the profile needs "goal": [{ "id": <monster>, "casts": 2 }]');
+    if (!profile.goal?.length) fail('the profile needs "goal": [{ "id": <monster>, "casts": 2 }], or "player": "<link>" for the id in RO Stars');
     const w = new World(profile, flag('skill') ?? profile.atkSkills[0]);
     const s = new Search(w, 1);
     const share = parseShare(flag('from') ?? fail('--from <share link> is required'));
@@ -1612,7 +1796,7 @@ const commands: Record<string, () => void> = {
       if (pin?.refine === undefined) for (let r = (p.refine ?? 0) + 1; r <= offer.refine; r += 1) out.push({ at: `${slot} refine`, what: `${slot}: refine to +${r}`, apply: on(() => ({ refine: r })) });
       return out;
     };
-    const swaps = (state: State): Move[] => w.slots.filter((slot) => !profile.pin?.[slot]).flatMap((slot) => (w.candidates[slot] ?? []).filter((id) => id !== state.pieces[slot]?.id).map((id) => {
+    const swaps = (state: State): Move[] => w.slots.filter((slot) => !profile.pin?.[slot]).flatMap((slot) => w.wearable(state, slot).filter((id) => id !== state.pieces[slot]?.id).map((id) => {
       // Bare but for the refine the old piece had: every card, enchant and roll on it is one more change.
       const refine = Math.min(w.offer(slot, id).refine, profile.newRefine ?? state.pieces[slot]?.refine ?? 0);
       return { at: slot, what: `${slot}: ${refine ? `+${refine} ` : ''}${nameOf(id)} (${id})`, apply: (st: State) => s.equip(st, slot, { id, refine }) };
@@ -1714,6 +1898,15 @@ const commands: Record<string, () => void> = {
     });
   },
 };
+
+/** What a RO Stars build costs and learned. */
+function printRos(rb: ResolvedBuild) {
+  const { cost, zenyLeft, skillPoints } = rosSummary(rb, ds)!;
+  print(`costs ${full(cost)} z, ${full(zenyLeft)} z left; ${skillPoints.used}/${skillPoints.total} skill points`);
+  const tree = ds.ros().treeOf(rb.model.class)!;
+  const levels = rb.model.rosSkillTree as RosSkillLevels;
+  print(`skill tree (${rosSpentPoints(tree, levels).tabs.join(' + ')}): ${Object.entries(levels).map(([id, lv]) => `${tree.byId.get(Number(id))?.label} ${lv}`).join(', ') || 'empty, every skill at its maximum'}`);
+}
 
 const onlySet = (map: Record<string, number> = {}) => Object.fromEntries(Object.entries(map).filter(([, lv]) => Number(lv) > 0));
 

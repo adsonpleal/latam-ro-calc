@@ -186,10 +186,12 @@ export function applyClassSwitch(model: MainModel, losses: ClassSwitchLoss[], ne
  * A blank sheet has nothing to ask about, so the dialog stays out of the way until the
  * user has actually put something in it. Only the two things the dialog offers to keep
  * count: worn items and hand-assigned stat points, the latter measured against the sheet
- * `createMainModel` hands out rather than against a baseline copied here by hand.
+ * `createMainModel` hands out rather than against a baseline copied here by hand. In RO
+ * Stars mode a skill tree or a shopping list is as much work as either.
  */
 export function hasBuildToKeep(model: MainModel): boolean {
   if (EQUIPMENT_SLOTS.some((slot) => model[slot.key])) return true;
+  if (Object.keys(model.rosSkillTree ?? {}).length || Object.keys(model.rosCart ?? {}).length) return true;
 
   const blank = createMainModel();
 

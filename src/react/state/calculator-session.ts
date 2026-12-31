@@ -127,6 +127,10 @@ import { AutoCastSimulation, buildAutoCastSimulation, RotationAutoCast, rotation
 import { CustomItemDefinition, customDefinitionsForBuild, customItemDescriptionHtml, isCustomItem, validateCustomItems } from 'src/app/core/custom-items';
 import { shortenUrl } from 'src/app/core/shorten-url';
 import { decodeCustomBundle } from 'src/app/core/custom-item-library';
+import { isRosClass, rosClassOf, rosRefineCap, ROS_BUDGET, ROS_CLOSED_SLOT_KEYS } from 'src/app/ros/ros-rules';
+import type { RosSkillLevels } from 'src/app/ros/ros-skill-tree';
+import { ItemPicker } from '../services/pickers';
+import { RosSession } from './ros-session';
 
 type ImportMode = 'replace' | 'compare';
 
@@ -153,6 +157,10 @@ interface MonsterSelectItemGroup extends SelectItemGroup {
 }
 
 const Characters = getClassDropdownList();
+/** The training dummy ROS solves the character sheet against. */
+const ROS_DUMMY_ID = 21067;
+/** Position of the PVP tab in the right-hand accordion, the one ROS opens on. */
+const ROS_PVP_TAB = 2;
 const compareItemNames = new Intl.Collator('pt-BR').compare;
 
 /** True when `value` picks an option of `dropdown` that counts as "on" (`isUse`). */
@@ -231,6 +239,8 @@ export class CalculatorSession extends Store<number> {
   monsterDataMap: Record<number, MonsterModel> = {};
   hpSpTable: HpSpTable;
   items!: Record<number, ItemModel>;
+  /** The item database of normal mode, custom items included. `items` is this one there. */
+  private latamItems!: Record<number, ItemModel>;
   mapEnchant!: Map<string, ItemModel>;
   enchants: DropdownModel[] = [];
   skillBuffs = JobBuffs;
@@ -328,7 +338,7 @@ export class CalculatorSession extends Store<number> {
   }
 
   // --- PVP -----------------------------------------------------------------
-  /** Mode selector for the PVP tab (open PVP / normal castle / TE castle). */
+  /** Mode selector for the PVP tab (open PVP / normal castle / TE castle). ROS has one mode and no selector. */
   pvpMode: PvpMode = 'pvp';
   get pvpModeOptions() {
     return [
@@ -436,6 +446,8 @@ export class CalculatorSession extends Store<number> {
   shadowPendantList: DropdownModel[] = [];
 
   characterList = Characters;
+  /** Every class LATAM has, whatever the mode. ROS offers thirteen of them. */
+  private latamCharacterList = Characters;
   selectedCharacter: CharacterBase;
   isShowSelectableSkillLevel = true;
   atkSkills: AtkSkillModel[] = [];
@@ -494,6 +506,8 @@ export class CalculatorSession extends Store<number> {
   readonly betelgeuseHpOptions = BETELGEUSE_HP_OPTIONS;
 
   get selectedMonsterModel(): MonsterModel {
+    // ROS has no monsters. The engine still wants one, so it always gets the same dummy.
+    if (this.rosMode) return this.monsterDataMap[ROS_DUMMY_ID];
     return withBetelgeuseHp(this.monsterDataMap[this.selectedMonster], this.betelgeuseHp);
   }
 
@@ -513,6 +527,9 @@ export class CalculatorSession extends Store<number> {
    * is persisted the same way and is not part of the saved build.
    */
   relieveLevel = normalizeMonsterRelieveLevel(this.selectedMonster, this.calcStorage.readRelieveLevel());
+  private get activeRelieveLevel(): number {
+    return this.rosMode ? 0 : this.relieveLevel;
+  }
   /** Levels the Aliviar picker offers, each labelled with the reduction it applies. */
   get relieveLevelOptions(): DropdownModel[] {
     return [
@@ -818,8 +835,10 @@ export class CalculatorSession extends Store<number> {
     private readonly customLibrary: CustomItemLibraryService,
     private readonly text: Translate,
     private readonly localeStore: ItemTextLocale,
+    private readonly itemPicker?: ItemPicker,
   ) {
     super(0);
+    this.ros = new RosSession(roService, (classId) => this.classInstanceOf(classId));
     const unsubscribe = this.layoutService.previews.subscribe(() => this.action(() => {
       // The target picker is built from monster.json alone, so it refreshes whether or not
       // a character is loaded — unlike the item lists below.
@@ -886,7 +905,14 @@ export class CalculatorSession extends Store<number> {
    * dropped them would empty every slot holding one.
    */
   private republishItems(localized: Record<number, ItemModel>): void {
-    this.items = { ...localized, ...Object.fromEntries(Object.values(this.items).filter(isCustomItem).map((item) => [item.id, item])) };
+    this.latamItems = { ...localized, ...Object.fromEntries(Object.values(this.latamItems).filter(isCustomItem).map((item) => [item.id, item])) };
+    this.ros.rebuild(this.latamItems, this.localeStore.locale);
+    this.applyMasterItems();
+  }
+
+  /** Points everything that reads items at the map of the current mode. */
+  private applyMasterItems(): void {
+    this.items = this.rosMode ? this.ros.context.items : this.latamItems;
     const ens: DropdownModel[] = [];
     this.mapEnchant = new Map(
       Object.values(this.items)
@@ -902,8 +928,147 @@ export class CalculatorSession extends Store<number> {
     }
   }
 
-  get showPreviews(): boolean { return this.layoutService.previews.getSnapshot(); }
-  isSkillVisible(skill: { preview?: boolean }): boolean { return this.showPreviews || !skill.preview; }
+  get showPreviews(): boolean { return !this.rosMode && this.layoutService.previews.getSnapshot(); }
+  isSkillVisible(skill: { preview?: boolean; rosHidden?: boolean }): boolean { return !skill.rosHidden && (this.showPreviews || !skill.preview); }
+
+  // --- RO Stars mode -------------------------------------------------------
+  /** Whether the build on screen is a tournament one. Written by `enterMode` alone. */
+  rosMode = false;
+  readonly ros: RosSession;
+  readonly rosBudget = ROS_BUDGET;
+  /** Handed to the equipment grid, which offers no refine past it. Null outside ROS. */
+  get rosRefineCap(): ((item: ItemModel) => number) | null { return this.rosMode ? rosRefineCap : null; }
+  get rosHealLevelCap(): ((skillName: string) => number) | undefined { return this.rosMode ? this.ros.healLevelCap : undefined; }
+  rosCartOpen = false;
+  rosTreeOpen = false;
+  private rosTreeChanged = false;
+
+  /**
+   * The topbar's switch. The build on screen is kept under its own mode, and the other
+   * mode's last build comes back. A normal build is never turned into a ROS one: the first
+   * visit starts empty, on the tournament class of the line that was on screen.
+   */
+  async setRosMode(on: boolean): Promise<void> {
+    if (on === this.rosMode || this.isBooting || this.isInProcessingPreset) return;
+    const stored = this.calcStorage.readBuild(on);
+    const compare = this.calcStorage.readCompareState(on);
+    const preset = stored ?? this.blankPreset(on, rosClassOf(this.model.class));
+    try {
+      await this.loadItemSet(preset);
+      this.lifetime.check();
+      this.restoreCompareState(compare);
+      this.updateItemEvent.next(1);
+    } catch (error) {
+      if (!this.lifetime.active) return;
+      console.error(error);
+      this.messageService.add({ severity: 'error', summary: this.text('ros.loadFailed'), detail: this.text('ros.loadFailedDetail') });
+    } finally { this.publish(); }
+  }
+
+  private blankPreset(ros: boolean, classId?: number): PresetModel {
+    const blank = createMainModel();
+    return (ros ? { ...blank, class: rosClassOf(classId ?? blank.class), rosMode: 1 } : blank) as unknown as PresetModel;
+  }
+
+  /**
+   * Turns the whole session over to the other mode, just before a build of that mode is
+   * loaded. The outgoing build is saved first, under its own keys.
+   */
+  private enterMode(ros: boolean): void {
+    if (this.selectedCharacter) {
+      this.saveCurrentStateItemset();
+      this.calcStorage.writeCompareState(this.currentCompareState(), this.rosMode);
+    }
+    this.rosMode = ros;
+    this.layoutService.rosMode.set(ros);
+    if (this.itemPicker) this.itemPicker.rosPriceOf = ros ? (value) => this.rosPriceOf(value) : null;
+    this.itemDescriptionStore.setOverlay(ros ? (id, text) => this.ros.context.catalog.description(id, text) : null);
+
+    this.compareItemNames = [];
+    this.isCompareStats = false;
+    this.isCompareAutoCast = false;
+    this.isEnableCompare = false;
+    this.statsSide = 'main';
+    this.resetModel2();
+    this.totalSummary2 = undefined;
+    this.equipItemMap.clear();
+    this.resetItemDescription();
+    this.rosCartOpen = false;
+    this.rosTreeOpen = false;
+
+    this.pvpMode = ros ? 'ros' : 'pvp';
+    this.selectedPvpTargetId = null;
+    this.pvpSummary = null;
+    this.pvpSummary2 = null;
+    this.rotationViewPvp2 = null;
+    this.rightAccordionActiveIndices = this.readRightAccordionActiveIndices();
+    this.characterList = ros ? this.latamCharacterList.filter(({ value }) => isRosClass(value as number)) : this.latamCharacterList;
+    this.applyMasterItems();
+    // ROS lists depend on the class, which the build about to load decides.
+    if (!ros) this.setItemList();
+    this.refreshPvpTargets();
+  }
+
+  /** What the store asks for an item id, or for a converter by its element. */
+  rosPriceOf(value: string | number): number | undefined {
+    if (!this.rosMode) return undefined;
+    const { ROS_CONVERTER_IDS } = this.ros.runtime;
+    return this.ros.context.catalog.priceOf(typeof value === 'number' ? value : ROS_CONVERTER_IDS[value]);
+  }
+
+  /** The bill of the build on screen. From the saved shape: only that one names its skills. */
+  private refreshRosCart(): void {
+    if (this.rosMode) this.ros.readCart(this.currentPreset() as unknown as MainModel);
+  }
+
+  /** The cart changes no number of the character, so nothing is solved again. */
+  onRosCartChange(id: number, quantity: number): void {
+    this.model.rosCart = this.ros.runtime.setRosCartQuantity(this.model.rosCart, id, quantity, this.ros.context.catalog);
+    this.refreshRosCart();
+    this.saveCurrentStateItemset();
+  }
+
+  async openRosTree(): Promise<void> {
+    try {
+      await Promise.all([
+        this.ros.load(true, () => this.latamItems, () => this.localeStore.locale),
+        this.ros.loadSkillText(),
+      ]);
+      this.lifetime.check();
+      this.rosTreeOpen = this.rosMode;
+    } catch (error) {
+      if (!this.lifetime.active) return;
+      console.error(error);
+      this.messageService.add({ severity: 'error', summary: this.text('ros.loadFailed'), detail: this.text('ros.loadFailedDetail') });
+    } finally { this.publish(); }
+  }
+
+  /**
+   * A point spent or taken back. Saved at once, applied to the build when the dialog closes:
+   * the first point of a tree unlearns everything else, and doing that on the spot would
+   * empty the rotation before the player had learned it again.
+   */
+  onRosTreeChange(levels: RosSkillLevels): void {
+    this.model.rosSkillTree = levels;
+    this.rosTreeChanged = true;
+    this.saveCurrentStateItemset();
+  }
+
+  closeRosTree(): void {
+    this.rosTreeOpen = false;
+    if (!this.rosTreeChanged) return;
+    this.rosTreeChanged = false;
+    const next = this.currentPreset() as unknown as MainModel;
+    this.ros.readAccess(this.model.class, this.model.rosSkillTree);
+    this.ros.runtime.legalizeRosSkills(next, this.selectedCharacter, this.ros.access);
+    const { skillBuffMap, activeSkillMap, passiveSkillMap, selectedAtkSkill, rotation, rotationStacks, rotationTabs } = next;
+    Object.assign(this.model, { skillBuffMap, activeSkillMap, passiveSkillMap, selectedAtkSkill, rotation, rotationStacks, rotationTabs });
+    this.readSupersededBuffs();
+    this.setSkillModelArray();
+    this.setClassSkill();
+    this.setDefaultSkill();
+    this.updateItemEvent.next(1);
+  }
 
   private started = false;
   start() {
@@ -913,12 +1078,16 @@ export class CalculatorSession extends Store<number> {
     // A share link (/s/<token>/ or the legacy ?b=...) wins over the local autosave;
     // falls back to it when absent.
     const shared = this.consumeSharedBuild();
+    let isAutosaveRos = false;
     this.sharedCustomItems = shared?.items ?? [];
     this.lifetime.watch((async () => { try { const result = await this.initData(); this.lifetime.check();
 await ((_event?: unknown) => {
           this.importCustomItemFromUrl();
           this.applySharedTarget(shared?.battle ?? null);
-          return this.loadItemSet(shared?.preset ?? localStorage.getItem('ro-set'));
+          // A custom item link opens the library, which ROS does not have.
+          isAutosaveRos = !shared && !this.importedCustomLink && this.calcStorage.readRosMode();
+          return this.loadBootBuild(shared?.preset
+            ?? (isAutosaveRos ? this.calcStorage.readBuild(true) ?? this.blankPreset(true) : this.calcStorage.readBuild(false)));
         })(); this.lifetime.check(); } finally { ((_event?: unknown) => {
           this.bootChainDone = true;
           if (!this.isCalculating) this.finishBoot();
@@ -927,7 +1096,7 @@ await ((_event?: unknown) => {
           // Restore the comparison the link carried, or — for the autosave path — the one
           // that was active before the refresh. Either way a `null` clears any active
           // comparison, matching how loading a saved sim behaves.
-          this.restoreCompareState(shared ? shared.compare : this.calcStorage.readCompareState());
+          this.restoreCompareState(shared ? shared.compare : this.calcStorage.readCompareState(this.rosMode));
           this.applySharedEffects(shared?.battle ?? null);
           if (shared) {
             this.messageService.add({ severity: 'success', summary: this.text('cs.simLoaded'), detail: this.text('cs.loadedFromLink') });
@@ -945,6 +1114,7 @@ await ((_event?: unknown) => {
       }, () => this.publish());
 
     this.allSubs.push(this.lifetime.watch(this.roService.getItemViews(), (views) => (this.itemViews = views || {}), () => this.publish()));
+    this.allSubs.push(this.layoutService.rosModeRequest.subscribe((on) => { void this.setRosMode(on); }));
     this.allSubs.push(this.layoutService.customItemsOpen.subscribe((_event?: unknown) => this.customStudio?.openLibrary()));
     this.allSubs.push(this.layoutService.customItemCreate.subscribe((request) =>
       this.customStudio?.openCreate(request.kind, { slot: request.slot, compare: request.compare })));
@@ -1061,7 +1231,7 @@ await ((_event?: unknown) => {
         this.onSelectItemDescription(this.isEnableCompare && Boolean(this.selectedCompareItemDesc));
 
         // Persist the comparison alongside the autosave so it survives a refresh.
-        this.calcStorage.writeCompareState(this.currentCompareState());
+        this.calcStorage.writeCompareState(this.currentCompareState(), this.rosMode);
 
         this.equipRevision += 1;
         this.isCalculatingEvent.next(false);
@@ -1099,6 +1269,23 @@ await ((_event?: unknown) => {
     }
   }
 
+  /**
+   * The first build of the visit. ROS needs files of its own, and one that does not arrive
+   * must not leave the reader without a calculator: normal mode opens instead, and the ROS
+   * autosave stays where it was.
+   */
+  private async loadBootBuild(preset: PresetModel | string | null): Promise<void> {
+    try {
+      await this.loadItemSet(preset as PresetModel);
+    } catch (error) {
+      this.lifetime.check();
+      if (this.rosMode || this.ros.isReady(false)) throw error;
+      console.error(error);
+      this.messageService.add({ severity: 'error', summary: this.text('ros.loadFailed'), detail: this.text('ros.loadFailedDetail') });
+      await this.loadItemSet(this.calcStorage.readBuild(false) as string);
+    }
+  }
+
   private initData() {
     const bootLocale = this.localeStore.locale;
     return (async () => { try { const result = await Promise.all([
@@ -1120,15 +1307,16 @@ await ((_event?: unknown) => {
             this.sharedCustomItems = [];
           } else this.sharedCustomItems = checked.items;
         }
-        const autosave = ((_event?: unknown) => { try { return JSON.parse(localStorage.getItem('ro-set') ?? '{}').__customItems ?? []; } catch { return []; } })();
+        const autosave = ((_event?: unknown) => { try { return JSON.parse(this.calcStorage.readBuild(false) ?? '{}').__customItems ?? []; } catch { return []; } })();
         const fallbacks: CustomItemDefinition[] = [
           ...this.savedSimStore.list().flatMap((save) => save.customItems ?? []), ...autosave,
         ].filter(isCustomItem);
         const localIds = new Set(this.customLibrary.items.map((item) => item.id));
         for (const item of fallbacks) if (!localIds.has(item.id)) this.hiddenCustomIds.add(item.id);
-        this.items = { ...items, ...Object.fromEntries(fallbacks.map((item) => [item.id, item])),
+        this.latamItems = { ...items, ...Object.fromEntries(fallbacks.map((item) => [item.id, item])),
           ...Object.fromEntries(this.customLibrary.items.map((item) => [item.id, item])),
           ...Object.fromEntries(this.sharedCustomItems.map((item) => [item.id, item])) };
+        this.items = this.latamItems;
         for (const item of Object.values(this.items).filter(isCustomItem)) {
           this.customLibrary.registerRuntime(item);
           this.itemDescriptionStore.upsert(item.id, customItemDescriptionHtml(item));
@@ -1139,9 +1327,10 @@ await ((_event?: unknown) => {
         // Show only classes released on LATAM (job icon present in the client GRF),
         // minus the few we keep hidden because the calc doesn't model them yet (4308).
         const latamClassSet = new Set(latamClasses);
-        this.characterList = Characters.filter(
+        this.latamCharacterList = Characters.filter(
           (c) => latamClassSet.has(c.icon) && !HIDDEN_CLASS_IDS.has(c.icon),
         );
+        this.characterList = this.latamCharacterList;
 
         this.selectedMonsterName = this.monsterDataMap[this.selectedMonster]?.name;
 
@@ -1214,7 +1403,7 @@ await ((_event?: unknown) => {
   }
 
   private addCustomRuntimeItem(item: CustomItemDefinition): void {
-    this.items[item.id] = item;
+    this.latamItems[item.id] = item;
     this.customLibrary.registerRuntime(item);
     this.itemDescriptionStore.upsert(item.id, customItemDescriptionHtml(item));
     if (item.itemTypeId === ItemTypeId.ENCHANT) {
@@ -1398,7 +1587,7 @@ await ((_event?: unknown) => {
 
     const chainInput: CalcChainInput = {
       monster: this.selectedMonsterModel,
-      relieveLevel: this.relieveLevel,
+      relieveLevel: this.activeRelieveLevel,
       playerTarget: pvpTarget,
       pvpMode,
       equipAtks: equippedAtks,
@@ -1756,6 +1945,8 @@ await ((_event?: unknown) => {
     }, {});
     // this.possiblyDamages = calc.getPossiblyDamages().map((a) => ({ label: `${a}`, value: a }));
 
+    this.refreshRosCart();
+
     // Keep the PVP tab live as the attacker build changes.
     if (this.selectedPvpTargetId) this.calculatePvp();
   }
@@ -1860,7 +2051,7 @@ await ((_event?: unknown) => {
     // While comparing, feed the compared build's summary so each table row carries a
     // `*2` value and the misc-detail template can render the "main → simulado" arrow.
     const cmp = this.isComparing ? this.totalSummary2 : undefined;
-    this.elementTable = buildElementTable(this.totalSummary, cmp, this.monsterDataMap[this.selectedMonster]?.stats?.class === 1);
+    this.elementTable = buildElementTable(this.totalSummary, cmp, this.selectedMonsterModel?.stats?.class === 1);
     ({ raceTable: this.raceTable, peneRaceTable: this.peneRaceTable } = buildRaceTables(this.totalSummary, cmp));
     this.sizeTable = buildSizeTable(this.totalSummary, cmp);
     ({ classTable: this.classTable, peneClassTable: this.peneClassTable } = buildMonsterTypeTables(this.totalSummary, cmp));
@@ -1891,7 +2082,8 @@ await ((_event?: unknown) => {
    * {@link supersededBuffNames}, which also says why a few pairs keep both rows.
    */
   private isSharedRowShown(skill: { name: string; preview?: boolean }): boolean {
-    return !this.supersededBuffs.has(skill.name) && this.isSkillVisible(skill);
+    return !this.supersededBuffs.has(skill.name) && this.isSkillVisible(skill)
+      && (!this.rosMode || this.ros.runtime.isRosBuffAvailable(skill.name));
   }
 
   /** The shared half of "Debuffs no monstro"; the class's own debuff rows follow it. */
@@ -1936,9 +2128,8 @@ await ((_event?: unknown) => {
     });
   }
 
-  private setModelByJSONString(savedModel: string | any) {
-    const savedData = typeof savedModel === 'string' ? JSON.parse(savedModel || '{}') : savedModel;
-    this.model = normalizeSavedModel(savedData);
+  private readSavedModel(savedModel: string | any): MainModel {
+    return normalizeSavedModel(typeof savedModel === 'string' ? JSON.parse(savedModel || '{}') : savedModel);
   }
 
   /**
@@ -1955,10 +2146,33 @@ await ((_event?: unknown) => {
     syncRotationTabs(this.model);
   }
 
-  loadItemSet(presetStrOrModel: string | PresetModel, isSetMinLevel = false) {
+  /**
+   * Puts a build on screen: an autosave, a named save, a link. The build itself says which
+   * mode it belongs to, and the calculator follows it there.
+   */
+  loadItemSet(presetStrOrModel: string | PresetModel, isSetMinLevel = false): Promise<void> {
+    const incoming = this.readSavedModel(presetStrOrModel);
     this.isInProcessingPreset = true;
+    const needsTree = Object.keys(incoming.rosSkillTree ?? {}).length > 0;
+    if (incoming.rosMode !== 1 || this.ros.isReady(needsTree)) return this.applyModel(incoming, isSetMinLevel);
 
-    this.setModelByJSONString(presetStrOrModel);
+    return this.ros.load(needsTree, () => this.latamItems, () => this.localeStore.locale).then(() => {
+      this.lifetime.check();
+      return this.applyModel(incoming, isSetMinLevel);
+    }).catch((error) => {
+      this.isInProcessingPreset = false;
+      this.publish();
+      throw error;
+    });
+  }
+
+  private applyModel(incoming: MainModel, isSetMinLevel: boolean): Promise<void> {
+    const ros = incoming.rosMode === 1;
+    if (ros !== this.rosMode) this.enterMode(ros);
+    this.calcStorage.writeRosMode(ros);
+    this.model = ros ? this.ros.runtime.normalizeRosBuild(incoming, this.ros.context) : incoming;
+    this.rosTreeChanged = false;
+    if (ros) this.ros.readAccess(this.model.class, this.model.rosSkillTree);
 
     this.model.selectedAtkSkill = this.model.selectedAtkSkill || defaultAtkSkill(this.atkSkills);
     const selectedAtkSkill = this.model.selectedAtkSkill;
@@ -1966,6 +2180,7 @@ await ((_event?: unknown) => {
     const { level, jobLevel, ...bkModel } = this.model;
 
     this.setClassInstant();
+    if (ros) this.setItemList();
     this.setSkillModelArray();
     this.setClassSkill();
     this.setClassMinMaxLvl();
@@ -2036,7 +2251,7 @@ await ((_event?: unknown) => {
   private saveCurrentStateItemset() {
     const preset = toUpsertPresetModel(this.model, this.selectedCharacter) as Record<string, any>;
     preset['__customItems'] = customDefinitionsForBuild([preset], this.items);
-    localStorage.setItem('ro-set', JSON.stringify(preset));
+    this.calcStorage.writeBuild(preset);
   }
 
   // --- Save / preview / share simulations ---------------------------------
@@ -2083,6 +2298,9 @@ await ((_event?: unknown) => {
       offeredSlots.includes(n as keyof typeof ItemTypeEnum),
     ) as ItemTypeEnum[];
     this.model2 = state ? ({ rawOptionTxts: [], ...state.model2 } as ClassModel) : { rawOptionTxts: [] };
+    if (state && this.rosMode) {
+      this.model2 = this.ros.runtime.legalRosComparison(this.model2 as unknown as Record<string, unknown>, this.model.class, this.ros.context) as unknown as ClassModel;
+    }
     this.compareItemNames = names;
     this.isCompareStats = !!state?.stats;
     this.isCompareAutoCast = !!state?.autoCast;
@@ -2108,8 +2326,17 @@ await ((_event?: unknown) => {
    */
   openSaveDialog(): void {
     this.refreshSavedSims();
-    if (this.savedSims.length) this.showSaveChoiceDialog = true;
+    if (this.replaceableSims.length) this.showSaveChoiceDialog = true;
     else this.openNewSimDialog();
+  }
+
+  isRosSim(sim: SavedSimulation): boolean {
+    return sim?.preset?.['rosMode'] === 1;
+  }
+
+  /** Saves this build may be written over: those of its own mode. */
+  get replaceableSims(): SavedSimulation[] {
+    return this.savedSims.filter((sim) => this.isRosSim(sim) === this.rosMode);
   }
 
   /** "Nova simulação" on the fork: the name dialog, unchanged. */
@@ -2127,7 +2354,7 @@ await ((_event?: unknown) => {
 
   private openNewSimDialog(): void {
     const label = this.classLabel(this.model.class) || this.text('cs.simulation');
-    this.saveName = this.text('cs.saveNameDefault', { label, level: this.model.level });
+    this.saveName = this.rosMode ? this.text('ros.saveNameDefault', { label }) : this.text('cs.saveNameDefault', { label, level: this.model.level });
     this.showSaveDialog = true;
   }
 
@@ -2223,7 +2450,7 @@ await ((_event?: unknown) => {
 
   /** Whether a saved sim's card offers the comparison icon, or dims it and says why. */
   canCompareSavedSim(sim: SavedSimulation): boolean {
-    return canCompareSavedPreset(sim?.preset, this.model.class);
+    return this.isRosSim(sim) === this.rosMode && canCompareSavedPreset(sim?.preset, this.model.class);
   }
 
   /**
@@ -2235,6 +2462,7 @@ await ((_event?: unknown) => {
    * so it still takes a click, and the builder is what turns a sim of another class down.
    */
   compareSavedSim(sim: SavedSimulation): void {
+    if (!this.canCompareSavedSim(sim)) return;
     const state = buildComparisonFromSavedSim(sim.preset, this.model.class, this.compareSlotsForClass());
     if (!state) return;
     this.showSavesDialog = false;
@@ -2264,7 +2492,7 @@ await ((_event?: unknown) => {
   private async resetBuild(summary: string, detail: string): Promise<void> {
     const ok = await this.waitConfirm(this.text('cs.resetConfirm'));
     if (!ok) return;
-    this.lifetime.watch(this.loadItemSet(createMainModel() as any), {
+    this.lifetime.watch(this.loadItemSet(this.blankPreset(this.rosMode, this.model.class)), {
       complete: () => {
         this.restoreCompareState(null);
         this.showSavesDialog = false;
@@ -2286,7 +2514,8 @@ await ((_event?: unknown) => {
   /** Every saved sim is a possible PVP target. Ones saved before profiles were
    *  cached get their profile solved on demand when selected (buildProfileFromPreset). */
   refreshPvpTargets(saves: SavedSimulation[] = this.savedSimStore.list()): void {
-    this.pvpTargets = saves;
+    // A tournament player only ever meets tournament builds, and nobody else can wear one.
+    this.pvpTargets = saves.filter((sim) => this.isRosSim(sim) === this.rosMode);
     if (this.selectedPvpTargetId && !this.pvpTargets.some((t) => t.id === this.selectedPvpTargetId)) {
       this.selectedPvpTargetId = null;
       this.pvpSummary = null;
@@ -2303,7 +2532,8 @@ await ((_event?: unknown) => {
     try {
       const classInstance = Characters.find((c) => c.value === Number(sim.preset.class))?.['instant'] as CharacterBase;
       if (!classInstance) return null;
-      const model = { ...createMainModel(), ...sim.preset } as any;
+      classInstance.setRosMode(this.rosMode);
+      const model = this.rosMode ? this.rosTargetModel(sim, classInstance) : { ...createMainModel(), ...sim.preset } as any;
       const { equipAtks, masteryAtks, activeSkillNames, learnedSkillMap } = classInstance
         .setLearnSkills({ activeSkillIds: model.activeSkills ?? [], passiveSkillIds: model.passiveSkills ?? [] })
         .getSkillBonusAndName();
@@ -2323,7 +2553,7 @@ await ((_event?: unknown) => {
       this.calculatorPvp.setClass(classInstance).loadItemFromModel(model);
       this.controller.runChain(this.calculatorPvp, {
         monster: this.selectedMonsterModel,
-        relieveLevel: this.relieveLevel,
+        relieveLevel: this.activeRelieveLevel,
         equipAtks: equippedAtks, masteryAtks, buffEquips, buffMasterys, consumeData, aspdPotion,
         extraOptionScripts: parseOptionScripts([...model.rawOptionTxts, ...customOptionScripts(model)]),
         activeSkillNames, learnedSkillMap,
@@ -2344,6 +2574,15 @@ await ((_event?: unknown) => {
       this.pvpTargetItemMap = new Map<string, number>();
       return null;
     }
+  }
+
+  /** A ROS save as the engine reads it: held to the rules, its skills back in list order. */
+  private rosTargetModel(sim: SavedSimulation, character: CharacterBase): any {
+    const model = this.ros.runtime.normalizeRosBuild(this.readSavedModel(sim.preset), this.ros.context);
+    model.activeSkills = character.activeSkills.map(({ name }) => model.activeSkillMap[name] ?? 0);
+    model.passiveSkills = character.passiveSkills.map(({ name }) => model.passiveSkillMap[name] ?? 0);
+    model.skillBuffs = this.skillBuffs.map(({ name }) => model.skillBuffMap[name] ?? 0);
+    return model;
   }
 
   get selectedPvpTarget(): SavedSimulation | undefined {
@@ -2371,6 +2610,12 @@ await ((_event?: unknown) => {
       this.pvpSummary2 = null;
       this.rotationViewPvp2 = null;
       this.targetReductionCategories = [];
+      return;
+    }
+    // Its tree is needed to tell which skills it has, and it may be the first one asked for.
+    if (this.rosMode && Object.keys((sim.preset as any).rosSkillTree ?? {}).length && !this.ros.isReady(true)) {
+      this.lifetime.watch(this.ros.load(true, () => this.latamItems, () => this.localeStore.locale),
+        () => { if (this.rosMode) this.calculatePvp(); }, () => this.publish());
       return;
     }
     // Solve the target build once per selected target — even when a cached profile
@@ -2498,12 +2743,13 @@ await ((_event?: unknown) => {
    * on their own target, with no proc ticked, and be shown a different number.
    */
   private currentShareBattle(): ShareBattle {
+    const effects = { effects: this.selectedChances, compareEffects: this.isEnableCompare ? this.selectedChances2 : undefined };
+    if (this.rosMode) return effects;
     return {
       monster: this.selectedMonster,
       relieveLevel: this.relieveLevel,
       betelgeuseHp: this.selectedMonster === BETELGEUSE_ID ? this.betelgeuseHp : undefined,
-      effects: this.selectedChances,
-      compareEffects: this.isEnableCompare ? this.selectedChances2 : undefined,
+      ...effects,
     };
   }
 
@@ -2742,7 +2988,8 @@ await ((_event?: unknown) => {
     const { model } = imported;
     // The calculator only carries the advanced LATAM classes; bail out cleanly
     // (keeping the current build) if the build's class isn't one of them.
-    if (!this.characterList?.some((c) => c.value === model.class)) {
+    // A ROS build answers to its own thirteen, and to the gate that loads it.
+    if (model.rosMode !== 1 && !this.latamCharacterList.some((c) => c.value === model.class)) {
       this.replayBusy = false;
       const who = imported.source === 'replay' ? `${imported.summary.player || this.text('cs.someone')}, ` : '';
       this.messageService.add({
@@ -2786,7 +3033,8 @@ await ((_event?: unknown) => {
 
   /** Whether the pending import may become a comparison: only a build of the class on screen. */
   get canImportAsComparison(): boolean {
-    return !!this.pendingImport && this.pendingImport.model.class === this.model.class;
+    return !!this.pendingImport && this.pendingImport.model.class === this.model.class
+      && (this.pendingImport.model.rosMode === 1) === this.rosMode;
   }
 
   get pendingImportClassLabel(): string {
@@ -2976,15 +3224,26 @@ await ((_event?: unknown) => {
   }
 
   private setClassInstant() {
-    this.selectedCharacter = this.classInstanceOf(this.model.class);
+    // One instance per class serves both modes, so each load says which one it is for.
+    this.selectedCharacter = this.classInstanceOf(this.model.class).setRosMode(this.rosMode);
     this.loadedClassId = this.model.class;
     // Before setSkillModelArray(), which folds a superseded row's saved value into the
     // class row it hides.
-    this.supersededBuffs = supersededBuffNames(JobBuffs, this.selectedCharacter.activeSkills);
+    this.readSupersededBuffs();
     this.calculator.setClass(this.selectedCharacter);
     this.isAllowTraitStat = this.selectedCharacter.isAllowTraitStat();
     this.mainStatusList = createNumberDropdownList({ from: 1, to: this.selectedCharacter.maxBaseStat });
     this.isAllowLeftWeaponByClass = AllowLeftWeaponMapper[this.selectedCharacter.className] || false;
+  }
+
+  /**
+   * A class casts its own version of these, so the shared row hides. In ROS only when the
+   * tree learned it: until then the buff can still come from somebody else in the party.
+   */
+  private readSupersededBuffs(): void {
+    const { activeSkills } = this.selectedCharacter;
+    this.supersededBuffs = supersededBuffNames(JobBuffs, this.rosMode
+      ? activeSkills.filter((row) => this.ros.access.activeOptions(row).some((option) => option.isUse)) : activeSkills);
   }
 
   /**
@@ -2994,7 +3253,8 @@ await ((_event?: unknown) => {
    * would be counted without ever being shown.
    */
   private compareSlotsForClass(): (keyof typeof ItemTypeEnum)[] {
-    return this.compareItemList.filter((slot) => (slot as string) !== ItemTypeEnum.leftWeapon || this.isAllowLeftWeaponByClass);
+    return this.compareItemList.filter((slot) => ((slot as string) !== ItemTypeEnum.leftWeapon || this.isAllowLeftWeaponByClass)
+      && !(this.rosMode && ROS_CLOSED_SLOT_KEYS.has(slot)));
   }
 
   /** Resolve a calc skill name to its LATAM { id, pt-BR name } from the static
@@ -3091,12 +3351,15 @@ await ((_event?: unknown) => {
       return pt ? { ...skill, icon: skill.icon ?? pt.id } : skill;
     };
     this.skillBuffs = JobBuffs.map(attachIcon).map((skill) => this.translateToggleOptions(skill));
-    this.activeSkills = this.selectedCharacter.activeSkills.map(localize);
-    this.passiveSkills = this.selectedCharacter.passiveSkills.map(localize);
+    this.activeSkills = this.selectedCharacter.activeSkills.map((row) => localize(this.rosRow(row, 'activeOptions')));
+    this.passiveSkills = this.selectedCharacter.passiveSkills.map((row) => localize(this.rosRow(row, 'passiveOptions')));
     // Atk skills can repeat the same name with different fixed properties (e.g. Adoramus
     // cast as Holy vs Neutral). The rule that keeps two picker rows from reading the same
     // lives in core/atk-skill-picker-label.ts, where a spec holds every class to it.
-    const catalog = this.selectedCharacter.getAtkSkills(this.model.skillFormulaVersion).filter(skill => this.isSkillVisible(skill));
+    const castable = this.rosMode
+      ? this.ros.runtime.rosCastableSkills(this.selectedCharacter, this.ros.access)
+      : this.selectedCharacter.getAtkSkills(this.model.skillFormulaVersion);
+    const catalog = castable.filter(skill => this.isSkillVisible(skill));
     this.atkSkills = disambiguateAtkSkillLabels(catalog.map(localize));
     // Utility entries (Esconderijo, Infiltrar) exist for the rotation only: the old
     // single-skill panel asks "how much does this skill hit for", which they never answer.
@@ -3105,6 +3368,18 @@ await ((_event?: unknown) => {
       return { label: (pt?.name ?? name) + (catalog.some(s => s.name === name && s.preview) ? this.text('cs.previewSuffix') : ''), value: name, icon: pt?.id };
     });
     this.isShowSelectableSkillLevel = catalog.some((a) => a.levelList?.length > 0);
+  }
+
+  /**
+   * A buff or passive row holding only what the ROS tree reaches. Rows keep their place in
+   * the list, which the model's values are read by, so one with nothing left hides instead.
+   * A tree also sets the level of each passive, which is then shown and not picked.
+   */
+  private rosRow<T extends ActiveSkillModel | PassiveSkillModel>(row: T, options: 'activeOptions' | 'passiveOptions'): T {
+    if (!this.rosMode) return row;
+    const dropdown = this.ros.access[options](row);
+    const rosFixed = options === 'passiveOptions' && this.ros.access.limited && dropdown.length === 1;
+    return { ...row, dropdown, rosFixed, rosHidden: !dropdown.some((option) => option.isUse) };
   }
 
   private setClassMinMaxLvl() {
@@ -3240,6 +3515,9 @@ await ((_event?: unknown) => {
 
       return true;
     });
+
+    this.aspdPotionList2 = this.rosMode ? AspdPotionList2.filter((option) => this.isRosSold(option.value)) : AspdPotionList2;
+    if (this.rosMode) this.aspdPotionList = this.aspdPotionList.filter((option) => this.isRosSold(option.value));
 
     // A build carried across a class switch can arrive holding a potion this class cannot
     // drink. The listbox would show nothing selected while the bonus still applied.
@@ -3400,8 +3678,15 @@ await ((_event?: unknown) => {
     });
   }
 
+  private isRosSold(id: string | number): boolean {
+    return this.ros.context.catalog.sells(Number(id), this.model.class);
+  }
+
   private setItemList() {
-    this.enchants = [...(this.mapEnchant?.values() ?? [])]
+    this.consumableList2 = this.rosMode ? FoodStatList.map((group) => group.filter(({ value }) => this.isRosSold(value))) : FoodStatList;
+    this.propertyAtkList = this.rosMode
+      ? ElementConverterList.filter(({ value }) => this.ros.context.catalog.allowsEndow(value as string)) : ElementConverterList;
+    this.enchants = [...(this.rosMode ? [] : this.mapEnchant?.values() ?? [])]
       .filter(item => this.showPreviews || !item.preRelease)
       .map(item => ({ label: item.name, value: item.id, preRelease: item.preRelease }));
     const weaponList: ItemModel[] = [];
@@ -3452,7 +3737,8 @@ await ((_event?: unknown) => {
     // the GRF extract). Non-LATAM items stay in the map for id lookups but are
     // hidden from the selection dropdowns.
     const sortedItems = Object.values(this.items)
-      .filter((item: any) => item.presentInLatam && !this.hiddenCustomIds.has(item.id) && (this.showPreviews || !item.preRelease))
+      .filter((item: any) => item.presentInLatam && !this.hiddenCustomIds.has(item.id) && (this.showPreviews || !item.preRelease)
+        && (!this.rosMode || this.isRosSold(item.id)))
       .sort((a, b) => Number(!!(b as any).custom) - Number(!!(a as any).custom) || compareItemNames(a.name, b.name));
     for (const item of sortedItems) {
       const { itemTypeId, itemSubTypeId, compositionPos } = item;
@@ -4147,18 +4433,23 @@ await ((_event?: unknown) => {
     this.updateItemEvent.next(1);
   }
 
+  /** Tabs are remembered by position, and ROS shows fewer of them, so it remembers its own. */
+  private get rightAccordionKey(): string {
+    return this.rosMode ? 'ro-right-accordion-active-ros' : 'ro-right-accordion-active';
+  }
+
   private readRightAccordionActiveIndices(): number[] {
     try {
-      const parsed = JSON.parse(localStorage.getItem('ro-right-accordion-active') ?? '');
-      if (!Array.isArray(parsed)) return [3];
+      const parsed = JSON.parse(localStorage.getItem(this.rightAccordionKey) ?? '');
+      if (!Array.isArray(parsed)) return this.rosMode ? [ROS_PVP_TAB] : [3];
       return [...new Set(parsed.filter((index): index is number => Number.isInteger(index) && index >= 0 && index <= 9))].sort((a, b) => a - b);
     } catch {
-      return [3];
+      return this.rosMode ? [ROS_PVP_TAB] : [3];
     }
   }
 
   private persistRightAccordionActiveIndices(): void {
-    localStorage.setItem('ro-right-accordion-active', JSON.stringify(this.rightAccordionActiveIndices));
+    localStorage.setItem(this.rightAccordionKey, JSON.stringify(this.rightAccordionActiveIndices));
   }
 
   onRightAccordionOpen(event: { index: number }): void {
@@ -4799,6 +5090,19 @@ await ((_event?: unknown) => {
         this.updateCompareEvent.next(1);
       }, () => this.publish());
 
+      return;
+    }
+
+    if (this.rosMode) {
+      const preset = this.blankPreset(true, this.model.class);
+      resetCalculator();
+      this.equipItemMap.clear();
+      this.resetItemDescription();
+      this.onListItemComparingChange(true);
+      this.lifetime.watch(this.loadItemSet(preset), () => {
+        this.updateItemEvent.next(1);
+        this.updateCompareEvent.next(1);
+      }, () => this.publish());
       return;
     }
 

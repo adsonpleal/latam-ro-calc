@@ -71,7 +71,8 @@
   color: var(--text-color-secondary);
 }
 :is(app-ro-calculator, .ui-scope-app-ro-calculator) .calc-panel [hidden]{
-  display: none;
+  /* Over the grid a section of Habilidades is laid out on. */
+  display: none !important;
 }
 :is(app-ro-calculator, .ui-scope-app-ro-calculator) .consumable-panel{
   grid-template-columns: minmax(0, 1fr);

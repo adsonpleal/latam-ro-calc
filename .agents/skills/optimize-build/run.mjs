@@ -7,7 +7,7 @@
  * checkout. Each process writes its own file: several skills are searched in parallel.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,12 +34,25 @@ await esbuild.build({
 });
 
 // A player pastes the shortened link; the build is in the address it redirects to.
-const args = await Promise.all(process.argv.slice(2).map(async (arg) => {
-  if (!/^https:\/\/short\.latam-tools\.com\.br\/\w+$/.test(arg)) return arg;
-  const location = (await fetch(arg, { redirect: 'manual' })).headers.get('location');
-  if (!location) throw new Error(`${arg} does not lead to a build`);
-  return new URL(location, arg).href;
-}));
+const SHORT_LINK = /https:\/\/short\.latam-tools\.com\.br\/\w+/g;
+async function longLinks(text) {
+  const links = [...new Set(text.match(SHORT_LINK) ?? [])];
+  const found = new Map(await Promise.all(links.map(async (link) => {
+    const location = (await fetch(link, { redirect: 'manual' })).headers.get('location');
+    if (!location) throw new Error(`${link} does not lead to a build`);
+    return [link, new URL(location, link).href];
+  })));
+  return text.replace(SHORT_LINK, (link) => found.get(link));
+}
+const args = await Promise.all(process.argv.slice(2).map(longLinks));
+
+// The opponents of a RO Stars profile are links too.
+const profile = args[args.indexOf('--profile') + 1];
+if (args.includes('--profile') && existsSync(resolve(root, profile))) {
+  const text = readFileSync(resolve(root, profile), 'utf8');
+  const long = await longLinks(text);
+  if (long !== text) writeFileSync(resolve(root, profile), long);
+}
 const { status } = spawnSync(process.execPath, [outfile, ...args], { cwd: root, stdio: 'inherit' });
 rmSync(outfile, { force: true });
 process.exit(status ?? 1);

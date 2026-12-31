@@ -3,6 +3,11 @@ import { DEFAULT_PET_LOYALTY } from '../constants/pet-loyalty';
 
 export const createMainModel = (): MainModel => ({
   skillFormulaVersion: 'current',
+  // 0, {} and {} so that share-codec leaves all three out of every normal build's token,
+  // which stays the token it was before RO Stars mode existed.
+  rosMode: 0,
+  rosSkillTree: {},
+  rosCart: {},
   class: 1,
   level: 99,
   jobLevel: 1,

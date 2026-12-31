@@ -69,22 +69,35 @@ export interface HealRotationLabels {
 /** The value a freshly added step is stored as: the skill at its highest level. */
 export const healStepValue = (skill: HealSkillModel, level = skill.maxLevel): string => `${skill.name}==${level}`;
 
+/** How far the build learned a healing skill, where something limits it (RO Stars' tree). */
+export type HealLevelCap = (skillName: string) => number;
+
+/** The class's healing skills, each ending at the level the build reached. */
+export const castableHealSkills = (className: ClassName, levelCap?: HealLevelCap): HealSkillModel[] => {
+  const skills = healSkillsForClass(className);
+  if (!levelCap) return skills;
+
+  return skills.map((skill) => ({ ...skill, maxLevel: Math.min(skill.maxLevel, levelCap(skill.name)) })).filter((skill) => skill.maxLevel > 0);
+};
+
 /**
  * Sanitise a stored heal rotation for the class reading it: steps of skills this class
  * cannot cast are dropped, levels are clamped to what the client publishes, and the party
  * sizes are brought back in range. This is what a class switch, a share link built on
  * another class and a hand-edited token all pass through.
  */
-export const readHealRotation = (className: ClassName, rawRotation: unknown, rawStacks: unknown): { rotation: string[]; stacks: number[] } => {
-  const castable = new Set(healSkillsForClass(className).map((skill) => skill.name as string));
+export const readHealRotation = (
+  className: ClassName, rawRotation: unknown, rawStacks: unknown, levelCap?: HealLevelCap,
+): { rotation: string[]; stacks: number[] } => {
+  const castable = new Map(castableHealSkills(className, levelCap).map((skill) => [skill.name as string, skill]));
   const rotation: string[] = [];
   const stacks: number[] = [];
 
   (Array.isArray(rawRotation) ? rawRotation : []).slice(0, MAX_ROTATION_LENGTH).forEach((value, index) => {
     if (typeof value !== 'string') return;
     const { name, level } = splitSkillValue(value);
-    const skill = findHealSkill(name);
-    if (!skill || !castable.has(skill.name)) return;
+    const skill = castable.get(name);
+    if (!skill) return;
 
     rotation.push(healStepValue(skill, Math.max(1, Math.min(skill.maxLevel, Number(level) || skill.maxLevel))));
     stacks.push(skill.readsPartySize ? partySizeOf((rawStacks as any)?.[index]) : 0);
@@ -107,9 +120,10 @@ export const buildHealRotationView = (input: {
   stacks: unknown;
   target: HealTarget;
   labels: HealRotationLabels;
+  levelCap?: HealLevelCap;
 }): HealRotationView => {
-  const { inputs, className, target, labels } = input;
-  const { rotation, stacks } = readHealRotation(className, input.rotation, input.stacks);
+  const { inputs, className, target, labels, levelCap } = input;
+  const { rotation, stacks } = readHealRotation(className, input.rotation, input.stacks, levelCap);
   const aspdPeriod = inputs.hitPerSecs > 0 ? 1 / inputs.hitPerSecs : 0;
 
   const solved = new Map<string, HealStepSolve>();
@@ -148,7 +162,7 @@ export const buildHealRotationView = (input: {
       name: resolveSkillMeta(skill.name)?.label ?? skill.name,
       levelLabel: level > 0 ? labels.level(level) : '',
       icon: skill.id,
-      levelList: Array.from({ length: skill.maxLevel }, (_unused, n) => ({ label: labels.level(n + 1), value: healStepValue(skill, n + 1) })),
+      levelList: Array.from({ length: Math.min(skill.maxLevel, levelCap?.(name) ?? Infinity) }, (_unused, n) => ({ label: labels.level(n + 1), value: healStepValue(skill, n + 1) })),
       stackOptions: skill.readsPartySize
         ? Array.from({ length: MAX_PARTY_SIZE }, (_unused, n) => ({ label: String(n + 1), value: n + 1 }))
         : [],

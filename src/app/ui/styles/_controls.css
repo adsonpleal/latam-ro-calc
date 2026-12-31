@@ -694,6 +694,10 @@
   margin-right: -1.5rem;
 }
 
+/* The field draws its own button to clear the search. */
+.ui-dropdown-filter::-webkit-search-cancel-button {
+  appearance: none;
+}
 .ui-dropdown-filter-icon {
   position: absolute;
   top: 50%;

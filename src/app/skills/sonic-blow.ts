@@ -1,9 +1,10 @@
+import { isGvgMode } from '../core/pvp';
 import type { ActiveSkillModel, AtkSkillFormulaInput, AtkSkillModel, PassiveSkillModel } from '../jobs/_character-base.abstract';
 
 const acceleration = (input: AtkSkillFormulaInput) => input.skills.learnedLevel('Sonic Acceleration') > 0 ? 1.9 : 1;
 const lowHp = (input: AtkSkillFormulaInput) => input.skills.isActive('Sonic Blow Target Below Half HP') ? 1.5 : 1;
 const spirit = (input: AtkSkillFormulaInput) => input.skills.isActive('Assassin Spirit')
-  ? input.pvpMode === 'woe' || input.pvpMode === 'woe-te' ? 1.25 : 2
+  ? isGvgMode(input.pvpMode) ? 1.25 : 2
   : 1;
 
 /**
