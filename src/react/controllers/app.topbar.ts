@@ -35,6 +35,8 @@ export class AppTopBarComponent extends ViewState {
 
   /** Public MCP endpoint. Agents connect here; the browser never calls it. */
   readonly mcpUrl = environment.mcpUrl;
+  /** The build search for agents. It runs from a clone: its scripts bundle the engine of the checkout. */
+  readonly skillUrl = 'https://github.com/adsonpleal/latam-ro-calc/tree/main/.agents/skills/optimize-build';
 
   /**
    * What the server is good at, phrased the way someone would actually ask.

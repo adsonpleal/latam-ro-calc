@@ -201,6 +201,9 @@ const i = __index4; return <Fragment key={identityKey(__entry4)}><Render tag="di
 <Render tag="li" props={{}}>{rich('mcp.faqBuild')}</Render>
 <Render tag="li" props={{}}>{rich('mcp.faqMath')}</Render>
 <Render tag="li" props={{}}>{rich('mcp.faqMissingItem')}</Render></Render></Render></Render>
+<h3 className="mt-3 mb-2 text-lg">{t('mcp.skillTitle')}</h3>
+<p className="mt-0 mb-2 line-height-3">{t('mcp.skillText')}</p>
+<a href={vm.skillUrl} target="_blank" rel="noreferrer noopener"><Render tag="app-ui-chip" props={{ label: 'GitHub', icon: 'external-link' }} /></a>
 <Render tag="div" props={{"className": ["mt-3 flex gap-2 flex-wrap justify-content-center align-items-center"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('mcp.trouble')}</Render>
 <Render tag="a" props={{"target": "_blank",
 "rel": "noreferrer noopener",

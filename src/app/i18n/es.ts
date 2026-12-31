@@ -83,6 +83,8 @@ export const catalog: TranslatedCatalog = {
   'mcp.faqBuild': '*¿Mi build va a algún lugar?* Solo lo que le mandes a la IA. El servidor no guarda nada.',
   'mcp.faqMath': '*¿La IA se equivoca en la cuenta?* Ella no hace la cuenta: quien calcula es el simulador. Si algún número parece raro, abre el enlace que devuelve y compruébalo aquí.',
   'mcp.faqMissingItem': '*¿Objeto “fuera de la base de datos”?* Existe en LATAM pero todavía no está registrado aquí, así que no entra en los cálculos. Avísanos en Discord y lo agregamos.',
+  'mcp.skillTitle': 'Skill para optimizar builds',
+  'mcp.skillText': 'Le enseña a tu agente a buscar la mejor build. Usa el código del simulador: pídele al agente que clone el repositorio y siga la skill.',
   'mcp.trouble': '¿Algún problema?',
   'mcp.exampleSearch.title': 'Buscar objetos',
   'mcp.exampleSearch.prompt': '¿Qué sombreros dan daño a distancia para Falcão do Vento?',
