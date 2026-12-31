@@ -87,6 +87,8 @@ export const ptBR = {
   'mcp.faqBuild': '*Minha build vai para algum lugar?* Só o que você mandar para a IA. O servidor não guarda nada.',
   'mcp.faqMath': '*A IA erra a conta?* Ela não faz a conta: quem calcula é o simulador. Se um número parecer estranho, abra o link que ela devolve e confira aqui.',
   'mcp.faqMissingItem': '*Item “fora do banco de dados”?* Existe no LATAM mas ainda não foi cadastrado aqui, então não entra nos cálculos. Avise no Discord que a gente adiciona.',
+  'mcp.skillTitle': 'Skill para otimizar builds',
+  'mcp.skillText': 'Ensina o seu agente a buscar a melhor build. Ela usa o código do simulador: peça ao agente para clonar o repositório e seguir a skill.',
   'mcp.trouble': 'Deu problema?',
   'mcp.exampleSearch.title': 'Procurar itens',
   'mcp.exampleSearch.prompt': 'Quais chapéus dão dano de longa distância para Falcão do Vento?',
