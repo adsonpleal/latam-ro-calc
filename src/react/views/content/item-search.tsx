@@ -41,6 +41,14 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
   const typeOptions = useMemo(() => typeIcons.map(option => ({
     ...option, label: t(`itemPosition.${option.value}`),
   })), [typeIcons, t]);
+  // The levels follow the type filter: only the scales the selected slots hold, and none
+  // at all for slots that carry no level, where the field below hides itself. Options
+  // still name their scale, the way the client's own item text does, because the type
+  // filter takes several slots at once and both scales are on offer with none selected.
+  // Memoized on what `vm.itemLevels` reads, since it has to scan the equipable rows.
+  const itemLevelOptions = useMemo(() => vm.itemLevels.map(option => ({
+    value: option.value, label: t(`itemSearch.${option.scale}Level`, { level: option.level }),
+  })), [vm.items, vm.equipableItems, vm.selectedItemPositions, t]);
   const yesNoOptions = useMemo(() => [{ label: t('common.yes'), value: true }, { label: t('common.no'), value: false }], [t]);
   const renderFilterOption = (option: { label: string; icon?: number }, type: 'item' | 'skill') =>
     <span className="item-search-filter-option">
@@ -119,6 +127,12 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
                 optionLabel="label" optionValue="value" placeholder={t('itemSearch.typePlaceholder')} filter showClear resetFilterOnHide
                 value={vm.selectedItemPositions} onChange={value => action(() => { vm.selectedItemPositions = value; })} />
             </div>
+            {itemLevelOptions.length > 0 && <div className="item-search-field">
+              <label className="calc-field-label" htmlFor="item-search-item-level">{t('itemSearch.itemLevel')}</label>
+              <Select kind="multiselect" inputId="item-search-item-level" ariaLabel={t('itemSearch.itemLevel')} options={itemLevelOptions}
+                optionLabel="label" optionValue="value" placeholder={t('itemSearch.itemLevelPlaceholder')} showClear
+                value={vm.selectedItemLevels} onChange={value => action(() => { vm.selectedItemLevels = value; })} />
+            </div>}
             <div className="item-search-field">
               <label className="calc-field-label" htmlFor="item-search-skill">{t('itemSearch.skill')}</label>
               <Select kind="multiselect" inputId="item-search-skill" ariaLabel={t('itemSearch.skill')} options={vm.offensiveSkills}
