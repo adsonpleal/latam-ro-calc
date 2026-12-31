@@ -1,0 +1,6 @@
+{
+  "type": "patch",
+  "logs": ["O Escudo Sombrio de Renegado não dava nada ao marcar [Desejo das Sombras]: o efeito de 50 segundos que o item descreve não estava no simulador. Agora vale o que está escrito, somando com o refino: Velocidade de ataque +1% a cada refino, +1 no refino +7 ou mais e mais +1 no refino +9 ou mais. Reportado por BatiCastei."],
+  "logs_es": ["El Escudo Sombrío del Perseguidor de Sombras no daba nada al marcar [Shadow Wish]: el efecto de 50 segundos que describe el ítem no estaba en el simulador. Ahora vale lo que está escrito, sumando con el refino: Velocidad de ataque +1% por cada refino, +1 en el refino +7 o más y +1 adicional en el refino +9 o más. Reportado por BatiCastei."],
+  "logs_en": ["The Shadow Chaser Shadow Shield gave nothing when [Shadow Spell] was ticked: the 50-second effect the item describes was missing from the simulator. It now pays what it says, adding up with the refine: attack speed +1% per refine, +1 at refine +7 or higher and +1 more at refine +9 or higher. Reported by BatiCastei."]
+}
