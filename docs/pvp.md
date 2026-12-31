@@ -215,6 +215,12 @@ aparecer no grafo de fórmula:
 A esquiva −20% dos modos de castelo aplica ao **flee do alvo** usado no cálculo
 de acerto do atacante (não ao dano).
 
+**Jogador é da classe Normal.** "Dano físico contra monstros normais" (`p_class_normal`) também vale contra
+jogadores, e `subclass_normal` reduz o dano que vem deles. Fontes: a página
+[Itens do bROWiki](https://browiki.org/wiki/Itens), que descreve o bônus como válido "somente para monstros
+normais e jogadores", e o `status.cpp` do rAthena (revisão da §4.1), que dá `CLASS_NORMAL` a todo jogador.
+No motor, `setPlayerTargetData` usa `type: 'normal'` e `defenderReductionSteps` recebe `attackerType: 'normal'`.
+
 ### 4.1 Defesas que vêm de habilidade ou da armadura do alvo
 
 Conferidas na descrição do cliente, no bROWiki e no código do rAthena, revisão

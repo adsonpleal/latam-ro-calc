@@ -39,7 +39,7 @@ const bareTarget = (defenderBonus: PlayerTargetProfile['defenderBonus'] = {}): P
   defenderBonus,
 });
 
-const solveSkill = (mode: PvpMode, defenderBonus: PlayerTargetProfile['defenderBonus'] = {}, atkSkill = 'Focused Arrow Strike==5', armorElement?: ElementType) => {
+const solveSkill = (mode: PvpMode, defenderBonus: PlayerTargetProfile['defenderBonus'] = {}, atkSkill = 'Focused Arrow Strike==5', armorElement?: ElementType, buffEquips: Record<string, number> = {}) => {
   const cls = new Windhawk();
   const { equipAtks, masteryAtks, activeSkillNames, learnedSkillMap } = cls
     .setLearnSkills({ activeSkillIds: [10, 5, 10, 5, 5, 1], passiveSkillIds: [] })
@@ -65,7 +65,7 @@ const solveSkill = (mode: PvpMode, defenderBonus: PlayerTargetProfile['defenderB
 
   new CalculatorController().runChain(calc, {
     monster, playerTarget: { ...bareTarget(defenderBonus), armorElement }, pvpMode: mode,
-    equipAtks, masteryAtks, buffEquips: {}, buffMasterys: {}, consumeData: [], aspdPotion: 0,
+    equipAtks, masteryAtks, buffEquips: { bonus: buffEquips } as any, buffMasterys: {}, consumeData: [], aspdPotion: 0,
     extraOptionScripts: [], activeSkillNames, learnedSkillMap,
     selectedAtkSkill: model.selectedAtkSkill, selectedChances: [], usedHpL: false,
   });
@@ -212,6 +212,16 @@ describe('getAsPlayerTarget — build a PVP target from a solved simulation', ()
     const bare = solveDefenderProfile({});
     // same build, so the only delta is the 20% reduction the profile carries
     expect(skillMax('pvp', withReduc.defenderBonus) / skillMax('pvp', bare.defenderBonus)).toBeCloseTo(0.8, 2);
+  });
+});
+
+describe('damage against Normal monsters', () => {
+  const withBonus = (key: string) => solveSkill('ros', {}, undefined, undefined, { [key]: 20 }).skillMaxDamage;
+
+  it('reaches a player, who is of the Normal class, and the Boss bonus does not', () => {
+    const plain = skillMax('ros');
+    expect(withBonus('p_class_normal')).toBeGreaterThan(plain);
+    expect(withBonus('p_class_boss')).toBe(plain);
   });
 });
 
