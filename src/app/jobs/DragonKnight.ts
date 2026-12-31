@@ -4,8 +4,8 @@ import { ClassAutoCastDefinition } from '../models/auto-cast.model';
 import { RuneKnight } from './RuneKnight';
 import { ActiveSkillModel, AtkSkillFormulaInput, AtkSkillModel, PassiveSkillModel } from './_character-base.abstract';
 import { ClassName } from './_class-name';
+import { isRebalanced } from '../skills/skill-formula-version';
 import type { AdditionalBonusInput } from '../models/info-for-class.model';
-import { isLatamBaseline } from '../skills/skill-formula-version';
 
 const jobBonusTable: Record<number, [number, number, number, number, number, number]> = {
   1: [1, 0, 0, 0, 0, 0],
@@ -377,8 +377,11 @@ export class DragonKnight extends RuneKnight {
 
   override setAdditionalBonus(params: AdditionalBonusInput) {
     super.setAdditionalBonus(params);
-    if (isLatamBaseline(params.model.skillFormulaVersion) && this.isSkillActive('Vigor')) {
-      // The existing control selects Nv10; the third rebalance raises 200/50 to 250/100.
+    if (isRebalanced(params.model.skillFormulaVersion) && this.isSkillActive('Vigor')) {
+      // The existing control selects Nv10; the third rebalance raises 200/50 to 250/100,
+      // and the fourth leaves them there — so `isRebalanced`, not `isLatamBaseline`, which
+      // excludes the 2026 preview and so handed the buff back its 200/50. Figures and
+      // source in rebalance-2022.spec.ts, "pays Determinação on the fourth rebalance too".
       params.totalBonus.flatBasicDmg = (params.totalBonus.flatBasicDmg || 0) + 50;
       params.totalBonus.vigorBasicRaceDmg = (params.totalBonus.vigorBasicRaceDmg || 0) + 50;
     }

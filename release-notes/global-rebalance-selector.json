@@ -1,0 +1,15 @@
+{
+  "type": "patch",
+  "logs": [
+    "O seletor Fórmulas agora aparece no painel Habilidades, além do painel Batalha, e o valor é o mesmo nos dois: trocar o rebalanceamento em um deles muda o outro, então dá para comparar as habilidades, os efeitos ativos e as passivas sem sair do painel. Reportado por usuário anônimo.",
+    "Corrigida a Determinação, que perdia o bônus de dano de ataque básico quando o rebalanceamento em prévia era escolhido. Reportado por usuário anônimo."
+  ],
+  "logs_es": [
+    "El selector Fórmulas ahora aparece en el panel Habilidades, además del panel Batalla, y el valor es el mismo en los dos: cambiar el rebalanceo en uno de ellos cambia el otro, así que se pueden comparar las habilidades, los efectos activos y las pasivas sin salir del panel. Reportado por usuario anónimo.",
+    "Corregida la Determinación, que perdía el bono de daño de ataque básico cuando se elegía el rebalanceo en vista previa. Reportado por usuario anónimo."
+  ],
+  "logs_en": [
+    "The Formulas selector now appears in the Skills panel as well as the Battle panel, and both show the same value: changing the rebalance in one moves the other, so the skills, the active effects and the passives can be compared without leaving the panel. Reported by an anonymous user.",
+    "Fixed Vigor, which lost its basic-attack damage bonus whenever the preview rebalance was selected. Reported by an anonymous user."
+  ]
+}

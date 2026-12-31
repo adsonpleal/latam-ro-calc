@@ -55,19 +55,29 @@ for (const version of ['pre-rebalance', 'rebalance-2026-02'] as const) test('for
   await expect(referencesButton).toBeFocused();
   await selector.selectOption(version);
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ro-set')!).skillFormulaVersion)).toBe(version);
-  await page.getByRole('button',{name:'Auto-conjuração',exact:true}).click();
-  const auto = page.getByRole('region',{name:'Auto-conjuração',exact:true});
-  const autoReferencesButton = auto.getByRole('button', { name: 'Referências dos rebalanceamentos', exact: true });
-  await autoReferencesButton.scrollIntoViewIfNeeded();
+  // The selector's second home: the panel that shows the buffs and the passives the
+  // version decides. It is a window onto the same value, so Batalha's switch is already
+  // showing here, and switching back here moves Batalha.
+  await page.getByRole('button',{name:'Habilidades',exact:true}).click();
+  const skills = page.getByRole('region',{name:'Habilidades',exact:true});
+  const skillsSelector = skills.getByRole('combobox',{name:'Versão das fórmulas de habilidades'});
+  await expect(skillsSelector).toHaveValue(version);
+  const skillsReferencesButton = skills.getByRole('button', { name: 'Referências dos rebalanceamentos', exact: true });
+  await skillsReferencesButton.scrollIntoViewIfNeeded();
   // Popovers dismiss on outside scrolling; let the browser finish revealing the button first.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await autoReferencesButton.click();
+  await skillsReferencesButton.click();
   await expect(references).toBeVisible();
-  await autoReferencesButton.click();
+  await skillsReferencesButton.click();
   await expect(references).toHaveCount(0);
-  await expect(auto.getByRole('combobox',{name:'Versão das fórmulas de habilidades'})).toHaveValue(version);
-  await auto.getByRole('combobox',{name:'Versão das fórmulas de habilidades'}).selectOption('current');
+  await skillsSelector.selectOption('current');
   await expect(selector).toHaveValue('current');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ro-set')!).skillFormulaVersion)).toBe('current');
+  // Auto-conjuração carried a third copy before the selector became one global value, and
+  // deliberately does not carry one now.
+  await page.getByRole('button',{name:'Auto-conjuração',exact:true}).click();
+  const auto = page.getByRole('region',{name:'Auto-conjuração',exact:true});
+  await expect(auto.getByRole('combobox',{name:'Versão das fórmulas de habilidades'})).toHaveCount(0);
   // Saving a target makes the PVP battle panel available.
   await page.getByRole('button',{name:'Salvar',exact:true}).click();
   await page.getByLabel('Nome da simulação').fill('Alvo de prévia');
@@ -87,6 +97,7 @@ for (const version of ['pre-rebalance', 'rebalance-2026-02'] as const) test('for
   await expect(pvpSelector).toHaveValue('current');
   await pvpSelector.selectOption(version);
   await expect(selector).toHaveValue(version);
+  await expect(skillsSelector).toHaveValue(version);
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ro-set')!).skillFormulaVersion)).toBe(version);
   const previews = page.getByRole('group', { name: 'Mostrar prévias' });
   const previewsYes = previews.getByRole('button', { name: 'Sim', exact: true });
@@ -109,6 +120,9 @@ for (const version of ['pre-rebalance', 'rebalance-2026-02'] as const) test('for
   expect(alternateSettingsBounds!.y).toBe(alternateSearchBounds!.y);
   await page.evaluate(() => document.documentElement.style.removeProperty('--font-family'));
   expect(await settingsButton.evaluate(element => element.nextElementSibling)).toBeNull();
+  // The selector was briefly global by living in the topbar; it is global by living on the
+  // layout service instead, and the bar carries nothing of it.
+  await expect(page.locator('.layout-topbar').getByRole('combobox',{name:'Versão das fórmulas de habilidades'})).toHaveCount(0);
   await settingsButton.click();
   await expect(settingsButton).toHaveAttribute('aria-expanded', 'true');
   await expect(settings).toBeVisible();
