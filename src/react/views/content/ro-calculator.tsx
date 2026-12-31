@@ -602,10 +602,12 @@ const i = __index50; if (!(vm.isSkillVisible(skill) && matches(skill.label))) re
 "autoDisplayFirst": false,
 "resetFilterOnHide": true,
 "options": skill.dropdown,
+"disabled": skill.rosFixed,
 "styleClass": (vm.model.passiveSkills[i] ? "" : "skill-dropdown-empty"),
 "value": vm.model.passiveSkills[i],
 "onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.model.passiveSkills[i] = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.onSkillClassChange() }))({value, originalEvent: event}); })}}></Render></>}
 {!["dropdown"].includes(skill.inputType) && <><Render tag="app-ui-select-button" props={{"options": skill.dropdown,
+"disabled": skill.rosFixed,
 "value": vm.model.passiveSkills[i],
 "onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.model.passiveSkills[i] = $event);vm.onSkillClassChange() }))(value); })}}></Render></>}</Render></Fragment>; })}</Render>
 <Render tag="section" props={{"hidden": !vm.skillBuffs.some((skill: any) => vm.isSharedBuffRow(skill) && matches(skill.label)), "className": ["calc-panel-section"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["calc-section-heading"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('calc.buffs')}</Render></Render>
@@ -616,15 +618,15 @@ const i = __index54; return <Fragment key={identityKey(__entry54)}><>{(() => { c
 const i = __index57; return <Fragment key={identityKey(__entry57)}><>{(() => { const __condition58 = vm.isMonsterDebuffRow(skill) && matches(skill.label);  return __condition58 ? <>{sharedSkillRow({"skill": skill,"index": i})}</> : null; })()}</></Fragment>; })}
 {(vm.activeSkills ?? []).map((__entry59: any, __index59: number, __array59: any[]) => { const skill = __entry59;
 const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { const __condition60 = skill.isDebuff && (vm.isSkillVisible(skill) && matches(skill.label));  return __condition60 ? <>{activeSkillRow({"skill": skill,"index": i})}</> : null; })()}</></Fragment>; })}</Render></> : null; })()}</>; })()}</Render>}</PanelSearch></Render>
-<Render tag="app-ui-accordion-tab" props={{"header": "PVP"}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-selectors-row"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-selectors-col"].filter(Boolean).join(' ')}}><Render tag="app-ui-select-button" props={{"optionLabel": "label",
+<Render tag="app-ui-accordion-tab" props={{"header": vm.rosMode ? "PVP ROS" : "PVP"}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-selectors-row"].filter(Boolean).join(' ')}}>{!vm.rosMode && <Render tag="div" props={{"className": ["hud-selectors-col"].filter(Boolean).join(' ')}}><Render tag="app-ui-select-button" props={{"optionLabel": "label",
 "optionValue": "value",
 "options": vm.pvpModeOptions,
 "value": vm.pvpMode,
-"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.pvpMode = vm.rosMode ? 'ros' : $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.calculatePvp() }))({value, originalEvent: event}); }),
+"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.pvpMode = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.calculatePvp() }))({value, originalEvent: event}); }),
 "template_item": (context: any) => { const item = context["$implicit"]; return <><Render tag="span" props={{"tooltipPosition": "top",
 "tooltipStyleClass": "item_desc_tooltip",
 "style": normalizeStyle(Object.assign({}, parseStyle("display: block; width: 100%; text-align: center"))),
-"tooltip": {text: item.tooltip, position: "top", className: "item_desc_tooltip", showDelay: 300, hideDelay: 0, escape: false, disabled: false}}}>{interpolate(["",""], [item.label])}</Render></>; }}}></Render></Render>
+"tooltip": {text: item.tooltip, position: "top", className: "item_desc_tooltip", showDelay: 300, hideDelay: 0, escape: false, disabled: false}}}>{interpolate(["",""], [item.label])}</Render></>; }}}></Render></Render>}
 <Render tag="div" props={{"className": ["hud-selectors-col"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["ui-inputgroup"].filter(Boolean).join(' ')}}><Render tag="app-ui-dropdown" props={{"inputId": "pvpTargetHud",
 "optionLabel": "name",
 "optionValue": "id",

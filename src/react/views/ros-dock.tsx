@@ -1,8 +1,7 @@
 import { ReactNode, useMemo, useState } from 'react';
-import type { ItemModel } from '../../app/models/item.model';
-import { ROS_BUDGET, rosRefineCap } from '../../app/ros/ros-rules';
+import { ROS_BUDGET } from '../../app/ros/ros-rules';
 import { ROS_SHOP_KEYS } from '../../app/ros/ros-data';
-import { isRosCartItem, RosCart, RosCartLine, rosCartKey, rosQuantityToStore } from '../../app/ros/ros-cart';
+import { isRosCartItem, RosCart, RosCartLine } from '../../app/ros/ros-cart';
 import { ROS_TOTAL_POINTS } from '../../app/ros/ros-skill-tree';
 import { formatNumber } from '../../app/utils/format-number';
 import type { ApplicationServices } from '../services/application';
@@ -62,14 +61,12 @@ function RosCartDialog({ vm, services, cart }: { vm: CalculatorSession; services
     const slots = vm.items[id]?.slots;
     return `${vm.ros.context.catalog.nameOf(id, vm.items, services.locale.locale)}${slots ? ` [${slots}]` : ''}`;
   };
+  // The build pays for the one it uses, so a cart asking for no more than that holds nothing.
   const setQuantity = (line: RosCartLine, quantity: number) =>
-    vm.action(() => vm.onRosCartChange(line.key, rosQuantityToStore(line, quantity)));
-  const add = (id: number, refine: number) => {
-    const key = rosCartKey(id, refine);
-    const line = cart.shops.flatMap((shop) => shop.lines).find((entry) => entry.key === key);
-    if (line) setQuantity(line, line.quantity + 1);
-    else vm.action(() => vm.onRosCartChange(key, 1));
-  };
+    vm.action(() => vm.onRosCartChange(line.id, quantity <= line.fromBuild ? 0 : quantity));
+  const lines = [...cart.shops.flatMap((shop) => shop.lines), ...cart.ores];
+  const row = (line: RosCartLine) => <CartLine key={line.id} line={line} name={nameOf(line.id)} description={vm.itemDescTooltip(line.id)}
+    onQuantity={(quantity) => setQuantity(line, quantity)} />;
   const used = Math.min(100, (cart.total / ROS_BUDGET) * 100);
 
   return <Dialog visible modal dismissableMask header={t('ros.cartTitle')} className="ros-cart"
@@ -80,20 +77,12 @@ function RosCartDialog({ vm, services, cart }: { vm: CalculatorSession; services
       <MoneyLeft cart={cart} />
       <small>{t('ros.budget', { price: zeny(cart.budget) })}</small>
     </div>}>
-    <p className="ros-cart__note">{t('ros.cartNote')}</p>
-    <AddItem vm={vm} nameOf={nameOf} onAdd={add} />
-    {!cart.shops.length && <p className="ros-cart__empty">{t('ros.cartEmpty')}</p>}
-    {cart.shops.map(({ shop, lines, subtotal }) => <CartGroup key={shop} title={t(ROS_SHOP_KEYS[shop])} subtotal={subtotal}>
-      {lines.map((line) => <CartLine key={line.key} line={line} name={nameOf(line.id)} onQuantity={(quantity) => setQuantity(line, quantity)}
-        description={vm.itemDescTooltip(line.id)} />)}
-    </CartGroup>)}
-    {cart.ores.length > 0 && <CartGroup title={t('ros.ores')} subtotal={cart.ores.reduce((sum, ore) => sum + ore.subtotal, 0)}>
-      {cart.ores.map((ore) => <li key={ore.id} className="ros-line">
-        <ItemIcon id={ore.id} />
-        <span className="ros-line__name">{ore.quantity}× {nameOf(ore.id)}<small>{t('ros.each', { price: zeny(ore.unit) })}</small></span>
-        <span className="ros-line__subtotal">{t('ros.price', { price: zeny(ore.subtotal) })}</span>
-      </li>)}
-    </CartGroup>}
+    <AddItems vm={vm} nameOf={nameOf} lines={lines} />
+    <div className="ros-cart__list">
+      {!lines.length && <p className="ros-cart__empty">{t('ros.cartEmpty')}</p>}
+      {cart.shops.map((shop) => <CartGroup key={shop.shop} title={t(ROS_SHOP_KEYS[shop.shop])} subtotal={shop.subtotal}>{shop.lines.map(row)}</CartGroup>)}
+      {cart.ores.length > 0 && <CartGroup title={t('ros.ores')} subtotal={cart.ores.reduce((sum, ore) => sum + ore.subtotal, 0)}>{cart.ores.map(row)}</CartGroup>}
+    </div>
   </Dialog>;
 }
 
@@ -112,23 +101,22 @@ function CartLine({ line, name, description, onQuantity }: {
 }) {
   const t = useText();
   const tip = useTooltip({ text: description, position: 'top', className: 'item_desc_tooltip', showDelay: 400, escape: false });
-  const label = line.refine > 0 ? `+${line.refine} ${name}` : name;
   return <li className="ros-line">
     <ItemIcon id={line.id} />
-    <span className="ros-line__name"><span {...tip.triggerProps} tabIndex={0}>{label}</span>
+    <span className="ros-line__name"><span {...tip.triggerProps} tabIndex={0}>{!line.adjustable && line.quantity > 1 ? `${line.quantity}× ` : ''}{name}</span>
       <small>{t('ros.each', { price: zeny(line.unit) })}
         {line.limit !== undefined && <> · {t('ros.limit', { count: line.limit })}</>}
-        {line.fromBuild > 0 && <> · {t('ros.inBuild')}</>}
+        {line.adjustable && line.fromBuild > 0 && <> · {t('ros.inBuild')}</>}
       </small>
     </span>
     {tip.tooltip}
-    <span className="ros-steps">
-      <Button icon="minus" className="ui-button-text" aria-label={t('ros.removeOne', { name: label })}
+    {line.adjustable && <span className="ros-steps">
+      <Button icon="minus" className="ui-button-sm" aria-label={t('ros.removeOne', { name })}
         disabled={line.quantity <= line.fromBuild} onClick={() => onQuantity(line.quantity - 1)} />
-      <QuantityField key={line.quantity} label={t('ros.quantity', { name: label })} value={line.quantity} onCommit={onQuantity} />
-      <Button icon="plus" className="ui-button-text" aria-label={t('ros.addOne', { name: label })}
+      <QuantityField key={line.quantity} label={t('ros.quantity', { name })} value={line.quantity} onCommit={onQuantity} />
+      <Button icon="plus" className="ui-button-sm" aria-label={t('ros.addOne', { name })}
         disabled={line.limit !== undefined && line.quantity >= line.limit} onClick={() => onQuantity(line.quantity + 1)} />
-    </span>
+    </span>}
     <span className="ros-line__subtotal">{t('ros.price', { price: zeny(line.subtotal) })}</span>
   </li>;
 }
@@ -147,29 +135,35 @@ function QuantityField({ value, label, onCommit }: { value: number; label: strin
     onKeyDown={(event) => { if (event.key === 'Enter') commit(); }} />;
 }
 
-interface StoreOption { value: number; label: string; price: number; }
+interface StoreOption { value: number; label: string; price: number; disabled: boolean; }
 
-function AddItem({ vm, nameOf, onAdd }: { vm: CalculatorSession; nameOf: (id: number) => string; onAdd: (id: number, refine: number) => void }) {
+/**
+ * Everything the store sells besides gear and cards, ticked when it is on the bill. Built for
+ * the keyboard: type, pick with the arrows and Enter or Space, and type the next one.
+ */
+function AddItems({ vm, nameOf, lines }: { vm: CalculatorSession; nameOf: (id: number) => string; lines: RosCartLine[] }) {
   const t = useText();
-  const [picked, setPicked] = useState<number | null>(null);
-  const [refine, setRefine] = useState(0);
   const { catalog } = vm.ros.context;
-  const options = useMemo((): StoreOption[] => catalog.store
+  const onSale = useMemo(() => catalog.store
     .filter(({ id }) => isRosCartItem(catalog, id, vm.model.class))
     .map(({ id, price }) => ({ value: id, label: nameOf(id), price }))
     .sort((a, b) => a.label.localeCompare(b.label)), [catalog, vm.items, vm.model.class]);
-  const cap = picked ? rosRefineCap(vm.items[picked] as ItemModel) : 0;
-  const refines = useMemo(() => Array.from({ length: cap + 1 }, (_, value) => ({ value, label: `+${value}` })), [cap]);
-  // The item that was just added stays picked: pressing the button again adds another.
+  const bought = lines.filter((line) => line.adjustable);
+  const value = bought.map(({ id }) => id);
+  // What the build itself uses is taken out in the build.
+  const inUse = new Set(bought.filter(({ fromBuild }) => fromBuild > 0).map(({ id }) => id));
+  const options = useMemo((): StoreOption[] => onSale.map((option) => ({ ...option, disabled: inUse.has(option.value) })), [onSale, [...inUse].join()]);
+  const change = (next: number[]) => vm.action(() => {
+    for (const id of next) if (!value.includes(id)) vm.onRosCartChange(id, 1);
+    for (const id of value) if (!next.includes(id)) vm.onRosCartChange(id, 0);
+  });
   return <div className="ros-cart__add">
-    <Select inputId="ros-add-item" ariaLabel={t('ros.addItem')} placeholder={t('ros.addItem')} options={options} value={picked}
-      autoDisplayFirst={false} filter showClear resetFilterOnHide virtualScroll virtualScrollItemSize={38} scrollHeight="300px"
-      onChange={(value) => { setPicked(value); setRefine(0); }}
+    <Select kind="multiselect" inputId="ros-add-item" placeholder={t('ros.addItem')} hideSelected showToggleAll={false}
+      options={options} value={value} optionValue="value" filter filterPlaceholder={t('ros.searchItem')} resetFilterOnHide
+      virtualScroll virtualScrollItemSize={38} scrollHeight="300px" onChange={change}
       renderItem={(option: StoreOption) => <span className="ros-option">
         <img src={iconUrl(option.value, 'item')} alt="" {...missingIcon} /><span>{option.label}</span>
         <span className="ros-price">{t('ros.price', { price: zeny(option.price) })}</span></span>} />
-    {cap > 0 && <Select inputId="ros-add-refine" className="ros-cart__refine" ariaLabel={t('ros.refine')} options={refines} value={refine} onChange={setRefine} />}
-    <Button icon="plus" label={t('ros.add')} disabled={!picked} onClick={() => onAdd(picked, refine)} />
   </div>;
 }
 

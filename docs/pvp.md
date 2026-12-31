@@ -8,7 +8,7 @@
 **Crédito:** o Luís está ajudando ativamente nas fórmulas e na validação
 in-game — creditar "por Luís" na entrada de novidades (nunca "pelo Luís").
 
-No **Modo ROS** a seção mostra só a aba **ROS** (habilidades a 40%, regras de GvG); ver
+No **Modo ROS** a seção se chama **PVP ROS** e não tem seletor (habilidades a 40%, regras de GvG); ver
 [ros-mode.md](ros-mode.md).
 
 ---

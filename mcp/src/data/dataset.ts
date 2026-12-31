@@ -58,6 +58,8 @@ export interface Dataset {
   monsterIndex: MonsterIndex;
   /** The RO Stars rules over this dataset's items. Built on the first ROS build. */
   ros(): RosBuildContext;
+  /** What the RO Stars store sells and nothing else, arrows included, under its own names. */
+  rosIndex(): ItemIndex;
   /**
    * The best description available for an id: the pt-BR text when LATAM has one, the
    * item.json English text otherwise. Async because the map is ~7 MB and only two tools
@@ -73,7 +75,15 @@ export interface Dataset {
 export function buildDataset(src: DatasetSources, loadDescriptions: () => Promise<Record<string, string>>): Dataset {
   let descriptions: Promise<Record<string, string>> | undefined;
   let ros: RosBuildContext | undefined;
+  let rosIndex: ItemIndex | undefined;
   const classes = new ClassRegistry(src.classes);
+  const mvpCards = findMvpCards(src.items, src.monsters, src.latamMonsters);
+  const rosContext = () => (ros ??= createRosContext({
+    data: src.rosData,
+    trees: src.rosSkillTrees,
+    items: src.items as Record<number, ItemModel>,
+    characterOf: (classId) => classes.newInstance(classId),
+  }));
 
   return {
     items: src.items,
@@ -81,17 +91,21 @@ export function buildDataset(src: DatasetSources, loadDescriptions: () => Promis
     monsters: src.monsters,
     hpSpTable: src.hpSpTable,
     classes,
-    itemIndex: new ItemIndex(src.items, src.latamExtra, findMvpCards(src.items, src.monsters, src.latamMonsters)),
+    itemIndex: new ItemIndex(src.items, src.latamExtra, mvpCards),
     monsterIndex: new MonsterIndex(src.monsters, src.latamMonsters),
-    ros: () => (ros ??= createRosContext({
-      data: src.rosData,
-      trees: src.rosSkillTrees,
-      items: src.items as Record<number, ItemModel>,
-      characterOf: (classId) => classes.newInstance(classId),
-    })),
+    ros: rosContext,
+    rosIndex: () => (rosIndex ??= storeIndex(rosContext(), src.latamExtra, mvpCards)),
     async description(id: number): Promise<string | undefined> {
       descriptions ??= loadDescriptions();
       return (await descriptions)[id];
     },
   };
+}
+
+/** The store as a searchable index. A row the calculator has no record of is still there by name. */
+function storeIndex({ catalog, items }: RosBuildContext, latamExtra: Record<string, LatamExtra>, mvpCards: ReadonlySet<number>): ItemIndex {
+  const ids = catalog.store.flatMap(({ id, ammo }) => (ammo ? [id, ammo] : [id]));
+  const known = Object.fromEntries(ids.filter((id) => items[id]).map((id) => [id, items[id]]));
+  const named = Object.fromEntries(ids.filter((id) => !items[id]).map((id) => [id, { ...latamExtra[id], name: latamExtra[id]?.name ?? catalog.nameOf(id, items, 'pt-BR') }]));
+  return new ItemIndex(known as ItemMap, named, mvpCards);
 }

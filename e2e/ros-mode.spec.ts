@@ -42,6 +42,7 @@ test('a tournament build is priced, kept, shared and leaves the normal build alo
   await enterRos(page);
   await expect(page.getByRole('button', { name: 'Batalha', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'WOE', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'PVP ROS', exact: true })).toBeVisible();
   await expect(dock(page)).toContainText('Restam 20.000.000 z');
 
   await equip(page, 'Arma', 'Gungnir [2]');
@@ -67,6 +68,11 @@ test('a tournament build is priced, kept, shared and leaves the normal build alo
   await expect(tree).toContainText('Pontos que faltam nas abas anteriores: 109.');
   await tree.getByRole('button', { name: 'Concluir', exact: true }).click();
   await expect(dock(page)).toContainText('9/177');
+  // What the tree gave is the level the bonus is paid at, and it is not picked twice.
+  await page.getByRole('button', { name: 'Habilidades', exact: true }).click();
+  const passives = page.locator('.calc-panel-section', { hasText: 'Aprenda para ganhar bônus' });
+  await expect(passives.locator('.skill-control-row')).toHaveText([/Golpe Fulminante.*Nv 9/s]);
+  await expect(passives.getByRole('combobox')).toBeDisabled();
   expect(await stored(page, 'ro-set')).toBe(normal);
 
   await page.reload();
@@ -102,32 +108,36 @@ test('a tournament build is priced, kept, shared and leaves the normal build alo
   await expect(page.getByRole('button', { name: 'Batalha', exact: true })).toBeVisible();
 });
 
-test('the cart takes spare gear, keeps to purchase limits and says how far over the budget it is', async ({ page }) => {
+test('the cart counts gear by itself, takes supplies up to their limits and says how far over the budget it is', async ({ page }) => {
   await boot(page);
   await enterRos(page);
+  await equip(page, 'Arma', 'Gungnir [2]');
   await dock(page).getByRole('button', { name: /Carrinho/ }).click();
   const cart = page.getByRole('dialog', { name: 'Carrinho do RO Stars' });
-  const add = async (name: string, refine?: string) => {
-    await cart.locator('#ros-add-item').click();
-    await page.locator('.ui-dropdown-filter').fill(name);
-    await page.locator('.ros-option').filter({ hasText: name }).first().click();
-    if (refine) {
-      await cart.getByRole('combobox', { name: 'Refino' }).click();
-      await page.getByRole('option', { name: refine, exact: true }).click();
-    }
-    await cart.getByRole('button', { name: 'Adicionar', exact: true }).click();
-  };
 
-  await add('Gungnir', '+3');
-  await expect(cart).toContainText('3× Oridecon');
-  await expect(dock(page).locator('.ros-dock__total')).toHaveText('105.000 z');
+  await expect(cart).toContainText('Gungnir [2]');
+  await expect(cart.getByRole('spinbutton')).toHaveCount(0);
+  await cart.locator('#ros-add-item').click();
+  await page.locator('.ui-dropdown-filter').fill('Gungnir');
+  await expect(page.locator('.ros-option')).toHaveCount(0);
 
-  await add('Luxanima');
+  // Two searches in a row without leaving the keyboard.
+  await page.locator('.ui-dropdown-filter').fill('');
+  await page.keyboard.type('Luxanima');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Emperium');
+  await expect(page.locator('.ui-dropdown-filter')).toHaveValue('Emperium');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Space');
+  await expect(cart.getByRole('spinbutton')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+
   await cart.getByRole('spinbutton', { name: /Luxanima/ }).fill('50');
   await page.keyboard.press('Tab');
   await expect(cart.getByRole('spinbutton', { name: /Luxanima/ })).toHaveValue('2');
 
-  await cart.getByRole('spinbutton', { name: /Gungnir/ }).fill('300');
+  await cart.getByRole('spinbutton', { name: /Emperium/ }).fill('999');
   await page.keyboard.press('Tab');
   await expect(cart.locator('.ros-money--over')).toContainText(/z acima do limite/);
 });
@@ -147,7 +157,22 @@ test('a phone keeps the total in sight and builds the tree by touch', async ({ b
   await tree.getByRole('button', { name: /^Provocar, nível/ }).tap();
   await tree.getByRole('button', { name: /^Provocar.*máximo/i }).tap();
   await expect(tree.getByRole('button', { name: 'Provocar, nível 10 de 10' })).toBeVisible();
+  // Only the skills scroll: the tabs, the picked skill and the buttons stay where they are.
+  await tree.getByRole('button', { name: /^2ª classe/ }).tap();
+  await tree.locator('.ros-skill__pick').first().tap();
+  const fixed = [tree.locator('.ros-tree__head'), tree.locator('.ros-panel'), tree.getByRole('button', { name: 'Concluir', exact: true })];
+  const places = () => Promise.all(fixed.map((part) => part.boundingBox()));
+  const before = await places();
+  const scrolled = await tree.locator('.ros-grid').evaluate((grid) => { grid.scrollTop = grid.scrollHeight; return grid.scrollTop; });
+  expect(scrolled).toBeGreaterThan(0);
+  expect(await tree.locator('.ui-dialog-content').evaluate((content) => content.scrollHeight - content.clientHeight)).toBeLessThanOrEqual(1);
+  expect(await places()).toEqual(before);
   await tree.getByRole('button', { name: 'Concluir', exact: true }).tap();
   await expect(dock(page)).toContainText('10/177');
+  // Provocar gives no bonus of its own, which leaves that section with nothing under its heading.
+  await page.locator('.calc-panes__tab--result').tap();
+  await page.getByRole('button', { name: 'Habilidades', exact: true }).tap();
+  await expect(page.locator('.skill-panel')).toBeVisible();
+  await expect(page.getByText('Aprenda para ganhar bônus')).toBeHidden();
   await context.close();
 });

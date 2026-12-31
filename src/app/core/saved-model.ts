@@ -26,7 +26,7 @@ const countMap = (raw: unknown, key: RegExp, max: number): Record<string, number
 function sanitizeRosFields(raw: Pick<MainModel, 'rosMode' | 'rosSkillTree' | 'rosCart'>): Pick<MainModel, 'rosMode' | 'rosSkillTree' | 'rosCart'> {
   if (Number(raw.rosMode) !== 1) return { rosMode: 0, rosSkillTree: {}, rosCart: {} };
 
-  return { rosMode: 1, rosSkillTree: countMap(raw.rosSkillTree, /^\d{1,5}$/, 10), rosCart: countMap(raw.rosCart, /^\d{1,7}(:\d)?$/, 999) };
+  return { rosMode: 1, rosSkillTree: countMap(raw.rosSkillTree, /^\d{1,5}$/, 10), rosCart: countMap(raw.rosCart, /^\d{1,7}$/, 999) };
 }
 
 /**

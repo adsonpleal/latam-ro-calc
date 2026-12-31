@@ -68,15 +68,23 @@ Punho Supremo de Asura stops SP recovery for 5 s.
   `ro-set-compare-ros`. `CalcStorage` is the only place that names them, and the build itself
   says which one it goes to. `ro-mode` keeps the last mode used. Named saves share `ro-saves`.
 - The cart is derived. Gear, cards, ore, arrows and consumables in use are on the bill by
-  themselves; `rosCart` holds only spare gear, catalysts and quantities.
+  themselves; `rosCart` holds the rest (item id → quantity), which can also raise an amount the
+  build already uses. Gear and cards come from the equipment pickers alone, as a character
+  cannot trade a second one.
 - The ROS changes to skills are a layer over the current formulas, keyed by skill id. They are
   not a `SkillFormulaVersion`: Prévias off forces that back to `current`.
 - Items that differ from LATAM live in `data/items.json` and are laid over a copy of the item
   map. `item.json` is untouched, and the ROS-only items never reach normal mode.
 
+- The MCP tools take `ros`, `skillTree` and `cart` in a build, `ros` in the item and skill
+  searches, and the link of an opponent's build as `target.player`. Going over the budget is a
+  problem `validate_build` reports. The repo's `optimize-build` skill searches inside the same
+  rules with `"ros": true` in its profile.
+
 An empty tree allows every skill at its maximum, so damage can be tried before planning. Once
 a point is spent, the tree says which attacks, buffs, passives and heals exist, and up to
-which level. Changes in the tree reach the build when its dialog closes.
+which level. Learned passives are listed in Habilidades at the level the tree gave them, and
+cannot be changed there. Changes in the tree reach the build when its dialog closes.
 
 ## Assumptions to confirm
 

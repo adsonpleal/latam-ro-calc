@@ -92,6 +92,8 @@ export interface ProjectOptions {
   effects?: string[];
   /** The Aliviar level the target was solved under; reported only when it is on. */
   relieveLevel?: number;
+  /** Cost and skill points of a build in RO Stars mode. */
+  ros?: Record<string, unknown>;
   /** What `buildProblems` found, reported with the resolver's own warnings. */
   problems?: string[];
 }
@@ -182,6 +184,8 @@ export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: Project
       }),
     }),
   };
+
+  if (opts.ros) result['ros'] = opts.ros;
 
   const effects = (calc.chanceList ?? []).map((ch: any) => ch?.label).filter(Boolean);
   if (effects.length) result['availableEffects'] = effects;

@@ -171,7 +171,7 @@ export function normalizeRosBuild(source: MainModel, context: RosBuildContext): 
   model.consumables2 = sold(model.consumables2);
   model.aspdPotions = sold(model.aspdPotions);
   if (!catalog.sells(model.aspdPotion, classId)) model.aspdPotion = undefined;
-  model.rosCart = legalRosCart(model.rosCart, classId, items, catalog);
+  model.rosCart = legalRosCart(model.rosCart, classId, catalog);
 
   const tree = context.treeOf(classId);
   model.rosSkillTree = tree ? legalRosTree(tree, model.rosSkillTree) : {};

@@ -1,6 +1,6 @@
 ---
 name: optimize-build
-description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS list, or a ranking of a class's skills by DPS on RO LATAM.
+description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS list, a ranking of a class's skills by DPS on RO LATAM, or a build for the RO Stars tournament (modo ROS).
 ---
 
 # Optimize a build
@@ -14,6 +14,8 @@ Two kinds of request, two paths:
 - **A build from nothing** ("best build for X"): §1 to §7 in order.
 - **A change to a build they have** (a link, "minimal changes", "kill these in 2 hits", "fill the
   empty slots", "make that one the main"): §0, then §8. Do not run the whole search for it.
+
+**RO Stars** ("modo ROS", "torneio", a link made in that mode) has its own rules: read §9 first.
 
 Every command below is `node .agents/skills/optimize-build/run.mjs <command>`, from the repo root.
 
@@ -132,6 +134,8 @@ That is a whole profile: everything else is optional, and only what the player s
   enough: set moves still swap cards on a locked piece.
 - `"empty": ["<slot>"]` leaves a slot free. Give every variation its own file name.
 - Pick one element endow per physical skill with `propertyAtk`, if the class can have it.
+- `"weaponTypes": ["bow"]` when the skill needs a kind of weapon: the engine does the sum for any weapon,
+  so without it a small store or a tight `gearList` can hand a dagger to a bow skill.
 - `toggles --profile … --skill …` later shows what each switch was worth.
 
 ### What players use
@@ -318,3 +322,49 @@ and grade **they already wear**; change them when they say what else they reach.
 Change only what was asked. Give the new link, the list of changes, and the numbers before and
 after on the same target. Keep every limit they gave earlier in the conversation: write it in the
 profile the moment they say it.
+
+## 9. RO Stars (ROS mode)
+
+The tournament is player against player, with its own store. `"ros": true` in the profile holds the run
+to its rules, so most of §0 is already answered:
+
+- level 170, job 60, no traits; one of the thirteen third classes;
+- only what the store sells, at the refine it allows. No enchants, random bonuses, grades, shadow gear,
+  costumes, pets or custom items, so `ba-pools.json`, `enchant-limits.json` and §5 do not apply;
+- 20.000.000 z for everything, refine ore and supplies included. `"budget"` sets a lower limit. Only a few
+  cards cost enough to matter (5 to 10 million each), and the search weighs them against each other;
+- 177 skill points on the class's own tree, and a list of skills that cannot be used.
+
+Ask instead: **which opponents** (links of their ROS builds), which skills they want, how much zeny must
+stay for supplies, and how much HP or VIT the build has to keep (`minStats`): in PvP the build with the most
+damage and 1 VIT loses.
+
+```json
+{
+  "ros": true,
+  "class": <id>,
+  "players": ["<link of an opponent's ROS build>"],
+  "skillTree": { "<skill id or pt-BR name>": <level> },
+  "skills": { "active": { "<name>": <lv> } },
+  "weaponTypes": ["bow"],
+  "cart": { "<item id>": <quantity> },
+  "consumables": [<item id>]
+}
+```
+
+- **Opponents.** `players` scores the geometric mean over all of them; `"goal": [{ "player": "<link>",
+  "casts": 2 }]` scores the kill. Without either, the run is against the dummy, which hides DEF and
+  reductions: with no link given, build a plausible opponent first and say in the report who it was.
+- **Tree first.** `skills --class <id or name> --ros` prints it with ids, prerequisites and what cannot be
+  used. `skillTree` takes only the skills that matter: what they stand on is learned with them. It refuses
+  a tree over 177 points or one whose tabs do not open (49 points in the first, 118 in the first two), and
+  says how many are missing: fill those with skills that help. With no `skillTree`, every skill is allowed at its
+  maximum and passives count only if listed: use that for a first look, never for the answer.
+- **Once there is a tree, passives come from it**, never from `skills.passive`. Runes, acid and the like are bought: put them in `cart`.
+- **Report** the cost and the zeny left, the points used per tab, the opponents, and the damage per use as a
+  share of their HP. `check` prints all of it. The link opens in ROS mode; the opponent does not travel in it,
+  so tell them to save that build and pick it in **PVP ROS**.
+- **Confirm (§6)** as usual: `calculate` takes the JSON `check` prints. If the published connector does not
+  know the `ros` field, it is older than this checkout: say the number was not confirmed there.
+- Keep ROS and normal runs in separate profiles. The rules and what the simulator leaves out are in
+  `docs/ros-mode.md`.

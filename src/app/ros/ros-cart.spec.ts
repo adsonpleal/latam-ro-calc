@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MainModel } from '../models/main.model';
 import { rosBuild, rosContext } from './__tests__/ros-fixture';
-import { computeRosCart, isRosCartItem, legalRosCart, rosCartKey, rosQuantityToStore, setRosCartQuantity } from './ros-cart';
+import { computeRosCart, isRosCartItem, legalRosCart, setRosCartQuantity } from './ros-cart';
 import { rosCardFits, rosSlotKeysFor } from './ros-data';
 import { ROS_BUDGET } from './ros-rules';
 
@@ -24,12 +24,19 @@ describe('ROS cart', () => {
     const plain = cartOf({ weapon: weapon.id, ...gear });
     const refined = cartOf({ weapon: weapon.id, weaponRefine: 5, ...gear, ...refines });
 
-    expect(refined.ores).toEqual([
+    expect(refined.ores).toMatchObject([
       { id: 984, quantity: 5, unit: 5000, subtotal: 25_000 },
       { id: 985, quantity: 20, unit: 5000, subtotal: 100_000 },
     ]);
     expect(refined.total - plain.total).toBe(125_000);
     expect(plain.total).toBe([weapon.id, ...Object.values(gear)].reduce((sum, id) => sum + catalog.priceOf(id)!, 0));
+  });
+
+  it('counts the ore of the refines among the ore being bought', () => {
+    const cart = cartOf({ weapon: weapon.id, weaponRefine: 5, rosCart: { 984: 8, 985: 2, 1010: 0 } });
+
+    expect(cart.ores.map(({ id, quantity, fromBuild }) => [id, quantity, fromBuild])).toEqual([[984, 8, 5], [985, 2, 0]]);
+    expect(cart.shops.flatMap(({ lines }) => lines).map(({ id }) => id)).toEqual([weapon.id]);
   });
 
   it('charges each card, and the same accessory twice', () => {
@@ -50,25 +57,24 @@ describe('ROS cart', () => {
     expect(cartOf({ activeSkillMap: { 'Turisus Runestone': 1 } }).total).toBe(100_000);
   });
 
-  it('counts the potion in use among the ones being bought, and spare gear on top', () => {
+  it('counts the potion in use among the ones being bought', () => {
     const potion = 12424;
     const quantityOf = (overrides: Partial<MainModel>, id: number) =>
       cartOf(overrides).shops.flatMap(({ lines }) => lines).find((line) => line.id === id)?.quantity;
 
     expect(quantityOf({ consumables: [potion] }, potion)).toBe(1);
     expect(quantityOf({ consumables: [potion], rosCart: { [potion]: 10 } }, potion)).toBe(10);
-    expect(quantityOf({ weapon: weapon.id, rosCart: { [weapon.id]: 1 } }, weapon.id)).toBe(2);
   });
 
-  it('charges the ore of a refined spare', () => {
-    const cart = cartOf({ rosCart: { [rosCartKey(weapon.id, 5)]: 2 } });
+  it('takes the count of gear and cards from the build alone', () => {
+    const cart = cartOf({ weapon: weapon.id, weaponCard1: card.id, consumables: [12424], rosCart: { [weapon.id]: 3, [card.id]: 2 } });
+    const lines = cart.shops.flatMap((shop) => shop.lines);
 
-    expect(cart.total).toBe(2 * (catalog.priceOf(weapon.id)! + 25_000));
-    expect(cart.ores).toEqual([{ id: 984, quantity: 10, unit: 5000, subtotal: 50_000 }]);
+    expect(lines.map(({ id, quantity, adjustable }) => [id, quantity, adjustable])).toEqual([[weapon.id, 1, false], [card.id, 1, false], [12424, 1, true]]);
   });
 
   it('goes over the budget and says by how much', () => {
-    const dear = [...catalog.store].filter((row) => !row.class).sort((a, b) => b.price - a.price)[0];
+    const dear = [...catalog.store].filter((row) => isRosCartItem(catalog, row.id, 12) && !row.limit).sort((a, b) => b.price - a.price)[0];
     const cart = cartOf({ rosCart: { [dear.id]: 999 } });
 
     expect(cart.left).toBe(ROS_BUDGET - 999 * dear.price);
@@ -84,39 +90,27 @@ describe('ROS cart', () => {
 
 describe('ROS cart quantities', () => {
   it.each([[7136, 5], [7135, 5], [678, 3], [12725, 3], [22540, 2]])('stops %i at %i', (id, limit) => {
-    expect(setRosCartQuantity({}, String(id), 50, catalog)).toEqual({ [id]: limit });
+    expect(setRosCartQuantity({}, id, 50, catalog)).toEqual({ [id]: limit });
   });
 
   it('takes a line out at zero', () => {
-    expect(setRosCartQuantity({ 501: 3, 678: 1 }, '678', 0, catalog)).toEqual({ 501: 3 });
+    expect(setRosCartQuantity({ 501: 3, 678: 1 }, 678, 0, catalog)).toEqual({ 501: 3 });
   });
 
-  it('offers a class item to its class alone, and never the ore', () => {
+  it('offers a class item to its class alone, and never gear or a card', () => {
     expect(isRosCartItem(catalog, 678, 5)).toBe(true);
     expect(isRosCartItem(catalog, 678, 12)).toBe(false);
-    expect(isRosCartItem(catalog, 985, 12)).toBe(false);
+    expect(isRosCartItem(catalog, 985, 12)).toBe(true);
+    expect(isRosCartItem(catalog, weapon.id, 12)).toBe(false);
+    expect(isRosCartItem(catalog, card.id, 12)).toBe(false);
+    expect(isRosCartItem(catalog, 1750, 12)).toBe(false);
     expect(isRosCartItem(catalog, 99999, 12)).toBe(false);
   });
 
   it('cleans a cart that came from a link', () => {
-    const raw = { 678: 9, 22540: 9, 99999: 1, [`${weapon.id}:9`]: 1, hack: 3, 12424: -1 };
+    const raw = { 678: 9, 22540: 9, 99999: 1, [weapon.id]: 1, hack: 3, 12424: -1, 12004: 2 };
 
-    expect(legalRosCart(raw, 12, items, catalog)).toEqual({ 22540: 2, [`${weapon.id}:5`]: 1 });
-    expect(legalRosCart('x', 12, items, catalog)).toEqual({});
-  });
-});
-
-describe('typing a quantity in the ROS cart', () => {
-  const lineOf = (overrides: Partial<MainModel>, id: number) =>
-    cartOf(overrides).shops.flatMap(({ lines }) => lines).find((line) => line.id === id)!;
-
-  it('stores the whole count of a potion, and only the spares of a piece being worn', () => {
-    expect(rosQuantityToStore(lineOf({ consumables: [12424] }, 12424), 10)).toBe(10);
-    expect(rosQuantityToStore(lineOf({ weapon: weapon.id }, weapon.id), 3)).toBe(2);
-  });
-
-  it('stores nothing at or under what the build itself holds', () => {
-    expect(rosQuantityToStore(lineOf({ consumables: [12424] }, 12424), 1)).toBe(0);
-    expect(rosQuantityToStore(lineOf({ weapon: weapon.id }, weapon.id), 0)).toBe(0);
+    expect(legalRosCart(raw, 12, catalog)).toEqual({ 22540: 2, 12004: 2 });
+    expect(legalRosCart('x', 12, catalog)).toEqual({});
   });
 });

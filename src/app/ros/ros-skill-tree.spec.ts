@@ -82,11 +82,10 @@ describe('skill tree rules', () => {
     expect(legalRosTree(tree, { 1: 9, [quest.id]: 1 })).toEqual({});
   });
 
-  it('brings up a missing prerequisite along with the skill, and says which', () => {
+  it('brings up a missing prerequisite along with the skill', () => {
     const change = raiseRosSkill(tree, {}, withRequirement.id);
 
     expect(change).toMatchObject({ ok: true, levels: { [withRequirement.id]: 1, [required.id]: required.level } });
-    expect(change.ok && change.prerequisites.map((skill) => skill.id)).toContain(required.id);
   });
 
   it('refuses to lower a skill another one stands on, naming it', () => {

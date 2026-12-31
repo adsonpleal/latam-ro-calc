@@ -110,7 +110,7 @@ export type RosTreeRefusal =
   | { ok: false; reason: 'gate'; tab: number; missing: number }
   | { ok: false; reason: 'dependents'; dependents: RosTreeSkill[] };
 
-export type RosTreeChange = { ok: true; levels: RosSkillLevels; prerequisites: RosTreeSkill[] } | RosTreeRefusal;
+export type RosTreeChange = { ok: true; levels: RosSkillLevels } | RosTreeRefusal;
 
 /**
  * Raise a skill, bringing up whatever it needs first. All or nothing: a chain the points do
@@ -123,15 +123,12 @@ export function raiseRosSkill(tree: RosClassTree, levels: RosSkillLevels, id: nu
   if (!skill || isRosFreeSkill(skill) || goal <= current) return { ok: false, reason: 'limit' };
 
   const next: RosSkillLevels = { ...levels, [id]: goal };
-  const prerequisites = new Set<RosTreeSkill>();
   const pending = [skill];
   while (pending.length) {
     for (const required of pending.pop()!.requires) {
       if (rosSkillLevel(tree, next, required.id) >= required.level) continue;
       next[required.id] = required.level;
-      const requiredSkill = tree.byId.get(required.id)!;
-      prerequisites.add(requiredSkill);
-      pending.push(requiredSkill);
+      pending.push(tree.byId.get(required.id)!);
     }
   }
 
@@ -140,7 +137,7 @@ export function raiseRosSkill(tree: RosClassTree, levels: RosSkillLevels, id: nu
   const closed = closedTabInUse(tree, next);
   if (closed >= 0) return { ok: false, reason: 'gate', tab: closed, missing: rosPointsToOpen(tree, next, closed) };
 
-  return { ok: true, levels: next, prerequisites: [...prerequisites] };
+  return { ok: true, levels: next };
 }
 
 /** Raise a skill as far as the points and the gates let it go. */
@@ -172,7 +169,7 @@ export function lowerRosSkill(tree: RosClassTree, levels: RosSkillLevels, id: nu
   const closed = closedTabInUse(tree, next);
   if (closed >= 0) return { ok: false, reason: 'gate', tab: closed, missing: rosPointsToOpen(tree, next, closed) };
 
-  return { ok: true, levels: next, prerequisites: [] };
+  return { ok: true, levels: next };
 }
 
 const withoutZeros = (levels: RosSkillLevels): RosSkillLevels =>

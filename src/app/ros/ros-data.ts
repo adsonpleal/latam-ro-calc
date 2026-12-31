@@ -50,6 +50,8 @@ export interface RosData {
 
 /** The merchants, by the index the store rows carry. */
 export const ROS_SHOP_KEYS = ['ros.shop.weapons', 'ros.shop.armor', 'ros.shop.cards', 'ros.shop.consumables', 'ros.shop.limited'] as const;
+/** Merchants that sell what a build spends. The first three sell what it wears. */
+export const rosSuppliesShop = (shop: number): boolean => shop >= ROS_SHOP_KEYS.indexOf('ros.shop.consumables');
 
 const nameIn = (names: RosNames, locale: Locale): string => names[locale === 'es' ? 1 : locale === 'en' ? 2 : 0];
 

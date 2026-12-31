@@ -1,4 +1,4 @@
-import { MouseEvent, KeyboardEvent, useMemo, useRef, useState } from 'react';
+import { MouseEvent, KeyboardEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   isRosFreeSkill, lowerRosSkill, maximizeRosSkill, raiseRosSkill, resetRosTab, RosClassTree, rosPointsToOpen, rosSkillLevel, RosSkillLevels,
   rosSpentPoints, RosTreeChange, RosTreeSkill, ROS_TAB_POINTS, ROS_TOTAL_POINTS,
@@ -49,6 +49,11 @@ function TreeBody({ vm, tree }: { vm: CalculatorSession; tree: RosClassTree }) {
   const missing = rosPointsToOpen(tree, levels, tab);
   const needed = useMemo(() => requirementsOf(tree, pointed ?? picked), [tree, pointed, picked]);
   const active = picked === null ? undefined : tree.byId.get(picked);
+  const grid = useRef<HTMLDivElement>(null);
+  // The panel takes its height from the grid, which can leave the picked skill out of sight.
+  useLayoutEffect(() => {
+    if (picked !== null) grid.current?.querySelector('.ros-skill--picked')?.scrollIntoView({ block: 'nearest' });
+  }, [picked]);
 
   const names = (skills: RosTreeSkill[]) => skills.map(({ label }) => label).join(', ');
   const store = (next: RosSkillLevels) => vm.action(() => vm.onRosTreeChange(next));
@@ -66,7 +71,7 @@ function TreeBody({ vm, tree }: { vm: CalculatorSession; tree: RosClassTree }) {
     const result = { raise: raiseRosSkill, lower: lowerRosSkill, max: maximizeRosSkill }[kind](tree, levels, skill.id);
     if (result.ok) {
       store(result.levels);
-      setNotice(result.prerequisites.length ? { text: t('ros.treeAdded', { names: names(result.prerequisites) }) } : null);
+      setNotice(null);
     } else {
       const text = refusal(skill, result, kind);
       setNotice(text ? { text, refused: !isRosFreeSkill(skill) } : null);
@@ -89,19 +94,19 @@ function TreeBody({ vm, tree }: { vm: CalculatorSession; tree: RosClassTree }) {
       <span className="ros-tree__points">{t('ros.treeSpent', { spent: spent.total, total: ROS_TOTAL_POINTS })}
         <strong> · {t('ros.treeLeft', { left: ROS_TOTAL_POINTS - spent.total })}</strong></span>
       <span className="ros-tree__resets">
-        <Button label={t('ros.treeResetTab')} icon="refresh" className="ui-button-text ui-button-sm" disabled={!spent.tabs[tab]}
+        <Button label={t('ros.treeResetTab')} icon="refresh" className="ui-button-outlined ui-button-sm" disabled={!spent.tabs[tab]}
           onClick={() => reset(resetRosTab(tree, levels, tab))} />
-        <Button label={t('ros.treeResetAll')} icon="trash" className="ui-button-text ui-button-danger ui-button-sm" disabled={!spent.total}
+        <Button label={t('ros.treeResetAll')} icon="trash" className="ui-button-outlined ui-button-danger ui-button-sm" disabled={!spent.total}
           onClick={() => reset({})} />
       </span>
     </div>
     <p className="ros-tree__notice" role="status" data-refused={notice?.refused || undefined}>
-      {notice ? <>{notice.text}{notice.undo && <button type="button" className="ros-tree__undo"
-        onClick={() => { store(notice.undo); setNotice(null); }}>{t('ros.treeUndo')}</button>}</>
+      {notice ? <>{notice.text}{notice.undo && <Button label={t('ros.treeUndo')} className="ui-button-outlined ui-button-sm"
+        onClick={() => { store(notice.undo); setNotice(null); }} />}</>
         : missing > 0 ? <><Icon name="lock" aria-hidden="true" /> {t('ros.treeGate', { missing })}</>
           : <><span className="ros-hint-mouse">{t('ros.treeHintMouse')}</span><span className="ros-hint-touch">{t('ros.treeHintTouch')}</span></>}
     </p>
-    <div className={`ros-grid ${missing > 0 ? 'ros-grid--closed' : ''}`} onMouseLeave={() => setPointed(null)}>
+    <div key={tab} ref={grid} className={`ros-grid ${missing > 0 ? 'ros-grid--closed' : ''}`} onMouseLeave={() => setPointed(null)}>
       {tree.tabs[tab].map((skill) => <SkillCell key={skill.id} skill={skill} level={rosSkillLevel(tree, levels, skill.id)}
         picked={picked === skill.id} neededLevel={needed.get(skill.id)} description={describe(vm, skill)}
         onPick={() => setPicked(skill.id)} onPoint={(on) => setPointed(on ? skill.id : null)} onChange={(kind) => change(skill, kind)} />)}
@@ -176,8 +181,8 @@ function SkillCell({ skill, level, description, picked, neededLevel, onPick, onP
     </button>
     {tip.tooltip}
     {!free && <span className="ros-skill__steps">
-      <button type="button" tabIndex={-1} aria-label={t('ros.treeLower', { name: skill.label })} disabled={!level} onClick={() => onChange('lower')}><Icon name="minus" /></button>
-      <button type="button" tabIndex={-1} aria-label={t('ros.treeRaise', { name: skill.label })} disabled={level >= skill.maxLevel} onClick={() => onChange('raise')}><Icon name="plus" /></button>
+      <Button icon="minus" className="ui-button-sm" tabIndex={-1} aria-label={t('ros.treeLower', { name: skill.label })} disabled={!level} onClick={() => onChange('lower')} />
+      <Button icon="plus" className="ui-button-sm" tabIndex={-1} aria-label={t('ros.treeRaise', { name: skill.label })} disabled={level >= skill.maxLevel} onClick={() => onChange('raise')} />
     </span>}
   </div>;
 }
@@ -193,7 +198,7 @@ function SkillPanel({ skill, level, description, requires, onChange }: SkillProp
       <strong>{skill.label}</strong>
       {requires && <small>{t('ros.treeNeeds', { names: requires })}</small>}
       {(skill.blocked || free) && <small>{t(skill.blocked ? 'ros.treeBlocked' : skill.quest ? 'ros.treeQuest' : 'ros.treeFree')}</small>}
-      {description && <button type="button" className="ros-panel__description" {...tip.triggerProps}>{t('ros.treeDescription')}</button>}
+      {description && <Button label={t('ros.treeDescription')} className="ros-panel__description ui-button-outlined ui-button-sm" {...tip.triggerProps} />}
       {tip.tooltip}
     </div>
     {!free && <div className="ros-panel__steps">

@@ -139,6 +139,6 @@ export interface MainModel extends Partial<EquipmentModel> {
   rosMode: 0 | 1;
   /** Points spent on the ROS skill tree, client skill id → level. Free skills are not listed. */
   rosSkillTree: Record<number, number>;
-  /** What the ROS cart holds beyond the build itself. Keys are read by `parseRosCartKey`. */
-  rosCart: Record<string, number>;
+  /** Supplies in the ROS cart, by item id: what the build does not show, and how many. */
+  rosCart: Record<number, number>;
 }

@@ -143,11 +143,11 @@ describe('ROS builds in a share link', () => {
   });
 
   it('comes back whole', () => {
-    const model = normalize({ weapon: spear.id, weaponRefine: 4, rosCart: { 12424: 10, [`${spear.id}:4`]: 1 }, rosSkillTree: { 5: 10, 2: 3 } });
+    const model = normalize({ weapon: spear.id, weaponRefine: 4, rosCart: { 12424: 10, 12004: 2 }, rosSkillTree: { 5: 10, 2: 3 } });
     const back = normalizeRosBuild(normalizeSavedModel(decodeBuild(encodeBuild(model))), rosContext);
 
     expect(back).toEqual(model);
-    expect(back.rosCart).toEqual({ 12424: 10, [`${spear.id}:4`]: 1 });
+    expect(back.rosCart).toEqual({ 12424: 10, 12004: 2 });
   });
 
   it('reads nothing of the mode out of a normal build', () => {

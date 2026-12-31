@@ -6,7 +6,7 @@ import { DataClient } from '../services/data-client';
 import { CustomItems } from '../services/custom-items';
 import { Confirmations, Messages } from '../services/notifications';
 import { DataKey, DataManifest, manifestPath } from '../../app/core/data-manifest';
-import { SKILL_DESC_BY_ID } from '../../app/skills';
+import { SKILL_DESC_BY_ID, SKILL_ID_BY_NAME } from '../../app/skills';
 import { previewBuffsForClass } from '../../app/skills/preview-275';
 import { ClassName } from '../../app/jobs/_class-name';
 import { Shinkiro } from '../../app/jobs/Shinkiro';
@@ -1356,7 +1356,7 @@ describe('RO Stars mode', () => {
   };
 
   async function booted() {
-    const made = makeSession({ rosData: rosArtifact('rosData'), rosSkillTrees: rosArtifact('rosSkillTrees') });
+    const made = makeSession({ rosData: rosArtifact('rosData'), rosSkillTrees: rosArtifact('rosSkillTrees'), rosSkillText: rosArtifact('rosSkillText') });
     made.session.start();
     await vi.advanceTimersByTimeAsync(1500);
     made.session.viewReady();
@@ -1410,6 +1410,31 @@ describe('RO Stars mode', () => {
     await vi.advanceTimersByTimeAsync(800);
     const { cart } = session.ros;
     expect(cart!.total - bill).toBe(cart!.shops.flatMap(({ lines }) => lines).find(({ id }) => id === GUNGNIR)!.subtotal + 2 * 5000);
+    session.dispose();
+  });
+
+  it('sets the passives to the level the tree gave them, and lists only the learned ones', async () => {
+    const { session } = await booted();
+    await switchTo(session, true);
+    const learned = () => session.passiveSkills
+      .map((skill, i) => ({ skill, value: session.model.passiveSkills[i] }))
+      .filter(({ skill }) => session.isSkillVisible(skill));
+    const isFixed = () => learned().every(({ skill }) => (skill as { rosFixed?: boolean }).rosFixed);
+    expect(learned().length).toBeGreaterThan(1);
+    expect(isFixed()).toBe(false);
+
+    await session.openRosTree();
+    const tree = session.ros.treeOf(session.model.class)!;
+    const passive = session.passiveSkills.map(({ name }) => tree.byId.get(SKILL_ID_BY_NAME[name]))
+      .find((skill) => skill && skill.maxLevel >= 3 && !skill.requires.length && !skill.quest && !skill.blocked)!;
+    session.onRosTreeChange({ [passive.id]: 3 });
+    session.closeRosTree();
+    expect(learned().map(({ skill, value }) => [SKILL_ID_BY_NAME[skill.name], value])).toEqual([[passive.id, 3]]);
+    expect(isFixed()).toBe(true);
+
+    session.onRosTreeChange({ [passive.id]: 2 });
+    session.closeRosTree();
+    expect(learned().map(({ value }) => value)).toEqual([2]);
     session.dispose();
   });
 

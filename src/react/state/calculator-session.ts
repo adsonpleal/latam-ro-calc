@@ -338,10 +338,9 @@ export class CalculatorSession extends Store<number> {
   }
 
   // --- PVP -----------------------------------------------------------------
-  /** Mode selector for the PVP tab (open PVP / normal castle / TE castle). */
+  /** Mode selector for the PVP tab (open PVP / normal castle / TE castle). ROS has one mode and no selector. */
   pvpMode: PvpMode = 'pvp';
   get pvpModeOptions() {
-    if (this.rosMode) return [{ label: 'ROS', value: 'ros' as PvpMode, tooltip: this.text('ros.pvpTooltip') }];
     return [
       { label: 'PVP', value: 'pvp' as PvpMode, tooltip: this.text('cs.pvpTooltip') },
       { label: 'WOE', value: 'woe' as PvpMode, tooltip: this.text('cs.woeTooltip') },
@@ -1023,8 +1022,8 @@ export class CalculatorSession extends Store<number> {
   }
 
   /** The cart changes no number of the character, so nothing is solved again. */
-  onRosCartChange(key: string, quantity: number): void {
-    this.model.rosCart = this.ros.runtime.setRosCartQuantity(this.model.rosCart, key, quantity, this.ros.context.catalog);
+  onRosCartChange(id: number, quantity: number): void {
+    this.model.rosCart = this.ros.runtime.setRosCartQuantity(this.model.rosCart, id, quantity, this.ros.context.catalog);
     this.refreshRosCart();
     this.saveCurrentStateItemset();
   }
@@ -3374,13 +3373,13 @@ await ((_event?: unknown) => {
   /**
    * A buff or passive row holding only what the ROS tree reaches. Rows keep their place in
    * the list, which the model's values are read by, so one with nothing left hides instead.
-   * Passives have nothing to pick once there is a tree: it already said what is learned.
+   * A tree also sets the level of each passive, which is then shown and not picked.
    */
   private rosRow<T extends ActiveSkillModel | PassiveSkillModel>(row: T, options: 'activeOptions' | 'passiveOptions'): T {
     if (!this.rosMode) return row;
     const dropdown = this.ros.access[options](row);
-    const isDecided = options === 'passiveOptions' && this.ros.access.limited;
-    return { ...row, dropdown, rosHidden: isDecided || !dropdown.some((option) => option.isUse) };
+    const rosFixed = options === 'passiveOptions' && this.ros.access.limited && dropdown.length === 1;
+    return { ...row, dropdown, rosFixed, rosHidden: !dropdown.some((option) => option.isUse) };
   }
 
   private setClassMinMaxLvl() {

@@ -138,10 +138,17 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
 
 /* -------------------------------------------------------------------------- the cart --- */
 
-.ros-cart__note {
-  margin: 0 0 0.75rem;
-  color: var(--text-color-secondary);
-  line-height: 1.45;
+/* Only the lines scroll: what adds to them stays under the title, and the total under them. */
+.ros-cart > .ui-dialog-content {
+  display: flex;
+  flex-direction: column;
+}
+.ros-cart__list {
+  flex: 0 1 auto;
+  /* On a screen too short for it, the dialog scrolls rather than hide the lines. */
+  min-height: 96px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .ros-cart__empty {
   padding: 1.5rem 0;
@@ -150,21 +157,16 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
 }
 .ros-cart__add {
   display: flex;
+  flex: none;
   gap: 6px;
   margin-bottom: 1rem;
 }
-.ros-cart__add app-ui-dropdown {
+.ros-cart__add app-ui-multi-select {
   flex: 1 1 0;
   min-width: 0;
 }
-.ros-cart__add app-ui-dropdown .ui-dropdown {
+.ros-cart__add .ui-multiselect {
   width: 100%;
-}
-.ros-cart__add app-ui-dropdown:has(#ros-add-refine) {
-  flex: 0 0 72px;
-}
-.ros-cart__add .ui-button {
-  flex: 0 0 auto;
 }
 .ros-option {
   display: flex;
@@ -237,6 +239,7 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
+  gap: 4px;
 }
 .ui-inputtext.ros-steps__field {
   width: 52px;
@@ -281,8 +284,25 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
 
 /* -------------------------------------------------------------------- the skill tree --- */
 
+/* One height for every tab, message and picked skill, so nothing moves under the pointer. */
+.ros-tree {
+  height: min(960px, 90vh);
+  height: min(960px, 90dvh);
+}
+/* Only the skills scroll: the tabs, the points, the message and the picked skill stay put. */
+.ros-tree > .ui-dialog-content {
+  display: flex;
+  flex-direction: column;
+}
 .ros-tree__body {
   container: ros-tree / inline-size;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.ros-tree__body > * {
+  flex: none;
 }
 .ros-tree__head {
   display: flex;
@@ -295,25 +315,25 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
 }
 .ros-tree__resets {
   display: inline-flex;
+  gap: 6px;
   margin-left: auto;
 }
 .ros-tree__notice {
-  min-height: 1.5em;
-  margin: 0.6rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  /* As tall as the button to undo, so its coming and going moves nothing. */
+  min-height: 28px;
+  margin: 0.4rem 0;
   color: var(--text-color-secondary);
 }
 .ros-tree__notice[data-refused] {
   color: var(--yellow-300);
 }
-.ros-tree__undo {
-  margin-left: 0.5rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--primary-color);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+.ros-tree__notice .ui-button {
+  min-height: 28px;
+  padding-block: 0;
 }
 .ros-hint-touch {
   display: none;
@@ -321,8 +341,17 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
 .ros-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, auto);
+  align-content: start;
   gap: 6px;
+  /* Room for the outline of the skills on the edge, which scrolling would cut. */
+  padding: 1px;
+}
+.ros-tree__body > .ros-grid {
+  flex: 1 1 0;
+  /* On a screen too short for all of it, the dialog scrolls rather than hide the skills. */
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .ros-grid--closed {
   opacity: 0.65;
@@ -375,24 +404,14 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
 }
 .ros-skill__steps {
   display: flex;
-  border-top: 1px solid var(--surface-border);
+  gap: 4px;
+  padding: 0 4px 4px;
 }
-.ros-skill__steps button {
+.ros-skill__steps .ui-button {
   flex: 1 1 0;
+  width: auto;
   min-height: 24px;
   padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-color-secondary);
-  font-size: 10px;
-  cursor: pointer;
-}
-.ros-skill__steps button + button {
-  border-left: 1px solid var(--surface-border);
-}
-.ros-skill__steps button:disabled {
-  opacity: 0.3;
-  cursor: default;
 }
 .ros-skill--learned {
   border-color: var(--green-700);
@@ -455,9 +474,6 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
 
 /* The picked skill, for a finger: shown where the cells are too small for one. */
 .ros-panel {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
   display: none;
   align-items: center;
   gap: 10px;
@@ -475,15 +491,11 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
   display: block;
   color: var(--text-color-secondary);
 }
-.ros-panel__description {
+.ros-panel__description.ui-button {
+  min-height: 28px;
   margin-left: 8px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: var(--primary-color);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+  padding-block: 0;
+  vertical-align: middle;
 }
 .ros-panel__steps {
   display: flex;
