@@ -37,8 +37,8 @@ import { equipStatusOf, makeCalculator } from './make-calculator';
  * `EQUIP_ID[22011||22118]`; that is a behaviour change and lives in temporal-luk-set.spec.ts
  * rather than in this migration's baseline, which stays a pure no-op guard.
  *
- * Two more moved on 31/12/2026, both wearing Temporal Luk Boots (22011): the DEFM 5 printed on the
- * boot had been scripted as a reward for 120 LUK, and it is always there.
+ * Four more moved on 31/12/2026, wearing Temporal Luk Boots (22011) or Modified Luk Boots (22118): the
+ * DEFM 5 printed on the boots had been scripted as a reward for 120 LUK, and it is always there.
  *
  * One case moved on 14/09/2026, and not because of a combo: Cordão do Draconiano at +15 with
  * Bastarda Primordial-LT reads range 25, not 20, since the sword's own "Refino +9 ou mais:

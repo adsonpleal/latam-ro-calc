@@ -292,7 +292,8 @@
    "sp": 30,
    "def": 58,
    "aspd": 1,
-   "perfectHit": 5
+   "perfectHit": 5,
+   "mdef": 5
   }
  },
  {
@@ -355,7 +356,8 @@
    "p_pene_race_brute": 60,
    "p_pene_race_demon": 60,
    "m_pene_race_demon": 60,
-   "m_pene_race_brute": 60
+   "m_pene_race_brute": 60,
+   "mdef": 5
   }
  },
  {
