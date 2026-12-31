@@ -1,5 +1,21 @@
 [
   {
+    "v": "0.1.256-beta",
+    "date": "30-12-2026",
+    "logs": [
+      "A busca de itens ganhou o filtro Nível do item: dá para pedir só armas de um nível (de 1 a 5) ou só equipamentos de um nível (1 ou 2), e marcar vários de uma vez. Os níveis oferecidos acompanham o tipo escolhido, e o filtro nem aparece nos tipos que não têm nível, como cartas e pets. Enquanto nenhum nível estiver marcado a lista continua inteira. Reportado por Pazzolino.",
+      "O Escudo Sombrio de Renegado não dava nada ao marcar [Desejo das Sombras]: o efeito de 50 segundos que o item descreve não estava no simulador. Agora vale o que está escrito, somando com o refino: Velocidade de ataque +1% a cada refino, +1 no refino +7 ou mais e mais +1 no refino +9 ou mais. Reportado por BatiCastei."
+    ],
+    "logs_es": [
+      "La búsqueda de objetos ganó el filtro Nivel del ítem: se puede pedir solo armas de un nivel (de 1 a 5) o solo equipos de un nivel (1 o 2), y marcar varios a la vez. Los niveles ofrecidos acompañan al tipo elegido, y el filtro ni aparece en los tipos que no tienen nivel, como cartas y mascotas. Mientras no haya ningún nivel marcado la lista sigue entera. Reportado por Pazzolino.",
+      "El Escudo Sombrío del Perseguidor de Sombras no daba nada al marcar [Shadow Wish]: el efecto de 50 segundos que describe el ítem no estaba en el simulador. Ahora vale lo que está escrito, sumando con el refino: Velocidad de ataque +1% por cada refino, +1 en el refino +7 o más y +1 adicional en el refino +9 o más. Reportado por BatiCastei."
+    ],
+    "logs_en": [
+      "Item search gained an Item level filter: you can ask for weapons of one level (1 to 5) or equipment of one level (1 or 2), and tick several at once. The levels on offer follow the chosen type, and the filter is not even there for types that carry no level, such as cards and pets. While no level is ticked the list stays whole. Reported by Pazzolino.",
+      "The Shadow Chaser Shadow Shield gave nothing when [Shadow Spell] was ticked: the 50-second effect the item describes was missing from the simulator. It now pays what it says, adding up with the refine: attack speed +1% per refine, +1 at refine +7 or higher and +1 more at refine +9 or higher. Reported by BatiCastei."
+    ]
+  },
+  {
     "v": "0.1.255-beta",
     "date": "30-12-2026",
     "logs": [
