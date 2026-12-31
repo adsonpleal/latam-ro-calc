@@ -105,6 +105,8 @@ export interface RotationEntryView {
    */
   hitRate: number;
   hitWeighted: boolean;
+  /** Chance (0-100) that a player target blocks the use, already in {@link damage}. */
+  blockChance: number;
   /**
    * The outcomes {@link damage} averages, each as the min–max roll it actually is: the
    * non-crit roll and the crit one where the skill crits some of the time, a single roll
@@ -495,6 +497,7 @@ export function buildRotationView(input: {
     const hitRate = Math.min(100, (basic ? dmg?.accuracy : edmg?.skillAccuracy) ?? 100);
 
     return {
+    const blockChance = noDamage ? 0 : (basic ? dmg?.blockChance : edmg?.skillBlockChance) ?? 0;
       index,
       value,
       isBasic: basic,
@@ -507,7 +510,8 @@ export function buildRotationView(input: {
       stackLabel: stackMax > 0 ? text(meta?.stackLabelKey ?? 'rot.stack') : '',
       damage: readings.damage,
       damageRanges: readings.ranges,
-      hasDamageSpread: isSpread(readings.ranges),
+      // A blocked share makes the figure a mean even where the roll never varies.
+      hasDamageSpread: isSpread(readings.ranges) || blockChance > 0,
       contributionPercent: 0,
       dmgTypeLabel: dmgTypeLabel(basic ? 'Melee' : summary?.calcSkill?.dmgType ?? '', text),
       element: basic ? summary?.propertyAtk ?? '' : summary?.calcSkill?.propertySkill ?? '',
@@ -522,6 +526,7 @@ export function buildRotationView(input: {
       hitWeighted: !noDamage && hitRate < 100 && critRate < 100,
       critConditional: !basic && typeof meta?.canCri === 'function',
       // Ataque básico's own damage figure is recovered from basicDps, which is averaged
+      blockChance,
       // the same way, so both kinds of row answer this the same question.
       critWeighted: isCritWeighted(
         basic ? (dmg?.criRateToMonster ?? 0) > 0 : !!dmg?.skillCanCri,

@@ -1,5 +1,6 @@
 import { ClassName } from './_class-name';
 import { ActiveSkillModel, AtkSkillModel, CharacterBase, PassiveSkillModel } from './_character-base.abstract';
+import { ENDURE } from './_guard-skills';
 
 const jobBonusTableHi: Record<number, [number, number, number, number, number, number]> = {
   1: [0, 0, 0, 0, 0, 0],
@@ -241,4 +242,32 @@ export class Swordman extends CharacterBase {
       ],
     },
   ];
+
+  /**
+   * Rows added to a class after builds of it were already saved, oldest group first. Saves
+   * are positional, so they go behind the final job's whole catalog, and a save that ends
+   * at the boundary of any group is still read (`matchesSavedSkillCount`).
+   */
+  protected get appendedActives(): ActiveSkillModel[][] {
+    return [[ENDURE]];
+  }
+
+  protected get appendedPassives(): PassiveSkillModel[][] {
+    return [];
+  }
+
+  override get activeSkills() {
+    return [...super.activeSkills, ...this.appendedActives.flat()];
+  }
+
+  override get passiveSkills() {
+    return [...super.passiveSkills, ...this.appendedPassives.flat()];
+  }
+
+  override matchesSavedSkillCount(kind: 'active' | 'passive', count: number | undefined): boolean {
+    let known = (kind === 'active' ? this.activeSkills : this.passiveSkills).length;
+    const groups = kind === 'active' ? this.appendedActives : this.appendedPassives;
+
+    return count === known || [...groups].reverse().some((group) => count === (known -= group.length));
+  }
 }

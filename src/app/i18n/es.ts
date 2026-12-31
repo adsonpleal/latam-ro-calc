@@ -1048,6 +1048,7 @@ export const catalog: TranslatedCatalog = {
   'pop.accuracy': 'Precisión',
   'pop.timesAccuracy': '× Precisión',
   'pop.criPart': 'Parte con CRÍT',
+  'pop.targetBlock': 'No bloqueado por el objetivo',
   'pop.noCriPart': 'Parte sin CRÍT',
   'pop.avgPerHit': '= Daño promedio por golpe',
   'pop.timesHits': '× Golpes',
@@ -1152,6 +1153,8 @@ export const catalog: TranslatedCatalog = {
   'rot.hitLabel': '• Acierto',
   'rot.tipHit': 'Solo el {pct}% de los usos sin crítico aciertan a este objetivo; en los demás esquiva y el golpe no hace daño. El promedio y el DPS ya descuentan esos fallos — más Precisión sube esa probabilidad.',
   'rot.noDamage': 'No causa daño',
+  'rot.blockLabel': '• Bloqueo',
+  'rot.tipBlock': 'El objetivo tiene {pct}% de probabilidad de bloquear el golpe y no recibir daño. El promedio y el DPS ya lo descuentan; el mínimo y el máximo son de un golpe que acierta.',
 
   'eq.needWeaponForLeftWeapon': 'Equipa un arma para poder usar otra arma',
   'eq.needWeaponForLeftWeaponTooltip': 'La segunda arma va en la mano izquierda, así que primero hay que equipar el arma de la mano derecha.',

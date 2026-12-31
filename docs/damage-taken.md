@@ -47,7 +47,7 @@ Hipóteses que ainda exigem confirmação por replay LATAM:
 - Terremoto ignora TEN/TENM junto das defesas ordinárias e permite a categoria geral `dmg_taken_magical`/`dmg_taken_all`. O bypass das resistências ordinárias está nas wikis; a aplicação da redução geral é uma inferência. A UI informa a regra aplicada.
 - O mesmo número de alvos permanece vivo nas três ondas de Terremoto. Quem morrer durante o ataque deixa de dividir as ondas seguintes no jogo.
 
-O resultado supõe todos os golpes conectando e não modela esquiva, bloqueios, habilidades defensivas, debuffs impostos pelo monstro, quebra/remoção de equipamento, dano periódico secundário ou distribuição probabilística dos meteoros. Efeitos já selecionados que alteram a ficha ou os bônus defensivos são considerados.
+O resultado supõe todos os golpes conectando e não modela esquiva nem bloqueios; das habilidades defensivas, entram as que alteram a ficha ou os bônus (Aura Sagrada, Fé, Vigor, Prestígio Divino, em [pvp.md §4.1](pvp.md)). Também não modela debuffs impostos pelo monstro, quebra/remoção de equipamento, dano periódico secundário ou distribuição probabilística dos meteoros. Efeitos já selecionados que alteram a ficha ou os bônus defensivos são considerados.
 
 ## Auditoria das descrições
 

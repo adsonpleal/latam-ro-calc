@@ -18,7 +18,9 @@ function search(items: ItemModel[], filters: Partial<ItemSearchFilters> = {}, ro
 describe('item search catalogue coverage', () => {
   // Metadata and unmodelled client entries, not supported bonuses. Keep exclusions
   // specific so a new supported stat/family cannot hide in an open-ended exception.
-  const excluded = new Set(['refine', 'weight', 'dmg__Lucifer Morocc', ITEM_AUTO_CAST_PENDING_DIRECTIVE]);
+  const excluded = new Set(['refine', 'weight', 'dmg__Lucifer Morocc', ITEM_AUTO_CAST_PENDING_DIRECTIVE,
+    // Granted by Aura Sagrada, Bloqueio and Prestígio Divino; no item has them.
+    'dmg_taken_range_final', 'block_chance_physical', 'block_chance_magical']);
   const required = new Set([
     ...Object.keys(createRawTotalBonus()),
     ITEM_AUTO_CAST_DIRECTIVE, ITEM_AUTO_CAST_EFFECT_DIRECTIVE,

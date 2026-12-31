@@ -1046,6 +1046,7 @@ export const catalog: TranslatedCatalog = {
   'pop.accuracy': 'Hit',
   'pop.timesAccuracy': '× Hit',
   'pop.criPart': 'Critical share',
+  'pop.targetBlock': 'Not blocked by the target',
   'pop.noCriPart': 'Non-critical share',
   'pop.avgPerHit': '= Mean damage per hit',
   'pop.timesHits': '× Hits',
@@ -1150,6 +1151,8 @@ export const catalog: TranslatedCatalog = {
   'rot.hitLabel': '• Hit',
   'rot.tipHit': 'Only {pct}% of the non-crit uses land on this target; it dodges the rest, and a miss deals no damage. The mean and the DPS already discount those misses — more HIT raises that chance.',
   'rot.noDamage': 'Deals no damage',
+  'rot.blockLabel': '• Block',
+  'rot.tipBlock': 'The target has a {pct}% chance to block the hit and take no damage. The mean and the DPS already discount it; the min and max are of a hit that lands.',
 
   'eq.needWeaponForLeftWeapon': 'Equip a weapon to use a second weapon',
   'eq.needWeaponForLeftWeaponTooltip': 'The second weapon goes in the left hand, so the right-hand weapon has to be equipped first.',

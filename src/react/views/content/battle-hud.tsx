@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { Render, displayPipe, interpolate, classNames, parseStyle, normalizeStyle, identityKey } from '../render';
 import { sanitizeHtml } from '../../ui/sanitize-html';
 import { useRichText, useText } from '../../state/use-text';
+import { BlockChanceRow } from './block-chance-row';
 export function Content({vm, services}: {vm: any; services: any}) {
 const t = useText();
 const rich = useRichText();
@@ -377,6 +378,7 @@ const noFormulaTrace = (context: any) => {  return <><Render tag="div" props={{"
 <Render tag="span" props={{}}>{interpolate(["",""], [displayPipe("number", m.noCriPart, ["1.0-0"], services)])}</Render></Render></></> : plainMeanParts({}); })()}
 
 <Render tag="div" props={{"className": ["kv total"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.avgPerHit')}</Render>
+<BlockChanceRow chance={m.blockChance} services={services} />
 <Render tag="span" props={{"className": ["teal"].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", m.avgDamagePerHit, ["1.0-0"], services)])}</Render></Render>
 {(() => { const __condition66 = (m.totalHit > 1);  return __condition66 ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.timesHits')}</Render>
 <Render tag="span" props={{}}>{interpolate(["",""], [displayPipe("number", m.totalHit, ["1.0-0"], services)])}</Render></Render></> : null; })()}

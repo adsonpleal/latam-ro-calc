@@ -19,7 +19,8 @@ import { computeBasicCritRate, computeSkillCritRate, EMPTY_CRIT_RATE } from './c
 import { findRotationSkill } from './rotation';
 import { targetReduction } from './target-reduction';
 import { RESIST_REDUCTION_KEYS, RESIST_REDUCTION_KEYS_BY_ELE } from './summary-tables';
-import { DEFAULT_PVP_CONTEXT, DefenderReductionStep, PvpContext, defenderReductionSteps, pvpChannelOf, woeGlobalMultiplier } from './pvp';
+import { DEFAULT_PVP_CONTEXT, DefenderReductionStep, PvpContext, defenderReductionSteps, pvpChannelOf, targetBlockChance, woeGlobalMultiplier } from './pvp';
+import { IGNORES_AUTO_GUARD_SKILL_IDS, MISC_DAMAGE_SKILL_IDS } from '../constants/block-immune-skills';
 import { AllowLeftWeaponMapper } from 'src/app/constants/allow-left-weapon-mapper';
 import { BasicAttackHand, getHandRates } from './dual-wield';
 
@@ -247,6 +248,7 @@ export class DamageCalculator {
     skillTotalHit: 0,
     skillHit: 0,
     skillAccuracy: 0,
+    skillBlockChance: 0,
     skillDps: 0,
     skillHitKill: 0,
     skillCriRateToMonster: 0,
@@ -1005,7 +1007,7 @@ export class DamageCalculator {
    *   - `woe`: the WoE-castle global layer (mode + channel), not gear.
    * All are empty/1 whenever no player target is active.
    */
-  private getPvpReductionParts(params: { dmgType: 'physical' | 'magical'; isSkill: boolean; isMelee: boolean; attackElement: string }): {
+  private getPvpReductionParts(params: { dmgType: 'physical' | 'magical'; isSkill: boolean; isMelee: boolean; attackElement: string; skillName?: string }): {
     steps: DefenderReductionStep[];
     defender: number;
     woe: number;
@@ -1020,6 +1022,7 @@ export class DamageCalculator {
       attackerSize: 'm', // players are Medium
       attackerType: 'normal', // players are Normal class
       isRanged: !params.isMelee, // ranged bow / ranged skill gates dmg_taken_range
+      isMisc: MISC_DAMAGE_SKILL_IDS.has(SKILL_ID_BY_NAME[params.skillName]),
     });
     const defender = steps.reduce((mult, s) => mult * s.factor, 1);
     const channel = pvpChannelOf({ isSkill: params.isSkill, isMelee: params.isMelee });
@@ -1052,6 +1055,14 @@ export class DamageCalculator {
       emit?.('pvpWoeReduction', label, total, [], { multiplier: parts.woe });
     }
     return total;
+  }
+
+  /** Chance (0-100) that the player target blocks this attack; 0 against a monster. */
+  private getBlockChance(dmgType: 'physical' | 'magical', skillName?: string): number {
+    const skillId = SKILL_ID_BY_NAME[skillName];
+    const ignoresBlock = MISC_DAMAGE_SKILL_IDS.has(skillId) || IGNORES_AUTO_GUARD_SKILL_IDS.has(skillId);
+
+    return this.pvp.mode === 'none' ? 0 : targetBlockChance({ bonus: this.pvp.defenderBonus, dmgType, ignoresBlock });
   }
 
   private getSkillBonus(skillName: string) {
@@ -1932,7 +1943,7 @@ export class DamageCalculator {
     // Built once (not per min/max/noCri call of skillFormula, nor per hit) — its inputs
     // are fixed for this skill calc. Also reused by the extraDmgCri cut below.
     const pvpParts = this.pvp.mode !== 'none'
-      ? this.getPvpReductionParts({ dmgType: 'physical', isSkill: true, isMelee, attackElement: propertyAtk })
+      ? this.getPvpReductionParts({ dmgType: 'physical', isSkill: true, isMelee, attackElement: propertyAtk, skillName })
       : null;
     const {
       totalMin,
@@ -2771,6 +2782,7 @@ export class DamageCalculator {
     let basicPropertyAtk = propertyAtk;
     let basicPropertyMultiplier = propertyMultiplier;
     let basicAccuracy = misc.accuracy;
+    let basicBlockChance = this.getBlockChance('physical');
 
     // Punho Arcano turns each ordinary attack into one magical hit from the interrupted
     // bolt. It is an active state, not an attack that can be put in the skill rotation.
@@ -2798,6 +2810,7 @@ export class DamageCalculator {
         basicPropertyAtk = fistDamage.propertyAtk;
         basicPropertyMultiplier = fistDamage.propertyMultiplier;
         basicAccuracy = 100;
+        basicBlockChance = this.getBlockChance('magical');
       }
     }
     // Both hands swing on the same attack command, so one attack cycle delivers both
@@ -2806,6 +2819,7 @@ export class DamageCalculator {
     // already charged for it.
     const basicDps = calcDmgDps({
       accRate: basicAccuracy,
+      blockChance: basicBlockChance,
       cri: criRateToMonster,
       criDmg: floor((criMinDamage + criMaxDamage) / 2) + (offHand ? floor((offHand.offHandCriMinDamage + offHand.offHandCriMaxDamage) / 2) : 0),
       hitsPerSec: basicAspd.hitsPerSec,
@@ -2831,6 +2845,7 @@ export class DamageCalculator {
       criRateBreakdown,
       totalPene: this.isActiveInfilltration ? 100 : this.getTotalPhysicalPene(),
       accuracy: basicAccuracy,
+      blockChance: basicBlockChance,
       basicDps,
       pAtk,
       sMatk,
@@ -2955,7 +2970,7 @@ export class DamageCalculator {
       // What the branch still skips is skipped on purpose — the custom formulas subtract
       // DEF, scale by the element and read their own equip-skill bonus themselves.
       const pvpPartsCustom = this.pvp.mode !== 'none'
-        ? this.getPvpReductionParts({ dmgType: isMatk ? 'magical' : 'physical', isSkill: true, isMelee, attackElement: skillPropertyAtk })
+        ? this.getPvpReductionParts({ dmgType: isMatk ? 'magical' : 'physical', isSkill: true, isMelee, attackElement: skillPropertyAtk, skillName })
         : null;
       const rawCustom = customFormula({
         ...formulaParams,
@@ -3084,6 +3099,7 @@ export class DamageCalculator {
     const skillAccRate = isHit100 || isMatk ? 100
       : skillData.accuracy ? hitChance(skillData.accuracy({ ...formulaParams, accuracy: misc.rawHitRate }), misc.totalPerfectHit)
       : misc.accuracy;
+    const skillBlockChance = this.getBlockChance(isMatk ? 'magical' : 'physical', skillName);
     const { avgCriDamage, avgNoCriDamage } = calculated;
 
     const isAutoSpell = autoSpellChance != 1;
@@ -3110,6 +3126,7 @@ export class DamageCalculator {
         criDmg: skillDpsInputCriDmg,
         hitsPerSec: skillHitsPerSec,
         accRate: skillAccRate,
+        blockChance: skillBlockChance,
       });
     const skillDps = floor(totalHit * oneHitDps * autoSpellChance);
     const hitKill = Math.ceil(this.monster.data.hp / minDamage);
@@ -3139,6 +3156,7 @@ export class DamageCalculator {
       skillMaxDamageNoCri: calculated.rawMaxNoCri,
       skillHit: skillData?.hit || 1,
       skillAccuracy: skillAccRate,
+      skillBlockChance,
       skillDps,
       skillHitKill: hitKill,
       skillCriRateToMonster: actualCri,
@@ -3232,7 +3250,8 @@ export class DamageCalculator {
     const hitPeriod = Math.max(4, timing.hitPeriod);
     const skillAspd = { ...timing, hitPeriod, totalHitPerSec: floor(1 / hitPeriod, 6) };
     const hitsPerSec = Math.min(skillAspd.totalHitPerSec, base.basicAspd.hitsPerSec);
-    const skillDps = calcDmgDps({ min, max, cri: 0, criDmg: 0, hitsPerSec, accRate: base.misc.accuracy });
+    const skillBlockChance = this.getBlockChance('physical');
+    const skillDps = calcDmgDps({ min, max, cri: 0, criDmg: 0, hitsPerSec, accRate: base.misc.accuracy, blockChance: skillBlockChance });
     const components: SkillDamageComponent[] = pieces.map((piece) => ({
       label: `${piece.label} Nv ${piece.level}`,
       hits: piece.damage.skillTotalHit,
@@ -3251,6 +3270,7 @@ export class DamageCalculator {
       skillCanCri: false,
       skillCriRateToMonster: 0,
       skillAccuracy: base.misc.accuracy,
+      skillBlockChance,
       skillDps,
       skillHitKill: min ? Math.ceil(this.monster.data.hp / min) : 0,
       skillBonusFromEquipment: 0,

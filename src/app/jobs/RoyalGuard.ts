@@ -6,6 +6,7 @@ import { WeaponTypeName } from '../constants';
 import { AdditionalBonusInput, InfoForClass } from '../models/info-for-class.model';
 import { ShieldSpellFn } from '../constants/share-active-skills';
 import { addBonus, floor, genSkillList, sortSkill } from '../utils';
+import { prestigeBonus } from './_guard-skills';
 
 /** Every level of a skill, for the level picker in the UI. */
 const levelList = (name: string, maxLv = 10) =>
@@ -92,9 +93,8 @@ const jobBonusTable: Record<number, [number, number, number, number, number, num
  * `RoyalGuard.vanguard-support-buffs.spec.ts`.
  *
  * Deliberately not modelled, for want of anywhere to put them: the Rage Points (their
- * only consumer, Retribuição da Vanguarda, is not an atk skill here), Prestige's chance
- * to block magic (a random avoid, not a modifier), the SP drain, and the Formação Real
- * exclusivity — Banding is not modelled either, so there is nothing to exclude against.
+ * only consumer, Retribuição da Vanguarda, is not an atk skill here), the SP drain, and
+ * the Formação Real exclusivity — Banding is not modelled either, so there is nothing to exclude against.
  *
  * Sorted here with the very comparator the base getter applies, because these are
  * appended past that pass (see `activeSkills` below) and would otherwise be the only
@@ -108,7 +108,7 @@ const VANGUARD_SUPPORT_BUFFS: ActiveSkillModel[] = [
     dropdown: genSkillList(5, (lv) => ({ hpPercent: lv * 3, defPercent: lv * 2 })).sort(sortSkill),
   },
   {
-    // No static bonus: the DEF is base-level scaled, applied in setAdditionalBonus.
+    // No static bonus: both halves scale with the base level, applied in setAdditionalBonus.
     name: 'Prestige',
     label: 'Prestige',
     inputType: 'dropdown',
@@ -498,7 +498,8 @@ export class RoyalGuard extends Paladin {
   }
 
   override setAdditionalBonus(params: AdditionalBonusInput) {
-    const { totalBonus, weapon, model } = params;
+    super.setAdditionalBonus(params);
+    const { totalBonus, weapon } = params;
     const { typeName } = weapon.data;
 
     if (this.isSkillActive('Ride Peco')) {
@@ -521,26 +522,23 @@ export class RoyalGuard extends Paladin {
       totalBonus.aspdPercent = (totalBonus.aspdPercent || 0) + 10;
     }
 
-    // Prestígio Divino's DEF is the only part of the two Vanguard buffs that cannot be
-    // tabulated: bROWiki gives it as [(lv x 15) + (Aura Sagrada lv x 10)] x (base lv / 100),
-    // and a dropdown bonus is a plain value with no access to the model. Aura Sagrada is
-    // CR_DEFENDER, which no class models, so its term is 0.
+    // Prestígio Divino cannot be tabulated: both halves scale with the base level, and a
+    // dropdown bonus is a plain value with no access to the model. A character whose aura is
+    // on has learned it at least to that level, even with the learned row left alone.
     const prestigeLv = this.activeSkillLv('Prestige');
     if (prestigeLv > 0) {
-      addBonus(totalBonus, 'def', floor(prestigeLv * 15 * (model.level / 100)));
+      const auraLv = Math.max(this.learnLv('Defending Aura'), this.activeSkillLv('Defending Aura'));
+      const bonus = prestigeBonus(params, prestigeLv, auraLv);
+      for (const [key, value] of Object.entries(bonus)) addBonus(totalBonus, key as keyof typeof bonus, value);
+      this.attributeDisplayBonus(params, 'Prestige', bonus);
     }
 
     return totalBonus;
   }
 
-  // Appended after the final job's catalog so every legacy Guardião Real / Guardião
-  // Imperial positional save keeps its indices, as AssassinCross does for Sonic Blow.
-  override get activeSkills() {
-    return [...super.activeSkills, ...VANGUARD_SUPPORT_BUFFS];
-  }
-
-  override matchesSavedSkillCount(kind: 'active' | 'passive', count: number | undefined): boolean {
-    const current = (kind === 'active' ? this.activeSkills : this.passiveSkills).length;
-    return count === current || (kind === 'active' && count === current - VANGUARD_SUPPORT_BUFFS.length);
+  // Behind the final job's catalog, so every positional save of a Guardião Real or Guardião
+  // Imperial keeps its indices. The Vanguarda rows came first.
+  protected override get appendedActives() {
+    return [VANGUARD_SUPPORT_BUFFS, ...super.appendedActives];
   }
 }

@@ -1085,6 +1085,7 @@ export const ptBR = {
   'pop.accuracy': 'Precisão',
   'pop.timesAccuracy': '× Precisão',
   'pop.criPart': 'Parte com crít.',
+  'pop.targetBlock': 'Não bloqueado pelo alvo',
   'pop.noCriPart': 'Parte sem crít.',
   'pop.avgPerHit': '= Dano médio por golpe',
   'pop.timesHits': '× Golpes',
@@ -1195,6 +1196,8 @@ export const ptBR = {
   'rot.hitLabel': '• Acerto',
   'rot.tipHit': 'Só {pct}% dos usos sem crítico acertam este alvo; nos outros ele esquiva e o golpe não causa dano. A média e o DPS já descontam esses erros — mais Precisão aumenta essa chance.',
   'rot.noDamage': 'Não causa dano',
+  'rot.blockLabel': '• Bloqueio',
+  'rot.tipBlock': 'O alvo tem {pct}% de chance de bloquear o golpe e não sofrer dano. A média e o DPS já descontam isso; o mínimo e o máximo são de um golpe que acerta.',
 
   'eq.needWeaponForLeftWeapon': 'Equipe uma arma para poder usar outra arma',
   'eq.needWeaponForLeftWeaponTooltip': 'A segunda arma vai para a mão esquerda, então primeiro é preciso equipar a arma da mão direita.',

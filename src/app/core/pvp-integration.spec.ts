@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ItemTypeId } from 'src/app/constants';
 import { Windhawk } from 'src/app/jobs';
 import { createMainModel } from 'src/app/utils';
+import { ElementType } from 'src/app/constants/element-type.const';
 import { Calculator } from './calculator';
 import { CalculatorController } from './calculator-controller';
 import { PlayerTargetProfile, PvpMode } from './pvp';
@@ -38,7 +39,7 @@ const bareTarget = (defenderBonus: PlayerTargetProfile['defenderBonus'] = {}): P
   defenderBonus,
 });
 
-const skillMax = (mode: PvpMode, defenderBonus: PlayerTargetProfile['defenderBonus'] = {}, atkSkill = 'Focused Arrow Strike==5') => {
+const solveSkill = (mode: PvpMode, defenderBonus: PlayerTargetProfile['defenderBonus'] = {}, atkSkill = 'Focused Arrow Strike==5', armorElement?: ElementType) => {
   const cls = new Windhawk();
   const { equipAtks, masteryAtks, activeSkillNames, learnedSkillMap } = cls
     .setLearnSkills({ activeSkillIds: [10, 5, 10, 5, 5, 1], passiveSkillIds: [] })
@@ -63,14 +64,16 @@ const skillMax = (mode: PvpMode, defenderBonus: PlayerTargetProfile['defenderBon
   calc.loadItemFromModel(model);
 
   new CalculatorController().runChain(calc, {
-    monster, playerTarget: bareTarget(defenderBonus), pvpMode: mode,
+    monster, playerTarget: { ...bareTarget(defenderBonus), armorElement }, pvpMode: mode,
     equipAtks, masteryAtks, buffEquips: {}, buffMasterys: {}, consumeData: [], aspdPotion: 0,
     extraOptionScripts: [], activeSkillNames, learnedSkillMap,
     selectedAtkSkill: model.selectedAtkSkill, selectedChances: [], usedHpL: false,
   });
 
-  return (calc as any).damageSummary.skillMaxDamage as number;
+  return (calc as any).damageSummary;
 };
+
+const skillMax = (...args: Parameters<typeof solveSkill>): number => solveSkill(...args).skillMaxDamage;
 
 const basicMax = (mode: PvpMode) => {
   const cls = new Windhawk();
@@ -209,5 +212,44 @@ describe('getAsPlayerTarget — build a PVP target from a solved simulation', ()
     const bare = solveDefenderProfile({});
     // same build, so the only delta is the 20% reduction the profile carries
     expect(skillMax('pvp', withReduc.defenderBonus) / skillMax('pvp', bare.defenderBonus)).toBeCloseTo(0.8, 2);
+  });
+});
+
+describe('defences only a player has', () => {
+  it('Aura Sagrada multiplies over the ranged resistance of the gear instead of joining it', () => {
+    // 20% from gear and 80% from the aura: x0.2 of x0.8, where one shared category would be 0.
+    const plain = skillMax('pvp');
+    expect(skillMax('pvp', { dmg_taken_range: 20, dmg_taken_range_final: 80 } as any) / plain).toBeCloseTo(0.16, 3);
+    expect(skillMax('pvp', { dmg_taken_range_final: 80 } as any) / plain).toBeCloseTo(0.2, 3);
+  });
+
+  it('Aura Sagrada does not see the falcon, which is no weapon attack', () => {
+    const blitz = 'Blitz Beat==5';
+    expect(skillMax('pvp', { dmg_taken_range_final: 80 } as any, blitz)).toBe(skillMax('pvp', {}, blitz));
+    expect(skillMax('pvp', { dmg_taken_range: 20 } as any, blitz) / skillMax('pvp', {}, blitz)).toBeCloseTo(0.8, 2);
+  });
+
+  it('Bloqueio weighs the DPS and leaves the damage of a hit that lands alone', () => {
+    const plain = solveSkill('pvp');
+    const blocked = solveSkill('pvp', { block_chance_physical: 30 } as any);
+    expect([blocked.skillMinDamage, blocked.skillMaxDamage]).toEqual([plain.skillMinDamage, plain.skillMaxDamage]);
+    expect(blocked.skillBlockChance).toBe(30);
+    expect(blocked.skillDps / plain.skillDps).toBeCloseTo(0.7, 2);
+    expect(blocked.basicDps / plain.basicDps).toBeCloseTo(0.7, 2);
+  });
+
+  it('Bloqueio does not stop the skills that ignore it, and Prestígio Divino only stops magic', () => {
+    for (const skill of ['Wug Strike==5', 'Bomb Cluster==5', 'Blitz Beat==5']) {
+      expect(solveSkill('pvp', { block_chance_physical: 30 } as any, skill).skillBlockChance, skill).toBe(0);
+    }
+    expect(solveSkill('pvp', { block_chance_magical: 30 } as any).skillBlockChance).toBe(0);
+  });
+
+  it('reads the property of the armour, and an older profile without one as Neutro', () => {
+    const plain = skillMax('pvp');
+    expect(skillMax('pvp', {}, undefined, ElementType.Neutral)).toBe(plain);
+    // The bow and arrow are Neutro: 0% on a Fantasma armour would need Fantasma 1's 90%.
+    expect(solveSkill('pvp', {}, undefined, ElementType.Ghost).skillPropertyMultiplier)
+      .toBeLessThan(solveSkill('pvp').skillPropertyMultiplier);
   });
 });

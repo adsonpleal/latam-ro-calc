@@ -115,7 +115,7 @@ import {
   buildSkillMultiplierTable,
 } from 'src/app/core/summary-tables';
 import { SavedSimulation, SavedSimulationStore } from 'src/app/core/saved-simulations';
-import { isDefenderKey, PlayerTargetProfile, PvpMode } from 'src/app/core/pvp';
+import { isDefenderKey, PlayerTargetProfile, PvpMode, TARGET_PROFILE_VERSION } from 'src/app/core/pvp';
 import { buildReductionCategories, collectContributingKeys, ReductionCategory, ReductionRow, reductionRowClickable as reductionRowClickableFn, sourcesContributeAnyKey } from '../../app/layout/pages/ro-calculator/reduction-breakdown';
 import { buildStatsSummary, statOriginFor, StatsSummaryView, SummaryHeadline, SummaryRow } from '../../app/layout/pages/ro-calculator/stats-summary';
 import { encodeBuild, decodeShared, ShareBattle } from 'src/app/core/share-codec';
@@ -2622,17 +2622,19 @@ await ((_event?: unknown) => {
     // exists — so we capture its per-item bonus sources (pvpTargetSources) for the
     // reduction popover's drill-down. On attacker-only changes (same target) this is
     // skipped. buildProfileFromPreset caches pvpTargetSources as a side effect.
-    let profile = sim.targetProfile;
+    let profile = sim.targetProfile?.version === TARGET_PROFILE_VERSION ? sim.targetProfile : undefined;
     if (this.pvpTargetSourcesId !== sim.id || !profile) {
       const solved = this.buildProfileFromPreset(sim);
       this.pvpTargetSourcesId = sim.id;
       if (solved && !profile) {
-        // Old sim without a cached profile — persist it WITHOUT re-timestamping.
+        // Old sim without a cached profile, or with one an earlier version solved — persist
+        // it WITHOUT re-timestamping.
         this.savedSimStore.setTargetProfile(sim.id, solved);
         sim.targetProfile = solved;
         profile = solved;
       }
       if (!solved) this.pvpTargetSources = {};
+      profile ??= sim.targetProfile;
     }
     if (!profile) {
       this.pvpSummary = null;
