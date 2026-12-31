@@ -20,7 +20,7 @@ import { AllowedCompareItemTypes } from 'src/app/app-config';
 import {
   AllowLeftWeaponMapper,
   AspdPotionFixBonus,
-  AspdPotionList,
+  aspdPotionsFor,
   AspdPotionList2,
   ACC_SIDE_PREFIX,
   CardPosition,
@@ -3501,40 +3501,7 @@ await ((_event?: unknown) => {
   }
 
   private setAspdPotionList() {
-    this.aspdPotionList = AspdPotionList.filter(({ value }) => {
-      switch (value) {
-        case 645:
-          return true;
-        case 656:
-          return true;
-        case 657: {
-          const usable = [
-            ClassName.RuneKnight,
-            ClassName.DragonKnight,
-            ClassName.RoyalGuard,
-            ClassName.ImperialGuard,
-            ClassName.Genetic,
-            ClassName.Biolo,
-            ClassName.Mechanic,
-            ClassName.Meister,
-            ClassName.ShadowChaser,
-            ClassName.AbyssChaser,
-            ClassName.Warlock,
-            ClassName.ArchMage,
-            ClassName.Rebellion,
-            ClassName.NightWatch,
-            ClassName.SoulReaper,
-            ClassName.SoulAscetic,
-            ClassName.StarEmperor,
-            ClassName.SkyEmperor,
-          ];
-
-          return usable.includes(this.selectedCharacter.className);
-        }
-      }
-
-      return true;
-    });
+    this.aspdPotionList = aspdPotionsFor(this.selectedCharacter.className);
 
     this.aspdPotionList2 = this.rosMode ? AspdPotionList2.filter((option) => this.isRosSold(option.value)) : AspdPotionList2;
     if (this.rosMode) this.aspdPotionList = this.aspdPotionList.filter((option) => this.isRosSold(option.value));
