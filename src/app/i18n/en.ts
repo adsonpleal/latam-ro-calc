@@ -507,6 +507,7 @@ export const catalog: TranslatedCatalog = {
   'hud.hitsPerSecUnit': ' hits/s',
   'hud.timingUnknownFull': 'Preview: the times are not published yet. DPS, combo duration and time to defeat the target are unavailable.',
   'hud.timingUnknownShort': 'Preview: cast and delay times are not published yet.',
+  'hud.rateUnconfirmed': 'The client states no cast time, delay or cooldown for this skill: its uses per second follow ASPD alone. The DPS is a ceiling; compare by damage per use.',
 
   'cis.allCategories': 'All categories',
   'cis.secItem': 'Item',
@@ -1045,8 +1046,8 @@ export const catalog: TranslatedCatalog = {
   'pop.accuracyNoCri': 'Hit (non-critical only)',
   'pop.accuracy': 'Hit',
   'pop.timesAccuracy': '× Hit',
-  'pop.criPart': 'Critical share',
   'pop.targetBlock': 'Not blocked by the target',
+  'pop.criPart': 'Critical share',
   'pop.noCriPart': 'Non-critical share',
   'pop.avgPerHit': '= Mean damage per hit',
   'pop.timesHits': '× Hits',
@@ -1150,9 +1151,9 @@ export const catalog: TranslatedCatalog = {
   'rot.noCrit': '• No crit',
   'rot.hitLabel': '• Hit',
   'rot.tipHit': 'Only {pct}% of the non-crit uses land on this target; it dodges the rest, and a miss deals no damage. The mean and the DPS already discount those misses — more HIT raises that chance.',
-  'rot.noDamage': 'Deals no damage',
   'rot.blockLabel': '• Block',
   'rot.tipBlock': 'The target has a {pct}% chance to block the hit and take no damage. The mean and the DPS already discount it; the min and max are of a hit that lands.',
+  'rot.noDamage': 'Deals no damage',
 
   'eq.needWeaponForLeftWeapon': 'Equip a weapon to use a second weapon',
   'eq.needWeaponForLeftWeaponTooltip': 'The second weapon goes in the left hand, so the right-hand weapon has to be equipped first.',

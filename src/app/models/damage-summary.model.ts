@@ -286,6 +286,8 @@ export interface SkillDamageSummaryModel {
 
 export interface SkillAspdModel {
   timingUnknown?: boolean;
+  /** The rate is only VelAtq's, so the DPS is a ceiling (AtkSkillModel.rateUnconfirmed). */
+  rateUnconfirmed?: boolean;
   /** Mirrors `AtkSkillModel.ignoreAspdFloor`, so the rotation scheduler can read it from
    *  the solved summary without reaching back into the class catalog. */
   ignoreAspdFloor?: boolean;

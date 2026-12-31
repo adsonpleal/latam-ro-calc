@@ -529,6 +529,7 @@ export const ptBR = {
   'hud.hitsPerSecUnit': ' Hits/s',
   'hud.timingUnknownFull': 'Prévia: tempos ainda não publicados. DPS, duração do combo e tempo para derrotar o alvo indisponíveis.',
   'hud.timingUnknownShort': 'Prévia: tempos de conjuração e espera ainda não publicados.',
+  'hud.rateUnconfirmed': 'O cliente não informa conjuração, espera nem recarga desta habilidade: os usos por segundo seguem só a Vel.Atq. O DPS é um teto; compare pelo dano por uso.',
 
   // The custom-item studio. The item kinds, the bonus names and the generated item
   // description come from `core/custom-items.ts` and stay in pt-BR, like the item data.
@@ -1084,8 +1085,8 @@ export const ptBR = {
   'pop.accuracyNoCri': 'Precisão (só sem crít.)',
   'pop.accuracy': 'Precisão',
   'pop.timesAccuracy': '× Precisão',
-  'pop.criPart': 'Parte com crít.',
   'pop.targetBlock': 'Não bloqueado pelo alvo',
+  'pop.criPart': 'Parte com crít.',
   'pop.noCriPart': 'Parte sem crít.',
   'pop.avgPerHit': '= Dano médio por golpe',
   'pop.timesHits': '× Golpes',
@@ -1195,9 +1196,9 @@ export const ptBR = {
   'rot.noCrit': '• Sem crít.',
   'rot.hitLabel': '• Acerto',
   'rot.tipHit': 'Só {pct}% dos usos sem crítico acertam este alvo; nos outros ele esquiva e o golpe não causa dano. A média e o DPS já descontam esses erros — mais Precisão aumenta essa chance.',
-  'rot.noDamage': 'Não causa dano',
   'rot.blockLabel': '• Bloqueio',
   'rot.tipBlock': 'O alvo tem {pct}% de chance de bloquear o golpe e não sofrer dano. A média e o DPS já descontam isso; o mínimo e o máximo são de um golpe que acerta.',
+  'rot.noDamage': 'Não causa dano',
 
   'eq.needWeaponForLeftWeapon': 'Equipe uma arma para poder usar outra arma',
   'eq.needWeaponForLeftWeaponTooltip': 'A segunda arma vai para a mão esquerda, então primeiro é preciso equipar a arma da mão direita.',

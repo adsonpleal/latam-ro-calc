@@ -147,6 +147,8 @@ export interface RotationEntryView {
 
 export interface RotationView {
   timingUnknown?: boolean;
+  /** Some entry's rate is only VelAtq's, so every per-second figure here is a ceiling. */
+  rateUnconfirmed?: boolean;
   entries: RotationEntryView[];
   cycle: RotationCycle;
   /** Null when nothing can die — zero DPS, or an immune target. */
@@ -495,9 +497,9 @@ export function buildRotationView(input: {
 
     const critRate = basic ? dmg?.criRateToMonster ?? 0 : edmg?.skillCriRateToMonster ?? 0;
     const hitRate = Math.min(100, (basic ? dmg?.accuracy : edmg?.skillAccuracy) ?? 100);
+    const blockChance = noDamage ? 0 : (basic ? dmg?.blockChance : edmg?.skillBlockChance) ?? 0;
 
     return {
-    const blockChance = noDamage ? 0 : (basic ? dmg?.blockChance : edmg?.skillBlockChance) ?? 0;
       index,
       value,
       isBasic: basic,
@@ -524,9 +526,9 @@ export function buildRotationView(input: {
       critRate,
       hitRate,
       hitWeighted: !noDamage && hitRate < 100 && critRate < 100,
+      blockChance,
       critConditional: !basic && typeof meta?.canCri === 'function',
       // Ataque básico's own damage figure is recovered from basicDps, which is averaged
-      blockChance,
       // the same way, so both kinds of row answer this the same question.
       critWeighted: isCritWeighted(
         basic ? (dmg?.criRateToMonster ?? 0) > 0 : !!dmg?.skillCanCri,
@@ -576,6 +578,7 @@ export function buildRotationView(input: {
   return {
     entries,
     timingUnknown: partial.some(entry => !entry.isBasic && entry.summary?.calcSkill?.timingUnknown),
+    rateUnconfirmed: partial.some(entry => !entry.isBasic && entry.summary?.calcSkill?.rateUnconfirmed),
     cycle,
     ttk: computeRotationTimeToKill(monsterHp, cycle),
     cyclesToKill: cycle.damagePerCycle > 0 ? Math.ceil(monsterHp / cycle.damagePerCycle) : 0,

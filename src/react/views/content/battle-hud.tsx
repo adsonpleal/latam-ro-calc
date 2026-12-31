@@ -200,6 +200,7 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "autoCastDamageClick": (event: any) => vm.action(() => { const $event = event; vm.openAutoCastDamage($event,sharedDamagePopovers) }),
 "className": ["hud-rot-col"].filter(Boolean).join(' ')}}></Render>
 {(vm.rotationView?.timingUnknown || vm.rotationView2?.timingUnknown) && <p className="pd-note">{t('hud.timingUnknownFull')}</p>}
+{(vm.rotationView?.rateUnconfirmed || vm.rotationView2?.rateUnconfirmed) && <p className="pd-note">{t('hud.rateUnconfirmed')}</p>}
 {(() => { const __condition26 = !vm.rotationView?.timingUnknown && !vm.rotationView2?.timingUnknown && vm.cycle; const c = __condition26; return __condition26 ? <><Render tag="div" props={{"className": ["hud-dps-col",(!(vm.rotation.length) ? "hud-dps-col--empty" : '')].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-hero-strip"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-hero-fig"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["cap2"].filter(Boolean).join(' ')}}>{interpolate(["",""], [vm.isSingleEntryRotation ? 'DPS' : t('hud.dpsCombo')])}</Render>
 <Render tag="div" props={{"className": ["hud-hero-nums"].filter(Boolean).join(' ')}}><Render tag="span" props={{"tooltipPosition": "top",
 "click": (event: any) => vm.action(() => { const $event = event; dpsStepsPanel.toggle($event) }),
@@ -377,8 +378,8 @@ const noFormulaTrace = (context: any) => {  return <><Render tag="div" props={{"
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('ac.noCriPartRow', { rate: displayPipe("number", (100 - m.criRate), ["1.0-1"], services) })}</Render>
 <Render tag="span" props={{}}>{interpolate(["",""], [displayPipe("number", m.noCriPart, ["1.0-0"], services)])}</Render></Render></></> : plainMeanParts({}); })()}
 
-<Render tag="div" props={{"className": ["kv total"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.avgPerHit')}</Render>
 <BlockChanceRow chance={m.blockChance} services={services} />
+<Render tag="div" props={{"className": ["kv total"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.avgPerHit')}</Render>
 <Render tag="span" props={{"className": ["teal"].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", m.avgDamagePerHit, ["1.0-0"], services)])}</Render></Render>
 {(() => { const __condition66 = (m.totalHit > 1);  return __condition66 ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.timesHits')}</Render>
 <Render tag="span" props={{}}>{interpolate(["",""], [displayPipe("number", m.totalHit, ["1.0-0"], services)])}</Render></Render></> : null; })()}

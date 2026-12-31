@@ -509,6 +509,7 @@ export const catalog: TranslatedCatalog = {
   'hud.hitsPerSecUnit': ' Golpes/s',
   'hud.timingUnknownFull': 'Vista previa: los tiempos todavía no se publicaron. El DPS, la duración del combo y el tiempo para derrotar al objetivo no están disponibles.',
   'hud.timingUnknownShort': 'Vista previa: los tiempos de conjuración y espera todavía no se publicaron.',
+  'hud.rateUnconfirmed': 'El cliente no informa conjuración, espera ni reutilización de esta habilidad: los usos por segundo siguen solo la Vel.Atq. El DPS es un máximo; compara por el daño por uso.',
 
   'cis.allCategories': 'Todas las categorías',
   'cis.secItem': 'Ítem',
@@ -1047,8 +1048,8 @@ export const catalog: TranslatedCatalog = {
   'pop.accuracyNoCri': 'Precisión (solo sin CRÍT)',
   'pop.accuracy': 'Precisión',
   'pop.timesAccuracy': '× Precisión',
-  'pop.criPart': 'Parte con CRÍT',
   'pop.targetBlock': 'No bloqueado por el objetivo',
+  'pop.criPart': 'Parte con CRÍT',
   'pop.noCriPart': 'Parte sin CRÍT',
   'pop.avgPerHit': '= Daño promedio por golpe',
   'pop.timesHits': '× Golpes',
@@ -1152,9 +1153,9 @@ export const catalog: TranslatedCatalog = {
   'rot.noCrit': '• Sin CRÍT',
   'rot.hitLabel': '• Acierto',
   'rot.tipHit': 'Solo el {pct}% de los usos sin crítico aciertan a este objetivo; en los demás esquiva y el golpe no hace daño. El promedio y el DPS ya descuentan esos fallos — más Precisión sube esa probabilidad.',
-  'rot.noDamage': 'No causa daño',
   'rot.blockLabel': '• Bloqueo',
   'rot.tipBlock': 'El objetivo tiene {pct}% de probabilidad de bloquear el golpe y no recibir daño. El promedio y el DPS ya lo descuentan; el mínimo y el máximo son de un golpe que acierta.',
+  'rot.noDamage': 'No causa daño',
 
   'eq.needWeaponForLeftWeapon': 'Equipa un arma para poder usar otra arma',
   'eq.needWeaponForLeftWeaponTooltip': 'La segunda arma va en la mano izquierda, así que primero hay que equipar el arma de la mano derecha.',

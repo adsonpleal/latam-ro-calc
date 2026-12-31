@@ -149,6 +149,13 @@ export interface AtkSkillModel extends StackLimits {
   /** No published timing data: damage per use is available, DPS is not. */
   timingUnknown?: boolean;
   /**
+   * Neither the client, bROWiki nor rAthena states a conjuração, pós-conjuração or recarga,
+   * so only VelAtq paces it here, and something the simulator does not see paces it in game
+   * (a trap has to be placed and stepped on, a Worg has to run). Its DPS is shown as the
+   * ceiling it is; damage per use is unaffected.
+   */
+  rateUnconfirmed?: boolean;
+  /**
    * The skill is not held back by VelAtq: its own pós-conjuração paces it, and the
    * attack motion never gets a say. Off by default, because the cap is right for almost
    * every skill — set it only where a report says the skill spams past the ASPD floor.
