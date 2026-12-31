@@ -40,13 +40,13 @@ const CLASSES = Object.entries(CLASS_CTOR_BY_ID).map(([id, Ctor]) => {
 });
 
 describe('rebalanced can-crit skills and the equipment crit damage', () => {
-  it('halves it on every can-crit skill of both balance versions', () => {
+  it('halves it on every critting skill of both balance versions', () => {
     const offenders: string[] = [];
     let checked = 0;
     for (const [, cls] of CLASSES) {
       for (const version of BALANCED) {
         for (const skill of cls.getAtkSkills(version)) {
-          if (!skill.canCri) continue;
+          if (!skill.canCri && !skill.forceCri) continue;
           checked++;
           // Hawk Rush is the one documented exception: its job file states 0.25.
           const expected = skill.name === 'Hawk Rush' ? 0.25 : 0.5;
