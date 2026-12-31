@@ -101,24 +101,28 @@ function CartLine({ line, name, description, onQuantity }: {
 }) {
   const t = useText();
   const tip = useTooltip({ text: description, position: 'top', className: 'item_desc_tooltip', showDelay: 400, escape: false });
-  return <li className="ros-line">
-    <ItemIcon id={line.id} />
-    <span className="ros-line__name"><span {...tip.triggerProps} tabIndex={0}>{!line.adjustable && line.quantity > 1 ? `${line.quantity}× ` : ''}{name}</span>
-      <small>{t('ros.each', { price: zeny(line.unit) })}
-        {line.limit !== undefined && <> · {t('ros.limit', { count: line.limit })}</>}
-        {line.adjustable && line.fromBuild > 0 && <> · {t('ros.inBuild')}</>}
-      </small>
-    </span>
+  // The description stays out of the row: inside it, a tap on its close button would open it again.
+  return <>
+    <li className="ros-line" {...tip.triggerProps} tabIndex={0}>
+      <ItemIcon id={line.id} />
+      <span className="ros-line__name">{!line.adjustable && line.quantity > 1 ? `${line.quantity}× ` : ''}{name}
+        <small>{t('ros.each', { price: zeny(line.unit) })}
+          {line.limit !== undefined && <> · {t('ros.limit', { count: line.limit })}</>}
+          {line.adjustable && line.fromBuild > 0 && <> · {t('ros.inBuild')}</>}
+        </small>
+      </span>
+      {/* Tapping or focusing the quantity changes it, and does not open the description too. */}
+      {line.adjustable && <span className="ros-steps" onClick={(event) => event.stopPropagation()} onFocus={(event) => event.stopPropagation()}>
+        <Button icon="minus" className="ui-button-sm" aria-label={t('ros.removeOne', { name })}
+          disabled={line.quantity <= line.fromBuild} onClick={() => onQuantity(line.quantity - 1)} />
+        <QuantityField key={line.quantity} label={t('ros.quantity', { name })} value={line.quantity} onCommit={onQuantity} />
+        <Button icon="plus" className="ui-button-sm" aria-label={t('ros.addOne', { name })}
+          disabled={line.limit !== undefined && line.quantity >= line.limit} onClick={() => onQuantity(line.quantity + 1)} />
+      </span>}
+      <span className="ros-line__subtotal">{t('ros.price', { price: zeny(line.subtotal) })}</span>
+    </li>
     {tip.tooltip}
-    {line.adjustable && <span className="ros-steps">
-      <Button icon="minus" className="ui-button-sm" aria-label={t('ros.removeOne', { name })}
-        disabled={line.quantity <= line.fromBuild} onClick={() => onQuantity(line.quantity - 1)} />
-      <QuantityField key={line.quantity} label={t('ros.quantity', { name })} value={line.quantity} onCommit={onQuantity} />
-      <Button icon="plus" className="ui-button-sm" aria-label={t('ros.addOne', { name })}
-        disabled={line.limit !== undefined && line.quantity >= line.limit} onClick={() => onQuantity(line.quantity + 1)} />
-    </span>}
-    <span className="ros-line__subtotal">{t('ros.price', { price: zeny(line.subtotal) })}</span>
-  </li>;
+  </>;
 }
 
 /** Written on leaving the field, not on every key: "12" passes through "1", and an empty field through nothing. */

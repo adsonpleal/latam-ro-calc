@@ -147,6 +147,9 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
   flex: 0 1 auto;
   /* On a screen too short for it, the dialog scrolls rather than hide the lines. */
   min-height: 96px;
+  /* Out to the edges of the dialog and padded inside, so the scrollbar stands clear of the prices. */
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -350,6 +353,9 @@ app-equipment-grid .eq-grid--ros .eq-grid__group {
   flex: 1 1 0;
   /* On a screen too short for all of it, the dialog scrolls rather than hide the skills. */
   min-height: 120px;
+  /* Out to the edges of the dialog and padded inside, as in the cart. */
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }

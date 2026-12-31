@@ -219,6 +219,25 @@ test('the cart counts gear by itself, takes supplies up to their limits and says
 
   await expect(cart).toContainText('Gungnir [2]');
   await expect(cart.getByRole('spinbutton')).toHaveCount(0);
+
+  // The whole line opens the description, its price as much as its name.
+  const line = cart.locator('.ros-line', { hasText: 'Gungnir' });
+  const description = page.locator('.item_desc_tooltip');
+  for (const part of ['.ros-line__icon', '.ros-line__subtotal']) {
+    await line.locator(part).hover();
+    await expect(description).toContainText('Gungnir');
+    await page.mouse.move(2, 2);
+    await expect(description).toHaveCount(0);
+  }
+
+  // The lines scroll out to the edge of the dialog, and are padded inside it.
+  const room = await cart.locator('.ros-cart__list').evaluate((list) => {
+    const edge = list.getBoundingClientRect().right;
+    return { outside: list.closest('.ui-dialog')!.getBoundingClientRect().right - edge,
+      inside: edge - list.querySelector('.ros-line__subtotal')!.getBoundingClientRect().right };
+  });
+  expect(room.outside).toBeLessThanOrEqual(1);
+  expect(room.inside).toBeGreaterThan(15);
   await cart.locator('#ros-add-item').click();
   await page.locator('.ui-dropdown-filter').fill('Gungnir');
   await expect(page.locator('.ros-option')).toHaveCount(0);
