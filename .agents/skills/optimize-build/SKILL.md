@@ -1,6 +1,6 @@
 ---
 name: optimize-build
-description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS list, a ranking of a class's skills by DPS on RO LATAM, or a build for the RO Stars tournament (modo ROS).
+description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS list, a ranking of a class's skills by DPS on RO LATAM, a build that survives somebody else's ("tank", "aguentar a build X"), or a build for the RO Stars tournament (modo ROS).
 ---
 
 # Optimize a build
@@ -133,9 +133,13 @@ That is a whole profile: everything else is optional, and only what the player s
   for being outside the tables: the player has it, and `check` says so. `locked` alone is not
   enough: set moves still swap cards on a locked piece.
 - `"empty": ["<slot>"]` leaves a slot free. Give every variation its own file name.
-- Pick one element endow per physical skill with `propertyAtk`, if the class can have it.
+- **Converter, arrow, food and potion decide each other**, so the search can pick them together. Name what it may
+  try: `"supplies": { "consumables": [<id>], "endows": ["Fire", "Water", "Earth", "Wind"], "aspdPotions": [645, 656] }`.
+  What it leaves out does nothing for the build. Without it, `propertyAtk`, `consumables` and
+  `aspdPotion` are fixed. RO Stars opens all three by itself, unless the profile sets them.
 - `"weaponTypes": ["bow"]` when the skill needs a kind of weapon: the engine does the sum for any weapon,
-  so without it a small store or a tight `gearList` can hand a dagger to a bow skill.
+  so without it a small store or a tight `gearList` can hand a dagger to a bow skill. For a run over several
+  skills, by name: `"weaponTypes": { "Double Strafe": ["bow"] }`.
 - `toggles --profile … --skill …` later shows what each switch was worth.
 
 ### What players use
@@ -194,8 +198,19 @@ Two copies of an accessory with a set clause are refused: the engine would count
 
 ## 3. Loop
 
-One process per skill, each writing its own file, so run them in parallel — leave a couple
-of cores free — and in the background:
+**First look**, about a minute for ten runs on twelve cores:
+
+```
+race --profile <file> [--skill "<Name==Lv>"] [--dice 2] [--max-seconds 50] [--seeds <seeds.json>]
+```
+
+It runs every attack skill of the profile, each with its own gear and several dice, on all cores but two,
+keeps the best of each and prints the table. Give the time it announces to the player, and pass `--jobs` when two
+races share the machine. Dice that all end on one build are the best sign there is; far apart, run more.
+Skills under half of the leader rarely come back: go on with the leaders.
+
+**To convergence**, one process per skill still in the running, each writing its own file, in the background. It
+picks up where the race stopped:
 
 ```
 optimize --profile <file> --skill "<Name==Lv>" --seeds <seeds.json> --patience 20
@@ -233,7 +248,8 @@ what the build loses without each piece, card, enchant and roll. Read it and ans
    bonus key), including cards and sets in slots where the current piece contributes little.
 2. **Which stage is bloated?** Its weakest contributor is the first candidate to leave.
 3. **Is the skill limited by damage or by speed?** See what cast, delay and cooldown are
-   worth. Two builds with the same DPS and different rhythm are different builds: say so.
+   worth, and read `breakpoints` in `check`: where HIT, critical, cast and delay stop counting, and how much
+   the build has to spare. Points past a cap belong somewhere else. Two builds with the same DPS and different rhythm are different builds: say so.
 4. **Which set is half worn**, and what would completing it cost?
 5. **What does the web build do that this one does not?** If it is better at something, the
    search missed it; if it is worse, know which stage it loses on.
@@ -241,6 +257,11 @@ what the build loses without each piece, card, enchant and roll. Read it and ans
 Write the answers as new seeds and run `optimize` again with them. The round count carries
 over, so a batch of ideas that gains nothing ends the search and one that gains restarts it.
 Stop when the patience is exhausted **and** your last batch of ideas gained nothing.
+
+6. **What does one change cost?** `compare --profile <file> --skill "<…>" --variants <file.json>` prices any
+   variation of the finished build: a buff off, another card, another arrow, another skill. The file is
+   `[{ "label": "…", "change": { "gear": { "ammo": <id> }, "skills": { "active": { "<name>": null } } } }]`, merged over
+   the `build` that `check` prints; null takes a key away.
 
 Compare across skills too: a weapon or a set that won for one is a seed for the others of the
 same kind.
@@ -260,12 +281,17 @@ For every final build:
 1. `check --profile <file> --skill "<…>"` must print `legal`, `points left: 0 stat, 0 trait` and no
    `connector would warn` you cannot explain. It also shows what the build does with lower refines,
    average rolls, no grade and a lower job level.
-2. Send the JSON it prints to the connector's `calculate` (Latam simulador). The DPS must be
+2. **Buffs that run out.** When a buff's recarga outlasts it, `check` prints `<buff> lasts N s of every M` with
+   the number with it, without it and over a long fight. The DPS counts it as always on, so report the first
+   two. Ilimitar covers half the time and can be worth three quarters of the damage.
+3. **A rate nobody published.** For Bomba Relógio and Investida de Worg the client gives no cast, delay or
+   recarga. Their DPS is a ceiling (`≤`): compare them per use, and ask the player for the real rhythm.
+4. Send the JSON it prints to the connector's `calculate` (Latam simulador). The DPS must be
    **the same number**. A difference means the published simulator and this checkout are on
    different versions, or a bug here: find out which before reporting either.
-3. Run the connector's `validate_build`, and `optimize_slot` with `fill` on one or two slots as an
+5. Run the connector's `validate_build`, and `optimize_slot` with `fill` on one or two slots as an
    independent look. If it finds a better piece, the search is not finished.
-4. `table --profile <file> --against <ids>` adds the DPS on real monsters. A build that leads on
+6. `table --profile <file> --against <ids>` adds the DPS on real monsters. A build that leads on
    the dummy and falls behind there is a dummy build: say so.
 
 If a number looks impossible, distrust the engine before celebrating: an item whose bonus
@@ -354,17 +380,65 @@ damage and 1 VIT loses.
 
 - **Opponents.** `players` scores the geometric mean over all of them; `"goal": [{ "player": "<link>",
   "casts": 2 }]` scores the kill. Without either, the run is against the dummy, which hides DEF and
-  reductions: with no link given, build a plausible opponent first and say in the report who it was.
-- **Tree first.** `skills --class <id or name> --ros` prints it with ids, prerequisites and what cannot be
-  used. `skillTree` takes only the skills that matter: what they stand on is learned with them. It refuses
-  a tree over 177 points or one whose tabs do not open (49 points in the first, 118 in the first two), and
-  says how many are missing: fill those with skills that help. With no `skillTree`, every skill is allowed at its
-  maximum and passives count only if listed: use that for a first look, never for the answer.
-- **Once there is a tree, passives come from it**, never from `skills.passive`. Runes, acid and the like are bought: put them in `cart`.
-- **Report** the cost and the zeny left, the points used per tab, the opponents, and the damage per use as a
-  share of their HP. `check` prints all of it. The link opens in ROS mode; the opponent does not travel in it,
-  so tell them to save that build and pick it in **PVP ROS**.
+  reductions: with no link given, build a plausible opponent first and say in the report who it was. A target with
+  Bloqueio never dies for certain, so a `goal` against it stays under 100%: use the average uses in `check`.
+- **Report** the cost and the zeny left, the points used per tab, the opponents, and the uses and seconds to kill.
+  `check` prints all of it. The link opens in ROS mode with the opponent already picked in **PVP ROS**.
 - **Confirm (§6)** as usual: `calculate` takes the JSON `check` prints. If the published connector does not
-  know the `ros` field, it is older than this checkout: say the number was not confirmed there.
+  know a field, or its number differs, it is older than this checkout: say the number was only confirmed here.
+
+### The tree, before any search
+
+`skills --class <id or name> --ros` prints it with ids, prerequisites and what cannot be used. `skillTree` takes only
+the skills that matter: what they stand on is learned with them. Then run `tree --profile <file>` and read it:
+
+1. **Points.** 49 in the first tab open the second, 118 in the first two open the third, 177 in all. A tree that
+   does not fit is refused with what is missing: fill it with skills that help.
+2. **Levels.** An attack is cast at the level the tree has. "Arrow Shower==10" with Chuva de Flechas at 9 is refused.
+3. **Buffs it could switch on and the profile does not.** The search does not turn buffs on: put the ones the
+   character keeps up in `skills.active`, the defensive ones too (Aura Sagrada, Prestígio Divino, Vigor).
+
+Once there is a tree, passives come from it, never from `skills.passive`. With no `skillTree`, every skill is
+allowed at its maximum: use that for a first look, never for the answer. Runes, acid and the like go in `cart`.
+
+After a run, `tree --profile <file> --skill "<…>"` prices each learned skill, with its points put back wherever the
+tabs still need them. What is worth 0% is free to trade: change the profile, run again, keep the better one. The search
+does not move skill points itself, because every point changes which gear wins: a person's idea, checked, beats a blind walk.
+
+### A build to survive
+
+```json
+{ "ros": true, "class": <id>, "skillTree": { … }, "skills": { "active": { … } },
+  "attackers": ["<link>", { "link": "<link>", "skills": "all", "ammo": [<id>], "endow": ["Fire"] }] }
+```
+
+The score is the **seconds until the worst attack takes the whole HP, on average**: HP over the highest expected DPS,
+with accuracy, critical and blocking inside. HP alone or DEF alone is the wrong goal. A plain link stands for the skill it carries,
+with every arrow and converter of the store, because an attacker changes those in the middle of a fight. `race`,
+`optimize`, `slot`, `diagnose` and `compare` work the same, in seconds.
+
+- `check` prints the sheet, the reductions by category, and per attack: average per use, uses and seconds, and each cut.
+- `sensitivity` takes one defence away at a time, against each attacker. A line that changes nothing is a defence this
+  attacker walks around, and points spent there are wasted.
+- **Defences only a player has**, all modelled (`docs/pvp.md` §4.1): Aura Sagrada cuts ranged weapon hits on its own stage;
+  Bloqueio and Prestígio Divino are chances, so they are in the averages and in no single hit; Fé, Vigor, and the property
+  of the armour. The first two need a shield. Misc damage (Ataque Aéreo, Bomba Relógio) ignores Aura Sagrada and Bloqueio.
+- Say what a tank that lives on a chance does on a bad day: the hit that lands is `per use / (1 − chance)`.
+
+### Tank against attacker, until it stops moving
+
+A tank is only as good as the attackers it was measured on, and the best attack changes once it exists.
+
+1. `race` the attacker's class over **every** skill against the current tank (`players`). A bow skill that led against a
+   bare target can lose to a trap or a falcon against Aura Sagrada. One profile per companion: `Falconry Mastery` and
+   `Wug Mastery` do not go together.
+2. Add the best link of each skill near the top to `attackers`. **Never take the old ones out**: a tank that forgets an attacker
+   goes back to losing to it, and the loop turns in circles.
+3. `race` the tank again, with the current one in `--seeds`.
+4. Stop when neither side moves by more than 1%. Two or three rounds are usual. Report both numbers of the last round.
+
+A skill with an unpublished rate stays out of `attackers`: its ceiling would decide the whole tank. Give it a tank run of its own, and
+report the uses it takes.
+
 - Keep ROS and normal runs in separate profiles. The rules and what the simulator leaves out are in
   `docs/ros-mode.md`.

@@ -687,13 +687,18 @@ class World {
   }
 
   /**
-   * Checks a build against every attack and keeps the worst one in the list the search asks about.
+   * Checks a build against every attack and keeps the worst one in the list the search asks about,
+   * beginning with the worst of each skill: what stops one does nothing to another.
    * True when that attack was not in it: every survival measured before was too kind.
    */
   learnWorst(state: State): boolean {
     const defender = this.defender(state);
-    const worst = this.foeList().map((foe) => ({ foe, dps: this.strike(foe, defender).duel.dps })).sort((a, b) => b.dps - a.dps)[0].foe;
-    if (this.worstFoes.has(worst)) return false;
+    const ranked = this.foeList().map((foe) => ({ foe, dps: this.strike(foe, defender).duel.dps })).sort((a, b) => b.dps - a.dps);
+    const worst = ranked[0].foe;
+    // An equal of a known attack (a converter that changes nothing) teaches nothing.
+    const known = Math.max(0, ...ranked.filter(({ foe }) => this.worstFoes.has(foe)).map(({ dps }) => dps));
+    if (!this.worstFoes.size) for (const skill of new Set(ranked.map(({ foe }) => foe.skill))) this.worstFoes.add(ranked.find(({ foe }) => foe.skill === skill)!.foe);
+    else if (ranked[0].dps <= known * 1.000001) return false;
     this.worstFoes.add(worst);
     this.taken.clear();
     this.cache.clear();
@@ -1839,6 +1844,8 @@ const commands: Record<string, () => void> = {
     if (resumed) {
       // The data, the pools or the caps may have moved since: re-measure, never trust the file.
       const before = run.dps;
+      // Known before anything is tuned: points moved against one attack alone would lose to the rest.
+      if (profile.attackers) for (const { state } of [{ state: run.best }, ...(run.elites ?? [])]) w.learnWorst(state);
       run.best = legalize(w, s, run.best);
       Object.assign(run, { dps: w.measure(run.best).dps, damage: w.measure(run.best).damage, done: false });
       // New caps, buffs or enchant limits move the number by themselves: that is not progress, and the
@@ -1875,7 +1882,9 @@ const commands: Record<string, () => void> = {
       for (const [i, build] of [readJson(seed)].flat().entries()) {
         log(`seed ${build.label ?? `${seed}#${i + 1}`}`);
         // Keep the seed's own idea alive through one pass before the free search may undo it.
-        const start = legalize(w, s, importBuild(w, build.build ?? build));
+        const seeded = importBuild(w, build.build ?? build);
+        if (profile.attackers) w.learnWorst(seeded);
+        const start = legalize(w, s, seeded);
         const held = s.improve(start, { full: false, hold: Object.keys(start.pieces), passes: 1 });
         round(`seed ${build.label ?? i + 1}`, s.improve(held, { full: false }));
       }
@@ -1911,10 +1920,9 @@ const commands: Record<string, () => void> = {
     const s = new Search(w, 1);
     const base = w.measure(run.best).dps;
     s.prepare(run.best, true);
-    const rows = w.wearable(run.best, slot).map((id) => {
-      const next = s.polish(s.equip(run.best, slot, s.draft(slot, id)), slot);
-      return { id, dps: w.measure(next).dps, next };
-    }).sort((a, b) => b.dps - a.dps);
+    const found = w.wearable(run.best, slot).map((id) => ({ id, next: s.polish(s.equip(run.best, slot, s.draft(slot, id)), slot) }));
+    if (w.profile.attackers) for (const { next } of found) w.learnWorst(next);
+    const rows = found.map((row) => ({ ...row, dps: w.measure(row.next).dps })).sort((a, b) => b.dps - a.dps);
     for (const r of rows.slice(0, Number(flag('top', '15')))) {
       print(`${((r.dps / base - 1) * 100).toFixed(2).padStart(7)}%  ${describe({ stats: {}, pieces: { [slot]: r.next.pieces[slot] } }).split('\n')[1] ?? nameOf(r.id)}`);
     }
@@ -2320,7 +2328,7 @@ const commands: Record<string, () => void> = {
         return lw.measure(legalizeCaps(lw, run.best)).dps;
       };
       const skill: any = w.char.atkSkills.find((a: any) => a.value === run.atkSkill);
-      return { run, w, m, label: `${skill?.label ?? run.atkSkill} ${run.atkSkill.split('==')[1] ?? ''}`, ceiling: !!skill?.rateUnconfirmed, low: run.profile.ros ? 0 : at({ gradeCap: '', baQuality: 0.5 }), lower: lowerRefines(w, run.best) };
+      return { run, w, m, label: `${(skill?.label ?? run.atkSkill).replace(/\s*(?:[LN]v\.? ?|==)\d+$/, '')} Lv${run.atkSkill.split('==')[1] ?? 1}`, ceiling: !!skill?.rateUnconfirmed, low: run.profile.ros ? 0 : at({ gradeCap: '', baQuality: 0.5 }), lower: lowerRefines(w, run.best) };
       // A rate nobody has confirmed ranks after the ones that are known.
     }).sort((a, b) => Number(a.ceiling) - Number(b.ceiling) || b.m.dps - a.m.dps);
     const n = (v: number) => Math.round(v).toLocaleString('pt-BR');

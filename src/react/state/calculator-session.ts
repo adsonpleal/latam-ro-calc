@@ -46,7 +46,7 @@ import {
   getMonsterGroupName,
 } from 'src/app/constants';
 import { isEquipmentEnchant } from 'src/app/constants/enchant_item';
-import { ActiveSkillModel, AtkSkillModel, CharacterBase, ClassIdBySpriteJob, ClassName, PassiveSkillModel, SkillModel } from 'src/app/jobs';
+import { ActiveSkillModel, AtkSkillModel, CharacterBase, ClassIdBySpriteJob, PassiveSkillModel, SkillModel } from 'src/app/jobs';
 import {
   createBaseHPSPOptionList,
   createExtraOptionList,
