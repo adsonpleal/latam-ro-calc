@@ -20,7 +20,8 @@ import { join } from 'node:path';
 import { CRAFTING_SKILLS, CraftingSkill, craftingSkillsForClass, recipeOf } from './crafting-catalog';
 import { CRAFTING_ITEM_NAMES, craftingItemName } from './crafting-item-names';
 import {
-  CraftingCharacter, CraftingLevels, attemptCost, brewingBase, chanceMidpoint, chanceOf, craftOutcome, craftTotals, yieldOf,
+  CraftingCharacter, CraftingLevels, attemptCost, brewingBase, chanceMidpoint, chanceOf, craftFor, craftOutcome,
+  craftTotals, yieldOf,
 } from './crafting';
 import { ClassName } from '../jobs/_class-name';
 import { hasCraftingPanel } from './crafting-gate';
@@ -475,6 +476,37 @@ const LINEAGE: Record<string, ClassName[]> = {
   Mercador: [ClassName.Merchant],
   Arcebispo: [ClassName.Acolyte, ClassName.Priest, ClassName.ArchBishop],
 };
+
+describe('one craft, solved from a character', () => {
+  const alchemist = character({ jobLevel: 70, dex: 90, luk: 90, int: 80, learned: { potionResearch: 10 } });
+
+  it('reads the support passives off the character and the skill level off the caller', () => {
+    const solved = craftFor('pharmacy', 504, alchemist, 7)!;
+    expect(solved.levels).toEqual({ skill: 7, support: { potionResearch: 10, instructionChange: 0 } });
+    expect(solved.chance).toEqual(chanceOf(skill('pharmacy'), recipeOf(skill('pharmacy'), 504)!, solved.levels, alchemist));
+    expect(solved.yields).toBe(false);
+  });
+
+  it('uses the skill\'s highest level when the caller names none', () => {
+    // Somebody pricing or optimising a craft has the skill: the panel's own default, and
+    // the one the connector and the optimizer inherit from it.
+    expect(craftFor('pharmacy', 504, alchemist)!.levels.skill).toBe(10);
+    expect(craftFor('iron', 998, alchemist)!.levels.skill).toBe(5);
+  });
+
+  it('answers a batch for the skills that cannot fail', () => {
+    const solved = craftFor('specialPharmacy', 12422, alchemist)!;
+    expect(solved.yields).toBe(true);
+    expect(solved.chance).toEqual(yieldOf(skill('specialPharmacy'), solved.recipe, solved.levels, alchemist));
+  });
+
+  it('answers null for a skill or an item the catalog does not have', () => {
+    // The caller may be a stored plan, a profile written by hand or an id typed by a
+    // player, so a pair that does not exist is an answer rather than a crash.
+    expect(craftFor('pharmacy', 1, alchemist)).toBeNull();
+    expect(craftFor('alchemy', 504, alchemist)).toBeNull();
+  });
+});
 
 describe('which classes see the panel', () => {
   it('offers it to the Ferreiro and Alquimista lines, and to nobody else', () => {

@@ -54,6 +54,7 @@ export const ICON_NAMES = [
   "sparkles",
   "spinner",
   "table",
+  "tag",
   "times",
   "times-circle",
   "trash",

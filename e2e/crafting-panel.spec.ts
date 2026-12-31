@@ -3,7 +3,7 @@
  *
  * `crafting.spec.ts` pins the arithmetic and `crafting-hud-ui.spec.ts` pins the markup; what
  * neither can see is whether the tab actually appears, whether the figures reach the screen,
- * and whether a price typed into Configurações is still there after a reload — which is the
+ * and whether a price typed into Preços is still there after a reload — which is the
  * one thing Adson asked for in so many words ("os valores dos preços devem ficar salvos para
  * próximas sessões").
  *
@@ -52,17 +52,26 @@ test('a flat-chance craft shows the whole money chain, failures included', async
   const panel = await openCrafting(page);
 
   await expect(panel.getByText('Ferro', { exact: true })).toBeVisible();
-  await expect(panel.getByRole('button', { name: 'Chance 65%', exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: '65%', exact: true })).toBeVisible();
   // Cost per item on the row, its own profit, then the three figures over the list. The row
   // and the strip agree because there is one craft on the list, which is the point of both.
   await expect(panel.getByRole('button', { name: '2.000z', exact: true })).toBeVisible();
-  await expect(panel.locator('.rot-dmg-val')).toHaveText('1.000.000z');
+  await expect(panel.locator('.craft-profit')).toHaveText('1.000.000z');
   await expect(panel.locator('.pnum')).toHaveText('1.000.000z');
   await expect(panel.getByText('1.000z por item', { exact: true })).toBeVisible();
   await expect(panel.locator('.hud-percycle').nth(0)).toHaveText('2.000.000z');
   await expect(panel.locator('.hud-percycle').nth(1)).toHaveText('3.000.000z');
   // 1 000 ÷ 0,65 = 1 538,46 attempts, which is the figure the materials are charged against.
   await expect(panel.getByText('1.538 tentativas', { exact: true })).toBeVisible();
+
+  // The row's own figure opens where it came from: the two prices, then the total at the
+  // quantity being asked for.
+  await panel.locator('.craft-profit').click();
+  const profit = page.locator('.ui-overlaypanel-content').filter({ hasText: 'Lucro esperado' });
+  await expect(profit).toBeVisible();
+  // The same two figures are on the strip over the list, so they are read inside the popover.
+  await expect(profit.getByText('3.000.000z', { exact: true })).toBeVisible();
+  await expect(profit.getByText('2.000.000z', { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -92,7 +101,7 @@ test('brewing answers a range, and shows the formula it came from', async ({ pag
 
   // Poção Branca's per-item term is published as +15~+25 and nothing narrows it, so the
   // panel answers a range rather than pretending to a figure.
-  const chance = panel.getByRole('button', { name: /^Chance .+ ~ 100%$/ });
+  const chance = panel.getByRole('button', { name: /^\d.+ ~ 100%$/ });
   await expect(chance).toBeVisible();
   await chance.click();
   await expect(page.getByText('Como a chance de sucesso é calculada', { exact: true })).toBeVisible();
@@ -102,32 +111,29 @@ test('brewing answers a range, and shows the formula it came from', async ({ pag
   }
 });
 
-/** Opens the skill picker from the empty state and returns its listbox. */
-async function offeredSkills(page: Page) {
-  const panel = await openCrafting(page);
-  await panel.getByRole('button', { name: 'Adicionar habilidade', exact: true }).click();
-  await panel.getByRole('combobox', { name: 'Escolha a habilidade', exact: true }).click();
-  return page.getByRole('listbox');
-}
-
-test('each line is offered only its own skills', async ({ page }) => {
+test('each line opens on a container for every crafting skill it has', async ({ page }) => {
+  // Nothing is chosen and nothing can be taken away: the panel draws what the class can
+  // make, so the only question left on screen is which items to price.
   await boot(page, BLACKSMITH);
-  await expect((await offeredSkills(page)).getByRole('option')).toHaveCount(3);
-  await expect(page.getByRole('option', { name: 'Preparar Poção', exact: true })).toHaveCount(0);
-  await page.keyboard.press('Escape');
+  let panel = await openCrafting(page);
+  await expect(panel.locator('.craft-group')).toHaveCount(3);
+  for (const name of ['Trabalhar Ferro', 'Trabalhar Aço', 'Produzir Pedra Fundamental']) {
+    await expect(panel.getByText(name, { exact: true })).toBeVisible();
+  }
+  await expect(panel.getByText('Preparar Poção', { exact: true })).toHaveCount(0);
 
-  // A Criador brews but is not a Bioquímico, so the two yield skills are not offered here.
+  // A Criador brews but is not a Bioquímico, so the two yield skills are not here.
   await boot(page, ALCHEMIST);
-  await expect((await offeredSkills(page)).getByRole('option')).toHaveCount(1);
-  await expect(page.getByRole('option', { name: 'Preparar Poção', exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
+  panel = await openCrafting(page);
+  await expect(panel.locator('.craft-group')).toHaveCount(1);
+  await expect(panel.getByText('Preparar Poção', { exact: true })).toBeVisible();
 
-  // The 3rd class adds both: one container each, offered from the same picker.
+  // The 3rd class adds both.
   await boot(page, BIOCHEMIST);
-  const listbox = await offeredSkills(page);
-  await expect(listbox.getByRole('option')).toHaveCount(3);
+  panel = await openCrafting(page);
+  await expect(panel.locator('.craft-group')).toHaveCount(3);
   for (const name of ['Farmacologia Avançada', 'Culinária Avançada']) {
-    await expect(page.getByRole('option', { name, exact: true })).toBeVisible();
+    await expect(panel.getByText(name, { exact: true })).toBeVisible();
   }
 });
 
@@ -137,17 +143,16 @@ test('a skill that cannot fail shows a batch instead of a chance', async ({ page
   // 3 Sangue de Lobo at 400 plus 2 Gelo at 200 plus the Vasilha Melange at 2 500 is 4 100
   // an attempt, and the panel divides that by the batch it expects.
   await boot(page, BIOCHEMIST, {
-    skills: ['mixedCooking'],
     entries: [{ skill: 'mixedCooking', productId: 12430, quantity: 500 }],
     levels: { mixedCooking: 2 }, prices: { 6252: 400, 6253: 200, 6248: 2500 }, sale: { 12430: 9000 },
   });
   const panel = await openCrafting(page);
 
   await expect(panel.getByText('Coquetel Uivante', { exact: true })).toBeVisible();
-  // A batch and not a percentage: no "Chance" anywhere on the row.
-  const batch = panel.getByRole('button', { name: /por preparo$/ });
+  // A batch and not a percentage: no percentage anywhere on the list.
+  const batch = panel.getByRole('button', { name: /^\d+ ~ \d+$/ });
   await expect(batch).toBeVisible();
-  await expect(panel.getByRole('button', { name: /^Chance/ })).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: /%/ })).toHaveCount(0);
 
   // And the popover behind it explains the batch rather than breaking down a chance.
   await batch.click();
@@ -161,11 +166,11 @@ test('the chance follows a support passive the build learns', async ({ page }) =
   // added the learned levels to it when they stopped being asked for. Pesquisa de Poções
   // pays Preparar Poção one point a level, so nine levels is nine points of chance.
   await boot(page, BIOCHEMIST, {
-    skills: ['pharmacy'], entries: [{ skill: 'pharmacy', productId: 504, quantity: 100 }],
+    entries: [{ skill: 'pharmacy', productId: 504, quantity: 100 }],
     levels: { pharmacy: 10 }, prices: {}, sale: {},
   });
   const panel = await openCrafting(page);
-  await expect(panel.getByRole('button', { name: 'Chance 97,3% ~ 100%', exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: '97,3% ~ 100%', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Habilidades', exact: true }).click();
   const label = page.getByText('Pesquisa de Poções', { exact: true }).first();
@@ -173,7 +178,7 @@ test('the chance follows a support passive the build learns', async ({ page }) =
   await label.locator('xpath=following::*[@role="combobox"][1]').click();
   await page.getByRole('option', { name: 'Nv 1', exact: true }).first().click();
 
-  await expect(panel.getByRole('button', { name: 'Chance 88,3% ~ 98,3%', exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: '88,3% ~ 98,3%', exact: true })).toBeVisible();
 });
 
 test('a class with no crafting skill never sees the tab', async ({ page }) => {
@@ -183,24 +188,20 @@ test('a class with no crafting skill never sees the tab', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Criação', exact: true })).toHaveCount(0);
 });
 
-test('a price typed into Configurações is still there after a reload', async ({ page }) => {
+test('a price typed into Preços is still there after a reload', async ({ page }) => {
   await boot(page, ALCHEMIST);
   let panel = await openCrafting(page);
-  await expect(panel.getByText('Escolha uma habilidade e adicione os itens que você quer fabricar.')).toBeVisible();
 
-  // The empty state picks a skill, which draws its container; the container picks an item.
-  await panel.getByRole('button', { name: 'Adicionar habilidade', exact: true }).click();
-  await panel.getByRole('combobox', { name: 'Escolha a habilidade', exact: true }).click();
-  await page.getByRole('option', { name: 'Preparar Poção', exact: true }).click();
+  // The container is already there, waiting for its first item.
+  // The button is replaced by a field that opens on its own list, so the item is one click away.
   await panel.getByRole('button', { name: 'Adicionar item', exact: true }).click();
-  await panel.getByRole('combobox', { name: 'Escolha o item', exact: true }).click();
   await page.getByRole('option', { name: 'Poção Vermelha', exact: true }).click();
   await expect(panel.getByText('Poção Vermelha', { exact: true })).toBeVisible();
 
   const openSettings = async () => {
     await page.getByRole('region', { name: 'Criação', exact: true })
-      .getByRole('button', { name: 'Configurações', exact: true }).click();
-    return page.getByRole('dialog').filter({ hasText: 'Configurações de preços' });
+      .getByRole('button', { name: 'Preços', exact: true }).click();
+    return page.getByRole('dialog').filter({ hasText: 'Preços' });
   };
   let dialog = await openSettings();
   await dialog.getByRole('spinbutton', { name: 'Preço de Garrafa de Poção', exact: true }).fill('750');

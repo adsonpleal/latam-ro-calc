@@ -43,20 +43,25 @@ const SHARED_CLASSES = [
   'rot', 'rot-head', 'rot-head-actions', 'rot-rows', 'rot-row', 'rot-body', 'rot-icon', 'rot-line1',
   'rot-line2', 'rot-name', 'rot-dmg', 'rot-dmg-val', 'rot-remove', 'rot-add',
   'rot-addline', 'rot-clear', 'rot-pct', 'rot-sep',
-  // The line that is waiting for a choice, which is the rotation's adding row.
-  'rot-row--adding', 'rot-add-dd', 'rot-add-dd-panel',
+  // The field the item list hangs from, which is the rotation's own.
+  'rot-add-dd', 'rot-add-dd-panel',
+  // Not `rot-row--adding`: it draws a bordered line with a green outline around the field
+  // that is waiting for a choice. Here the list opens under the "Adicionar item" button and
+  // the field itself is hidden, so that outline was a green rule between the two.
   // Not `rot-empty` / `rot-empty-text`: that dashed box holds the rotation's own add
   // button, and here the button sits outside every container, so the box was left
   // framing a lone sentence that read as a drop target.
   // Not `rot-full-note` either: `responsive.css` hides it everywhere but a touch device,
-  // where it pairs with a tooltip. It is the only message this panel has when every
-  // skill is already listed, so it has to be visible on a desktop too.
+  // where it pairs with a tooltip. It is the only message this panel has when a container
+  // already lists every item its skill makes, so it has to be visible on a desktop too.
   // Not `rot-level--static`, `skill-formula-selector` or `skill-formula-field`: the level
   // used to be a chip on every row, set by a pair of fields in the head that could only
   // describe one skill. It is now the container's own, next to the skill it belongs to,
   // so a row says what it makes and the head says nothing twice.
+  // Not `mut-note`: it styled the line naming the sources, which the panel no longer
+  // prints — a popover answers how a figure is reached, not where the formula was read.
   // A popover's rows.
-  'ptitle', 'psec', 'pstats', 'kv', 'teal', 'mut-note', 'total', 'tight', 'one', 'clickable',
+  'ptitle', 'psec', 'pstats', 'kv', 'teal', 'total', 'tight', 'one', 'clickable',
 ];
 
 /** The design-system components the panel draws its controls with, rather than markup. */

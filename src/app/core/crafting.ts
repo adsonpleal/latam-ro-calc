@@ -1,4 +1,6 @@
-import { CraftingMaterial, CraftingRecipe, CraftingSkill, CraftingSupportKey } from './crafting-catalog';
+import {
+  CRAFTING_SKILLS, CraftingMaterial, CraftingRecipe, CraftingSkill, CraftingSupportKey, recipeOf,
+} from './crafting-catalog';
 
 /**
  * What a craft costs and what it is worth — card uEik1SuGqvMlFbPEiPHH.
@@ -217,6 +219,47 @@ export function yieldOf(
 /** Whether this skill answers with a batch size rather than with a chance of succeeding. */
 export const isYieldSkill = (skill: CraftingSkill): boolean =>
   skill.formula === 'specialPharmacy' || skill.formula === 'mixedCooking';
+
+/** One craft, solved: what {@link craftFor} answers. */
+export interface SolvedCraft {
+  skill: CraftingSkill;
+  recipe: CraftingRecipe;
+  levels: CraftingLevels;
+  /** True where `chance` is a batch size per preparation rather than a percentage. */
+  yields: boolean;
+  chance: ChanceRange;
+}
+
+/**
+ * A craft named by its skill key and the item it makes, solved against one character.
+ *
+ * The support levels come off the character: they are learned levels on the build's own
+ * skill tree, rows in "Aprenda para ganhar bônus" like every other. The crafting skill's
+ * own level is a choice about this craft, and defaults to its highest — somebody pricing or
+ * optimising a craft has the skill.
+ *
+ * Answers null for a skill or an item that is not in the catalog, so a caller may pass a
+ * name typed by a player straight in. It does not ask whether the class has the skill: the
+ * panel reads a plan that outlives the build that wrote it, and checks that itself.
+ */
+export function craftFor(
+  skillKey: string, productId: number, character: CraftingCharacter, level?: number,
+): SolvedCraft | null {
+  const skill = CRAFTING_SKILLS.find((candidate) => candidate.key === skillKey);
+  const recipe = skill && recipeOf(skill, productId);
+  if (!skill || !recipe) return null;
+  const levels: CraftingLevels = {
+    skill: Math.min(skill.maxLevel, Math.max(0, level ?? skill.maxLevel)),
+    support: Object.fromEntries((skill.supportSkills ?? []).map((passive) => [
+      passive.key, Math.min(passive.maxLevel, Math.max(0, character.learned?.[passive.key] ?? 0)),
+    ])),
+  };
+  const yields = isYieldSkill(skill);
+  return {
+    skill, recipe, levels, yields,
+    chance: yields ? yieldOf(skill, recipe, levels, character) : chanceOf(skill, recipe, levels, character),
+  };
+}
 
 /**
  * The single figure the money is worked out from.

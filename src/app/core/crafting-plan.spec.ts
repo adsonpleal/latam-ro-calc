@@ -18,7 +18,7 @@ describe('reading the stored Criação plan back', () => {
   });
 
   it('keeps a plan it wrote itself, unchanged', () => {
-    const plan = { skills: ['pharmacy'], entries: [entry()], levels: { pharmacy: 10 }, prices: { 1093: 500 }, sale: { 504: 1800 } };
+    const plan = { entries: [entry()], levels: { pharmacy: 10 }, prices: { 1093: 500 }, sale: { 504: 1800 } };
     expect(sanitizeCraftingPlan(plan)).toEqual(plan);
   });
 
@@ -74,30 +74,26 @@ describe('reading the stored Criação plan back', () => {
 
   it('answers a complete plan even when the payload holds one half of it', () => {
     const plan = sanitizeCraftingPlan({ prices: { 1093: 500 } });
-    expect(plan).toEqual({ skills: [], entries: [], levels: {}, prices: { 1093: 500 }, sale: {} });
+    expect(plan).toEqual({ entries: [], levels: {}, prices: { 1093: 500 }, sale: {} });
   });
 
-  it('reopens a plan stored before the panel drew a container per skill', () => {
-    // No `skills` key at all: the rows say which skills were in use, so the panel comes
-    // back on exactly the ones it was last showing instead of on an empty list.
-    const plan = sanitizeCraftingPlan({ entries: [entry(), entry({ skill: 'iron', productId: 998 })] });
-    expect(plan.skills).toEqual(['pharmacy', 'iron']);
-    expect(plan.entries).toHaveLength(2);
-  });
-
-  it('drops a craft whose skill is not on the list, and a skill named twice', () => {
-    // A row under no container is arithmetic nobody can see, and a skill listed twice
-    // would draw two containers competing for the same crafts.
+  it('drops a `skills` key written by an older build, and keeps the rows under it', () => {
+    // The panel once chose which skills were on screen and stored them. It now draws a
+    // container for every crafting skill the class has, so a stored list could only
+    // contradict the build — while the rows under it are still the plan.
     const plan = sanitizeCraftingPlan({
-      skills: ['pharmacy', 'pharmacy', '', 7, 'iron'],
+      skills: ['pharmacy'],
       entries: [entry(), entry({ skill: 'steel', productId: 999 })],
     });
-    expect(plan.skills).toEqual(['pharmacy', 'iron']);
-    expect(plan.entries).toEqual([{ skill: 'pharmacy', productId: 504, quantity: 1000 }]);
+    expect(plan).not.toHaveProperty('skills');
+    expect(plan.entries).toEqual([
+      { skill: 'pharmacy', productId: 504, quantity: 1000 },
+      { skill: 'steel', productId: 999, quantity: 1000 },
+    ]);
   });
 
   it('starts empty, which is also what a first visit sees', () => {
-    expect(emptyCraftingPlan()).toEqual({ skills: [], entries: [], levels: {}, prices: {}, sale: {} });
+    expect(emptyCraftingPlan()).toEqual({ entries: [], levels: {}, prices: {}, sale: {} });
     // A fresh object each call: the panel copies a plan to change it, and a default shared
     // between loads would be written through by the first person to type a price.
     expect(emptyCraftingPlan()).not.toBe(emptyCraftingPlan());

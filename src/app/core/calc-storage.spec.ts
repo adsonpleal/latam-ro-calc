@@ -102,13 +102,12 @@ describe('CalcStorage — the Criação plan', () => {
 
   it('starts empty on a browser that has never opened the panel', () => {
     expect(new CalcStorage(fakeStorage()).readCraftingPlan())
-      .toEqual({ skills: [], entries: [], levels: {}, prices: {}, sale: {} });
+      .toEqual({ entries: [], levels: {}, prices: {}, sale: {} });
   });
 
   it('gives a new reader back the prices the last one wrote', () => {
     const storage = fakeStorage();
     const plan = {
-      skills: ['pharmacy'],
       entries: [{ skill: 'pharmacy', productId: 504, quantity: 1000 }],
       levels: { pharmacy: 10 },
       prices: { 1093: 500, 509: 1200, 7134: 300 },
@@ -122,17 +121,17 @@ describe('CalcStorage — the Criação plan', () => {
     // The panel's own state is sanitized too, so a bad row never reaches the key at all.
     const storage = fakeStorage();
     new CalcStorage(storage).writeCraftingPlan({
-      skills: [], entries: [{ skill: '', productId: 504, quantity: 1 }], levels: {}, prices: { 1093: -5 }, sale: {},
+      entries: [{ skill: '', productId: 504, quantity: 1 }], levels: {}, prices: { 1093: -5 }, sale: {},
     });
-    expect(storage.getItem('ro-crafting')).toBe('{"skills":[],"entries":[],"levels":{},"prices":{},"sale":{}}');
+    expect(storage.getItem('ro-crafting')).toBe('{"entries":[],"levels":{},"prices":{},"sale":{}}');
   });
 
   it('reads an unparseable or hand-edited key as an empty plan', () => {
     expect(new CalcStorage(fakeStorage({ 'ro-crafting': 'not json' })).readCraftingPlan())
-      .toEqual({ skills: [], entries: [], levels: {}, prices: {}, sale: {} });
+      .toEqual({ entries: [], levels: {}, prices: {}, sale: {} });
     expect(errSpy).toHaveBeenCalled();
     expect(new CalcStorage(fakeStorage({ 'ro-crafting': '[1,2,3]' })).readCraftingPlan())
-      .toEqual({ skills: [], entries: [], levels: {}, prices: {}, sale: {} });
+      .toEqual({ entries: [], levels: {}, prices: {}, sale: {} });
   });
 });
 

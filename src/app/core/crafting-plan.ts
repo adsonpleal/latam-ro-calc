@@ -21,14 +21,12 @@ export interface CraftingPlanEntry {
   quantity: number;
 }
 
+/**
+ * What the panel is being asked to price. The skills themselves are not here: the panel
+ * draws a container for every crafting skill the class has, so which skills are on screen
+ * follows the build rather than the plan, and nothing stored can hide one.
+ */
 export interface CraftingPlan {
-  /**
-   * The crafting skills on screen, in the order they were added. Held apart from
-   * {@link CraftingPlanEntry} because a skill is picked before it has anything under it:
-   * the panel draws a container per skill, and an empty one is a container waiting for its
-   * first item rather than a skill nobody chose.
-   */
-  skills: string[];
   entries: CraftingPlanEntry[];
   /**
    * The level a crafting skill is being priced at, by skill key — a choice about this
@@ -44,14 +42,12 @@ export interface CraftingPlan {
 
 /** As many crafts as the compact list stays readable with. */
 export const MAX_CRAFTING_ENTRIES = 20;
-/** Every crafting skill a class has is fewer than this; the cap is only against a bad key. */
-export const MAX_CRAFTING_SKILLS = 8;
 /** A thousand potions is the example on the card; this leaves room above it. */
 export const MAX_CRAFTING_QUANTITY = 1_000_000;
 /** Above a billion zeny an item is not being brewed for profit. */
 export const MAX_CRAFTING_PRICE = 1_000_000_000;
 
-export const emptyCraftingPlan = (): CraftingPlan => ({ skills: [], entries: [], levels: {}, prices: {}, sale: {} });
+export const emptyCraftingPlan = (): CraftingPlan => ({ entries: [], levels: {}, prices: {}, sale: {} });
 
 const wholeInRange = (value: unknown, max = Number.MAX_SAFE_INTEGER): number | null => {
   const number = Math.floor(Number(value));
@@ -77,7 +73,7 @@ const numberMap = (raw: unknown, max: number, keyIsNumber: boolean): Record<stri
  */
 export function sanitizeCraftingPlan(raw: unknown): CraftingPlan {
   if (!raw || typeof raw !== 'object') return emptyCraftingPlan();
-  const { skills, entries, levels, prices, sale } = raw as Partial<CraftingPlan>;
+  const { entries, levels, prices, sale } = raw as Partial<CraftingPlan>;
   const list = Array.isArray(entries) ? entries : [];
   const kept: CraftingPlanEntry[] = [];
   for (const entry of list) {
@@ -91,21 +87,10 @@ export function sanitizeCraftingPlan(raw: unknown): CraftingPlan {
     if (kept.some((other) => other.skill === entry.skill && other.productId === productId)) continue;
     kept.push({ skill: entry.skill, productId, quantity });
   }
-  // A plan written before the panel drew one container per skill carries no `skills`: its
-  // rows say which were in use, so it reopens on exactly the skills it was last showing.
-  // Never released on a tagged build, but every pull request deploys a preview, so a
-  // browser that opened one does hold plans in the old shape.
-  const named = Array.isArray(skills) ? skills : kept.map((entry) => entry.skill);
-  const chosen: string[] = [];
-  for (const key of named) {
-    if (chosen.length >= MAX_CRAFTING_SKILLS) break;
-    if (typeof key === 'string' && key && !chosen.includes(key)) chosen.push(key);
-  }
-  // A row under a skill no longer on the list would be arithmetic nobody can see.
-  const rows = kept.filter((entry) => chosen.includes(entry.skill));
+  // A `skills` key from an older plan is read and dropped: the panel no longer chooses
+  // which skills are on screen, so a stored list of them could only contradict the build.
   return {
-    skills: chosen,
-    entries: rows,
+    entries: kept,
     // A skill level is capped by the catalog, not here — this module knows no skill.
     levels: numberMap(levels, 10, false),
     prices: numberMap(prices, MAX_CRAFTING_PRICE, true),

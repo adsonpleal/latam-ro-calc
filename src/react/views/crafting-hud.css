@@ -34,6 +34,11 @@ app-crafting-hud {
    said where one ended but not that the last one had, so the panel's own "Adicionar
    habilidade" — which belongs to no skill — read as the last container's second button. */
 .craft-group {
+  display: flex;
+  flex-direction: column;
+  /* The 6px the list outside keeps between its own children. The heading used to carry
+     it as a margin, which left "Adicionar item" sitting flush on the last row. */
+  gap: 6px;
   padding: 8px;
   border: 1px solid var(--surface-border);
   border-radius: var(--border-radius);
@@ -47,6 +52,45 @@ app-crafting-hud {
   flex-wrap: wrap;
 }
 
+/*
+ * The picker is its list and nothing else: the row it lives in is only the point the list
+ * hangs from, directly under the "Adicionar item" button that asked for it. The field keeps
+ * its place in the page — it is what the keyboard lands on and what the panel is measured
+ * against — but it is given no height and nothing to see, so the reader is asked once.
+ */
+app-crafting-hud .craft-picker {
+  height: 0;
+}
+
+/* `.ui-dropdown` is in the selector to outrank `app-rotation-list .rot-add-dd.ui-dropdown`,
+ * which is as specific as this rule and is declared after it. */
+app-crafting-hud .rot-add-dd.craft-picker-dd.ui-dropdown {
+  height: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  /* The focus ring too: on a field with no height it is a line of its own. */
+  outline: 0;
+  box-shadow: none;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* The rotation's column is a card: border, fill and padding, drawn around its list. Here
+   every skill already draws one, so that outer card was a second box around the first — a
+   frame around a frame, inside an accordion that is itself a panel. */
+app-crafting-hud .hud-rot-col.craft-col {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Nothing is left of the head but its two buttons: without the caption that used to
+   hold the left end, `space-between` would walk them over to it. */
+app-crafting-hud .rot-head.craft-head {
+  justify-content: flex-end;
+}
+
 .craft-full-note {
   font-size: 12px;
   color: var(--text-color-secondary);
@@ -56,7 +100,6 @@ app-crafting-hud {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
 }
 
 /* ── The rows share a baseline ────────────────────────────────────────────────────────
@@ -74,13 +117,25 @@ app-crafting-hud .rot-row.craft-row {
 
 app-crafting-hud .rot-dmg.craft-figs {
   display: grid;
-  /* The field holds seven digits, which is what the plan allows; the profit holds a
-     figure of no fixed length, so its column takes the width it needs and the name beside
-     it gives way. A fixed column there put a billion zeny on top of the field. */
-  grid-template-columns: clamp(68px, 20cqi, 84px) auto;
+  /* Both columns take what they need: the quantity its label and seven digits, the
+     profit a figure of no fixed length. A fixed column for either put a billion zeny on
+     top of the field. The name beside them is the 1fr that gives way. */
+  grid-template-columns: auto auto;
   align-items: center;
   gap: 8px;
   justify-items: end;
+}
+
+/* The quantity and its word, which sit together as one control. */
+.craft-qty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.craft-qty-cap {
+  font-size: 11.5px;
+  color: var(--text-color-secondary);
 }
 
 /* ── The narrow row ──────────────────────────────────────────────────────────────────
@@ -129,17 +184,9 @@ app-crafting-hud .rot-dmg.craft-figs {
 app-crafting-hud .rot-dmg-val.craft-profit {
   text-align: right;
   white-space: nowrap;
-  /* It is a figure, not a control. `rot-dmg-val` offers the pointer and the underline the
-     rotation's own damage figure earns by opening a panel; this one opens nothing — and
-     in this panel the dotted underline below is what says a figure does. */
-  cursor: default;
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  app-crafting-hud .rot-dmg-val.craft-profit:hover {
-    text-decoration: none;
-  }
+  /* Every row's figure gets the width of the longest one on the list, set on the list
+     itself: a row is its own grid, so two of them line up only from outside. */
+  min-width: var(--craft-fig, auto);
 }
 
 /* A quantity below one is not stored, so the figures beside it are still answering the
@@ -148,28 +195,33 @@ app-crafting-hud .rot-dmg.craft-figs.craft-stale .craft-profit {
   opacity: 0.45;
 }
 
-/* The two figures that DO open a panel. `rot-pct` sets `cursor: default` for the
-   rotation, where the percentage is a number and not a button. */
-app-crafting-hud .rot-pct.craft-link {
+/* The three figures that open a panel: the chance and the cost under the name, and the
+   profit at the end of the row. `rot-pct` sets `cursor: default` for the rotation, where
+   the percentage is a number and not a button. */
+app-crafting-hud .rot-pct.craft-link,
+app-crafting-hud .rot-dmg-val.craft-link {
   cursor: pointer;
 }
 
 /* The dotted underline Batalha's own openable figures use, on the same two triggers. */
 @media (hover: hover) {
-  app-crafting-hud .rot-pct.craft-link:hover {
+  app-crafting-hud .rot-pct.craft-link:hover,
+  app-crafting-hud .rot-dmg-val.craft-link:hover {
     text-decoration: underline;
     text-decoration-style: dotted;
   }
 }
 
 @media (hover: none) {
-  app-crafting-hud .rot-pct.craft-link:active {
+  app-crafting-hud .rot-pct.craft-link:active,
+  app-crafting-hud .rot-dmg-val.craft-link:active {
     text-decoration: underline;
     text-decoration-style: dotted;
   }
 }
 
-app-crafting-hud .rot-pct.craft-link:focus-visible {
+app-crafting-hud .rot-pct.craft-link:focus-visible,
+app-crafting-hud .rot-dmg-val.craft-link:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
   border-radius: var(--border-radius);
@@ -178,7 +230,8 @@ app-crafting-hud .rot-pct.craft-link:focus-visible {
 /* No pointer to hover with: the figure has to be big enough to hit. Padding on an inline
    box grows the target without moving the line it sits on. */
 @media (hover: none) {
-  app-crafting-hud .rot-pct.craft-link {
+  app-crafting-hud .rot-pct.craft-link,
+  app-crafting-hud .rot-dmg-val.craft-link {
     padding-block: 10px;
   }
 }
@@ -186,7 +239,7 @@ app-crafting-hud .rot-pct.craft-link:focus-visible {
 /* A quantity of at most seven digits, sitting where a damage figure does. Named with
    `.ui-inputtext` so it outweighs the full width `.ui-fluid` gives every input. */
 app-crafting-hud .ui-inputtext.craft-qty-input {
-  width: 100%;
+  width: clamp(68px, 20cqi, 84px);
   padding: 4px 6px;
   text-align: right;
 }
@@ -281,14 +334,6 @@ app-crafting-hud .craft-group-head .rot-remove::after {
   content: '';
   position: absolute;
   inset: -16px -10px -16px -6px;
-}
-
-/* The sentence that stands in for the list before there is one: an empty state, at the
-   size the rotation writes its own, not the smaller size of a note inside a popover. */
-.craft-empty-note {
-  margin: 0 0 2px;
-  font-size: 13px;
-  color: var(--text-color-secondary);
 }
 
 /* Batalha's hero line holds a damage figure and never wraps. A zeny total runs to twelve
