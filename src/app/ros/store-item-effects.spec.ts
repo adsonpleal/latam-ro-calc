@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ElementType } from '../constants/element-type.const';
 import { ItemTypeId } from '../constants/item.const';
+import { deadPartners, plainText, printedDefense, printedMagicDefense } from '../core/__tests__/client-text';
 import { INERT_MONSTER, makeCalculator } from '../core/__tests__/make-calculator';
 import { CalculatorController } from '../core/calculator-controller';
 import { ITEM_DB, Worn, wornBonus } from '../core/__tests__/worn-bonus';
@@ -8,17 +9,17 @@ import { ArchMage, AssassinCross, RoyalGuard, RuneKnight } from '../jobs';
 import { createMainModel } from '../utils';
 import { latamItems, readItemDescriptions, rosContext, rosData } from './__tests__/ros-fixture';
 
-/** What the store sells, held to the client text the store shows for it. */
+/** What the store sells, held to the client text the store shows for it. The whole database: api-services/item-client-text.spec.ts. */
 const { items, catalog } = rosContext;
 const texts = readItemDescriptions();
-const textOf = (id: number) => (catalog.description(id, texts[id]) ?? '').replace(/\^[0-9a-fA-F]{6}/g, '');
+const textOf = (id: number) => plainText(catalog.description(id, texts[id]) ?? '');
 const gear = rosData.store.map(({ id }) => items[id]).filter((item) => item?.itemTypeId === ItemTypeId.ARMOR);
 
 describe('the defence printed on each piece the store sells', () => {
   it('is the DEF of the record', () => {
     const wrong = gear.flatMap(({ id, name, defense }) => {
-      const printed = /\b(?:DEF|Defense) *: *(\d+)/.exec(textOf(id))?.[1];
-      return printed && Number(printed) !== (defense ?? 0) ? [`${id} ${name}: text ${printed}, record ${defense}`] : [];
+      const printed = printedDefense(textOf(id));
+      return printed !== undefined && printed !== (defense ?? 0) ? [`${id} ${name}: text ${printed}, record ${defense}`] : [];
     });
 
     expect(wrong).toEqual([]);
@@ -26,7 +27,7 @@ describe('the defence printed on each piece the store sells', () => {
 
   it('is the DEFM of the record, with no condition on it', () => {
     const wrong = gear.flatMap(({ id, name, script }) => {
-      const printed = /\bDEFM: *([1-9]\d*)/.exec(textOf(id))?.[1] ?? /\bMDEF *\+ *(\d+)/.exec(textOf(id))?.[1];
+      const printed = printedMagicDefense(textOf(id));
       return printed && !script.mdef?.includes(printed) ? [`${id} ${name}: text ${printed}, record ${script.mdef}`] : [];
     });
 
@@ -43,16 +44,7 @@ describe('the defence printed on each piece the store sells', () => {
 
 describe('the sets of the store', () => {
   it('names no partner that does not exist', () => {
-    const plain = (name: string) => name.replace(/\[\d]$/, '').trim();
-    const known = new Set(Object.values<any>(latamItems).map((item) => plain(item.enName ?? item.name)));
-    const dead = rosData.store.flatMap(({ id }) => {
-      const script = JSON.stringify(items[id]?.script ?? {});
-      const names = [...script.matchAll(/EQUIP\[(.+?)]/g)].flatMap(([, group]) => group.split(/&&|\|\|/));
-      const ids = [...script.matchAll(/EQUIP_ID\[(.+?)]/g)].flatMap(([, group]) => group.split(/&&|\|\|/));
-      return [...names.filter((name) => !known.has(name)), ...ids.filter((partner) => !latamItems[Number(partner)])].map((partner) => `${id}: ${partner}`);
-    });
-
-    expect(dead).toEqual([]);
+    expect(deadPartners(rosData.store.flatMap(({ id }) => items[id] ?? []), latamItems)).toEqual([]);
   });
 
   /** What the partner adds, over the two pieces worn apart. */

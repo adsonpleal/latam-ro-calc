@@ -83,7 +83,7 @@ describe('Conjunto Goibne Ilusional', () => {
     expect(bonus['hpPercent']).toBe(15 + 10 + 5); // set 15% + armor 10% + boots 5%
     expect(bonus['spPercent']).toBe(5 + 5); // set 5% + boots 5%
     expect(scriptDef(FULL_SET, 0)).toBe(5);
-    expect(bonus['mdef']).toBe(3 + 15); // helm's own 3 + set 15
+    expect(bonus['mdef']).toBe(3 + 2 + 15); // helm's own 3 + shoulder's own 2 + set 15
     expect(bonus['vit']).toBe(3 + 5 + 1); // helm 3 + set 5 + shoulder 1
     for (const ele of ELEMENTS) expect(bonus[`subele_${ele}`], ele).toBe(10);
   });

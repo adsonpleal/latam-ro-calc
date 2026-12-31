@@ -2045,12 +2045,21 @@ export class Calculator {
     };
   }
 
-  /** Property of the armour being worn: the card's (Carta Angeling), the set's, or the piece's own. */
+  /** Property of the armour being worn: the card's (Carta Angeling), a set's, or the piece's own. */
   private get armorElement(): ElementType {
-    const armor = this.getItem(this.model.armor);
-    const set = armor?.armorElementSet;
-    const ofSet = set?.ids.some((id) => this.isEquipItemId(id)) ? set.element : undefined;
-    return this.getItem(this.model.armorCard)?.armorElement ?? ofSet ?? armor?.armorElement ?? ElementType.Neutral;
+    return this.getItem(this.model.armorCard)?.armorElement
+      ?? this.armorElementOfSet
+      ?? this.getItem(this.model.armor)?.armorElement
+      ?? ElementType.Neutral;
+  }
+
+  /** The set may be described by any piece of it: the armour, its card, or a headgear. */
+  private get armorElementOfSet(): ElementType | undefined {
+    for (const [itemType, item] of this.equipItem) {
+      const set = item?.armorElementSet;
+      if (set && this.evaluateItemRule(itemType, `${set.condition}1`).active) return set.element;
+    }
+    return undefined;
   }
 
   /** The current build's own defender-side reductions (subrace_/subele_/…), for the
