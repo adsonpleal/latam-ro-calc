@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ItemTypeId } from 'src/app/constants/item.const';
 import { canGradeItem as canGradeItemTs } from 'src/app/utils/can-grade';
-import { buildItems, buildLocaleText, canGradeItem, latamEntry } from './build-web-data.mjs';
+import { buildItems, buildLocaleText, canGradeItem, latamEntry, storeText } from './build-web-data.mjs';
 
 const DATA_DIR = join(process.cwd(), 'src/assets/demo/data');
 const readJson = (file: string) => JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8'));
@@ -24,6 +24,21 @@ const { core, desc } = buildItems(rawItems, latam, {});
 const en = buildLocaleText(rawItems, latam, latamEn);
 
 const keys = Object.keys(rawItems);
+
+describe('build-web-data: what the RO Stars store sells without a calculator record', () => {
+  const POTION = 501;
+  const storeIds = [POTION, 1101, 999999999];
+
+  it('is described in every language, and nothing else is', () => {
+    expect(rawItems[POTION]).toBeUndefined();
+    expect(storeText(rawItems, storeIds, latam)).toEqual({ [POTION]: latam[POTION].description });
+    expect(storeText(rawItems, storeIds, latamEn, latam)).toEqual({ [POTION]: latamEn[POTION].description });
+  });
+
+  it('falls back to Portuguese where the client has no translation', () => {
+    expect(storeText(rawItems, storeIds, {}, latam)).toEqual({ [POTION]: latam[POTION].description });
+  });
+});
 
 describe('build-web-data: items-core', () => {
   it('mantém todos os registros do item.json', () => {

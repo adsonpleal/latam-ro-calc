@@ -1,0 +1,30 @@
+{
+  "type": "patch",
+  "logs": [
+    "Um link aberto em uma aba que já está no simulador passa a carregar a build, no modo dela: o de uma build do **Modo ROS** abre no **Modo ROS**, e os demais abrem no modo normal.",
+    "**Importar** passa a trazer o alvo de um link do **Modo ROS** e os itens personalizados que a build do link usa.",
+    "Atualizar uma aba do modo normal não muda mais para o **Modo ROS** quando um link do torneio foi aberto em outra aba.",
+    "Corrigida a página em branco que podia aparecer ao voltar para o simulador pelo botão **Voltar** do navegador.",
+    "Adicionadas aos consumíveis as poções **Antifogo**, **Antiágua**, **Antiterra** e **Antivento**, com +20% de resistência a uma propriedade e -15% a outra. No **Modo ROS**, elas também contam quando usadas pelo alvo.",
+    "Todos os itens da loja do **Modo ROS** passam a ter descrição, incluindo **Diadema Arco-íris**, **Tiara de Kafra Gatinha** e os suprimentos.",
+    "IAs conectadas ao simulador (MCP) passam a comparar vários oponentes de uma vez no **Modo ROS** e a devolver, para uma build de defesa, um link já no atacante mais perigoso e outro com esse atacante contra ela."
+  ],
+  "logs_es": [
+    "Un enlace abierto en una pestaña que ya está en el simulador ahora carga la build, en su propio modo: el de una build del **Modo ROS** abre en el **Modo ROS**, y los demás abren en el modo normal.",
+    "**Importar** ahora trae el objetivo de un enlace del **Modo ROS** y los objetos personalizados que usa la build del enlace.",
+    "Actualizar una pestaña del modo normal ya no cambia al **Modo ROS** cuando se abrió un enlace del torneo en otra pestaña.",
+    "Corregida la página en blanco que podía aparecer al volver al simulador con el botón **Atrás** del navegador.",
+    "Agregadas a los consumibles la **Poción de Fuego**, la **Poción de Agua**, la **Poción de Tierra** y la **Poción de Viento**, con +20% de resistencia a una propiedad y -15% a otra. En el **Modo ROS**, también cuentan cuando las usa el objetivo.",
+    "Todos los objetos de la tienda del **Modo ROS** ahora tienen descripción, incluidos **Diadema Arco-íris**, **Tiara de Kafra Gatinha** y los suministros.",
+    "Las IA conectadas al simulador (MCP) ahora comparan varios oponentes a la vez en el **Modo ROS** y devuelven, para una build de defensa, un enlace ya en el atacante más peligroso y otro con ese atacante contra ella."
+  ],
+  "logs_en": [
+    "A link opened in a tab that is already on the simulator now loads the build, in the build's own mode: one of a **ROS mode** build opens in **ROS mode**, and the others open in normal mode.",
+    "**Import** now brings the target of a **ROS mode** link and the custom items the link's build uses.",
+    "Refreshing a tab in normal mode no longer switches it to **ROS mode** when a tournament link was opened in another tab.",
+    "Fixed the blank page that could appear when returning to the simulator with the browser's **Back** button.",
+    "Added **Anti-Fire Potion**, **Anti-Water Potion**, **Anti-Earth Potion** and **Anti-wind potion** to the consumables, with +20% resistance to one property and -15% to another. In **ROS mode** they also count when the target uses them.",
+    "Every item of the **ROS mode** store now has a description, including **Diadema Arco-íris**, **Tiara de Kafra Gatinha** and the supplies.",
+    "AIs connected to the simulator (MCP) can now compare several opponents at once in **ROS mode** and return, for a defensive build, one link already on the most dangerous attacker and another with that attacker aimed at it."
+  ]
+}

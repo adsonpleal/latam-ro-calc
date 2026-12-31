@@ -22,7 +22,8 @@
 //                              `requiredLevel`, none of which the browser reads.
 //
 //   items-desc[.<hash>].json   { "<key>": "<pt-BR description>" } — fetched
-//                              after the calculator's first visible calculation.
+//                              after the calculator's first visible calculation. Also
+//                              covers what the RO Stars store sells without a record.
 //
 //   items-name-<locale>[.<hash>].json  { "<key>": "<name>" } — the item names in
 //                              Spanish and English, only where they differ from the
@@ -253,6 +254,15 @@ export function buildDescMcp(items, latam) {
 }
 
 /**
+ * The text of what the RO Stars store sells and the calculator has no record of: potions,
+ * ammunition packs, ores. The cart shows them. The first table that describes an item wins.
+ */
+export const storeText = (items, storeIds, ...tables) => Object.fromEntries(storeIds
+  .filter((id) => !items[id])
+  .map((id) => [id, tables.map((table) => table[id]?.description).find(Boolean)])
+  .filter(([, text]) => text));
+
+/**
  * One language's item text, keyed the way items-core and items-desc are keyed.
  *
  * Names are emitted only where they differ from the name items-core already carries,
@@ -321,10 +331,15 @@ export async function main() {
   const itemViews = readJson(args.src, 'item-views.json');
 
   const rosDir = join(ROOT, 'src/app/ros/data');
+  const rosData = buildRosData(readJson(rosDir, 'store.json'), readJson(rosDir, 'store-unconfirmed-slots.json'), readJson(rosDir, 'items.json'));
+  const storeIds = rosData.store.map(({ id }) => id);
 
   const { core, desc } = buildItems(items, latam, args);
   const es = buildLocaleText(items, latam, latamEs);
   const en = buildLocaleText(items, latam, latamEn);
+  Object.assign(desc, storeText(items, storeIds, latam));
+  Object.assign(es.desc, storeText(items, storeIds, latamEs, latam));
+  Object.assign(en.desc, storeText(items, storeIds, latamEn, latam));
   const { descriptions: skillDescriptions } = splitSkillCatalog(await readSkillCatalog(ROOT));
 
   const artifacts = [
@@ -340,7 +355,7 @@ export async function main() {
     ['hpsp', 'hpsp', hpSpTable],
     ['classes', 'classes', latamClasses],
     ['itemViews', 'item-views', itemViews],
-    ['rosData', 'ros-data', buildRosData(readJson(rosDir, 'store.json'), readJson(rosDir, 'store-unconfirmed-slots.json'), readJson(rosDir, 'items.json'))],
+    ['rosData', 'ros-data', rosData],
     ['rosSkillTrees', 'ros-skill-trees', readJson(rosDir, 'skill-trees.json')],
     ['rosSkillText', 'ros-skill-text', readJson(rosDir, 'skill-descriptions.json')],
 

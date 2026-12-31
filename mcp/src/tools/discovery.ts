@@ -23,10 +23,9 @@ import { foldAccents, plainItemDesc } from '../data/text';
 import { offerOf } from '../engine/legality';
 import { isRosClass } from 'src/app/ros/ros-rules';
 import { isRosFreeSkill, ROS_TAB_POINTS, ROS_TOTAL_POINTS, rosCastableSkills, RosSkillAccess } from 'src/app/ros/ros-runtime';
-import { compact, json, paged, registerJsonTool } from './helpers';
+import { compact, json, paged, registerJsonTool, rosFlag } from './helpers';
 
 const slotEnum = z.enum(SLOT_TAGS);
-const rosFlag = z.boolean().optional().describe('true = regras do modo ROS (RO Stars): só o que a loja do torneio vende, com preço e limite de compra.');
 
 /**
  * Factories rather than consts: this module is evaluated by the dynamic `import()` in the
@@ -183,8 +182,7 @@ export function registerDiscoveryTools(server: McpServer, dataset: Dataset): voi
 
     // items-core carries no description at all — it is a separate artifact, fetched on
     // first use, so that a session which only calculates never downloads 7 MB of prose.
-    const latamText = await dataset.description(id);
-    const description = plainItemDesc(ros ? dataset.ros().catalog.description(id, latamText) : latamText);
+    const description = plainItemDesc(await dataset.description(id, ros));
     const store = ros ? storeInfo(dataset, id) : {};
     if (!row.inCalcDb) {
       return json({

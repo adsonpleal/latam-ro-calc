@@ -118,7 +118,7 @@ import { SavedSimulation, SavedSimulationStore } from 'src/app/core/saved-simula
 import { isDefenderKey, PlayerTargetProfile, PvpMode, TARGET_PROFILE_VERSION } from 'src/app/core/pvp';
 import { buildReductionCategories, collectContributingKeys, ReductionCategory, ReductionRow, reductionRowClickable as reductionRowClickableFn, sourcesContributeAnyKey } from '../../app/core/reduction-breakdown';
 import { buildStatsSummary, statOriginFor, StatsSummaryView, SummaryHeadline, SummaryRow } from '../../app/layout/pages/ro-calculator/stats-summary';
-import { decodeShared, encodeBuild, encodeBuildForLink, ShareBattle } from 'src/app/core/share-codec';
+import { decodeShared, encodeBuild, encodeBuildForLink, ShareBattle, SharedBuild } from 'src/app/core/share-codec';
 import { shareEntryHref } from 'src/app/core/share-entry';
 import { buildSharePath, readShareToken, SHARE_PATH_PREFIX } from 'src/app/core/share-path';
 import { buildCharSpriteUrl, bareJobSprite } from 'src/app/domain/char-sprite-url';
@@ -145,8 +145,7 @@ type SavesMode = 'open' | 'replace';
 interface PendingImport {
   source: 'replay' | 'link';
   model: MainModel;
-  /** The link's sparse build, as loadItemSet takes it. */
-  preset?: Record<string, any> | null;
+  shared?: SharedBuild;
   summary?: ReplayImportSummary | null;
   learnedSkills?: Record<number, number> | null;
   activeStatuses?: number[] | null;
@@ -358,8 +357,8 @@ export class CalculatorSession extends Store<number> {
   private sharedOpponent: SavedSimulation | null = null;
   /** Read from the storage once: from then on this tab's own choice is what counts. */
   private rosTarget: RosTarget | null = null;
-  /** Another tab wrote its own build over the RO Stars autosave of this one. */
-  private rosAutosaveTaken = false;
+  /** What a refresh of this tab reads back may no longer be its own. */
+  private autosaveTaken = false;
   selectedPvpTargetId: string | null = null;
   /** The solved attacker-vs-target summary that feeds the PVP battle HUD. */
   pvpSummary: any = null;
@@ -1314,13 +1313,7 @@ await ((_event?: unknown) => {
     ]); this.lifetime.check();
 (([core, monsters, hpSpTable, latamClasses, itemNames]) => {
         const items = localizeItemNames(core, itemNames);
-        if (this.sharedCustomItems.length) {
-          const checked = validateCustomItems(this.sharedCustomItems, items);
-          if (checked.errors.length) {
-            this.messageService.add({ severity: 'error', summary: this.text('cs.linkItemsInvalid'), detail: checked.errors[0].message });
-            this.sharedCustomItems = [];
-          } else this.sharedCustomItems = checked.items;
-        }
+        this.sharedCustomItems = this.checkLinkedItems(this.sharedCustomItems, items);
         const autosave = ((_event?: unknown) => { try { return JSON.parse(this.calcStorage.readBuild(false) ?? '{}').__customItems ?? []; } catch { return []; } })();
         const fallbacks: CustomItemDefinition[] = [
           ...this.savedSimStore.list().flatMap((save) => save.customItems ?? []), ...autosave,
@@ -1392,6 +1385,22 @@ await ((_event?: unknown) => {
         // are the old ones, and `relabelItems` had no master map to work on yet.
         if (this.localeStore.locale !== bootLocale) void this.relabelItems();
       })(result); } finally {  this.publish(); } })();
+  }
+
+  /** The custom items a link carries, or none, with the reason on screen, when one of them is not usable. */
+  private checkLinkedItems(linked: CustomItemDefinition[], items: Record<number, ItemModel>): CustomItemDefinition[] {
+    if (!linked.length) return linked;
+    const checked = validateCustomItems(linked, items);
+    if (!checked.errors.length) return checked.items;
+    this.messageService.add({ severity: 'error', summary: this.text('cs.linkItemsInvalid'), detail: checked.errors[0].message });
+    return [];
+  }
+
+  /** The same items for a link imported into a session that is already running. */
+  private addLinkedItems(linked: CustomItemDefinition[]): void {
+    const items = this.checkLinkedItems(linked, this.latamItems);
+    for (const item of items) this.addCustomRuntimeItem(item);
+    if (items.length) this.setItemList();
   }
 
   private importedCustomLink = false;
@@ -2730,27 +2739,37 @@ await ((_event?: unknown) => {
    * RO Stars: the target is edited in another tab, which saves it in the same browser and
    * keeps its own build under the same autosave. What it saves is offered here at once, and
    * coming back to this tab puts this tab's build back where a refresh will look for it.
+   * A tab in normal mode takes back only the mode, which a RO Stars link opened beside it changes.
    */
   private watchOtherTabs(): void {
     if (typeof window.addEventListener !== 'function') return;
     const onStorage = (event: StorageEvent) => {
+      if (CalcStorage.isAutosaveKey(event.key, this.rosMode)) this.autosaveTaken = true;
       if (!this.rosMode) return;
-      if (CalcStorage.isRosAutosaveKey(event.key)) this.rosAutosaveTaken = true;
       if (SavedSimulationStore.isSavesKey(event.key)) this.onSavesChangedElsewhere();
     };
     const onReturn = () => {
-      if (!this.rosAutosaveTaken || !this.rosMode || !this.selectedCharacter || this.isBooting || this.isInProcessingPreset) return;
-      this.rosAutosaveTaken = false;
-      this.calcStorage.writeRosMode(true);
+      if (!this.autosaveTaken || !this.selectedCharacter || this.isBooting || this.isInProcessingPreset) return;
+      this.autosaveTaken = false;
+      this.calcStorage.writeRosMode(this.rosMode);
+      if (!this.rosMode) return;
       this.saveCurrentStateItemset();
       this.calcStorage.writeCompareState(this.currentCompareState(), true);
       this.calcStorage.writeRosTarget(this.rosTarget ?? {});
     };
+    // Back to this page from a link opened over it: frozen meanwhile, it heard no storage event.
+    const onRestored = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      this.autosaveTaken = true;
+      onReturn();
+    };
     window.addEventListener('storage', onStorage);
     window.addEventListener('focus', onReturn);
+    window.addEventListener('pageshow', onRestored);
     this.allSubs.push({ unsubscribe: () => {
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('focus', onReturn);
+      window.removeEventListener('pageshow', onRestored);
     } });
   }
 
@@ -3098,13 +3117,13 @@ await ((_event?: unknown) => {
     }
 
     // The link's own comparison, if it carries one, is not imported: the build is.
-    const preset = decodeShared(token)?.preset;
-    if (!preset) {
+    const shared = decodeShared(token);
+    if (!shared) {
       this.replayBusy = false;
       this.messageService.add({ severity: 'error', summary: this.text('cs.linkInvalid'), detail: this.text('cs.linkNoSim') });
       return;
     }
-    await this.offerImport({ source: 'link', model: normalizeSavedModel(preset), preset });
+    await this.offerImport({ source: 'link', model: normalizeSavedModel(shared.preset), shared });
   }
 
   /**
@@ -3134,6 +3153,7 @@ await ((_event?: unknown) => {
       this.replayBusy = false;
       return;
     }
+    this.addLinkedItems(imported.shared?.items ?? []);
     if (mode === 'compare') {
       this.applyImportAsComparison(imported);
     } else if (imported.source === 'replay') {
@@ -3212,10 +3232,15 @@ await ((_event?: unknown) => {
     return this.text('calc.importFromLink');
   }
 
-  private applyLinkImport(imported: PendingImport) {
-    this.lifetime.watch(this.loadItemSet(imported.preset as any), {
+  private applyLinkImport({ shared }: PendingImport) {
+    this.lifetime.watch(this.loadItemSet(shared.preset as any), {
       complete: () => {
         this.restoreCompareState(null);
+        // The reader has monsters of their own to pick from, but this opponent is nowhere else.
+        if (shared.battle?.opponent) {
+          this.applySharedOpponent(shared.battle);
+          this.applySharedEffects(shared.battle);
+        }
         this.replayBusy = false;
         this.showReplayImport = false;
         this.messageService.add({ severity: 'success', summary: this.text('cs.linkImported'), detail: this.text('cs.linkImportedDetail'), life: 6000 });

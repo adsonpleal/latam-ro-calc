@@ -16,6 +16,8 @@
  * Framework-free (src/app/core): no Angular/RxJS/PrimeNG, and no DOM read of its own —
  * the caller supplies the href.
  */
+import { readShareToken } from './share-path';
+
 let entryHref: string | null = null;
 
 /** Record the opening URL. Call once, before anything can rewrite it. */
@@ -28,6 +30,15 @@ export const captureShareEntry = (href: string): void => {
  * path that never called `captureShareEntry`).
  */
 export const shareEntryHref = (): string => entryHref ?? (typeof window === 'undefined' ? '' : window.location.href);
+
+/**
+ * Whether a tab that already runs the app has to load again to open `href`. A link in the
+ * fragment form changes only the fragment there, and the browser loads nothing by itself.
+ */
+export const isLinkInFragment = (href: string): boolean => {
+  const { hash } = new URL(href);
+  return !!readShareToken(hash) || /[?&]customItem=/.test(hash);
+};
 
 /** Test seam: forget the captured URL. */
 export const resetShareEntry = (): void => {

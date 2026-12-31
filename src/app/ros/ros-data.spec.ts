@@ -46,6 +46,12 @@ describe('ROS store', () => {
     }
   });
 
+  it('describes everything it sells', () => {
+    const text = readItemDescriptions();
+
+    expect(rosData.store.filter(({ id }) => !catalog.description(id, text[id])).map(({ id }) => id)).toEqual([]);
+  });
+
   it('sells an arrow by its quiver', () => {
     expect(catalog.sourceOf(1750)?.id).toBe(12004);
     expect(catalog.priceOf(1750)).toBe(2500);
