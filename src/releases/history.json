@@ -1,5 +1,54 @@
 [
   {
+    "v": "0.1.258-beta",
+    "date": "31-12-2026",
+    "logs": [
+      "No **Modo ROS**, **Diadema Arco-íris** passa a dar DEF 5 e **Tiara de Kafra Gatinha**, DEF 1 e DEFM +5.",
+      "Passam a contar a DEFM própria de **Boina Alada**, **Grimório**, **Armadura de Diabolus**, **Manto de Mithril**, **Pele de Ventus**, **Capa do Sobrevivente**, **Travessa de Orleans**, **Escudo Farpado**, **Sandálias Elegantes**, **Bota Temporal INT**, **Bota Temporal SOR** e das peças **de Cerco**, e a DEF 1 da **Máscara de Gás**.",
+      "Corrigidos conjuntos que não davam bônus ou davam menos: os de **Vestimenta Arrogante**, **Vestimenta Exuberante**, **Vestimenta Atraente**, **Vestimenta Consulente** e **Anel de Diabolus**; **Capa do Sobrevivente** com **Bastão do Sobrevivente**; **Travessa de Orleans** com **Luvas de Orleans**; **Escudo Farpado** com **Chifres de Bisão**; **Sapatos da Maré** com **Cachecol de Lã**; e **Bola de Ferro Ensanguentada** com **Grilhões**.",
+      "Adicionados efeitos que faltavam em **Infiltrador**, **Gungnir**, **Enciclopédia**, **Death Note**, **Cajado do Feiticeiro**, **Cajado da Cruz**, **Cajado Perfurador**, **Luva de Combo**, **Bolsa Quadrada Vermelha**, **Broca**, **Lança de Caça**, **Lança Gigante**, **Luva de Shura**, **Carta Angeling** e **Carta Cendrawasih**.",
+      "Corrigidas as condições de **Chakram**, **Lança Imperial** e **Motor Excelion**, e o bônus de refino +7 da **Meuchler-OS**, que é de velocidade de ataque.",
+      "Os efeitos temporários de **Kronos**, **Lâmina Gêmea Azul**, **Lâmina Gêmea Vermelha**, **Terror Violeta**, **Tae Goo Lyeon**, **Carta Vanberk** e **Carta Isilla** agora podem ser ativados.",
+      "Um link aberto em uma aba que já está no simulador passa a carregar a build, no modo dela: o de uma build do **Modo ROS** abre no **Modo ROS**, e os demais abrem no modo normal.",
+      "**Importar** passa a trazer o alvo de um link do **Modo ROS** e os itens personalizados que a build do link usa.",
+      "Atualizar uma aba do modo normal não muda mais para o **Modo ROS** quando um link do torneio foi aberto em outra aba.",
+      "Corrigida a página em branco que podia aparecer ao voltar para o simulador pelo botão **Voltar** do navegador.",
+      "Adicionadas aos consumíveis as poções **Antifogo**, **Antiágua**, **Antiterra** e **Antivento**, com +20% de resistência a uma propriedade e -15% a outra. No **Modo ROS**, elas também contam quando usadas pelo alvo.",
+      "Todos os itens da loja do **Modo ROS** passam a ter descrição, incluindo **Diadema Arco-íris**, **Tiara de Kafra Gatinha** e os suprimentos.",
+      "IAs conectadas ao simulador (MCP) passam a comparar vários oponentes de uma vez no **Modo ROS** e a devolver, para uma build de defesa, um link já no atacante mais perigoso e outro com esse atacante contra ela."
+    ],
+    "logs_es": [
+      "En el **Modo ROS**, **Diadema Arco-íris** ahora da DEF 5 y **Tiara de Kafra Gatinha**, DEF 1 y DEFM +5.",
+      "Ahora cuentan la DEFM propia de **Boina de Plumas**, **Libro de recuerdos**, **Armadura diabólica**, **Capa mágica de mithril**, **Piel de Ventus**, **Manto del Sobreviviente**, **Fuente de Orleans**, **Broquel espinoso**, **Sandalias de alta costura**, **Botas Temporales de INT**, **Botas Temporales de SUE** y de las piezas **WoE** y **de la GdI**, y la DEF 1 de la **Máscara de gas**.",
+      "Corregidos conjuntos que no daban bonificación o daban menos: los de **Vestimenta Arrogante**, **Vestimenta Exuberante**, **Túnica Agenda**, **Túnica de Consulta** y **Anillo diabólico**; **Manto del Sobreviviente** con **Báculo del Sobreviviente**; **Fuente de Orleans** con **Guantes de Orleans**; **Broquel espinoso** con **Cuerno de bisonte**; **Zapatos de marea** con **Bufanda de lana**; y **Bola de Hierro Sangrienta** con **Grilletes**.",
+      "Agregados efectos que faltaban en **Infiltrador**, **Gungnir**, **Enciclopedia**, **Libro de Muerte**, **Varita de hueso de Lich**, **Báculo de cruz**, **Báculo perforante**, **Guante de Combo**, **Bolso rojo cuadrado**, **Brocca**, **Lanza de Cacería**, **Lanza Gigante**, **Guante de Shura**, **Carta Angeling** y **Carta Ave del paraíso**.",
+      "Corregidas las condiciones de **Chakram**, **Lanza Imperial** y **Motor Excelion**, y la bonificación de refinamiento +7 de **Meuchler-OS**, que es de velocidad de ataque.",
+      "Los efectos temporales de **Kronos**, los dos **Filo gemelo de Naght Sieger**, **Terror violeta**, **Tae Goo Lyeon**, **Carta Vanberk** y **Carta Isilla** ahora se pueden activar.",
+      "Un enlace abierto en una pestaña que ya está en el simulador ahora carga la build, en su propio modo: el de una build del **Modo ROS** abre en el **Modo ROS**, y los demás abren en el modo normal.",
+      "**Importar** ahora trae el objetivo de un enlace del **Modo ROS** y los objetos personalizados que usa la build del enlace.",
+      "Actualizar una pestaña del modo normal ya no cambia al **Modo ROS** cuando se abrió un enlace del torneo en otra pestaña.",
+      "Corregida la página en blanco que podía aparecer al volver al simulador con el botón **Atrás** del navegador.",
+      "Agregadas a los consumibles la **Poción de Fuego**, la **Poción de Agua**, la **Poción de Tierra** y la **Poción de Viento**, con +20% de resistencia a una propiedad y -15% a otra. En el **Modo ROS**, también cuentan cuando las usa el objetivo.",
+      "Todos los objetos de la tienda del **Modo ROS** ahora tienen descripción, incluidos **Diadema Arco-íris**, **Tiara de Kafra Gatinha** y los suministros.",
+      "Las IA conectadas al simulador (MCP) ahora comparan varios oponentes a la vez en el **Modo ROS** y devuelven, para una build de defensa, un enlace ya en el atacante más peligroso y otro con ese atacante contra ella."
+    ],
+    "logs_en": [
+      "In **ROS mode**, **Diadema Arco-íris** now gives DEF 5 and **Tiara de Kafra Gatinha** gives DEF 1 and MDEF +5.",
+      "The MDEF of the piece itself now counts for **Feather Beret**, **Memory Book**, **Diabolus Armor**, **Mithril Magic Cape**, **Skin of Ventus**, **Survivor's Manteau**, **Orleans's Server**, **Thorny Buckler**, **High Fashion Sandals**, **Temporal Int Boots**, **Temporal Luk Boots** and the **WoE** pieces, as does the DEF 1 of **Gas Mask**.",
+      "Fixed sets that gave no bonus or gave less than they should: those of **Flattery Robe**, **Abusive Robe**, **Agenda Robe**, **Consultation Robe** and **Diabolus Ring**; **Survivor's Manteau** with **Survivor's Rod**; **Orleans's Server** with **Orleans's Glove**; **Thorny Buckler** with **Bison horns**; **Tidal Shoes** with **Wool Scarf**; and **Bloodied Shackle Ball** with **Shackles**.",
+      "Added missing effects to **Infiltrator**, **Gungnir**, **Encyclopedia**, **Ledger of Death**, **Lich's Bone Wand**, **Croce Staff**, **Piercing Staff**, **Combo Battle Glove**, **Red Square Bag**, **Brocca**, **Hunting Spear**, **Giant Lance**, **Glove of Shura**, **Angeling Card** and **Cendrawasih Card**.",
+      "Fixed the conditions of **Chakram**, **Imperial Spear** and **Excelion Wing**, and the +7 refine bonus of **Meuchler-OS**, which is attack speed.",
+      "The temporary effects of **Kronos**, both **Twin Edge of Naght Sieger**, **Violet Fear**, **Tae Goo Lyeon**, **Vanberk Card** and **Isilla Card** can now be turned on.",
+      "A link opened in a tab that is already on the simulator now loads the build, in the build's own mode: one of a **ROS mode** build opens in **ROS mode**, and the others open in normal mode.",
+      "**Import** now brings the target of a **ROS mode** link and the custom items the link's build uses.",
+      "Refreshing a tab in normal mode no longer switches it to **ROS mode** when a tournament link was opened in another tab.",
+      "Fixed the blank page that could appear when returning to the simulator with the browser's **Back** button.",
+      "Added **Anti-Fire Potion**, **Anti-Water Potion**, **Anti-Earth Potion** and **Anti-wind potion** to the consumables, with +20% resistance to one property and -15% to another. In **ROS mode** they also count when the target uses them.",
+      "Every item of the **ROS mode** store now has a description, including **Diadema Arco-íris**, **Tiara de Kafra Gatinha** and the supplies.",
+      "AIs connected to the simulator (MCP) can now compare several opponents at once in **ROS mode** and return, for a defensive build, one link already on the most dangerous attacker and another with that attacker aimed at it."
+    ]
+  },
+  {
     "v": "0.1.257-beta",
     "date": "31-12-2026",
     "logs": [
