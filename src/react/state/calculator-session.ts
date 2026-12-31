@@ -116,7 +116,7 @@ import {
 } from 'src/app/core/summary-tables';
 import { SavedSimulation, SavedSimulationStore } from 'src/app/core/saved-simulations';
 import { isDefenderKey, PlayerTargetProfile, PvpMode, TARGET_PROFILE_VERSION } from 'src/app/core/pvp';
-import { buildReductionCategories, collectContributingKeys, ReductionCategory, ReductionRow, reductionRowClickable as reductionRowClickableFn, sourcesContributeAnyKey } from '../../app/layout/pages/ro-calculator/reduction-breakdown';
+import { buildReductionCategories, collectContributingKeys, ReductionCategory, ReductionRow, reductionRowClickable as reductionRowClickableFn, sourcesContributeAnyKey } from '../../app/core/reduction-breakdown';
 import { buildStatsSummary, statOriginFor, StatsSummaryView, SummaryHeadline, SummaryRow } from '../../app/layout/pages/ro-calculator/stats-summary';
 import { encodeBuild, decodeShared, ShareBattle } from 'src/app/core/share-codec';
 import { shareEntryHref } from 'src/app/core/share-entry';
@@ -349,6 +349,8 @@ export class CalculatorSession extends Store<number> {
   }
   /** Saved sims usable as PVP targets (those carrying a cached targetProfile). */
   pvpTargets: SavedSimulation[] = [];
+  /** The opponent a RO Stars link brought: a target like the saved ones, kept for this visit only. */
+  private sharedOpponent: SavedSimulation | null = null;
   selectedPvpTargetId: string | null = null;
   /** The solved attacker-vs-target summary that feeds the PVP battle HUD. */
   pvpSummary: any = null;
@@ -1097,6 +1099,7 @@ await ((_event?: unknown) => {
           // that was active before the refresh. Either way a `null` clears any active
           // comparison, matching how loading a saved sim behaves.
           this.restoreCompareState(shared ? shared.compare : this.calcStorage.readCompareState(this.rosMode));
+          this.applySharedOpponent(shared?.battle ?? null);
           this.applySharedEffects(shared?.battle ?? null);
           if (shared) {
             this.messageService.add({ severity: 'success', summary: this.text('cs.simLoaded'), detail: this.text('cs.loadedFromLink') });
@@ -2515,7 +2518,7 @@ await ((_event?: unknown) => {
    *  cached get their profile solved on demand when selected (buildProfileFromPreset). */
   refreshPvpTargets(saves: SavedSimulation[] = this.savedSimStore.list()): void {
     // A tournament player only ever meets tournament builds, and nobody else can wear one.
-    this.pvpTargets = saves.filter((sim) => this.isRosSim(sim) === this.rosMode);
+    this.pvpTargets = [...(this.sharedOpponent ? [this.sharedOpponent] : []), ...saves].filter((sim) => this.isRosSim(sim) === this.rosMode);
     if (this.selectedPvpTargetId && !this.pvpTargets.some((t) => t.id === this.selectedPvpTargetId)) {
       this.selectedPvpTargetId = null;
       this.pvpSummary = null;
@@ -2746,7 +2749,9 @@ await ((_event?: unknown) => {
    */
   private currentShareBattle(): ShareBattle {
     const effects = { effects: this.selectedChances, compareEffects: this.isEnableCompare ? this.selectedChances2 : undefined };
-    if (this.rosMode) return effects;
+    // Only an opponent that came in a link goes out in one: a saved simulation picked as the
+    // target is this player's own, and sharing a build is no consent to share another.
+    if (this.rosMode) return { ...effects, opponent: this.sharedOpponent && this.selectedPvpTargetId === this.sharedOpponent.id ? this.sharedOpponent.preset : undefined };
     return {
       monster: this.selectedMonster,
       relieveLevel: this.relieveLevel,
@@ -2775,6 +2780,19 @@ await ((_event?: unknown) => {
     this.calcStorage.writeRelieveLevel(this.relieveLevel);
     localStorage.setItem('monster', this.selectedMonster.toString());
     this.selectedMonsterName = this.monsterDataMap[this.selectedMonster]?.name;
+  }
+
+  /** Point PVP ROS at the opponent a share link carried, open, so the number of the link is on screen. */
+  private applySharedOpponent(battle: ShareBattle | null): void {
+    if (!battle?.opponent || !this.rosMode) return;
+
+    const preset = battle.opponent as PresetModel;
+    this.sharedOpponent = { id: 'shared-opponent', name: this.text('cs.sharedOpponent'), classId: Number(preset.class), savedAt: 0, preset };
+    this.refreshPvpTargets();
+    this.selectedPvpTargetId = this.sharedOpponent.id;
+    // For this visit: what the player keeps open is theirs to say.
+    if (!this.rightAccordionActiveIndices.includes(ROS_PVP_TAB)) this.rightAccordionActiveIndices = [...this.rightAccordionActiveIndices, ROS_PVP_TAB].sort((a, b) => a - b);
+    this.calculatePvp();
   }
 
   /**

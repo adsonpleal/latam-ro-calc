@@ -1438,6 +1438,27 @@ describe('RO Stars mode', () => {
     session.dispose();
   });
 
+  it('opens a link on the opponent it was made against, without keeping either build of theirs', async () => {
+    const opponent = { class: 11, rosMode: 1, level: 170, jobLevel: 60, vit: 120, shield: 2153, passiveSkillMap: { 'Auto Guard': 10 } };
+    const link = `https://calc.test/s/${encodeBuild({ class: 2, rosMode: 1, level: 170, jobLevel: 60, dex: 120, weapon: 1719, ammo: 1750 }, null, undefined, { opponent })}/`;
+    const made = makeSession({ rosData: rosArtifact('rosData'), rosSkillTrees: rosArtifact('rosSkillTrees'), rosSkillText: rosArtifact('rosSkillText') });
+    const { session } = made;
+    vi.stubGlobal('window', { location: new URL(link), history: { state: null, replaceState: vi.fn() } });
+    session.start();
+    await vi.waitFor(async () => { await vi.advanceTimersByTimeAsync(50); expect(session.pvpSummary).toBeTruthy(); }, { timeout: 20_000 });
+
+    expect(session.pvpTargets.map(({ name }) => name)).toEqual([session.selectedPvpTarget!.name]);
+    expect(session.pvpSummary.dmg.skillBlockChance).toBe(30);
+    expect(session.savedSims).toEqual([]);
+
+    session.openShareDialog();
+    expect(decodeShared(readShareToken(session.shareUrl))?.battle?.opponent).toMatchObject({ class: 11, vit: 120 });
+    session.selectedPvpTargetId = null;
+    session.openShareDialog();
+    expect(decodeShared(readShareToken(session.shareUrl))?.battle?.opponent).toBeUndefined();
+    session.dispose();
+  });
+
   it('keeps saves of the two modes apart as targets and as something to write over', async () => {
     const { session } = await booted();
     session.saveName = 'Normal';

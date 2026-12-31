@@ -208,6 +208,13 @@ describe('the battle context in a share token', () => {
     expect(decodeShared(encodeBuild(preset, null, undefined, battle))?.battle).toEqual(battle);
   });
 
+  it('carries the opponent of a RO Stars duel, without the fields left at their default', () => {
+    const opponent = { class: 11, level: 170, rosMode: 1, vit: 130, str: 0, activeSkillMap: { Prestige: 5, Endure: 0 }, activeSkills: [0, 5] };
+    const out = decodeShared(encodeBuild(preset, null, undefined, { opponent }));
+    expect(out?.battle).toEqual({ opponent: { class: 11, level: 170, rosMode: 1, vit: 130, activeSkillMap: { Prestige: 5 } } });
+    expect(decodeShared(encodeBuild(preset, null, undefined, { opponent: { vit: 130 } }))?.battle ?? null).toBeNull();
+  });
+
   it('carries the compared build’s own Efeitos apart from the main ones', () => {
     const out = decodeShared(encodeBuild(preset, null, undefined, { monster: 21067, effects: ['A'], compareEffects: ['B'] }));
     expect(out?.battle).toEqual({ monster: 21067, effects: ['A'], compareEffects: ['B'] });

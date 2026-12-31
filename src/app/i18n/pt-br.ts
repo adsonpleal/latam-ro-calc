@@ -841,6 +841,7 @@ export const ptBR = {
   'cs.hitsPerSecondCompare': 'Golpes por segundo (comparação)',
   'cs.simLoaded': 'Simulação carregada',
   'cs.loadedFromLink': 'Carregada a partir do link compartilhado.',
+  'cs.sharedOpponent': 'Oponente do link',
   'cs.dataFailed': 'Falha ao carregar os dados',
   'cs.dataFailedDetail': 'Não foi possível baixar a base de itens. Recarregue a página.',
   'cs.linkItemsInvalid': 'Itens do link inválidos',

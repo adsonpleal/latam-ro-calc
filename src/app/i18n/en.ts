@@ -811,6 +811,7 @@ export const catalog: TranslatedCatalog = {
   'cs.hitsPerSecondCompare': 'Hits per second (comparison)',
   'cs.simLoaded': 'Build loaded',
   'cs.loadedFromLink': 'Loaded from the shared link.',
+  'cs.sharedOpponent': 'Opponent from the link',
   'cs.dataFailed': 'The data could not be loaded',
   'cs.dataFailedDetail': 'The item database could not be downloaded. Reload the page.',
   'cs.linkItemsInvalid': 'Invalid items in the link',

@@ -813,6 +813,7 @@ export const catalog: TranslatedCatalog = {
   'cs.hitsPerSecondCompare': 'Golpes por segundo (comparación)',
   'cs.simLoaded': 'Simulación cargada',
   'cs.loadedFromLink': 'Cargada desde el enlace compartido.',
+  'cs.sharedOpponent': 'Oponente del enlace',
   'cs.dataFailed': 'Falló la carga de los datos',
   'cs.dataFailedDetail': 'No se pudo descargar la base de ítems. Recarga la página.',
   'cs.linkItemsInvalid': 'Ítems del enlace inválidos',

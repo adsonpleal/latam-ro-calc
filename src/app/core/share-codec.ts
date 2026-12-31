@@ -16,7 +16,7 @@
  * comparison instead of breaking.
  *
  * So does what the build was being simulated *against* (`ShareBattle`): the target,
- * its Aliviar level and the "Efeitos" that were ticked. None of it is part of the build
+ * its Aliviar level, the "Efeitos" that were ticked and, in RO Stars, the opponent's build. None of it is part of the build
  * — a saved simulation does not carry it — but all of it moves the number, and a link
  * exists to show somebody else the same number.
  *
@@ -61,6 +61,11 @@ export interface ShareBattle {
   effects?: string[];
   /** Names of the "Efeitos" ticked on the compared build. */
   compareEffects?: string[];
+  /**
+   * RO Stars: the build being attacked, as sparse as the shared one. Whole, because the
+   * reader has no saved simulation to find it in. An app from before it ignores the key.
+   */
+  opponent?: Record<string, any>;
 }
 
 const effectNames = (raw: unknown): string[] => {
@@ -89,6 +94,8 @@ export const sanitizeShareBattle = (raw: unknown): ShareBattle | null => {
   if (effects.length) battle.effects = effects;
   const compareEffects = effectNames(source['compareEffects']);
   if (compareEffects.length) battle.compareEffects = compareEffects;
+  const opponent = source['opponent'];
+  if (opponent && typeof opponent === 'object' && !Array.isArray(opponent) && Number.isInteger((opponent as any).class)) battle.opponent = opponent as Record<string, any>;
 
   return Object.keys(battle).length ? battle : null;
 };
@@ -163,7 +170,9 @@ export const encodeBuild = (
   // Short keys, for the same reason as the comparison's below.
   const sim = sanitizeShareBattle(battle);
   if (sim) {
-    delta[BATTLE_KEY] = dropDefaults({ m: sim.monster, r: sim.relieveLevel, h: sim.betelgeuseHp, e: sim.effects, c: sim.compareEffects });
+    const opponent = sim.opponent && dropDefaults(sim.opponent, ALWAYS_KEEP);
+    if (opponent) compactSkillPanels(opponent);
+    delta[BATTLE_KEY] = dropDefaults({ m: sim.monster, r: sim.relieveLevel, h: sim.betelgeuseHp, e: sim.effects, c: sim.compareEffects, p: opponent });
   }
   // Short keys: the comparison rides in every compared build's URL, so its own
   // field names are worth compressing away.
@@ -201,7 +210,7 @@ export const decodeShared = (token: string | null | undefined, maxJsonChars?: nu
     const sim = obj[BATTLE_KEY];
     delete obj[BATTLE_KEY];
     const battle = sim && typeof sim === 'object'
-      ? sanitizeShareBattle({ monster: sim.m, relieveLevel: sim.r, betelgeuseHp: sim.h, effects: sim.e, compareEffects: sim.c })
+      ? sanitizeShareBattle({ monster: sim.m, relieveLevel: sim.r, betelgeuseHp: sim.h, effects: sim.e, compareEffects: sim.c, opponent: sim.p })
       : null;
 
     return { preset: obj, compare, items: customItems, battle };
