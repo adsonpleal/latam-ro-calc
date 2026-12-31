@@ -1,0 +1,15 @@
+{
+  "type": "patch",
+  "logs": [
+    "No **Modo ROS**, a barra de rolagem do carrinho e da árvore de habilidades fica encostada na borda da janela e não cobre mais o conteúdo.",
+    "No carrinho do **Modo ROS**, a descrição do item aparece ao passar o mouse sobre a linha inteira, e não só sobre o nome."
+  ],
+  "logs_es": [
+    "En el **Modo ROS**, la barra de desplazamiento del carrito y del árbol de habilidades queda pegada al borde de la ventana y ya no cubre el contenido.",
+    "En el carrito del **Modo ROS**, la descripción del objeto aparece al pasar el mouse sobre toda la línea, y no solo sobre el nombre."
+  ],
+  "logs_en": [
+    "In **ROS mode**, the scrollbar of the cart and of the skill tree sits against the edge of the window and no longer covers the content.",
+    "In the **ROS mode** cart, the item description shows when hovering the whole row, not only the name."
+  ]
+}
