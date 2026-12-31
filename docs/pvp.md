@@ -234,7 +234,7 @@ Valem em todos os modos: PVP, WOE, WOE-TE e PVP ROS.
 | Prestígio Divino (2318) | `block_chance_magical`, `def` | chance de anular magia; DEF +[nv·15 + nv da Aura·10] × nível/100 |
 | Fé (248) | `subele_holy`, `hp` | resistência a Sagrado +5% por nível |
 | Vigor (8) | `mdef` | DEFM +1 por nível, enquanto durar |
-| Propriedade da armadura | `armorElement` do perfil | tabela de propriedades, nível 1: carta primeiro, depois a armadura |
+| Propriedade da armadura | `armorElement` do perfil | tabela de propriedades, nível 1: carta primeiro, depois o conjunto, depois a armadura |
 
 - **A Aura Sagrada multiplica à parte.** No rAthena ela age em `battle_calc_damage`, depois
   das cartas e das reduções do equipamento, então não soma com `dmg_taken_range`: 20% de

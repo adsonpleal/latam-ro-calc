@@ -11,7 +11,7 @@ describe('conjuntos de Cerco', () => {
   it.each([
     ['Placa', { armor: 15046, boot: 2483, garment: 2586 }, { vit: 5 }],
     ['Túnica', { armor: 15047, boot: 2484, garment: 2586 }, { dex: 5 }],
-    ['Manto', { armor: 15048, boot: 2485, garment: 2587 }, { int: 5, mdef: 10 }],
+    ['Manto', { armor: 15048, boot: 2485, garment: 2587 }, { int: 5 }],
   ])('%s: the whole set pays its attribute, and a missing piece pays none of it', (_, gear, expected) => {
     const alone = bonusOf({ armor: gear.armor });
     const pair = bonusOf({ armor: gear.armor, boot: gear.boot });
@@ -20,6 +20,12 @@ describe('conjuntos de Cerco', () => {
       expect(whole[key] - alone[key], key).toBe(value);
       expect(pair[key] - alone[key], key).toBe(0);
     }
+  });
+
+  it('Manto: the DEFM of the set comes on top of the DEFM of each piece', () => {
+    expect(bonusOf({ armor: 15048 }).mdef).toBe(20);
+    expect(bonusOf({ armor: 15048, boot: 2485 }).mdef).toBe(20 + 10);
+    expect(bonusOf({ armor: 15048, boot: 2485, garment: 2587 }).mdef).toBe(20 + 10 + 10 + 10);
   });
 });
 

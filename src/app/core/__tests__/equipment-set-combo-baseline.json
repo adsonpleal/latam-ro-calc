@@ -191,7 +191,8 @@
    "def": 140,
    "atk": 50,
    "criDmg": 10,
-   "perfectHit": 5
+   "perfectHit": 5,
+   "mdef": 5
   }
  },
  {
@@ -243,7 +244,8 @@
    "p_race_brute": 10,
    "p_race_demon": 10,
    "p_pene_race_brute": 50,
-   "p_pene_race_demon": 50
+   "p_pene_race_demon": 50,
+   "mdef": 5
   }
  },
  {

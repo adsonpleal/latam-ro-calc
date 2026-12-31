@@ -85,6 +85,8 @@ O arquivo é um objeto cuja **chave é o id do item**. Exemplo mínimo:
 | `locations`      | string[] \| —   | **Só para equipamentos de cabeça que ocupam mais de uma posição.** Ver abaixo. |
 | `compositionPos` | string \| null  | Posições combináveis (chapéus multi-slot). |
 | `usableClass`    | string[]        | Classes que podem equipar (nomes internos, ex.: `Swordman`). |
+| `armorElement`   | string \| —     | Propriedade da armadura (ou a que a carta dá a ela), ex.: `Holy`. |
+| `armorElementSet` | objeto \| —    | Propriedade que a armadura só tem com um parceiro: `{ "ids": [2519], "element": "Ghost" }`. Uma carta de propriedade tem prioridade. |
 | `script`         | objeto          | Os bônus do item — o coração deste documento (seções 2–5). |
 | `preRelease`     | `true` \| —     | **Temporário.** Item que ainda não saiu no LATAM, exibido mesmo assim com o texto em inglês do iRO (ou do kRO, quando o iRO não tem). Ver abaixo. |
 

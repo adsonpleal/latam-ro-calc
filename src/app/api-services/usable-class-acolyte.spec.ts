@@ -89,9 +89,9 @@ describe('Boina Alada', () => {
   it('carries both the slotless and the 1-slot re-issue', () => {
     expect(items['5170'].slots).toBe(0);
     expect(items['18755'].slots).toBe(1);
-    // Same headgear, same effect: +10% resistance vs Demihuman and vs players.
+    // Same headgear, same effect: +10% resistance vs Demihuman and vs players, and DEFM 1.
     for (const id of ['5170', '18755']) {
-      expect(items[id].script).toEqual({ subrace_demihuman: ['10'], subrace_player_human: ['10'] });
+      expect(items[id].script).toEqual({ subrace_demihuman: ['10'], subrace_player_human: ['10'], mdef: ['1'] });
       expect(items[id].itemSubTypeId).toBe(512);
       expect(items[id].location).toBe('Upper');
     }
