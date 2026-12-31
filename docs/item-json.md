@@ -381,6 +381,7 @@ Formas que o valor de uma entrada pode assumir (depois que as condições passam
 | `"100"`                    | Valor fixo. | `"atk": ["100"]` → ATQ +100 |
 | `"X---Y"`                  | Por degrau de refino: `floor(refino / X) · Y`. | `"2---10"` → +10 a cada 2 refinos |
 | `"X===Y"`                  | Limiar de refino: `+Y` se `refino ≥ X`. | `"7===10"` → +10 com refino ≥ 7 |
+| `"REFINE_FROM[N]---Y"`     | `+Y` por refino **a partir do** `+N`, contando o próprio `+N`: `(refino − N + 1) · Y`. É o "A cada refino a partir do +6" do texto. | `"REFINE_FROM[6]---3"` → +3 no +6, +15 no +10 |
 | `"Y(texto)"`               | Valor fixo `Y`; o texto entre parênteses é só anotação (ignorado). | `"50(90 seg)"` → 50 |
 | `"<status>:N---Y"`         | Por ponto de status: `floor(status / N) · Y`. `<status>` ∈ `level jobLevel str int dex agi vit luk`. | `"dex:10---1"` |
 | `"<status>:N===Y"`         | `+Y` se `model[status] ≥ N`. | `"str:80===10"` |

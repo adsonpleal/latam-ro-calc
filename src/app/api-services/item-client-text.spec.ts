@@ -92,7 +92,7 @@ describe('sets whose partner had a name no item carries', () => {
   const rifle = { weapon: 810009, weaponRefine: 10 };
 
   it.each<[string, Doll, Doll, Record<string, number>]>([
-    ['Adaga Negra + Gato Preto', { weapon: 13061 }, { accRight: 2747 }, { matk: 5, hit: 5 }],
+    ['Adaga Negra + Gato Preto', { weapon: 13061 }, { accRight: 2747 }, { matk: 5, hit: 5, spCost__2292: -20, spCost__2293: -20 }],
     ['Armadura Temporal FOR + Bota Modificada FOR', armor(15278), boot(22113), { atkPercent: 10, ...temporal }],
     ['Armadura Temporal FOR + Bota Temporal FOR', armor(15278), boot(22006), { atkPercent: 10, ...temporal }],
     ['Armadura Temporal VIT + Bota Modificada VIT', armor(15347), boot(22116), { hpPercent: 10, ...temporal }],
@@ -128,6 +128,81 @@ describe('sets whose partner had a name no item carries', () => {
 
   it.each([[1773, 1746], [1774, 1718], [1774, 1726]])('pays the set of arrow %i once, from bow %i', (ammo, weapon) => {
     expect(setOf({ ammo }, { weapon })).toEqual({ range: 50 });
+  });
+});
+
+describe('sets that lacked a line of their text', () => {
+  const goibne = { armor: 2354, boot: 2419, garment: 2520 };
+  const shadow = (id: number, refine: number): Doll => ({ shadowPendant: id, shadowPendantRefine: refine });
+  const bearer = (refine: number): Doll => Object.fromEntries(
+    Object.entries({ shadowArmor: 24180, shadowBoot: 24181, shadowShield: 24182, shadowWeapon: 24183, shadowEarring: 24184 })
+      .flatMap(([slot, id]) => [[slot, id], [`${slot}Refine`, refine]]));
+  const allStatus = { allStatus: 1, str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 };
+  const manteau = (refine: number) => ({ garment: 20847, garmentRefine: refine });
+  const rod = (refine: number) => ({ weapon: 1620, weaponRefine: refine });
+
+  it.each<[string, Doll, Doll, Record<string, number>]>([
+    ['Diadema de Fricca, nothing refined', { headUpper: 5124 }, { armor: 2353, shield: 2115 }, { def: 2, mdef: 5 }],
+    ['the same with the headgear at +4 and the shield at +7', { headUpper: 5124, headUpperRefine: 4 }, { armor: 2353, shield: 2115, shieldRefine: 7 },
+      { def: 2 - 4 - 7, mdef: 5 + 4 + 7 }],
+    ['Diadema de Fricca without the armour', { headUpper: 5124, headUpperRefine: 4 }, { shield: 2115, shieldRefine: 7 }, {}],
+    ['Elmo de Goibne', { headUpper: 5128 }, goibne,
+      { vit: 5, def: 5, mdef: 15, hpPercent: 15, spPercent: 5, subele_wind: 10, subele_fire: 10, subele_water: 10, subele_earth: 10 }],
+    ['Elmo de Goibne without the boots', { headUpper: 5128 }, { ...goibne, boot: undefined }, {}],
+    ['Gato Preto + Anel dos Gatunos', { accRight: 2747 }, { accLeft: 2620 }, { hit: 3, vct: 3, p_size_l: 8 }],
+    ['[Aluguel] Snorkel + Roupa de Borracha', { headMiddle: 19275 }, { armor: 15210 }, { perfectDodge: 15, vct: 30 }],
+    ['[Aluguel] Snorkel + Cilindro de Oxigênio', { headMiddle: 19275 }, { garment: 20855 }, { aspd: 2 }],
+    ['[Aluguel] Snorkel + both', { headMiddle: 19275 }, { armor: 15210, garment: 20855 },
+      { perfectDodge: 15, vct: 30, aspd: 2, aspdPercent: 15, cri_race_fish: 30, p_race_fish: 25, m_race_fish: 25 }],
+    ['[Aluguel] Snorkel + the permanent pieces', { headMiddle: 19275 }, { armor: 15174, garment: 20819 }, {}],
+    ['Colar Sombrio Autoportante, refines at 44', shadow(24185, 4), bearer(8), allStatus],
+    ['the same, refines at 45', shadow(24185, 5), bearer(8), { ...allStatus, hpPercent: 45 - 60 }],
+    ['the same, refines at 60', shadow(24185, 10), bearer(10), allStatus],
+    ['Sobrevivente Ilusional: the delay follows the weapon', manteau(0), rod(9), { hp: 1000, matk: 20 * 9 - 50, acd: 9 }],
+    ['Sobrevivente Ilusional: the resistance follows the garment', manteau(9), rod(0), { hp: 1000, matk: -50, subele_neutral: 4 }],
+    ['Sobrevivente Ilusional: the resistance stops at +10', manteau(14), rod(0), { hp: 1000, matk: -50, subele_neutral: 5 }],
+  ])('%s', (_name, own, partner, expected) => {
+    expect(setOf(own, partner)).toEqual(expected);
+  });
+
+  it('leaves the DEF +2 of the Fricca set off the shield, whose text has none', () => {
+    expect(statusOf({ shield: 2115 }).def - statusOf({}).def).toBe(ITEM_DB[2115].defense);
+  });
+});
+
+describe('effects of a piece on its own', () => {
+  it.each<[string, Doll, Record<string, number>]>([
+    ['Adaga Negra +5', { weapon: 13061, weaponRefine: 5 }, { 2284: 30, atkPercent: 0, matk: 0 }],
+    // "A cada refino a partir do +6": the sixth refine is the first that counts.
+    ['Adaga Negra +6', { weapon: 13061, weaponRefine: 6 }, { 2284: 32, atkPercent: 0, matk: 3 }],
+    ['Adaga Negra +10', { weapon: 13061, weaponRefine: 10 }, { 2284: 40, atkPercent: 0, matk: 15 }],
+    ['Katar Real +8', { weapon: 28046, weaponRefine: 8 }, { atk: 32, atkPercent: 5, 2036: 0, 2037: 0, p_race_undead: 0 }],
+    ['Katar Real +11', { weapon: 28046, weaponRefine: 11 }, { atk: 44, atkPercent: 5, 2036: 20, 2037: 20, p_race_undead: 20, p_race_angel: 20 }],
+    ['Diadema Atemporal +10', { headUpper: 18551, headUpperRefine: 10 }, { acd: 0, fct: 0.5 }],
+    ['Diadema Atemporal +11', { headUpper: 18551, headUpperRefine: 11 }, { acd: 15, fct: 0.5 }],
+    ['Esfíngico Ilusional +0', { weapon: 2039 }, { dex: 2, int: 6 }],
+    ['Esfíngico Ilusional +7', { weapon: 2039, weaponRefine: 7 }, { dex: 5, int: 9 }],
+    ['Esfíngico Ilusional +14', { weapon: 2039, weaponRefine: 14 }, { dex: 7, int: 11 }],
+    ['Quatrilho', { weapon: 1527 }, { p_element_earth: 10, p_element_undead: 10, p_race_demihuman: 10, p_race_player_human: 10 }],
+    ['the newer Quatrilho', { weapon: 16024 }, { p_element_earth: 10, p_element_undead: 10, p_race_demihuman: 10, p_race_player_human: 10 }],
+    ['Cilindro de Oxigênio +7', { garment: 20819, garmentRefine: 7 }, { flee: 19, hit: 7 }],
+    ['[Aluguel] Cilindro de Oxigênio', { garment: 20855 }, { flee: 30, hit: 30 }],
+  ])('%s', (_name, doll, expected) => {
+    const [worn, bare] = [statusOf(doll), statusOf({})];
+
+    expect(Object.fromEntries(Object.keys(expected).map((key) => [key, (worn[key] || 0) - (bare[key] || 0)]))).toEqual(expected);
+  });
+
+  it.each([20748, 20749])('gives each attribute of Manto dos Esquecidos (%i) its own lines, from 90', (garment) => {
+    const at = (stats: Doll, garmentRefine: number) => {
+      const { matk = 0, subele_neutral = 0 } = statusOf({ garment, garmentRefine, ...stats });
+      return { matk, subele_neutral };
+    };
+
+    expect(at({ int: 90, vit: 1 }, 10)).toEqual({ matk: 10 + 2 * 10, subele_neutral: 0 });
+    expect(at({ int: 89, vit: 90 }, 7)).toEqual({ matk: 0, subele_neutral: 3 });
+    expect(at({ int: 89, vit: 90 }, 8)).toEqual({ matk: 0, subele_neutral: 6 });
+    expect(at({ int: 89, vit: 90 }, 10)).toEqual({ matk: 0, subele_neutral: 10 });
   });
 });
 
