@@ -431,7 +431,7 @@ move skill points itself, because every point changes which gear wins: a person'
 
 The score is the **seconds until the worst attack takes the whole HP, on average**: HP over the highest expected DPS,
 with accuracy, critical and blocking inside. HP alone or DEF alone is the wrong goal. A plain link stands for the skill it carries,
-with every arrow and converter of the store, because an attacker changes those in the middle of a fight. `race`,
+with every arrow and converter of the store and with no converter, because an attacker changes those in the middle of a fight. `race`,
 `optimize`, `slot`, `diagnose` and `compare` work the same, in seconds.
 
 - `check` prints the sheet, the reductions by category, and per attack: average per use, uses and seconds, and each cut.

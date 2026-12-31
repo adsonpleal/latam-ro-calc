@@ -1,0 +1,12 @@
+{
+  "type": "patch",
+  "logs": [
+    "No **Modo ROS**, a busca de builds por IA (skill `optimize-build`) passa a testar cada flecha também sem conversor, tanto para o atacante quanto para a build de ataque. Antes, uma build de defesa podia parecer mais resistente do que é."
+  ],
+  "logs_es": [
+    "En el **Modo ROS**, la búsqueda de builds por IA (skill `optimize-build`) ahora prueba cada flecha también sin convertidor, tanto para el atacante como para la build de ataque. Antes, una build de defensa podía parecer más resistente de lo que es."
+  ],
+  "logs_en": [
+    "In **ROS mode**, the AI build search (`optimize-build` skill) now also tries every arrow without a converter, both for the attacker and for the attack build. Before, a defense build could look tougher than it is."
+  ]
+}
