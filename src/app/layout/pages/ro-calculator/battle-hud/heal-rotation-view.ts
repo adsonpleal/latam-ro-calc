@@ -184,6 +184,7 @@ export const buildHealRotationView = (input: {
       critWeighted: false,
       hitRate: 100,
       hitWeighted: false,
+      blockChance: 0,
       damageRanges: [],
       hasDamageSpread: false,
       occurrence,

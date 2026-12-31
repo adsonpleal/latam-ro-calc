@@ -256374,6 +256374,12 @@
       ],
       "subrace_demihuman": [
         "-10"
+      ],
+      "p_pene_race_player_human": [
+        "100"
+      ],
+      "p_pene_race_demihuman": [
+        "100"
       ]
     }
   },
@@ -256517,6 +256523,12 @@
       ],
       "subrace_demihuman": [
         "-10"
+      ],
+      "p_pene_race_player_human": [
+        "100"
+      ],
+      "p_pene_race_demihuman": [
+        "100"
       ]
     }
   },
@@ -257025,6 +257037,12 @@
       ],
       "subrace_demihuman": [
         "10"
+      ],
+      "p_pene_race_player_human": [
+        "100"
+      ],
+      "p_pene_race_demihuman": [
+        "100"
       ]
     }
   },
@@ -259374,6 +259392,12 @@
       ],
       "p_race_player_human": [
         "25"
+      ],
+      "p_pene_race_player_human": [
+        "100"
+      ],
+      "p_pene_race_demihuman": [
+        "100"
       ]
     }
   },
@@ -278528,6 +278552,9 @@
       ],
       "healReceived": [
         "6===12"
+      ],
+      "vit": [
+        "EQUIP_ID[2483&&2586]===5"
       ]
     }
   },
@@ -278569,6 +278596,9 @@
       ],
       "dmg_taken_range": [
         "6===20"
+      ],
+      "dex": [
+        "EQUIP_ID[2484&&2586]===5"
       ]
     }
   },
@@ -278611,6 +278641,12 @@
       ],
       "dmg_taken_range": [
         "6===15"
+      ],
+      "int": [
+        "EQUIP_ID[2485&&2587]===5"
+      ],
+      "mdef": [
+        "EQUIP_ID[2485&&2587]===10"
       ]
     }
   },

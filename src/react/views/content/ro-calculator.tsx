@@ -640,7 +640,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "filter": true,
 "showClear": true,
 "value": vm.selectedPvpTargetId,
-"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; (vm.selectedPvpTargetId = $event) }))(value); ((event: any) => vm.action(() => { const $event = event; vm.calculatePvp() }))({value, originalEvent: event}); })}}></Render></Render></Render></Render></Render>
+"onModelChange": (value: any, event: any) => vm.action(() => { ((event: any) => vm.action(() => { const $event = event; vm.onPvpTargetChange($event) }))(value); })}}></Render></Render></Render></Render></Render>
 {(() => { const __condition61 = (vm.pvpTargets.length === 0);  return __condition61 ? <><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="p" props={{"className": ["pvp-empty-message"].filter(Boolean).join(' ')}}>{rich(vm.rosMode ? 'ros.pvpEmpty' : 'calc.pvpEmpty')}</Render></Render></> : null; })()}
 {(() => { const __condition62 = vm.pvpSummary;  return __condition62 ? <><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="app-battle-hud" props={{"totalSummary": vm.pvpSummary,
 "totalSummary2": vm.pvpSummary2,
@@ -655,6 +655,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "showLeftWeapon": vm.showLeftWeapon,
 "selectedMonster": 0,
 "selectedMonsterName": vm.selectedPvpTarget?.name,
+"targetEditUrl": vm.pvpTargetEditUrl,
 "spriteUrlOverride": vm.pvpTargetSpriteUrl,
 "spriteFallbackUrl": vm.pvpTargetFallbackSprite,
 "compareItemNames": vm.compareItemNames,

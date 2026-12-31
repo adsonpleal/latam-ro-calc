@@ -37,6 +37,7 @@ const defFromPrestige = (prestigeLv: number, baseLevel: number): number => {
   (char as any).bonuses = {
     activeSkillNames: new Set<string>(),
     usedSkillMap: new Map<string, number>(prestigeLv ? [['Prestige', prestigeLv]] : []),
+    learnedSkillMap: new Map<string, number>(),
   };
 
   const totalBonus: any = {};
@@ -84,19 +85,20 @@ describe('both buffs reach the Imperial Guard and keep older saves addressable',
   // They are appended, never inserted: a positional save written before they existed
   // addresses every other control by the same index it always did. The Imperial Guard is
   // what forces this — its own controls are pushed after the Royal Guard's list.
-  it('appends them last on both classes, after the final job’s own controls', () => {
+  it('appends them after the final job’s own controls, and later additions after them', () => {
     for (const char of [new RoyalGuard(), new ImperialGuard()]) {
       const names = char.activeSkills.map((s) => s.name);
-      expect(names.slice(-2)).toEqual(['Vanguard Force', 'Prestige']);
+      expect(names.slice(-4)).toEqual(['Vanguard Force', 'Prestige', 'Defending Aura', 'Endure']);
     }
-    expect(new ImperialGuard().activeSkills.map((s) => s.name).slice(0, -2)).toContain('Guard Stance');
+    expect(new ImperialGuard().activeSkills.map((s) => s.name).slice(0, -4)).toContain('Guard Stance');
   });
 
-  it('still matches a save taken before the two were added', () => {
+  it('still matches a save taken before each pair was added', () => {
     const char = new ImperialGuard();
     const current = char.activeSkills.length;
     expect(char.matchesSavedSkillCount('active', current)).toBe(true);
     expect(char.matchesSavedSkillCount('active', current - 2)).toBe(true);
+    expect(char.matchesSavedSkillCount('active', current - 4)).toBe(true);
     expect(char.matchesSavedSkillCount('active', current - 3)).toBe(false);
   });
 

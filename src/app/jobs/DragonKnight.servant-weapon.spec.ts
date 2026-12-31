@@ -33,9 +33,9 @@ function simulate(level: number, attacksPerSecond = 4, ranged = false, accuracy 
 describe('Espada Alada autocast', () => {
   it('appends a level control without moving saved Dragon Knight toggles', () => {
     const cls = new DragonKnight();
-    expect(cls.activeSkills.slice(-3).map(skill => skill.name))
-      .toEqual(['Vigor', 'Dragonic Aura', 'Servant Weapon']);
-    expect(cls.activeSkills.at(-1)!.dropdown.map(option => option.value)).toEqual([0, 5, 4, 3, 2, 1]);
+    expect(cls.activeSkills.slice(-4).map(skill => skill.name))
+      .toEqual(['Vigor', 'Dragonic Aura', 'Servant Weapon', 'Endure']);
+    expect(cls.activeSkills.at(-2)!.dropdown.map(option => option.value)).toEqual([0, 5, 4, 3, 2, 1]);
     expect(new RuneKnight().autoCastDefinitions.some(rule => rule.key === 'servant-weapon')).toBe(false);
   });
 

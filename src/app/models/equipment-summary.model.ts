@@ -337,6 +337,13 @@ export interface EquipmentSummaryModel {
   /** Long-ranged physical damage reduction (Gazeti-card family). Only applied
    *  vs a ranged physical hit (see core/pvp.ts `isRanged`). Percentage (0-100). */
   dmg_taken_range: number;
+  /** Aura Sagrada: a cut of the finished ranged physical damage, multiplied over every gear
+   *  category instead of added to one (docs/pvp.md §4). Percentage (0-100). */
+  dmg_taken_range_final: number;
+  /** Chance (0-100) of not taking a hit at all: Bloqueio against physical attacks,
+   *  Prestígio Divino against magic. Weighs the expected damage, never the min and max. */
+  block_chance_physical: number;
+  block_chance_magical: number;
 
   /** Element and race resistances limited to physical or magical incoming damage. */
   subele_all_physical: number;

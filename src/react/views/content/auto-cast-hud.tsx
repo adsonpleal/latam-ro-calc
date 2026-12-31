@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { SkillFormulaSelector } from '../../ui/skill-formula-selector';
 import { Render, displayPipe, interpolate, classNames, parseStyle, normalizeStyle, identityKey } from '../render';
 import { useText } from '../../state/use-text';
+import { BlockChanceRow } from './block-chance-row';
 export function Content({vm, services}: {vm: any; services: any}) {
 const t = useText();
 return <><Render tag="div" props={{"className": ["auto-cast-hud"].filter(Boolean).join(' ')}}>{(() => { let sharedDamagePopovers: any = vm["sharedDamagePopovers"];
@@ -317,6 +318,7 @@ const first = __index20 === 0; return <Fragment key={identityKey(vm.trackDetail(
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('ac.noCriPartRow', { rate: displayPipe("number", (100 - steps.criRate), ["1.0-1"], services) })}</Render>
 <Render tag="span" props={{}}>{interpolate(["",""], [displayPipe("number", steps.noCriPart, ["1.0-0"], services)])}</Render></Render></></> : autoCastFlatMean({}); })()}
 
+<BlockChanceRow chance={steps.blockChance} services={services} />
 <Render tag="div" props={{"className": ["kv total"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('ac.expectedPerHitTotal')}</Render>
 <Render tag="span" props={{"className": ["orange"].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", steps.totalDamage, ["1.0-0"], services)])}</Render></Render>
 {(() => { const __condition40 = (steps.totalHit > 1);  return __condition40 ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.timesHits')}</Render>
@@ -370,6 +372,7 @@ const autoCastDpsFallback = (context: any) => {  return <><Render tag="div" prop
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('ac.noCriPartRow', { rate: displayPipe("number", (100 - steps.criRate), ["1.0-1"], services) })}</Render>
 <Render tag="span" props={{}}>{interpolate(["",""], [displayPipe("number", steps.noCriPart, ["1.0-0"], services)])}</Render></Render></></> : basicFlatMean({}); })()}
 
+<BlockChanceRow chance={steps.blockChance} services={services} />
 <Render tag="div" props={{"className": ["kv total"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('ac.expectedPerHitTotal')}</Render>
 <Render tag="span" props={{"className": ["orange"].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", steps.totalDamage, ["1.0-0"], services)])}</Render></Render>
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('ac.timesAttacks')}</Render>

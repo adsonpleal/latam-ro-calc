@@ -16,7 +16,7 @@ import { SKILL_NAME } from 'src/app/constants/skill-name';
 import { Monster, Weapon } from 'src/app/domain';
 import { AtkSkillModel, CharacterBase, Doram } from 'src/app/jobs';
 import { resolveSkillById, SKILL_ID_BY_NAME } from 'src/app/skills';
-import { DEFAULT_PVP_CONTEXT, pickDefenderBonus, PlayerTargetProfile, PvpContext, PvpMode, woeFleeMultiplier } from './pvp';
+import { DEFAULT_PVP_CONTEXT, pickDefenderBonus, PlayerTargetProfile, PvpContext, PvpMode, TARGET_PROFILE_VERSION, woeFleeMultiplier } from './pvp';
 import { bonusKeyLabel } from 'src/app/core/bonus-key-label';
 import { createRawTotalBonus, floor, HEAD_SLOTS, isNumber, round } from 'src/app/utils';
 import { ChanceModel } from 'src/app/models/chance-model';
@@ -2040,7 +2040,14 @@ export class Calculator {
       luk: s.totalLuk,
       isDoram: this._class instanceof Doram,
       defenderBonus: pickDefenderBonus(this.totalEquipStatus as unknown as Record<string, number>),
+      armorElement: this.armorElement,
+      version: TARGET_PROFILE_VERSION,
     };
+  }
+
+  /** Property of the armour being worn: the card's (Carta Angeling), or the piece's own. */
+  private get armorElement(): ElementType {
+    return this.getItem(this.model.armorCard)?.armorElement ?? this.getItem(this.model.armor)?.armorElement ?? ElementType.Neutral;
   }
 
   /** The current build's own defender-side reductions (subrace_/subele_/…), for the
@@ -2089,7 +2096,7 @@ export class Calculator {
           hp: sheet.maxHp,
           ...sheet.defenses,
           bonus: pickDefenderBonus(sheet.totalBonus as unknown as Record<string, number>),
-          armorElement: this.getItem(this.model.armorCard)?.armorElement ?? this.getItem(this.model.armor)?.armorElement ?? ElementType.Neutral,
+          armorElement: this.armorElement,
         },
       } : null,
       weapon: this.weaponData.data,

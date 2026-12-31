@@ -149,6 +149,7 @@ export class Ranger extends Sniper {
       fct: 0,
       vct: 0,
       cd: 0,
+      rateUnconfirmed: true,
       isMelee: true,
       element: ElementType.Neutral,
       // https://browiki.org/wiki/Bomba_Rel%C3%B3gio

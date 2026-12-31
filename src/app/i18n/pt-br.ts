@@ -447,6 +447,8 @@ export const ptBR = {
   'hud.relieve': 'Aliviar',
   'hud.relieveTooltip': 'Aliviar reduz todo o dano físico e mágico recebido pelo monstro. Em Jardim Secreto o nível acompanha o Escudo de Energia: derrube as 4 Peças de Guardião para baixá-lo.',
   'hud.elementTable': 'Ver tabela elemental',
+  'hud.editTarget': 'Editar o alvo {name} em outra aba',
+  'hud.editTargetTooltip': 'Abre a build do alvo em outra aba. Ao salvar lá, a nova versão aparece nesta lista de alvos.',
   'hud.difficulty': 'Dificuldade',
   'hud.betelgeuseDifficulty': 'Dificuldade do Betelgeuse',
   'hud.damageReduction': 'Redução de dano',
@@ -533,6 +535,7 @@ export const ptBR = {
   'hud.hitsPerSecUnit': ' Hits/s',
   'hud.timingUnknownFull': 'Prévia: tempos ainda não publicados. DPS, duração do combo e tempo para derrotar o alvo indisponíveis.',
   'hud.timingUnknownShort': 'Prévia: tempos de conjuração e espera ainda não publicados.',
+  'hud.rateUnconfirmed': 'O cliente não informa conjuração, espera nem recarga desta habilidade: os usos por segundo seguem só a Vel.Atq. O DPS é um teto; compare pelo dano por uso.',
 
   // The custom-item studio. The item kinds, the bonus names and the generated item
   // description come from `core/custom-items.ts` and stay in pt-BR, like the item data.
@@ -844,6 +847,10 @@ export const ptBR = {
   'cs.hitsPerSecondCompare': 'Golpes por segundo (comparação)',
   'cs.simLoaded': 'Simulação carregada',
   'cs.loadedFromLink': 'Carregada a partir do link compartilhado.',
+  'cs.sharedOpponent': 'Oponente do link',
+  'cs.sharedOpponentNamed': '{name} (do link)',
+  'cs.targetLeftOut': 'Link sem o alvo',
+  'cs.targetLeftOutDetail': 'A build do alvo não coube no link, que saiu só com a sua. Envie o alvo em um link separado.',
   'cs.dataFailed': 'Falha ao carregar os dados',
   'cs.dataFailedDetail': 'Não foi possível baixar a base de itens. Recarregue a página.',
   'cs.linkItemsInvalid': 'Itens do link inválidos',
@@ -1088,6 +1095,7 @@ export const ptBR = {
   'pop.accuracyNoCri': 'Precisão (só sem crít.)',
   'pop.accuracy': 'Precisão',
   'pop.timesAccuracy': '× Precisão',
+  'pop.targetBlock': 'Não bloqueado pelo alvo',
   'pop.criPart': 'Parte com crít.',
   'pop.noCriPart': 'Parte sem crít.',
   'pop.avgPerHit': '= Dano médio por golpe',
@@ -1198,6 +1206,8 @@ export const ptBR = {
   'rot.noCrit': '• Sem crít.',
   'rot.hitLabel': '• Acerto',
   'rot.tipHit': 'Só {pct}% dos usos sem crítico acertam este alvo; nos outros ele esquiva e o golpe não causa dano. A média e o DPS já descontam esses erros — mais Precisão aumenta essa chance.',
+  'rot.blockLabel': '• Bloqueio',
+  'rot.tipBlock': 'O alvo tem {pct}% de chance de bloquear o golpe e não sofrer dano. A média e o DPS já descontam isso; o mínimo e o máximo são de um golpe que acerta.',
   'rot.noDamage': 'Não causa dano',
 
   'eq.needWeaponForLeftWeapon': 'Equipe uma arma para poder usar outra arma',

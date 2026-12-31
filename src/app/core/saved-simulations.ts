@@ -66,6 +66,11 @@ const buildEntry = (
 export class SavedSimulationStore {
   constructor(private readonly storage: StorageLike) {}
 
+  /** Whether a `storage` event is about the saves; clearing the storage comes with no key. */
+  static isSavesKey(key: string | null): boolean {
+    return key === null || key === SAVES_KEY;
+  }
+
   /** All saves, newest first. Tolerant of a corrupt/missing value. */
   list(): SavedSimulation[] {
     try {

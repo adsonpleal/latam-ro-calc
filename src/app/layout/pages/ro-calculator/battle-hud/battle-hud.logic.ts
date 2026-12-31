@@ -633,6 +633,8 @@ export interface DpsSteps {
   avgBasicDamage: number;
   criRate: number;
   accuracy: number;
+  /** Chance (0-100) that a player target blocks the use; 0 against monsters. */
+  blockChance: number;
   /** The crit damage one hit deals — the other outcome `avgDamagePerHit` averages. */
   criDmg: number;
   /** `criDmg x criRate`, expressed in damage (calc-dmg-dps works in percent units and
@@ -676,6 +678,7 @@ export function buildDpsSteps(dmg: {
   skillDpsInputHitsPerSec?: number;
   skillCriRateToMonster?: number;
   skillAccuracy?: number;
+  skillBlockChance?: number;
   skillTotalHit?: number;
 } | null | undefined): DpsSteps | null {
   if (!dmg) return null;
@@ -686,12 +689,14 @@ export function buildDpsSteps(dmg: {
     criDmg: dmg.skillDpsInputCriDmg || 0,
     hitsPerSec: dmg.skillDpsInputHitsPerSec || 0,
     accRate: dmg.skillAccuracy || 0,
+    blockChance: dmg.skillBlockChance,
   });
   const totalHit = dmg.skillTotalHit || 0;
   return {
     avgBasicDamage: detailed.avgBasicDamage,
     criRate: detailed.limitedCriRate,
     accuracy: detailed.limitedAccuracy,
+    blockChance: detailed.blockChance,
     criDmg: dmg.skillDpsInputCriDmg || 0,
     criPart: detailed.criHit / 100,
     noCriPart: detailed.nonCriHit / 100,

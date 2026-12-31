@@ -4,3 +4,31 @@ app-battle-monster-card {
   width: 100%;
   container-type: inline-size;
 }
+/* A player names the target: one line whatever its length, with the pencil always beside it. */
+app-battle-monster-card .np-name--target {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+app-battle-monster-card .np-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+app-battle-monster-card .np-edit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  color: var(--text-color-secondary);
+}
+app-battle-monster-card .np-edit:hover,
+app-battle-monster-card .np-edit:focus-visible {
+  color: var(--primary-color);
+  background: var(--surface-hover);
+}

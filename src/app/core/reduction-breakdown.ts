@@ -145,6 +145,13 @@ export function buildReductionCategories(
   // Distance — only against ranged physical attacks (the Carta Gazeti family).
   push('Distância', [
     { label: 'Físico à distância', keys: ['dmg_taken_range'], percent: v('dmg_taken_range') },
+    { label: 'Aura Sagrada (multiplica à parte)', keys: ['dmg_taken_range_final'], percent: v('dmg_taken_range_final') },
+  ]);
+
+  // Not a reduction but the chance of taking nothing at all.
+  push('Chance de bloqueio', [
+    { label: 'Dano físico', keys: ['block_chance_physical'], percent: v('block_chance_physical') },
+    { label: 'Dano mágico', keys: ['block_chance_magical'], percent: v('block_chance_magical') },
   ]);
 
   // Redução plana — flat cut regardless of race/element. The reflected-damage row is the

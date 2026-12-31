@@ -1,7 +1,8 @@
 import { ElementType } from '../constants/element-type.const';
 import { ImproveConcentrationFn, IntensificationFn } from '../constants/share-active-skills';
 import { BeastBaneFn, DemonBane, DoubleAttackFn, FaithFn, HiltBindingFn, ImproveDodgeFn, IncreaseSPRecoveryFn, SnatcherFn } from '../constants/share-passive-skills';
-import { InfoForClass } from '../models/info-for-class.model';
+import { AdditionalBonusInput, InfoForClass } from '../models/info-for-class.model';
+import { applyShieldSkills, autoGuardLevels } from './_guard-skills';
 import { genSkillList } from '../utils';
 import {
   BACK_STAB,
@@ -515,9 +516,9 @@ export class SuperNovice extends CharacterBase {
       ],
     },
     // Bloqueio — a Crusader skill the Super Novice EX pool also carries (bROWiki's
-    // "O Eterno Aprendizado" box lists it under Superaprendizes EX). No bonus of its
-    // own; it is here so `LEARN_SKILL[Auto Guard==N]` items can read the learned
-    // level, which is what the Guardião Real II (Capa) set needs. Appended at the end
+    // "O Eterno Aprendizado" box lists it under Superaprendizes EX). Besides its own block
+    // chance, `LEARN_SKILL[Auto Guard==N]` items read the learned level, which is what
+    // the Guardião Real II (Capa) set needs. Appended at the end
     // on purpose: `passiveSkillIds` is positional, so inserting higher up would shift
     // every saved selection below it — including Hyper Novice's, which are pushed onto
     // this same list by `inheritSkills`.
@@ -525,21 +526,15 @@ export class SuperNovice extends CharacterBase {
       label: 'Auto Guard',
       name: 'Auto Guard',
       inputType: 'dropdown',
-      dropdown: [
-        { label: '-', value: 0, isUse: false },
-        { label: 'Nv 1', value: 1, isUse: true },
-        { label: 'Nv 2', value: 2, isUse: true },
-        { label: 'Nv 3', value: 3, isUse: true },
-        { label: 'Nv 4', value: 4, isUse: true },
-        { label: 'Nv 5', value: 5, isUse: true },
-        { label: 'Nv 6', value: 6, isUse: true },
-        { label: 'Nv 7', value: 7, isUse: true },
-        { label: 'Nv 8', value: 8, isUse: true },
-        { label: 'Nv 9', value: 9, isUse: true },
-        { label: 'Nv 10', value: 10, isUse: true },
-      ],
+      dropdown: autoGuardLevels(),
     },
   ];
+
+  override setAdditionalBonus(params: AdditionalBonusInput) {
+    applyShieldSkills(params, 0);
+
+    return super.setAdditionalBonus(params);
+  }
 
   override getMasteryAtk(info: InfoForClass): number {
     const { weapon } = info;

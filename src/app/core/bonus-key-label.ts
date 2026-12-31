@@ -61,6 +61,9 @@ export const ITEM_BONUS_LABELS: Record<string, string> = {
   dmg_taken_physical: 'Redução de dano físico recebido',
   dmg_taken_magical: 'Redução de dano mágico recebido',
   dmg_taken_range: 'Redução de dano físico à distância recebido',
+  dmg_taken_range_final: 'Aura Sagrada: redução de dano físico à distância',
+  block_chance_physical: 'Chance de bloquear dano físico',
+  block_chance_magical: 'Chance de bloquear dano mágico',
 };
 
 /**

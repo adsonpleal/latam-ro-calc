@@ -33,8 +33,8 @@ Duas coisas não existem hoje e precisam ser construídas:
    *"reduz o dano físico e mágico recebido de jogadores em 5%"* — hoje ignorado),
    mais uma **camada global de redução dos castelos de guerra**.
 2. **Um modelo de alvo-jogador.** Jogadores contam como: tipo de monstro
-   **Normal**, tamanho **Médio**, elemento **Neutro** (escopo V1 — detecção de
-   armadura elemental fica para depois), raça **RC_Player_Human** (ou
+   **Normal**, tamanho **Médio**, elemento **da armadura no nível 1** (Neutro sem
+   carta nem armadura elemental — ver §4.1), raça **RC_Player_Human** (ou
    **RC_Player_Doram** para classes Doram/summoner).
 
 ### Como o jogador difere de um monstro (importante)
@@ -215,6 +215,48 @@ aparecer no grafo de fórmula:
 A esquiva −20% dos modos de castelo aplica ao **flee do alvo** usado no cálculo
 de acerto do atacante (não ao dano).
 
+**Jogador é da classe Normal.** "Dano físico contra monstros normais" (`p_class_normal`) também vale contra
+jogadores, e `subclass_normal` reduz o dano que vem deles. Fontes: a página
+[Itens do bROWiki](https://browiki.org/wiki/Itens), que descreve o bônus como válido "somente para monstros
+normais e jogadores", e o `status.cpp` do rAthena (revisão da §4.1), que dá `CLASS_NORMAL` a todo jogador.
+No motor, `setPlayerTargetData` usa `type: 'normal'` e `defenderReductionSteps` recebe `attackerType: 'normal'`.
+
+### 4.1 Defesas que vêm de habilidade ou da armadura do alvo
+
+Conferidas na descrição do cliente, no bROWiki e no código do rAthena, revisão
+`d4b8e7b8f16061cc2496d377ac8f777ce72a4f39` (`battle.cpp`, `status.cpp`, `skill_db.yml`).
+Valem em todos os modos: PVP, WOE, WOE-TE e PVP ROS.
+
+| Defesa | Chave | Regra |
+|---|---|---|
+| Aura Sagrada (257) | `dmg_taken_range_final` | −(5 + 15·nv)% do dano **final** de golpe de arma à distância |
+| Bloqueio (249) | `block_chance_physical` | chance de anular um golpe de arma: 30% no Nv10 |
+| Prestígio Divino (2318) | `block_chance_magical`, `def` | chance de anular magia; DEF +[nv·15 + nv da Aura·10] × nível/100 |
+| Fé (248) | `subele_holy`, `hp` | resistência a Sagrado +5% por nível |
+| Vigor (8) | `mdef` | DEFM +1 por nível, enquanto durar |
+| Propriedade da armadura | `armorElement` do perfil | tabela de propriedades, nível 1: carta primeiro, depois a armadura |
+
+- **A Aura Sagrada multiplica à parte.** No rAthena ela age em `battle_calc_damage`, depois
+  das cartas e das reduções do equipamento, então não soma com `dmg_taken_range`: 20% de
+  equipamento e 80% da aura deixam 0,8 × 0,2 = 16%, não 0%. É a última etapa de
+  `defenderReductionSteps`. Só vale com escudo e não vale para magia, corpo a corpo nem dano
+  do tipo Misc (Ataque Aéreo do falcão, 129; Bomba Relógio, 2239). Custa Vel.Atq: −20% no Nv1, nada no
+  Nv5. O nível aprendido fica em Passivas, porque o Prestígio Divino o usa com a aura desligada.
+- **O bloqueio entra só no DPS.** Um golpe bloqueado dá 0 e um golpe que passa dá o dano
+  inteiro, então mínimo, máximo e "por uso" são os de um golpe que passa, e o DPS é
+  × (1 − chance). A chance aparece ao lado do acerto. Um golpe básico bloqueado também não
+  dispara autoconjuração. Bloqueio dura 300 s sem recarga, por isso conta sempre que
+  aprendido; as duas chances exigem ou assumem o que o rAthena assume (escudo para o Bloqueio).
+- **Quem ignora o Bloqueio** está em `constants/block-immune-skills.ts`, com a origem. A
+  Investida de Worg (2243) está na lista pelo rAthena; o bROWiki só diz que ela ignora o Reflexo de
+  Combate. **Falta conferir em jogo.**
+- **Não modelado:** Divina Providência (256) não pode ser usada em si mesmo nem em outro
+  Templário, então não é defesa do próprio alvo; Devoção (2322) deixa a armadura
+  Sagrada e ainda não muda a propriedade do alvo; duração e recarga não são descontadas (Prestígio
+  Divino dura de 30 a 90 s com recarga de 60 s; Vigor acaba em 7 golpes).
+- **Perfis salvos** antes disso não têm essas defesas: `TARGET_PROFILE_VERSION` faz a
+  aba PVP recalcular o alvo a partir da simulação salva.
+
 ---
 
 ## 5. Checklist de fases
@@ -264,7 +306,7 @@ de acerto do atacante (não ao dano).
   `pvp` sem camada WoE); no **HUD do alvo PVP** usa o `defenderBonus` do alvo + a camada
   WoE do modo ativo, e o drill-down cai nos itens do **oponente** (fonte + `slot→id` do
   alvo capturados em `buildProfileFromPreset`; `showBonusBreakdown`/`resolveBonusSource`
-  ganharam `sources`/`itemMap` opcionais). Math pura em `reduction-breakdown.ts`
+  ganharam `sources`/`itemMap` opcionais). Math pura em `core/reduction-breakdown.ts`
   (testada). Verificado no app: Chapéu de Angeling → "Raça: Humano 10%" → drill-down
   nomeando o item; alvo em WOE mostra as linhas −70%.
 - [x] **Fase 6b — Split da redução no grafo de fórmula.** O nó único "Redução PVP"
@@ -372,8 +414,8 @@ de acerto do atacante (não ao dano).
     categoria própria em `defenderReductionSteps`, aplicada só quando o golpe é
     físico **e** `isRanged` (arco básico ou skill à distância). Ex.: Carta Gazeti
     de Cristal (27110).
-- **Detecção de elemento por armadura elemental do alvo** (V1 é só Neutro).
-  *Decisão a registrar:* ler card/encantamento da armadura → elemento nível 1.
+- ~~**Detecção de elemento por armadura elemental do alvo**~~ — **feita**: carta da
+  armadura, depois a armadura, nível 1 (§4.1).
 - ~~**Nuance Human/Doram e separação classe-vs-raça**~~ — **resolvida** (§2): o
   alvo é `player_human`/`player_doram` e os itens foram reclassificados pela
   descrição. **O que sobrou:** itens cuja cláusula de raça de atacante nunca foi

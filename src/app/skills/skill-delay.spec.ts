@@ -85,6 +85,9 @@ const NO_CLIENT_ROW = new Set([
   372, // Golpe Combinado (Chain Crush Combo)
 ]);
 
+/** Of those, the ones something other than VelAtq paces in game, so their DPS is a ceiling. */
+const RATE_UNCONFIRMED = [2239, 2243];
+
 const at = (value: number | number[], level: number): number => (Array.isArray(value) ? value[level - 1] : value);
 const resolve = (value: AtkSkillModel[Field], level: number): number =>
   (typeof value === 'function' ? value(level) : value) ?? 0;
@@ -142,6 +145,12 @@ describe('atk skill cast/delay values', () => {
     }).map(({ skill }) => `${skill.name} (id ${SKILL_ID_BY_NAME[skill.name] ?? 'not in the catalog'})`);
 
     expect([...new Set(unexpected)]).toEqual([]);
+  });
+
+  it('flags the DPS of Bomba Relógio and Investida de Worg as a ceiling, and nothing else', () => {
+    const flagged = new Set(ROWS.filter(({ skill }) => skill.rateUnconfirmed).map(({ skill }) => SKILL_ID_BY_NAME[skill.name]));
+
+    expect([...flagged].sort((a, b) => a - b)).toEqual(RATE_UNCONFIRMED);
   });
 
   it('never selects a level above the client cap', () => {
