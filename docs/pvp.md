@@ -300,7 +300,7 @@ Valem em todos os modos: PVP, WOE, WOE-TE e PVP ROS.
   `pvp` sem camada WoE); no **HUD do alvo PVP** usa o `defenderBonus` do alvo + a camada
   WoE do modo ativo, e o drill-down cai nos itens do **oponente** (fonte + `slot→id` do
   alvo capturados em `buildProfileFromPreset`; `showBonusBreakdown`/`resolveBonusSource`
-  ganharam `sources`/`itemMap` opcionais). Math pura em `reduction-breakdown.ts`
+  ganharam `sources`/`itemMap` opcionais). Math pura em `core/reduction-breakdown.ts`
   (testada). Verificado no app: Chapéu de Angeling → "Raça: Humano 10%" → drill-down
   nomeando o item; alvo em WOE mostra as linhas −70%.
 - [x] **Fase 6b — Split da redução no grafo de fórmula.** O nó único "Redução PVP"
