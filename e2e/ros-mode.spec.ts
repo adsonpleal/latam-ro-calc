@@ -1,4 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
+import { encodeBuild } from '../src/app/core/share-codec';
+import { readShareToken } from '../src/app/core/share-path';
 
 /**
  * RO Stars mode, end to end: the tournament build is priced, refined, given a skill tree,
@@ -33,6 +35,53 @@ async function equip(page: Page, chip: string, name: string) {
 }
 
 const stored = (page: Page, key: string) => page.evaluate((name) => localStorage.getItem(name), key);
+
+test('the target of a link is edited in another tab and offered back in the first', async ({ page, context }) => {
+  // With its job bonuses, as every build the app writes has them.
+  const target = {
+    class: 11, rosMode: 1, level: 170, jobLevel: 60, vit: 120, shield: 2153, passiveSkillMap: { 'Auto Guard': 10 },
+    jobStr: 7, jobAgi: 3, jobVit: 7, jobInt: 10, jobDex: 7, jobLuk: 3,
+  };
+  const own = { class: 11, rosMode: 1, level: 170, jobLevel: 60, str: 120, weapon: 1418 };
+  await page.goto(`/#/?b=${encodeBuild(own, null, undefined, { opponent: target, opponentName: 'Tanque' })}`);
+  await ready(page);
+  const card = page.locator('app-battle-monster-card');
+  await expect(card.locator('.np-name')).toHaveText('Tanque (do link)');
+  const hp = await card.locator('.hud-hp-line').innerText();
+  const pencil = page.getByRole('link', { name: 'Editar o alvo Tanque (do link) em outra aba' });
+  await pencil.hover();
+  await expect(page.getByRole('tooltip')).toContainText('Abre a build do alvo em outra aba');
+
+  // The dev server answers a share path with the app but not its files, so the link is read
+  // in its query form, which the app takes as the same thing.
+  const token = readShareToken(await pencil.getAttribute('href'));
+  const popup = context.waitForEvent('page');
+  await pencil.click();
+  await (await popup).close();
+  const editor = await context.newPage();
+  await editor.goto(`/#/?b=${token}`);
+  await ready(editor);
+  await expect(editor.locator('app-battle-monster-card')).toHaveCount(0);
+  await editor.getByRole('button', { name: 'Salvar', exact: true }).first().click();
+  const dialog = editor.getByRole('dialog');
+  await dialog.getByRole('textbox').fill('Tanque novo');
+  await dialog.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect.poll(() => stored(editor, 'ro-saves')).toContain('Tanque novo');
+
+  await page.bringToFront();
+  await expect(card.locator('.np-name')).toHaveText('Tanque (do link)');
+  await page.locator('#pvpTargetHud').click();
+  await page.getByRole('option', { name: 'Tanque novo', exact: true }).click();
+  await expect(card.locator('.np-name')).toHaveText('Tanque novo');
+  await expect(card.locator('.hud-hp-line')).toHaveText(hp);
+
+  // The editor autosaved the target's build; this tab's own is what a refresh finds here.
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.reload();
+  await ready(page);
+  await expect(card.locator('.np-name')).toHaveText('Tanque novo');
+  expect(JSON.parse((await stored(page, 'ro-set-ros'))!)).toMatchObject({ str: 120, weapon: 1418 });
+});
 
 test('a tournament build is priced, kept, shared and leaves the normal build alone', async ({ page, browser }) => {
   await boot(page);

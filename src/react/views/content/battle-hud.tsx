@@ -156,6 +156,7 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "betelgeuseHp": vm.betelgeuseHp,
 "betelgeuseHpOptions": vm.betelgeuseHpOptions,
 "betelgeuseHpChange": (value: number) => vm.action(() => { vm.betelgeuseHpChange.emit(value) }),
+"targetEditUrl": vm.targetEditUrl,
 "spriteUrlOverride": vm.spriteUrlOverride,
 "spriteFallbackUrl": vm.spriteFallbackUrl,
 "reductionCategories": vm.reductionCategories,

@@ -6,7 +6,7 @@
  * `RoCalculatorComponent#buildShareUrl` / `#consumeSharedBuild`.
  */
 import { CompareState } from 'src/app/core/compare-state';
-import { decodeShared, encodeBuild, ShareBattle } from 'src/app/core/share-codec';
+import { decodeShared, encodeBuildForLink, ShareBattle } from 'src/app/core/share-codec';
 import { isShortLink } from 'src/app/core/share-link-input';
 import { buildSharePath, readShareToken } from 'src/app/core/share-path';
 import { CharacterBase } from 'src/app/jobs/_character-base.abstract';
@@ -34,13 +34,19 @@ export interface Shortener {
 export const toPreset = (model: MainModel, char: CharacterBase): Record<string, any> =>
   toUpsertPresetModel(model, char) as unknown as Record<string, any>;
 
+/** `warnings` hears about an opponent that did not fit, as the link then opens without one. */
 export const buildShareUrl = (
   preset: Record<string, any>,
   appOrigin: string,
   compare?: CompareState | null,
   items?: CustomItemDefinition[],
   battle?: ShareBattle | null,
-): string => `${appOrigin.replace(/\/+$/, '')}${buildSharePath(encodeBuild(preset, compare, items, battle))}`;
+  warnings?: string[],
+): string => {
+  const { token, opponentLeftOut } = encodeBuildForLink(preset, compare, items, battle);
+  if (opponentLeftOut) warnings?.push('A build do oponente não coube no link, que abre sem ela. Envie o oponente em um link separado.');
+  return `${appOrigin.replace(/\/+$/, '')}${buildSharePath(token)}`;
+};
 
 /**
  * Accepts a full URL in either form (`/s/<token>/` or the legacy `#/?b=…`), a bare

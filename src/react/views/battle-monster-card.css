@@ -4,3 +4,19 @@ app-battle-monster-card {
   width: 100%;
   container-type: inline-size;
 }
+app-battle-monster-card .np-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  vertical-align: middle;
+  border-radius: 4px;
+  color: var(--text-color-secondary);
+}
+app-battle-monster-card .np-edit:hover,
+app-battle-monster-card .np-edit:focus-visible {
+  color: var(--primary-color);
+  background: var(--surface-hover);
+}

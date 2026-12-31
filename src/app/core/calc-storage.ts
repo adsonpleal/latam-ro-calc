@@ -6,6 +6,7 @@
 import { MAX_RELIEVE_LEVEL } from '../constants/monster-relieve';
 import { CompareState, sanitizeCompareState } from './compare-state';
 import { SlotColorLabels, sanitizeSlotColorLabels } from './slot-colors';
+import { sanitizeShareBattle } from './share-codec';
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -22,9 +23,26 @@ const AUTOSAVE_KEYS = {
   ros: { build: 'ro-set-ros', compare: 'ro-set-compare-ros' },
 } as const;
 const MODE_KEY = 'ro-mode';
+const ROS_TARGET_KEY = 'ro-ros-target';
 const autosaveKeys = (isRos: boolean) => isRos ? AUTOSAVE_KEYS.ros : AUTOSAVE_KEYS.normal;
 const SLOT_COLOR_LABELS_KEY = 'ro-color-labels';
 const SLOT_COLOR_SEEN_KEY = 'ro-color-seen';
+
+/** Who the RO Stars build on screen is being measured against. */
+export interface RosTarget {
+  /** The build a share link brought. It is no save of this browser's, so it is kept whole. */
+  linked?: { preset: Record<string, any>; name?: string };
+  /** Id of the target picked, a save's or the linked one's. */
+  picked?: string;
+}
+
+const sanitizeRosTarget = (raw: any): RosTarget => {
+  const battle = sanitizeShareBattle({ opponent: raw?.linked?.preset, opponentName: raw?.linked?.name });
+  return {
+    ...(battle?.opponent ? { linked: { preset: battle.opponent, name: battle.opponentName } } : {}),
+    ...(typeof raw?.picked === 'string' ? { picked: raw.picked } : {}),
+  };
+};
 
 export class CalcStorage {
   constructor(private readonly storage: StorageLike) {}
@@ -98,6 +116,20 @@ export class CalcStorage {
   /** Persist (or clear, when passed a null/empty state) the current comparison. */
   writeCompareState(state: CompareState | null, isRos = false): void {
     this.writeJson(autosaveKeys(isRos).compare, sanitizeCompareState(state));
+  }
+
+  /** The target of the RO Stars autosave: like the build, it is still there after a refresh. */
+  readRosTarget(): RosTarget {
+    return this.readJson(ROS_TARGET_KEY, sanitizeRosTarget, {});
+  }
+
+  writeRosTarget(target: RosTarget): void {
+    this.writeJson(ROS_TARGET_KEY, sanitizeRosTarget(target));
+  }
+
+  /** Whether `key` is part of what a refresh in RO Stars mode reads back. */
+  static isRosAutosaveKey(key: string | null): boolean {
+    return key === MODE_KEY || key === ROS_TARGET_KEY || key === AUTOSAVE_KEYS.ros.build || key === AUTOSAVE_KEYS.ros.compare;
   }
 
   /**

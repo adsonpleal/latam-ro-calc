@@ -80,9 +80,16 @@ Punho Supremo de Asura stops SP recovery for 5 s.
   searches, and the link of an opponent's build as `target.player`. Going over the budget is a
   problem `validate_build` reports. With `target.player` the result has `exchange` (each cut, uses and
   seconds to kill), and with `attackers`, `survival`: the same from the side being hit.
-- A share link carries the opponent the build was measured against (`p` under `__sim`), and opens with
-  it picked in PVP ROS as "Oponente do link". It is never saved on the reader's side, and a saved
-  simulation used as a target never goes into a link by itself.
+- **The link carries its target.** With a target picked in PVP ROS, saved or linked, the link has
+  its whole build and its name (`p` and `n` under `__sim`), and opens with it picked as "<name> (do
+  link)". It is not one of the reader's saves. `ro-ros-target` keeps it and the pick across a refresh,
+  until another ROS link is opened. A target never carries a target of its own.
+- A token over the limit of `share-path.ts` would be ignored without a word, so the target is then left
+  out and the app and the MCP say so. A link of about 4 KB or more also stays long: the shortener refuses it.
+- **The pencil by the target's name** opens that build in a new tab, through a link of its own. Saving it
+  there puts it in the first tab's list at once (`storage` event) and does not change the pick.
+- Both tabs autosave under `ro-set-ros`. A tab whose autosave another one wrote over writes its own back
+  when it gets the focus again, so a refresh returns the build that was on its screen.
 - A target's own defences — Aura Sagrada, Bloqueio, Prestígio Divino, Fé, Vigor, the property of the
   armour — are counted as `docs/pvp.md` §4.1 describes. The repo's `optimize-build` skill searches inside the same
   rules with `"ros": true` in its profile.

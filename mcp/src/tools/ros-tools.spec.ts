@@ -3,6 +3,8 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { ROS_BLOCKED_SKILL_IDS } from 'src/app/ros/ros-rules';
 import { SKILL_ID_BY_NAME } from 'src/app/skills';
+import { decodeShared, encodeBuild } from 'src/app/core/share-codec';
+import { buildSharePath, readShareToken } from 'src/app/core/share-path';
 import { loadDatasetFromDisk } from '../data/dataset.node';
 import { createMcpServer } from '../mcp-server';
 
@@ -191,6 +193,12 @@ describe('against another player', () => {
     expect(again.damage).toEqual(first.damage);
     expect(parsed.battle.opponent).toMatchObject({ class: RUNE_KNIGHT, className: 'Cavaleiro Rúnico' });
     expect((await call('calculate', { build: attacker, target: { player: parsed.battle.opponent.share } })).data.damage).toEqual(first.damage);
+    // The app names the target after the save it was; the name stays with it.
+    const { preset, battle } = decodeShared(readShareToken(first.share))!;
+    const named = `https://calc.test${buildSharePath(encodeBuild(preset, null, undefined, { ...battle, opponentName: 'Tanque' }))}`;
+    const hit = (await call('calculate', { build: { share: named } })).data;
+    expect(hit).toMatchObject({ target: { name: 'Tanque' }, damage: first.damage });
+    expect((await call('parse_share_link', { share: hit.share })).data.battle.opponent.name).toBe('Tanque');
     // A monster asked for by name wins over the link's opponent.
     expect((await call('calculate', { build: { share: first.share }, target: { monsterId: 21067 } })).data.target.id).toBe(21067);
   });

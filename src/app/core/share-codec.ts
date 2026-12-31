@@ -26,6 +26,7 @@ import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from
 import { MAX_RELIEVE_LEVEL } from '../constants/monster-relieve';
 import { CompareState, sanitizeCompareState } from './compare-state';
 import { CUSTOM_ITEM_LIMIT, CustomItemDefinition, isCustomItem } from './custom-items';
+import { isShareToken } from './share-path';
 
 /** Identity fields kept even when they equal a default, so a token is never empty. */
 const ALWAYS_KEEP = new Set(['class', 'level', 'jobLevel']);
@@ -45,6 +46,7 @@ const SKILL_PANELS: readonly (readonly [map: string, list: string])[] = [
 
 const MAX_EFFECTS = 64;
 const MAX_EFFECT_NAME = 120;
+const MAX_OPPONENT_NAME = 80;
 
 /**
  * What the build was being simulated against. Session state, not build state: the app
@@ -66,6 +68,8 @@ export interface ShareBattle {
    * reader has no saved simulation to find it in. An app from before it ignores the key.
    */
   opponent?: Record<string, any>;
+  /** What whoever shared the link calls the opponent. Absent when they had no name for it. */
+  opponentName?: string;
 }
 
 const effectNames = (raw: unknown): string[] => {
@@ -95,7 +99,13 @@ export const sanitizeShareBattle = (raw: unknown): ShareBattle | null => {
   const compareEffects = effectNames(source['compareEffects']);
   if (compareEffects.length) battle.compareEffects = compareEffects;
   const opponent = source['opponent'];
-  if (opponent && typeof opponent === 'object' && !Array.isArray(opponent) && Number.isInteger((opponent as any).class)) battle.opponent = opponent as Record<string, any>;
+  if (opponent && typeof opponent === 'object' && !Array.isArray(opponent) && Number.isInteger((opponent as any).class)) {
+    // A target is a build and nothing else: never a target, a comparison or items of its own.
+    const { [BATTLE_KEY]: _battle, [COMPARE_KEY]: _compare, [ITEMS_KEY]: _items, ...build } = opponent as Record<string, any>;
+    battle.opponent = build;
+    const name = source['opponentName'];
+    if (typeof name === 'string' && name.trim()) battle.opponentName = name.trim().slice(0, MAX_OPPONENT_NAME);
+  }
 
   return Object.keys(battle).length ? battle : null;
 };
@@ -172,7 +182,7 @@ export const encodeBuild = (
   if (sim) {
     const opponent = sim.opponent && dropDefaults(sim.opponent, ALWAYS_KEEP);
     if (opponent) compactSkillPanels(opponent);
-    delta[BATTLE_KEY] = dropDefaults({ m: sim.monster, r: sim.relieveLevel, h: sim.betelgeuseHp, e: sim.effects, c: sim.compareEffects, p: opponent });
+    delta[BATTLE_KEY] = dropDefaults({ m: sim.monster, r: sim.relieveLevel, h: sim.betelgeuseHp, e: sim.effects, c: sim.compareEffects, p: opponent, n: sim.opponentName });
   }
   // Short keys: the comparison rides in every compared build's URL, so its own
   // field names are worth compressing away.
@@ -183,6 +193,22 @@ export const encodeBuild = (
     delta[COMPARE_KEY] = cmp;
   }
   return compressToEncodedURIComponent(JSON.stringify(delta)).replace(/\+/g, '.');
+};
+
+/**
+ * The same, for a link: leaves the opponent out when the token would not be read back with
+ * it. A token over the limit is not refused, it is not seen, and the reader would land on
+ * their own build — so whoever makes the link has to be told the opponent stayed behind.
+ */
+export const encodeBuildForLink = (
+  preset: Record<string, any>,
+  compare?: CompareState | null,
+  items?: CustomItemDefinition[],
+  battle?: ShareBattle | null,
+): { token: string; opponentLeftOut: boolean } => {
+  const token = encodeBuild(preset, compare, items, battle);
+  if (!battle?.opponent || isShareToken(token)) return { token, opponentLeftOut: false };
+  return { token: encodeBuild(preset, compare, items, { ...battle, opponent: undefined, opponentName: undefined }), opponentLeftOut: true };
 };
 
 /** URL token → the sparse build delta plus its comparison, or null if absent/invalid.
@@ -210,7 +236,7 @@ export const decodeShared = (token: string | null | undefined, maxJsonChars?: nu
     const sim = obj[BATTLE_KEY];
     delete obj[BATTLE_KEY];
     const battle = sim && typeof sim === 'object'
-      ? sanitizeShareBattle({ monster: sim.m, relieveLevel: sim.r, betelgeuseHp: sim.h, effects: sim.e, compareEffects: sim.c, opponent: sim.p })
+      ? sanitizeShareBattle({ monster: sim.m, relieveLevel: sim.r, betelgeuseHp: sim.h, effects: sim.e, compareEffects: sim.c, opponent: sim.p, opponentName: sim.n })
       : null;
 
     return { preset: obj, compare, items: customItems, battle };

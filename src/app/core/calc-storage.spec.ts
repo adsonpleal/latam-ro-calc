@@ -108,6 +108,18 @@ describe('CalcStorage — one autosave per mode', () => {
     expect(store.readRosMode()).toBe(true);
   });
 
+  it('keeps the RO Stars target, and reads a broken one as none', () => {
+    const storage = fakeStorage();
+    const store = new CalcStorage(storage);
+    expect(store.readRosTarget()).toEqual({});
+    store.writeRosTarget({ linked: { preset: { class: 11, vit: 120 }, name: 'Tanque' }, picked: 'some-save' });
+    expect(store.readRosTarget()).toEqual({ linked: { preset: { class: 11, vit: 120 }, name: 'Tanque' }, picked: 'some-save' });
+    for (const broken of ['{', 'null', '{"linked":{"preset":{"vit":1}},"picked":7}']) {
+      storage.setItem('ro-ros-target', broken);
+      expect(store.readRosTarget()).toEqual({});
+    }
+  });
+
   it('lets the build say where it goes, and adds no mode key for a reader who never used ROS', () => {
     const storage = fakeStorage();
     const store = new CalcStorage(storage);

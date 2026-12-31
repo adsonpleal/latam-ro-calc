@@ -59,6 +59,8 @@ export class BattleHudComponent extends ViewState {
    compareItemNames: any[];
   /** Whether level, job level, stats and traits are compared too (they are not slots). */
    compareStats = false;
+  /** RO Stars: link that opens the target's build in a tab of its own, for the pencil by its name. */
+   targetEditUrl: string | null = null;
   // PVP: when the target is a player, override the monster sprite with the
   // target's paper-doll (and a bare-job fallback if that image fails to load).
    spriteUrlOverride: string | null = null;

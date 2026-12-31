@@ -70,9 +70,12 @@ function resolveBattle(dataset: Dataset, rb: ResolvedBuild, target?: TargetArg, 
   const linkedOpponent = rb.model.rosMode && target?.monsterId === undefined ? rb.battle?.opponent : undefined;
   if (target?.player !== undefined || linkedOpponent) {
     const opponent = resolveBuild(target?.player !== undefined ? { share: target.player } : { preset: linkedOpponent }, dataset);
-    const player = rosOpponent(opponent, dataset);
+    const opponentName = target?.player === undefined ? rb.battle?.opponentName : undefined;
+    const defenses = rosOpponent(opponent, dataset);
+    const player = { ...defenses, name: opponentName ?? defenses.name };
     return {
-      ...resolveTarget(dataset), name: player.name, player, opponent: toPreset(opponent.model, opponent.char) as Record<string, any> | undefined,
+      ...resolveTarget(dataset), name: player.name, player, opponentName,
+      opponent: toPreset(opponent.model, opponent.char) as Record<string, any> | undefined,
       relieveLevel: 0, betelgeuseHp: undefined, effects: effects ?? rb.battle?.effects ?? [],
     };
   }
@@ -88,6 +91,7 @@ function resolveBattle(dataset: Dataset, rb: ResolvedBuild, target?: TargetArg, 
     name: monster.name as string,
     player: undefined as PlayerTargetProfile | undefined,
     opponent: undefined as Record<string, any> | undefined,
+    opponentName: undefined as string | undefined,
     monster: betelgeuseHp ? withBetelgeuseHp(monster, betelgeuseHp) : monster,
     relieveLevel,
     betelgeuseHp,
@@ -95,8 +99,8 @@ function resolveBattle(dataset: Dataset, rb: ResolvedBuild, target?: TargetArg, 
   };
 }
 
-const shareOf = (rb: ResolvedBuild, compare?: CompareState | null, battle?: ShareBattle | null) =>
-  buildShareUrl(toPreset(rb.model, rb.char), config.appOrigin, compare, rb.customItems, battle);
+const shareOf = (rb: ResolvedBuild, compare?: CompareState | null, battle?: ShareBattle | null, warnings?: string[]) =>
+  buildShareUrl(toPreset(rb.model, rb.char), config.appOrigin, compare, rb.customItems, battle, warnings);
 
 const seconds = (value: number): number | null => (Number.isFinite(value) ? round(value, 2) : null);
 
@@ -150,6 +154,7 @@ function tickedEffects(calc: any, battle: Battle, warnings: string[]): string[] 
 const battleOf = (battle: Battle, effects: string[] = battle.effects): ShareBattle => ({
   monster: battle.player ? undefined : battle.id,
   opponent: battle.opponent,
+  opponentName: battle.opponentName,
   relieveLevel: battle.relieveLevel,
   betelgeuseHp: battle.betelgeuseHp,
   effects,
@@ -190,7 +195,7 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
       // The link opens on the same target with the same procs ticked — by name, and only
       // the ones this build really offers.
       const ticked = tickedEffects(calc, battle, problems);
-      const share = shareOf(rb, null, battleOf(battle, ticked));
+      const share = shareOf(rb, null, battleOf(battle, ticked), problems);
       const result = projectResult(calc, rb, { include, targetId: battle.player ? undefined : battle.id, share, effects: ticked, relieveLevel: battle.relieveLevel, problems: [...problems, ...numberNotes(rb)], ros: rosSummary(rb, dataset) });
       return json(compact({
         ...result,
@@ -516,7 +521,7 @@ export function registerBridgeTools(server: McpServer, dataset: Dataset, shorten
         ? {
             battle: compact({
               target: decoded.battle.monster ? compact({ monsterId: decoded.battle.monster, name: dataset.monsters[decoded.battle.monster]?.name }) : undefined,
-              opponent: decoded.battle.opponent ? { class: decoded.battle.opponent['class'], className: dataset.classes.get(Number(decoded.battle.opponent['class']))?.name, share: buildShareUrl(decoded.battle.opponent, config.appOrigin) } : undefined,
+              opponent: decoded.battle.opponent ? { name: decoded.battle.opponentName, class: decoded.battle.opponent['class'], className: dataset.classes.get(Number(decoded.battle.opponent['class']))?.name, share: buildShareUrl(decoded.battle.opponent, config.appOrigin) } : undefined,
               relieveLevel: decoded.battle.relieveLevel,
               betelgeuseHp: decoded.battle.betelgeuseHp,
               effects: decoded.battle.effects,
@@ -551,10 +556,10 @@ export function registerBridgeTools(server: McpServer, dataset: Dataset, shorten
     // battle context only when the caller, or the link the build came from, named one.
     const named = target?.monsterId !== undefined || target?.player !== undefined || rb.battle?.monster !== undefined || rb.battle?.opponent !== undefined;
     const battle = named ? resolveBattle(dataset, rb, await normalizeTarget(target, shortener), effects) : null;
+    const warnings = [...rb.warnings, ...buildProblems(rb, dataset)];
     const url = shareOf(rb, state, battle
       ? { ...battleOf(battle), compareEffects: rb.battle?.compareEffects }
-      : { effects: effects ?? rb.battle?.effects, compareEffects: rb.battle?.compareEffects });
-    const warnings = [...rb.warnings, ...buildProblems(rb, dataset)];
+      : { effects: effects ?? rb.battle?.effects, compareEffects: rb.battle?.compareEffects }, warnings);
     const finalUrl = short ? await shortenShareUrl(url, config.shortenerUrl, undefined, shortener) : url;
     return json(
       compact({
