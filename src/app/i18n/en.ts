@@ -83,6 +83,8 @@ export const catalog: TranslatedCatalog = {
   'mcp.faqBuild': '*Does my build go anywhere?* Only what you send to the AI. The server keeps nothing.',
   'mcp.faqMath': '*Does the AI get the numbers wrong?* It does not do the maths: the simulator is what calculates. If a number looks odd, open the link it hands back and check it here.',
   'mcp.faqMissingItem': '*Item “outside the database”?* It exists in LATAM but has not been registered here yet, so it does not enter the calculations. Tell us on Discord and we will add it.',
+  'mcp.skillTitle': 'Build optimizer skill',
+  'mcp.skillText': 'Teaches your agent to search for the best build. It uses the simulator’s code: ask the agent to clone the repository and follow the skill.',
   'mcp.trouble': 'Something went wrong?',
   'mcp.exampleSearch.title': 'Look for items',
   'mcp.exampleSearch.prompt': 'Which headgears give long-range damage for a Windhawk?',
