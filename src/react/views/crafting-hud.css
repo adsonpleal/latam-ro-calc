@@ -36,10 +36,14 @@ app-crafting-hud {
 .craft-group {
   display: flex;
   flex-direction: column;
+  /* The point the item list hangs from is taken out of the flow against this. */
+  position: relative;
   /* The 6px the list outside keeps between its own children. The heading used to carry
      it as a margin, which left "Adicionar item" sitting flush on the last row. */
   gap: 6px;
-  padding: 8px;
+  /* Named because the picker below is pinned to this same edge. */
+  --craft-group-pad: 8px;
+  padding: var(--craft-group-pad);
   border: 1px solid var(--surface-border);
   border-radius: var(--border-radius);
 }
@@ -57,8 +61,15 @@ app-crafting-hud {
  * hangs from, directly under the "Adicionar item" button that asked for it. The field keeps
  * its place in the page — it is what the keyboard lands on and what the panel is measured
  * against — but it is given no height and nothing to see, so the reader is asked once.
+ *
+ * Out of the flow, and not merely flat: a child of zero height is still a child, and the
+ * column's own 6px gap was spent on it, so the container grew by that much the moment the
+ * list opened. Pinned to the bottom edge of the padding box, which is where the row that
+ * asked for it ends, it lands in the same place at no cost to the container's height.
  */
 app-crafting-hud .craft-picker {
+  position: absolute;
+  inset: auto var(--craft-group-pad) var(--craft-group-pad);
   height: 0;
 }
 

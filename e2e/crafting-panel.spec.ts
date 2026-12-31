@@ -194,8 +194,15 @@ test('a price typed into Preços is still there after a reload', async ({ page }
 
   // The container is already there, waiting for its first item.
   // The button is replaced by a field that opens on its own list, so the item is one click away.
+  const group = panel.locator('.craft-group').first();
+  const shut = await group.boundingBox();
   await panel.getByRole('button', { name: 'Adicionar item', exact: true }).click();
-  await page.getByRole('option', { name: 'Poção Vermelha', exact: true }).click();
+  const option = page.getByRole('option', { name: 'Poção Vermelha', exact: true });
+  await expect(option).toBeVisible();
+  // The list hangs off a point outside the container's flow, so asking for it moves nothing:
+  // the box it opens under is the same box it opened from.
+  expect(await group.boundingBox(), 'The container grew when the item list opened.').toEqual(shut);
+  await option.click();
   await expect(panel.getByText('Poção Vermelha', { exact: true })).toBeVisible();
 
   const openSettings = async () => {
