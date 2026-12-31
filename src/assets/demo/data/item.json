@@ -384931,5 +384931,121 @@
         "11===5"
       ]
     }
+  },
+  "12118": {
+    "id": 12118,
+    "aegisName": "Resist_Fire",
+    "name": "Poção Antifogo",
+    "unidName": "Poção Antifogo",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 3,
+    "itemSubTypeId": 768,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 1,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subele_fire": [
+        "20"
+      ],
+      "subele_water": [
+        "-15"
+      ]
+    }
+  },
+  "12119": {
+    "id": 12119,
+    "aegisName": "Resist_Water",
+    "name": "Poção Antiágua",
+    "unidName": "Poção Antiágua",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 3,
+    "itemSubTypeId": 768,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 1,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subele_water": [
+        "20"
+      ],
+      "subele_wind": [
+        "-15"
+      ]
+    }
+  },
+  "12120": {
+    "id": 12120,
+    "aegisName": "Resist_Earth",
+    "name": "Poção Antiterra",
+    "unidName": "Poção Antiterra",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 3,
+    "itemSubTypeId": 768,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 1,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subele_earth": [
+        "20"
+      ],
+      "subele_fire": [
+        "-15"
+      ]
+    }
+  },
+  "12121": {
+    "id": 12121,
+    "aegisName": "Resist_Wind",
+    "name": "Poção Antivento",
+    "unidName": "Poção Antivento",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 3,
+    "itemSubTypeId": 768,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 1,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subele_wind": [
+        "20"
+      ],
+      "subele_earth": [
+        "-15"
+      ]
+    }
   }
 }

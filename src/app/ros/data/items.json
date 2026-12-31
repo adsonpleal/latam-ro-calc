@@ -325,6 +325,12 @@
     20,
     25
    ]
+  },
+  "5387": {
+   "description": "A hairband that mixes Kafra Style and Cat Hairband Style. It looks so cute!\nInflicts a random abnormal status to an enemy when physically attacked.\nMDEF + 5\nClass : Headgear\nDefense : 1\nLocation : Upper\nWeight : 20\nRequired Level : 30\nJobs : All"
+  },
+  "18894": {
+   "description": "\"Walk on a rainbow trail; walk on a trail of song, and all about you will be beauty.\nThere is a way out of every dark mist, over a rainbow trail. - Robert Motherwell\"\nReduces damage from Demi-human by 5%\nConcept by Clarissa Morgenstern of pRO New Chaos Server\nType : Headgear\nDefense : 5\nLocation : Mid\nWeight : 50\nRequired Level : 70\nJob : All Jobs"
   }
  }
 }

@@ -127,9 +127,12 @@ export class CalcStorage {
     this.writeJson(ROS_TARGET_KEY, sanitizeRosTarget(target));
   }
 
-  /** Whether `key` is part of what a refresh in RO Stars mode reads back. */
-  static isRosAutosaveKey(key: string | null): boolean {
-    return key === MODE_KEY || key === ROS_TARGET_KEY || key === AUTOSAVE_KEYS.ros.build || key === AUTOSAVE_KEYS.ros.compare;
+  /**
+   * Whether another tab writing `key` changes what a refresh of this one opens. Two normal
+   * tabs share one autosave by design, so there only the mode counts.
+   */
+  static isAutosaveKey(key: string | null, isRos: boolean): boolean {
+    return key === MODE_KEY || (isRos && (key === ROS_TARGET_KEY || key === AUTOSAVE_KEYS.ros.build || key === AUTOSAVE_KEYS.ros.compare));
   }
 
   /**

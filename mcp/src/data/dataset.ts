@@ -65,7 +65,8 @@ export interface Dataset {
    * item.json English text otherwise. Async because the map is ~7 MB and only two tools
    * need it, so both callers fetch it on first use rather than up front.
    */
-  description(id: number): Promise<string | undefined>;
+  /** The LATAM client's text, or the RO Stars one's: when `ros` asks for it, and for what LATAM never described. */
+  description(id: number, ros?: boolean): Promise<string | undefined>;
 }
 
 /**
@@ -95,9 +96,10 @@ export function buildDataset(src: DatasetSources, loadDescriptions: () => Promis
     monsterIndex: new MonsterIndex(src.monsters, src.latamMonsters),
     ros: rosContext,
     rosIndex: () => (rosIndex ??= storeIndex(rosContext(), src.latamExtra, mvpCards)),
-    async description(id: number): Promise<string | undefined> {
+    async description(id: number, ros = false): Promise<string | undefined> {
       descriptions ??= loadDescriptions();
-      return (await descriptions)[id];
+      const latam = (await descriptions)[id];
+      return ros || !latam ? rosContext().catalog.description(id, latam) : latam;
     },
   };
 }

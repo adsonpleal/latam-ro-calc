@@ -75,11 +75,18 @@ Punho Supremo de Asura stops SP recovery for 5 s.
   not a `SkillFormulaVersion`: Prévias off forces that back to `current`.
 - Items that differ from LATAM live in `data/items.json` and are laid over a copy of the item
   map. `item.json` is untouched, and the ROS-only items never reach normal mode.
+- Every item the store sells has a description, calculated or not. `tools/build-web-data.mjs` takes the store's
+  ids too: most supplies have no record in `item.json`, only their text in the LATAM client. Tiara de Kafra
+  Gatinha (5387) and Diadema Arco-íris (18894) are in no LATAM client, so theirs is the ROS client's, in English.
 
 - The MCP tools take `ros`, `skillTree` and `cart` in a build, `ros` in the item and skill
   searches, and the link of an opponent's build as `target.player`. Going over the budget is a
   problem `validate_build` reports. With `target.player` the result has `exchange` (each cut, uses and
-  seconds to kill), and with `attackers`, `survival`: the same from the side being hit.
+  seconds to kill), and with `attackers`, `survival`: the same from the side being hit. `damage_table`
+  takes several opponents in `players`. A duel has no `castsToKill`: that one counts the weakest hit, for monsters.
+- **A link opens in the mode of its build**, whatever mode the browser was left in, and the other mode's autosave
+  stays as it was. A link in the fragment form (`#/?b=`) opened in a tab that already runs the app changes only the
+  fragment, so `main.ts` loads the page again. Importar takes the opponent of a ROS link along with the build.
 - **The link carries its target.** With a target picked in PVP ROS, saved or linked, the link has
   its whole build and its name (`p` and `n` under `__sim`), and opens with it picked as "<name> (do
   link)". It is not one of the reader's saves. `ro-ros-target` keeps it and the pick across a refresh,
@@ -89,7 +96,8 @@ Punho Supremo de Asura stops SP recovery for 5 s.
 - **The pencil by the target's name** opens that build in a new tab, through a link of its own. Saving it
   there puts it in the first tab's list at once (`storage` event) and does not change the pick.
 - Both tabs autosave under `ro-set-ros`. A tab whose autosave another one wrote over writes its own back
-  when it gets the focus again, so a refresh returns the build that was on its screen.
+  when it gets the focus again, so a refresh returns the build that was on its screen. A normal tab takes back
+  only `ro-mode`, which a ROS link opened beside it changes. The back button does the same, on a page the browser kept.
 - A target's own defences — Aura Sagrada, Bloqueio, Prestígio Divino, Fé, Vigor, the property of the
   armour — are counted as `docs/pvp.md` §4.1 describes. The repo's `optimize-build` skill searches inside the same
   rules with `"ros": true` in its profile.

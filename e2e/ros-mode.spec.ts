@@ -83,6 +83,33 @@ test('the target of a link is edited in another tab and offered back in the firs
   expect(JSON.parse((await stored(page, 'ro-set-ros'))!)).toMatchObject({ str: 120, weapon: 1418 });
 });
 
+test('a link opened in a tab that already has the simulator opens, in the mode of its build', async ({ page, context }) => {
+  const build = { class: 11, rosMode: 1, level: 170, jobLevel: 60, str: 120, weapon: 1418 };
+  const ros = `/#/?b=${encodeBuild(build, null, undefined, { opponent: build, opponentName: 'Tanque' })}`;
+  await boot(page);
+  // Only the fragment changes here, which the browser does not load anything for.
+  await page.goto(ros);
+  await expect(dock(page)).toBeVisible({ timeout: 30_000 });
+  await ready(page);
+  await expect(page.locator('app-battle-monster-card .np-name')).toHaveText('Tanque (do link)');
+  await page.goto(`/#/?b=${encodeBuild({ class: 11, level: 200, jobLevel: 50, str: 99, weapon: 1418 })}`);
+  await expect(dock(page)).toHaveCount(0, { timeout: 30_000 });
+  await ready(page);
+  expect(JSON.parse((await stored(page, 'ro-set'))!).str).toBe(99);
+  expect(JSON.parse((await stored(page, 'ro-set-ros'))!).str).toBe(120);
+
+  // The same link in another tab leaves this one in its own mode.
+  const other = await context.newPage();
+  await other.goto(ros);
+  await ready(other);
+  await expect(dock(other)).toBeVisible();
+  await page.bringToFront();
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.reload();
+  await ready(page);
+  await expect(dock(page)).toHaveCount(0);
+});
+
 test('a long target name stays on one line beside its pencil, and is whole on hover', async ({ page }) => {
   const name = 'Tanque Guardião Real com Escudo Compressor e todas as reduções';
   const build = { class: 11, rosMode: 1, level: 170, jobLevel: 60, str: 120, weapon: 1418 };

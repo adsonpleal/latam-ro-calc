@@ -1,8 +1,17 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { captureShareEntry, resetShareEntry, shareEntryHref } from './share-entry';
+import { captureShareEntry, isLinkInFragment, resetShareEntry, shareEntryHref } from './share-entry';
 import { readShareToken } from './share-path';
 
 afterEach(() => resetShareEntry());
+
+describe('isLinkInFragment', () => {
+  it('is a link the browser would not load by itself', () => {
+    expect(isLinkInFragment('https://x/#/?b=abc')).toBe(true);
+    expect(isLinkInFragment('https://x/#/?customItem=abc')).toBe(true);
+    // These load the page, or are the page as the app leaves it.
+    for (const href of ['https://x/s/abc/', 'https://x/?b=abc', 'https://x/?b=abc#/', 'https://x/#/', 'https://x/']) expect(isLinkInFragment(href), href).toBe(false);
+  });
+});
 
 describe('shareEntryHref', () => {
   it('returns what was captured, not what the URL later became', () => {

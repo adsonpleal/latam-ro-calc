@@ -383,9 +383,25 @@ damage and 1 VIT loses.
   reductions: with no link given, build a plausible opponent first and say in the report who it was. A target with
   Bloqueio never dies for certain, so a `goal` against it stays under 100%: use the average uses in `check`.
 - **Report** the cost and the zeny left, the points used per tab, the opponents, and the uses and seconds to kill.
-  `check` prints all of it. The link opens in ROS mode with the opponent already picked in **PVP ROS**.
+  `check` prints all of it.
 - **Confirm (§6)** as usual: `calculate` takes the JSON `check` prints. If the published connector does not
   know a field, or its number differs, it is older than this checkout: say the number was only confirmed here.
+
+### A link that opens on its target
+
+A ROS link opens in ROS mode with the opponent inside it already picked in **PVP ROS**. Always give that link:
+
+- **Here**: `check`, `compare`, `goal` and `table` put the opponent in by themselves, the first of `players` (`--opponent 2`
+  for the second; `check` prints one link per opponent) or, with `attackers`, the attacker that kills the build first. `check` then
+  prints a second link, that attacker aimed at the build, which is where the site shows how long the build lasts: give both.
+  `import` puts the opponent of a link in `players`; for a build to survive, move it to `attackers`. `skills` builds nothing,
+  so it has no link.
+- **Connector**: pass the opponent's link, a short one too, as `target.player` to `calculate`, `compare_builds`, `optimize_slot` or
+  `share_link`, or several as `players` to `damage_table`. A build's own link keeps the opponent it carries.
+  `calculate` with `attackers` alone answers with the same two links as `check`: `share` and `survival.share`.
+- **Reading one back**: `parse_share_link` gives `battle.opponent.share`, the opponent's own link, ready for `target.player`.
+
+When the two builds do not fit in one link, the answer warns and the link opens on nobody: send the opponent's link beside it.
 
 ### The tree, before any search
 
@@ -402,8 +418,9 @@ Once there is a tree, passives come from it, never from `skills.passive`. With n
 allowed at its maximum: use that for a first look, never for the answer. Runes, acid and the like go in `cart`.
 
 After a run, `tree --profile <file> --skill "<…>"` prices each learned skill, with its points put back wherever the
-tabs still need them. What is worth 0% is free to trade: change the profile, run again, keep the better one. The search
-does not move skill points itself, because every point changes which gear wins: a person's idea, checked, beats a blind walk.
+tabs still need them. What stands on a skill goes with it, equal trades share a row, and the last line names what the
+attack needs. What is worth 0% is free to trade: change the profile, run again, keep the better one. The search does not
+move skill points itself, because every point changes which gear wins: a person's idea, checked, beats a blind walk.
 
 ### A build to survive
 
@@ -418,6 +435,7 @@ with every arrow and converter of the store, because an attacker changes those i
 `optimize`, `slot`, `diagnose` and `compare` work the same, in seconds.
 
 - `check` prints the sheet, the reductions by category, and per attack: average per use, uses and seconds, and each cut.
+  Attackers are numbered in the order of the profile, and those that hit the same share a row.
 - `sensitivity` takes one defence away at a time, against each attacker. A line that changes nothing is a defence this
   attacker walks around, and points spent there are wasted.
 - **Defences only a player has**, all modelled (`docs/pvp.md` §4.1): Aura Sagrada cuts ranged weapon hits on its own stage;
