@@ -83,6 +83,32 @@ test('the target of a link is edited in another tab and offered back in the firs
   expect(JSON.parse((await stored(page, 'ro-set-ros'))!)).toMatchObject({ str: 120, weapon: 1418 });
 });
 
+test('a long target name stays on one line beside its pencil, and is whole on hover', async ({ page }) => {
+  const name = 'Tanque Guardião Real com Escudo Compressor e todas as reduções';
+  const build = { class: 11, rosMode: 1, level: 170, jobLevel: 60, str: 120, weapon: 1418 };
+  await page.goto(`/#/?b=${encodeBuild(build, null, undefined, { opponent: build, opponentName: name })}`);
+  await ready(page);
+  const card = page.locator('app-battle-monster-card');
+  const [text, pencil] = [card.locator('.np-name-text'), card.locator('.np-edit')];
+  for (const width of [1920, 1366, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    // On a narrow screen the battle stands behind a tab of its own.
+    const pane = page.locator('.calc-panes__tab--result');
+    if (await pane.isVisible()) await pane.click();
+    await expect(text).toBeVisible();
+    await expect(text).toHaveCSS('text-overflow', 'ellipsis');
+    const [textBox, pencilBox, cardBox] = [await text.boundingBox(), await pencil.boundingBox(), await card.boundingBox()];
+    expect(textBox!.height, String(width)).toBeLessThan(30);
+    expect(Math.abs(textBox!.y + textBox!.height / 2 - pencilBox!.y - pencilBox!.height / 2), String(width)).toBeLessThan(3);
+    expect(pencilBox!.x, String(width)).toBeGreaterThanOrEqual(textBox!.x + textBox!.width);
+    expect(pencilBox!.x + pencilBox!.width, String(width)).toBeLessThanOrEqual(cardBox!.x + cardBox!.width);
+  }
+  expect(await text.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await text.hover();
+  await expect(page.getByRole('tooltip')).toHaveText(`${name} (do link)`);
+});
+
 test('a tournament build is priced, kept, shared and leaves the normal build alone', async ({ page, browser }) => {
   await boot(page);
   const className = await page.locator('.char_class').innerText();

@@ -46,6 +46,7 @@ export function BattleMonsterCard({ totalSummary, selectedMonster, selectedMonst
   const defMultiplier = useTooltip({ text: monster?.defMultiplier > 1 ? t('hud.defMultiplierTooltip', { factor: monster.defMultiplier }) : '', position: 'top' });
   // A tap follows the link, so the tip only names it.
   const editTarget = useTooltip({ text: t('hud.editTargetTooltip'), position: 'top', tap: false });
+  const targetName = useTooltip({ text: targetEditUrl ? selectedMonsterName : '', position: 'top' });
   // Angular's number pipe renders an absent value as an empty string.
   const number = (value: number | null | undefined) => value == null ? '' : formatNumber(value);
   return createElement('app-battle-monster-card', null, <div className="hud-card-col hud-card-col--monster"><Card className="hud-card">
@@ -54,8 +55,10 @@ export function BattleMonsterCard({ totalSummary, selectedMonster, selectedMonst
         style={{ imageRendering: 'pixelated', maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} /> :
         <img src={monsterSpriteUrl(selectedMonster)} alt="" {...missingIcon} />}
     </div><div className="hud-monster-info">
-      <div className="np-name">{selectedMonsterName}{targetEditUrl && <a {...editTarget.triggerProps} className="np-edit" href={targetEditUrl}
-        target="_blank" rel="noopener noreferrer" aria-label={t('hud.editTarget', { name: selectedMonsterName })}><Icon name="pencil" /></a>}</div><div className="np-badges">
+      {targetEditUrl ? <div className="np-name np-name--target"><span {...targetName.triggerProps} tabIndex={0} className="np-name-text">{selectedMonsterName}</span>
+        <a {...editTarget.triggerProps} className="np-edit" href={targetEditUrl} target="_blank" rel="noopener noreferrer"
+          aria-label={t('hud.editTarget', { name: selectedMonsterName })}><Icon name="pencil" /></a></div> :
+        <div className="np-name">{selectedMonsterName}</div>}<div className="np-badges">
         {monster?.typeUpper && <Tag severity="danger" value={monsterTypePtBr(monster.typeUpper)} />}
         {monster?.isMvp && <Tag severity="warning" value="MVP" />}
         {monster?.isRedAura && <Tag {...aura.triggerProps} tabIndex={0} className="tag-aura" value="AURA" />}
@@ -99,7 +102,7 @@ export function BattleMonsterCard({ totalSummary, selectedMonster, selectedMonst
       {([['stat.str', 'str', 'for'], ['stat.int', 'int', 'int'], ['stat.dex', 'dex', 'des'], ['stat.agi', 'agi', 'des'], ['stat.vit', 'vit', 'vit'], ['stat.luk', 'luk', 'vit']] as const)
         .map(([label, key, color]) => <div className="kv" key={key}><span>{t(label)}</span><span className={`v-${color}`}>{number(monster?.[key])}</span></div>)}
     </div></div>
-    {monster?.isRedAura && aura.tooltip}{reduction.tooltip}{defMultiplier.tooltip}{isRelieveTarget && relieve.tooltip}{element.tooltip}{!!targetEditUrl && editTarget.tooltip}
+    {monster?.isRedAura && aura.tooltip}{reduction.tooltip}{defMultiplier.tooltip}{isRelieveTarget && relieve.tooltip}{element.tooltip}{!!targetEditUrl && <>{targetName.tooltip}{editTarget.tooltip}</>}
   </Card>{totalSummary?.incomingDamage?.attacker.id === selectedMonster && !!getMonsterOffensiveSkills(selectedMonster).length &&
     <BattleDamageTakenCard key={selectedMonster} profile={totalSummary.incomingDamage} disabled={isInProcessingPreset} onReductionClick={onIncomingReductionClick} />}
   </div>);
