@@ -4,7 +4,7 @@ import { SKILL_ID_BY_NAME } from '../skills';
 import { characterOf, rosClasses, rosContext, rosTrees } from './__tests__/ros-fixture';
 import { rosCastableSkills } from './normalize-ros-build';
 import { ROS_BLOCKED_SKILL_IDS } from './ros-rules';
-import { isRosBuffAvailable, ROS_UNAVAILABLE_BUFFS, ROS_UNGRANTED_PASSIVE_IDS, RosSkillAccess } from './ros-skill-access';
+import { isRosBuffAvailable, ROS_UNAVAILABLE_BUFFS, RosSkillAccess } from './ros-skill-access';
 
 const accessFor = (classId: number, levels: Record<number, number> = {}) => new RosSkillAccess(classId, levels, rosContext.treeOf(classId));
 const ros = (classId: number) => characterOf(classId).setRosMode(true);
@@ -29,20 +29,6 @@ describe('party buffs in ROS', () => {
   });
 });
 
-describe('passives no tree grants', () => {
-  it('each one is a real passive that genuinely appears in no tree', () => {
-    const inTrees = new Set(Object.keys(rosTrees.skills).map(Number));
-    for (const skillId of ROS_UNGRANTED_PASSIVE_IDS) {
-      // Listing a skill here says two things, and both have to stay true: some class really
-      // carries the row, and no tree in the tournament grants it. A skill that reaches a tree
-      // later belongs in the invariant above instead of in this exemption.
-      const owners = rosClasses.filter(({ id: classId }) => characterOf(classId).passiveSkills
-        .some((row) => SKILL_ID_BY_NAME[row.name] === skillId));
-      expect(owners.length, `${skillId} is on no class at all`).toBeGreaterThan(0);
-      expect(inTrees.has(skillId), `${skillId} is in a tree, so it is not ungranted`).toBe(false);
-    }
-  });
-});
 
 describe.each(rosClasses)('skills of $name in ROS', ({ id }) => {
   const character = ros(id);
@@ -68,8 +54,7 @@ describe.each(rosClasses)('skills of $name in ROS', ({ id }) => {
     const access = accessFor(id, levels);
 
     expect(rosCastableSkills(character, access)).toHaveLength(character.getAtkSkills().length);
-    const granted = (name: string) => !ROS_BLOCKED_SKILL_IDS.has(SKILL_ID_BY_NAME[name])
-      && !ROS_UNGRANTED_PASSIVE_IDS.has(SKILL_ID_BY_NAME[name]);
+    const granted = (name: string) => !ROS_BLOCKED_SKILL_IDS.has(SKILL_ID_BY_NAME[name]);
     for (const row of character.passiveSkills.filter((entry) => granted(entry.name))) {
       expect(access.passiveOptions(row), row.name).toHaveLength(1);
       expect(access.passiveOptions(row)[0].isUse, row.name).toBe(true);

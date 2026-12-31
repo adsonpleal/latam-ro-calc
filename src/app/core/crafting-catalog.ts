@@ -109,8 +109,8 @@ export interface CraftingSkill {
   /** The aegis name, so a reader can find the skill in any server database. */
   aegisName: string;
   maxLevel: number;
-  /** The classes whose tree holds it, after {@link CRAFTING_CLASS_LINES} has already passed. */
-  classes: readonly ClassName[];
+  /** The ancestor every class with this skill carries; see `crafting-gate.ts`. */
+  line: ClassName;
   /** Consumed on every attempt, successful or not, on top of the recipe's own materials. */
   catalysts: readonly CraftingMaterial[];
   /**
@@ -164,7 +164,7 @@ const PREPARE_POTION: CraftingSkill = {
   id: 228,
   aegisName: 'AM_PHARMACY',
   maxLevel: 10,
-  classes: ALQUIMISTA_LINE,
+  line: ALQUIMISTA_LINE,
   catalysts: [MEDICINE_BOWL],
   perLevel: 3,
   formula: 'pharmacy',
@@ -202,7 +202,7 @@ const IRON_TEMPERING: CraftingSkill = {
   id: 94,
   aegisName: 'BS_IRON',
   maxLevel: 5,
-  classes: FERREIRO_LINE,
+  line: FERREIRO_LINE,
   catalysts: [MINI_FURNACE],
   levelChance: [45, 50, 55, 60, 65],
   recipes: [
@@ -216,7 +216,7 @@ const STEEL_TEMPERING: CraftingSkill = {
   id: 95,
   aegisName: 'BS_STEEL',
   maxLevel: 5,
-  classes: FERREIRO_LINE,
+  line: FERREIRO_LINE,
   catalysts: [MINI_FURNACE],
   levelChance: [35, 40, 45, 50, 55],
   recipes: [
@@ -230,7 +230,7 @@ const ENCHANTEDSTONE_CRAFT: CraftingSkill = {
   id: 96,
   aegisName: 'BS_ENCHANTEDSTONE',
   maxLevel: 5,
-  classes: FERREIRO_LINE,
+  line: FERREIRO_LINE,
   catalysts: [MINI_FURNACE],
   levelChance: [15, 20, 25, 30, 35],
   recipes: [
@@ -265,12 +265,14 @@ const SPECIAL_PHARMACY: CraftingSkill = {
   id: 2497,
   aegisName: 'GN_S_PHARMACY',
   maxLevel: 10,
-  classes: BIOQUIMICO_LINE,
+  line: BIOQUIMICO_LINE,
   catalysts: [],
   formula: 'specialPharmacy',
   // "Máx. de poções" by level, from the page's own table.
   maxYield: [7, 8, 8, 9, 9, 10, 10, 11, 11, 12],
   supportSkills: [
+    // Fórmula A pays Pesquisa de Poções a flat five a level, and Proteção Química Total a
+    // fresh 4..10 roll a level — which is what a `perLevel` of 0 means to `yieldOf`.
     { key: 'potionResearch', id: 227, maxLevel: 10, perLevel: 5 },
     { key: 'fullProtection', id: 479, maxLevel: 5, perLevel: 0 },
   ],
@@ -336,13 +338,13 @@ const MIXED_COOKING: CraftingSkill = {
   id: 2495,
   aegisName: 'GN_MIX_COOKING',
   maxLevel: 2,
-  classes: BIOQUIMICO_LINE,
+  line: BIOQUIMICO_LINE,
   // "1 Vasilha Melange" in the page's Item field. The Livro de Culinária Avançada (11022)
   // is a requisite that is not consumed, so it is not a cost.
   catalysts: [{ id: 6248, amount: 1 }],
   formula: 'mixedCooking',
   // Nv.1 makes one dish; Nv.2's own table says "10 pratos", with the top tier reaching 12.
-  maxYield: [1, 12],
+
   recipes: [
     { productId: 12429, difficulty: 15, materials: [material(6249, 1), material(6250, 1), material(6251, 1)] },
     { productId: 12430, difficulty: 15, materials: [material(6252, 3), material(6253, 2)] },
@@ -357,9 +359,12 @@ export const CRAFTING_SKILLS: readonly CraftingSkill[] = [
   PREPARE_POTION, SPECIAL_PHARMACY, MIXED_COOKING, IRON_TEMPERING, STEEL_TEMPERING, ENCHANTEDSTONE_CRAFT,
 ];
 
-/** The crafting skills this class's tree holds, in the order the panel offers them. */
-export const craftingSkillsForClass = (className: ClassName): readonly CraftingSkill[] =>
-  CRAFTING_SKILLS.filter((skill) => skill.classes.includes(className));
+/** The crafting skills this build's tree holds, in the order the panel offers them. */
+export const craftingSkillsForClass = (classNames: Iterable<string> | undefined | null): readonly CraftingSkill[] => {
+  if (!classNames) return [];
+  const held = classNames instanceof Set ? classNames : new Set<string>(classNames);
+  return CRAFTING_SKILLS.filter((skill) => held.has(skill.line as string));
+};
 
 export const recipeOf = (skill: CraftingSkill, productId: number): CraftingRecipe | undefined =>
   skill.recipes.find((recipe) => recipe.productId === productId);

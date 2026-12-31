@@ -83,6 +83,7 @@ export function rosOreFor(item: Partial<ItemModel>): RosOre {
 /** Skills nobody may use in ROS, by client id. They can still be learned: some are prerequisites. */
 export const ROS_BLOCKED_SKILL_IDS: ReadonlySet<number> = new Set([
   5014, // Maximizar Poder (ALL_FULL_THROTTLE). Not BS_MAXIMIZE, which is "Amplificar Poder" and stays.
+  8015, // Mudança de Planos (HVAN_INSTRUCT): the Vanilmirth's own, and ROS has no homunculus.
   26, 27, 54, 150, 41, 477, 244, 243, 247, 2494, 2482, 290, 2462, 219, 2300, 2299, 2293, 2296, 2425,
 ]);
 

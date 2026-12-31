@@ -213,7 +213,13 @@ describe("the Criação panel's own words", () => {
   });
 
   it('holds nothing the panel does not say', () => {
-    const unused = keys.filter(key => !panel.includes("'" + key + "'"));
+    // One set of keys is reached by key rather than spelled out: a support passive's name
+    // is `c(passive.key)`, and the catalog is where those keys are written. Everything
+    // else has to appear in the panel's own source, which is what catches a dead entry.
+    const catalog = readFileSync(join(process.cwd(), 'src/app/core/crafting-catalog.ts'), 'utf8');
+    const byKey = [...catalog.matchAll(/key: '(\w+)', id: \d+/g)].map((match) => match[1]);
+    expect(byKey.length, 'the support passives moved — this test is reading nothing').toBeGreaterThan(0);
+    const unused = keys.filter(key => !panel.includes("'" + key + "'") && !byKey.includes(key));
     expect(unused).toEqual([]);
   });
 

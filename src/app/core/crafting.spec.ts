@@ -23,7 +23,7 @@ import {
   CraftingCharacter, CraftingLevels, attemptCost, brewingBase, chanceMidpoint, chanceOf, craftOutcome, craftTotals, yieldOf,
 } from './crafting';
 import { ClassName } from '../jobs/_class-name';
-import { CRAFTING_CLASS_LINES, hasCraftingPanel } from './crafting-gate';
+import { hasCraftingPanel } from './crafting-gate';
 
 const skill = (key: string): CraftingSkill => {
   const found = CRAFTING_SKILLS.find((candidate) => candidate.key === key);
@@ -204,11 +204,10 @@ describe('the recipes are the ones the wiki prints', () => {
  * computed would prove only that it agrees with itself.
  */
 describe('how many items one preparation hands back', () => {
-  const skill = (key: string) => CRAFTING_SKILLS.find((entry) => entry.key === key)!;
   const recipeFor = (key: string, productId: number) => recipeOf(skill(key), productId)!;
-  const levels = (own: number, support: Record<string, number> = {}) => ({ skill: own, support } as any);
+  /** The same character the rest of the file uses, at the base level the page assumes. */
   const who = (over: Partial<CraftingCharacter> = {}): CraftingCharacter =>
-    ({ jobLevel: 0, baseLevel: 100, dex: 0, luk: 0, int: 0, ...over });
+    character({ baseLevel: 100, ...over });
 
   describe('Farmacologia Avançada — bROWiki /Farmacologia_Avançada', () => {
     it("matches the page's own example: Nv.10, A 410 against Fator 420, yields 6", () => {
@@ -344,13 +343,17 @@ describe('how many items one preparation hands back', () => {
 describe('the item names are the client\'s own', () => {
   const clientNames = (file: string): Record<string, { name: string }> =>
     JSON.parse(readFileSync(join(process.cwd(), 'src/assets/demo/data', file), 'utf8'));
+  // Read inside the test rather than beside it: each of these files is about 7 MB, and in
+  // the describe body all three are parsed and held whenever this file is collected, even
+  // for a run that filters every test in it out.
   const SOURCES = [
-    ['pt-BR', clientNames('latam-items.json')],
-    ['es', clientNames('latam-items-es.json')],
-    ['en', clientNames('latam-items-en.json')],
+    ['pt-BR', 'latam-items.json'],
+    ['es', 'latam-items-es.json'],
+    ['en', 'latam-items-en.json'],
   ] as const;
 
-  it.each(SOURCES)('%s matches latam-items for every id', (locale, source) => {
+  it.each(SOURCES)('%s matches latam-items for every id', (locale, file) => {
+    const source = clientNames(file);
     for (const [id, names] of Object.entries(CRAFTING_ITEM_NAMES)) {
       expect(source[id], id).toBeDefined();
       expect(names[locale], locale + ' ' + id).toBe(source[id].name);
@@ -429,7 +432,7 @@ describe('what a quantity of items is expected to cost and earn', () => {
   });
 
   it('answers zeros for a chance of zero instead of an infinity', () => {
-    const outcome = craftOutcome({ chance: 0, quantity: 1000, attemptCost: 1300, salePrice: 2500 });
+    const outcome = craftOutcome({ perAttempt: 0, quantity: 1000, attemptCost: 1300, salePrice: 2500 });
     expect(outcome).toMatchObject({ attempts: 0, cost: 0, revenue: 0, profit: 0 });
     expect(Number.isFinite(outcome.profitPerItem)).toBe(true);
   });
@@ -457,40 +460,62 @@ describe('what a quantity of items is expected to cost and earn', () => {
   });
 });
 
+/**
+ * The gate reads a build's whole lineage, not its class, so these are the lineages the
+ * client publishes — the same rows `class-lineage.spec.ts` pins against its jobs.json,
+ * repeated here so a change to either file fails a test that names the class.
+ */
+const LINEAGE: Record<string, ClassName[]> = {
+  'Mestre-Ferreiro': [ClassName.Merchant, ClassName.Blacksmith, ClassName.Whitesmith],
+  Mecânico: [ClassName.Merchant, ClassName.Blacksmith, ClassName.Whitesmith, ClassName.Mechanic],
+  Engenheiro: [ClassName.Merchant, ClassName.Blacksmith, ClassName.Whitesmith, ClassName.Mechanic, ClassName.Meister],
+  Criador: [ClassName.Merchant, ClassName.Alchemist, ClassName.Creator],
+  Bioquímico: [ClassName.Merchant, ClassName.Alchemist, ClassName.Creator, ClassName.Genetic],
+  Cientista: [ClassName.Merchant, ClassName.Alchemist, ClassName.Creator, ClassName.Genetic, ClassName.Biolo],
+  Mercador: [ClassName.Merchant],
+  Arcebispo: [ClassName.Acolyte, ClassName.Priest, ClassName.ArchBishop],
+};
+
 describe('which classes see the panel', () => {
   it('offers it to the Ferreiro and Alquimista lines, and to nobody else', () => {
-    // Ferreiro and Alquimista themselves are not classes in this simulator — the trees
-    // start at Mestre-Ferreiro and Criador — so the gate is the six that exist.
-    expect([...CRAFTING_CLASS_LINES]).toEqual([
-      ClassName.Whitesmith, ClassName.Mechanic, ClassName.Meister,
-      ClassName.Creator, ClassName.Genetic, ClassName.Biolo,
-    ]);
-    for (const className of CRAFTING_CLASS_LINES) expect(hasCraftingPanel(className), className).toBe(true);
-    for (const className of [ClassName.ArchBishop, ClassName.RuneKnight, ClassName.Ranger]) {
-      expect(hasCraftingPanel(className), className).toBe(false);
+    for (const name of ['Mestre-Ferreiro', 'Mecânico', 'Engenheiro', 'Criador', 'Bioquímico', 'Cientista']) {
+      expect(hasCraftingPanel(LINEAGE[name]), name).toBe(true);
     }
+    // A Mercador carries neither token: the forging and brewing trees open one tier up.
+    for (const name of ['Mercador', 'Arcebispo']) expect(hasCraftingPanel(LINEAGE[name]), name).toBe(false);
+    expect(hasCraftingPanel(undefined)).toBe(false);
   });
 
   it('gives the Ferreiro line the three ore skills and the Alquimista line the brewing ones', () => {
-    expect(craftingSkillsForClass(ClassName.Whitesmith).map((entry) => entry.key))
+    expect(craftingSkillsForClass(LINEAGE['Mestre-Ferreiro']).map((entry) => entry.key))
       .toEqual(['iron', 'steel', 'enchantedStone']);
-    expect(craftingSkillsForClass(ClassName.ArchBishop)).toEqual([]);
+    expect(craftingSkillsForClass(LINEAGE.Arcebispo)).toEqual([]);
+  });
+
+  it('carries the panel to a tier added above the ones that exist today', () => {
+    // The point of gating on the ancestor: a 5th class under Engenheiro would hold the
+    // Blacksmith token like every tier before it, and arrive with the panel working.
+    const nextTier = [...LINEAGE.Engenheiro, 'SomeFutureSmith'];
+    expect(hasCraftingPanel(nextTier)).toBe(true);
+    expect(craftingSkillsForClass(nextTier).map((entry) => entry.key))
+      .toEqual(['iron', 'steel', 'enchantedStone']);
   });
 
   it('opens the two yield skills at the 3rd class, which is where their tree starts', () => {
     // A Criador brews but is not a Bioquímico: Farmacologia Avançada and Culinária
     // Avançada are 3rd-class skills, and offering them one tier down would price a craft
     // the character cannot make.
-    expect(craftingSkillsForClass(ClassName.Creator).map((entry) => entry.key)).toEqual(['pharmacy']);
-    for (const className of [ClassName.Genetic, ClassName.Biolo]) {
-      expect(craftingSkillsForClass(className).map((entry) => entry.key), className)
+    expect(craftingSkillsForClass(LINEAGE.Criador).map((entry) => entry.key)).toEqual(['pharmacy']);
+    for (const name of ['Bioquímico', 'Cientista']) {
+      expect(craftingSkillsForClass(LINEAGE[name]).map((entry) => entry.key), name)
         .toEqual(['pharmacy', 'specialPharmacy', 'mixedCooking']);
     }
   });
 
-  it('lists no skill for a class the gate keeps out, so the tab can never be empty', () => {
-    for (const className of CRAFTING_CLASS_LINES) {
-      expect(craftingSkillsForClass(className).length, className).toBeGreaterThan(0);
+  it('never opens the tab on an empty list: whatever the gate lets in can make something', () => {
+    for (const [name, lineage] of Object.entries(LINEAGE)) {
+      if (!hasCraftingPanel(lineage)) continue;
+      expect(craftingSkillsForClass(lineage).length, name).toBeGreaterThan(0);
     }
   });
 });

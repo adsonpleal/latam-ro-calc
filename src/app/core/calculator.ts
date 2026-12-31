@@ -2199,7 +2199,9 @@ export class Calculator {
    */
   getCraftingInputs() {
     const status = this.dmgCalculator.status;
-    const learned = (name: string) => this.skillState?.learnedLevel(name as any) || 0;
+    // One read of the getter, which builds a fresh context object on every access.
+    const state = this.skillState;
+    const learned = (name: string) => state?.learnedLevel(name as any) || 0;
 
     return {
       jobLevel: this.model.jobLevel,

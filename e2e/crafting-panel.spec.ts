@@ -154,6 +154,28 @@ test('a skill that cannot fail shows a batch instead of a chance', async ({ page
   await expect(page.getByText('Quantos saem por preparo').first()).toBeVisible();
 });
 
+test('the chance follows a support passive the build learns', async ({ page }) => {
+  // The support levels come off the skill tree, not off the panel, so changing one in
+  // "Aprenda para ganhar bônus" has to reach the list. It did not for a while: the solved
+  // rows were memoised on a hand-written list of the fields the formulas read, and nobody
+  // added the learned levels to it when they stopped being asked for. Pesquisa de Poções
+  // pays Preparar Poção one point a level, so nine levels is nine points of chance.
+  await boot(page, BIOCHEMIST, {
+    skills: ['pharmacy'], entries: [{ skill: 'pharmacy', productId: 504, quantity: 100 }],
+    levels: { pharmacy: 10 }, prices: {}, sale: {},
+  });
+  const panel = await openCrafting(page);
+  await expect(panel.getByRole('button', { name: 'Chance 97,3% ~ 100%', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Habilidades', exact: true }).click();
+  const label = page.getByText('Pesquisa de Poções', { exact: true }).first();
+  await label.scrollIntoViewIfNeeded();
+  await label.locator('xpath=following::*[@role="combobox"][1]').click();
+  await page.getByRole('option', { name: 'Nv 1', exact: true }).first().click();
+
+  await expect(panel.getByRole('button', { name: 'Chance 88,3% ~ 98,3%', exact: true })).toBeVisible();
+});
+
 test('a class with no crafting skill never sees the tab', async ({ page }) => {
   // Arcebispo — the class the Cura tab belongs to, so the accordion is otherwise the same.
   await boot(page, { class: 7, level: 250, jobLevel: 70 });

@@ -46,16 +46,6 @@ export const ROS_UNAVAILABLE_BUFFS: ReadonlySet<string> = new Set([
   'Intoxication', 'Bitter Cold', 'Pollen', 'Impalement', 'Gravitation', '_Meister_Quake',
 ]);
 
-/**
- * Passive rows that no class tree grants, because they are not the character's own skill.
- * A homunculus has a tree of its own, and ROS has no homunculus any more than it has a pet
- * slot (see `ROS_CLOSED_SLOT_KEYS`). The row still belongs on the character — the Criação
- * panel reads its level off the build — and resolves to 0 here, which is what a tournament
- * build really has.
- */
-export const ROS_UNGRANTED_PASSIVE_IDS: ReadonlySet<number> = new Set([
-  8015, // Mudança de Planos (HVAN_INSTRUCT), the Vanilmirth's.
-]);
 
 export const isRosBuffAvailable = (name: string): boolean =>
   !ROS_UNAVAILABLE_BUFFS.has(name) && !ROS_BLOCKED_SKILL_IDS.has(SKILL_ID_BY_NAME[name]);

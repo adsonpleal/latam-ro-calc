@@ -88,17 +88,22 @@ export function brewingBase(skill: CraftingSkill, levels: CraftingLevels, charac
     + character.int * 0.05;
 }
 
+/**
+ * The row of a per-level table, clamping a level that falls outside it to the nearest one
+ * the table publishes. A build with the skill unlearned then reads as Nv.1 rather than as
+ * zero, which is what every one of these tables means by its first row.
+ */
+const atLevel = (table: readonly number[] | undefined, level: number): number =>
+  (table ?? [])[Math.max(0, Math.min((table ?? []).length - 1, Math.round(level) - 1))] ?? 0;
+
 /** The chance of one attempt producing the item, in percentage points. */
 export function chanceOf(
   skill: CraftingSkill, recipe: CraftingRecipe, levels: CraftingLevels, character: CraftingCharacter,
 ): ChanceRange {
   if (recipe.alwaysSucceeds) return { min: 100, max: 100 };
   if (skill.formula !== 'pharmacy') {
-    // An ore skill: the level table is the whole answer. A level outside it reads as the
-    // nearest one it publishes rather than as zero, so a build with the skill unlearned
-    // still shows the Nv.1 figure instead of an empty panel.
-    const table = skill.levelChance ?? [];
-    const flat = table[Math.max(0, Math.min(table.length - 1, levels.skill - 1))] ?? 0;
+    // An ore skill: the level table is the whole answer.
+    const flat = atLevel(skill.levelChance, levels.skill);
     return { min: flat, max: flat };
   }
   const base = brewingBase(skill, levels, character);
@@ -145,48 +150,67 @@ export function chanceOf(
  * note on `MIXED_COOKING` for where the item difficulty comes from, since bROWiki prints it
  * as unknown, and for the tiers rAthena disagrees about.
  */
+/**
+ * Farmacologia's batch, for one draw of each of its two rolls: `roll` is Fórmula A's
+ * 30..150, and `protectionRoll` the 4..10 that Proteção Química Total pays per level.
+ */
+function specialPharmacyBatch(
+  skill: CraftingSkill, recipe: CraftingRecipe, levels: CraftingLevels, character: CraftingCharacter,
+  roll: number, protectionRoll: number,
+): number {
+  const level = Math.max(1, levels.skill);
+  const max = atLevel(skill.maxYield, level);
+  const support = (skill.supportSkills ?? []).reduce((total, passive) => {
+    const learned = levels.support[passive.key] ?? 0;
+    // Pesquisa de Poções pays a flat five a level; Proteção Química Total pays the roll.
+    return total + learned * (passive.perLevel || protectionRoll);
+  }, 0);
+  const a = character.int + Math.floor(character.dex / 2) + character.luk + character.jobLevel + roll
+    + ((character.baseLevel ?? 0) - 100) + support;
+  const b = (recipe.difficulty ?? 0) + (620 - 20 * level);
+  const difference = a - b;
+  const batch = difference >= 400 ? max
+    : difference >= 300 ? max - 3
+      : difference >= 100 ? max - 4
+        : difference >= 1 ? max - 5
+          : max - 6;
+  return Math.max(0, batch);
+}
+
+/**
+ * Culinária's batch for one draw of its difficulty roll (30..150). `topRoll` decides the
+ * top tier's own spread, which the page prints as "entre 10 a 12 pratos".
+ */
+function mixedCookingBatch(
+  recipe: CraftingRecipe, levels: CraftingLevels, character: CraftingCharacter,
+  roll: number, topRoll: number,
+): number {
+  const creation = Math.floor(character.jobLevel / 4) + Math.floor(character.dex / 3)
+    + Math.floor(character.luk / 2);
+  const difference = creation - (roll + (recipe.difficulty ?? 0));
+  // Nv.1 is one dish or none; the page gives it no tiers of its own.
+  if (Math.max(1, levels.skill) < 2) return difference >= 0 ? 1 : 0;
+  if (difference >= 30) return topRoll >= 10 ? 12 : 10;
+  if (difference >= 10) return 10;
+  if (difference >= 0) return 8;
+  // The page gives "30 pontos menor → 5 pratos" and "50 pontos menor → falha", and
+  // defines nothing between: a threshold list is read downwards, so the last tier holds
+  // until the row that replaces it. rAthena instead fails from −31, which is the
+  // divergence noted on MIXED_COOKING — the published tiers are the ones followed.
+  return difference > -50 ? 5 : 0;
+}
+
 export function yieldOf(
   skill: CraftingSkill, recipe: CraftingRecipe, levels: CraftingLevels, character: CraftingCharacter,
 ): ChanceRange {
-  const at = (roll: number, supportRoll: number): number => {
-    const level = Math.max(1, levels.skill);
-    const difficulty = recipe.difficulty ?? 0;
-
-    if (skill.formula === 'mixedCooking') {
-      const creation = Math.floor(character.jobLevel / 4) + Math.floor(character.dex / 3) + Math.floor(character.luk / 2);
-      const difference = creation - (roll + difficulty);
-      // Nv.1 is one dish or none; the page gives it no tiers of its own.
-      if (level < 2) return difference >= 0 ? 1 : 0;
-      if (difference >= 30) return supportRoll >= 10 ? 12 : 10;
-      if (difference >= 10) return 10;
-      if (difference >= 0) return 8;
-      // The page gives "30 pontos menor → 5 pratos" and "50 pontos menor → falha", and
-      // defines nothing between: a threshold list is read downwards, so the last tier
-      // holds until the row that replaces it. rAthena instead fails from −31, which is the
-      // divergence noted on MIXED_COOKING — the published tiers are the ones followed.
-      return difference > -50 ? 5 : 0;
-    }
-
-    const max = skill.maxYield?.[Math.min(skill.maxYield.length, Math.max(1, level)) - 1] ?? 0;
-    const research = levels.support.potionResearch ?? 0;
-    const protection = levels.support.fullProtection ?? 0;
-    const a = character.int + Math.floor(character.dex / 2) + character.luk + character.jobLevel + roll
-      + ((character.baseLevel ?? 0) - 100) + research * 5 + protection * supportRoll;
-    const b = difficulty + (620 - 20 * level);
-    const difference = a - b;
-    const batch = difference >= 400 ? max
-      : difference >= 300 ? max - 3
-        : difference >= 100 ? max - 4
-          : difference >= 1 ? max - 5
-            : max - 6;
-    return Math.max(0, batch);
-  };
-
-  // The lowest roll of each random term against the highest. Culinária's roll is on the
-  // *difficulty*, so there the big roll is the bad one — hence the swap.
-  const cooking = skill.formula === 'mixedCooking';
-  const low = at(cooking ? 150 : 30, 4);
-  const high = at(cooking ? 30 : 150, 10);
+  // Each formula solved at both ends of its rolls. Culinária's roll is on the *difficulty*,
+  // so there the big roll is the unkind one, which is why the two are handed 150 and 30 the
+  // other way round.
+  const [low, high] = skill.formula === 'mixedCooking'
+    ? [mixedCookingBatch(recipe, levels, character, 150, 4),
+      mixedCookingBatch(recipe, levels, character, 30, 10)]
+    : [specialPharmacyBatch(skill, recipe, levels, character, 30, 4),
+      specialPharmacyBatch(skill, recipe, levels, character, 150, 10)];
   return { min: Math.min(low, high), max: Math.max(low, high) };
 }
 

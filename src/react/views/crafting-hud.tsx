@@ -1,5 +1,4 @@
 import { Fragment, ReactNode, createElement, useMemo, useState } from 'react';
-import { ClassName } from '../../app/jobs/_class-name';
 import {
   CraftingPlan, CraftingPlanEntry, MAX_CRAFTING_ENTRIES, MAX_CRAFTING_PRICE, MAX_CRAFTING_QUANTITY,
 } from '../../app/core/crafting-plan';
@@ -13,7 +12,7 @@ import {
 } from '../../app/core/crafting';
 import { createNumberDropdownList } from '../../app/utils/create-number-dropdown-list';
 import { formatNumber } from '../../app/utils/format-number';
-import { iconUrl } from '../services/assets';
+import { iconUrl, missingIcon } from '../services/assets';
 import { useLocale, useText } from '../state/use-text';
 import { Dialog } from '../ui/dialog';
 import { Popover } from '../ui/popover';
@@ -51,22 +50,23 @@ import { Render } from './render';
 export interface CraftingHudProps {
   /** `CalculatorSession.craftingInputs`: job level and the totalled DES/SOR/INT. */
   inputs: CraftingCharacter | null;
-  className: ClassName;
+  /** The build's `classNameSet`: which crafting skills it has follows from its lineage. */
+  classNames: readonly string[];
   /** The list, the learned levels and the prices, as this browser last left them. */
   plan: CraftingPlan;
   /** Stores a change to the plan. */
   onChange?: (plan: CraftingPlan) => void;
 }
 
-/** The text key of each skill's own name, since none of them is in `SKILL_META`. */
+/**
+ * The text key of each skill's own name. The panel keeps its own, rather than reading
+ * `SKILL_META`, because three of the six are named there and three are not.
+ */
 const SKILL_LABEL: Record<string, CraftingTextKey> = {
   pharmacy: 'skillPharmacy', iron: 'skillIron', steel: 'skillSteel', enchantedStone: 'skillStone',
   specialPharmacy: 'skillSpecialPharmacy', mixedCooking: 'skillMixedCooking',
 };
-const SUPPORT_LABEL: Record<string, CraftingTextKey> = {
-  potionResearch: 'potionResearch', instructionChange: 'instructionChange',
-  fullProtection: 'fullProtection',
-};
+
 
 /** A craft the panel has resolved: its skill, its recipe and everything worked out for it. */
 interface CraftRow {
@@ -86,7 +86,18 @@ interface CraftRow {
 type PopoverKind = 'chance' | 'recipe';
 interface OpenPopover { kind: PopoverKind; anchor: HTMLElement; index: number; }
 /** The open picker: the skill list at the foot, or the item list inside one container. */
-type AddingPicker = { kind: 'skill'; value: string | null } | { kind: 'item'; skill: string; value: number | null };
+type AddingPicker = { kind: 'skill' } | { kind: 'item'; skill: string };
+
+/**
+ * The level lists, which are constants per maximum: a fresh array every render would give
+ * `Select` a new identity and re-run its own memos for nothing.
+ */
+const LEVEL_OPTIONS = new Map<number, ReturnType<typeof createNumberDropdownList>>();
+const levelOptions = (maxLevel: number) => {
+  const made = LEVEL_OPTIONS.get(maxLevel) ?? createNumberDropdownList({ from: 1, to: maxLevel });
+  LEVEL_OPTIONS.set(maxLevel, made);
+  return made;
+};
 
 const whole = (value: number | null | undefined) => formatNumber(value ?? 0, 0, 0);
 /** Zeny, the way the game prints it: whole, grouped. */
@@ -102,7 +113,7 @@ const anchorOf = (event: any): HTMLElement => event?.currentTarget ?? event?.tar
 const clamp = (value: number | string, max: number, min = 0) =>
   Math.max(min, Math.min(max, Math.floor(Number(value)) || 0));
 
-export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudProps) {
+export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudProps) {
   const t = useText();
   const c = useCraftingText();
   const locale = useLocale();
@@ -115,7 +126,7 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
   const [open, setOpen] = useState<OpenPopover | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const skills = useMemo(() => craftingSkillsForClass(className), [className]);
+  const skills = useMemo(() => craftingSkillsForClass(classNames), [classNames]);
   /** The skills on screen, in the order they were added; each draws a container. */
   const listed = useMemo(
     () => plan.skills.map((key) => skills.find((entry) => entry.key === key)).filter(Boolean) as CraftingSkill[],
@@ -127,8 +138,8 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
    * the panel to price a craft has the skill, and a chance computed at Nv.1 would be an
    * answer to a question nobody asked. The select shows which level it is using.
    */
-  const levelOf = (entry: { key: string; maxLevel: number }, fallback: number) =>
-    Math.min(entry.maxLevel, Math.max(0, plan.levels[entry.key] ?? fallback));
+  const levelOf = (entry: { key: string; maxLevel: number }) =>
+    Math.min(entry.maxLevel, Math.max(0, plan.levels[entry.key] ?? entry.maxLevel));
   const character: CraftingCharacter = inputs ?? { jobLevel: 0, dex: 0, luk: 0, int: 0 };
   /**
    * The crafting skill's own level is a choice about this craft and stays on the plan; its
@@ -136,22 +147,38 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
    * "Aprenda para ganhar bônus", where every other learned level is set.
    */
   const levelsFor = (entry: CraftingSkill) => ({
-    skill: levelOf(entry, entry.maxLevel),
+    skill: levelOf(entry),
     support: Object.fromEntries((entry.supportSkills ?? []).map((passive) => [
       passive.key, Math.min(passive.maxLevel, Math.max(0, character.learned?.[passive.key] ?? 0)),
     ])),
   });
 
   /**
-   * The list, solved. It depends on the four attributes by value rather than on `inputs`
-   * itself: the session hands out a fresh object on every pass of `calculate()`, so keying
-   * on its identity would re-solve twenty rows whenever anything at all about the build
-   * changed — a monster, a toggle — though nothing the formula reads had moved.
+   * A stored entry against the catalog. A plan outlives the build that wrote it, so a row
+   * can name a skill this class does not have, or an item that skill does not make.
    */
-  const rows = useMemo<CraftRow[]>(() => plan.entries.flatMap((entry, index) => {
+  const resolve = (entry: CraftingPlanEntry) => {
     const owner = skills.find((candidate) => candidate.key === entry.skill);
     const recipe = owner && recipeOf(owner, entry.productId);
-    if (!owner || !recipe) return [];
+    return owner && recipe ? { owner, recipe } : null;
+  };
+
+  /**
+   * The list, solved.
+   *
+   * Keyed on the whole of `inputs`, which the session hands out fresh on every pass of
+   * `calculate()`, so this re-solves whenever anything about the build changes. That was
+   * once a hand-written list of the fields the formulas read, to skip the passes that
+   * moved none of them — and it went stale the day the support passives started coming
+   * off the build, because nobody added `learned` to it, leaving a panel that ignored the
+   * level it was being told about. Twenty rows cost microseconds to solve; a list of
+   * fields that has to be kept in step by hand costs more than that the first time it is
+   * forgotten.
+   */
+  const rows = useMemo<CraftRow[]>(() => plan.entries.flatMap((entry, index) => {
+    const found = resolve(entry);
+    if (!found) return [];
+    const { owner, recipe } = found;
     const levels = levelsFor(owner);
     const yields = isYieldSkill(owner);
     // A chance is a fraction of an item per attempt; a batch is a count of them. Both are
@@ -164,7 +191,7 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
       quantity: entry.quantity, attemptCost: cost.total, salePrice,
     });
     return [{ entry, index, skill: owner, recipe, levels, chance, cost, outcome, salePrice, yields }];
-  }), [plan, skills, character.jobLevel, character.dex, character.luk, character.int]);
+  }), [plan, skills, inputs]);
 
   const totals = useMemo(() => ({
     ...craftTotals(rows.map((row) => row.outcome)),
@@ -180,10 +207,9 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
   const pricedMaterials = useMemo(() => {
     const seen = new Set<number>();
     for (const entry of plan.entries) {
-      const owner = skills.find((candidate) => candidate.key === entry.skill);
-      const recipe = owner && recipeOf(owner, entry.productId);
-      if (!owner || !recipe) continue;
-      for (const material of [...recipe.materials, ...owner.catalysts]) seen.add(material.id);
+      const found = resolve(entry);
+      if (!found) continue;
+      for (const material of [...found.recipe.materials, ...found.owner.catalysts]) seen.add(material.id);
     }
     return [...seen];
   }, [plan.entries, skills]);
@@ -194,10 +220,21 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
     .filter((entry) => !plan.skills.includes(entry.key))
     .map((entry) => ({ label: c(SKILL_LABEL[entry.key]), value: entry.key, icon: entry.id })),
   [skills, plan.skills, locale]);
-  /** What one skill can still make: its recipes, less the ones already under it. */
+  /** Every craft already on the list, so a recipe is offered once per skill. */
+  const taken = useMemo(
+    () => new Set(plan.entries.map((entry) => `${entry.skill}|${entry.productId}`)),
+    [plan.entries]);
+  /**
+   * What one skill can still make. Built only for the container whose picker is open: the
+   * list closed is asked nothing but whether it would have anything to offer, which
+   * {@link hasRoom} answers without naming the items.
+   */
   const productOptions = (entry: CraftingSkill) => entry.recipes
-    .filter((recipe) => !plan.entries.some((row) => row.skill === entry.key && row.productId === recipe.productId))
+    .filter((recipe) => !taken.has(`${entry.key}|${recipe.productId}`))
     .map((recipe) => ({ label: craftingItemName(recipe.productId, locale), value: recipe.productId, icon: recipe.productId }));
+  /** Whether this container can still take a craft, and the plan still hold one. */
+  const hasRoom = (entry: CraftingSkill) => plan.entries.length < MAX_CRAFTING_ENTRIES
+    && entry.recipes.some((recipe) => !taken.has(`${entry.key}|${recipe.productId}`));
 
   if (skills.length === 0) return null;
 
@@ -252,14 +289,32 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
    * and for the closed field, so an item reads the same wherever it is shown.
    */
   const optionIcon = (kind: 'skill' | 'item') => (option: any) => <span className="craft-opt">
-    <Render tag="img" props={{ alt: '', className: 'craft-opt-icon', src: iconUrl(option?.icon, kind), missingIcon: true }}></Render>
+    <img alt="" className="craft-opt-icon" src={iconUrl(option?.icon, kind)} {...missingIcon} />
     <span className="craft-opt-name">{option?.label}</span>
   </span>;
 
+  /** The X that takes a row, a container or an open picker away. */
+  const removeIcon = (label: string, click: () => void) =>
+    <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
+      label, activateWithKeys: true, click }}></Render>;
+
+  /**
+   * A picker line: the list, and the X that closes it without choosing. The skill list and
+   * each container's item list differ only in what they offer and what they do with it.
+   */
+  const picker = <T extends string | number>(options: { label: string; value: T; icon: number }[],
+    placeholder: string, kind: 'skill' | 'item', filter: boolean, choose: (value: T) => void) =>
+    <div className="rot-addline">
+      <Select options={options} value={null} placeholder={placeholder} filter={filter} autofocus
+        ariaLabel={placeholder} autoDisplayFirst={false}
+        renderItem={optionIcon(kind)} renderSelected={optionIcon(kind)} onChange={choose} />
+      {removeIcon(t('calc.cancel'), () => setAdding(null))}
+    </div>;
+
   /** One line of the dialog: the icon, the name, and whatever is being set for it. */
-  const priceRow = (id: number, name: string, control: ReactNode, kind?: 'skill') => (
-    <label key={`${kind ?? 'item'}-${id}`} className="craft-price-row">
-      <Render tag="img" props={{ alt: '', className: 'craft-price-icon', src: iconUrl(id, kind), missingIcon: true }}></Render>
+  const priceRow = (id: number, name: string, control: ReactNode) => (
+    <label key={id} className="craft-price-row">
+      <img alt="" className="craft-price-icon" src={iconUrl(id)} {...missingIcon} />
       <span className="craft-price-name">{name}</span>
       {control}
     </label>
@@ -278,7 +333,7 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
           {kv(c('rowOwn', { skill: skillName(row.skill), level: levels.skill, per: row.skill.perLevel ?? 0 }),
             percent((row.skill.perLevel ?? 0) * levels.skill))}
           {(row.skill.supportSkills ?? []).map((passive) => <Fragment key={passive.key}>
-            {kv(c('rowSupport', { skill: c(SUPPORT_LABEL[passive.key]), level: levels.support[passive.key] ?? 0 }),
+            {kv(c('rowSupport', { skill: c(passive.key as CraftingTextKey), level: levels.support[passive.key] ?? 0 }),
               percent(passive.perLevel * (levels.support[passive.key] ?? 0)))}
           </Fragment>)}
           {kv(c('rowJob'), percent(character.jobLevel * 0.2))}
@@ -303,7 +358,7 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
     const batch = <>
       <p className="craft-note">{c('yieldNote')}</p>
       <div className="pstats one">
-        {kv(c('rowOwn', { skill: skillName(row.skill), level: levels.skill, per: 0 }), '')}
+        {kv(c('rowSupport', { skill: skillName(row.skill), level: levels.skill }), '')}
         {kv(c('yieldTitle'), rangeText(row.chance), 'total', 'teal')}
       </div>
     </>;
@@ -354,7 +409,8 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
       <div className="psec">{c('materialsSection')}</div>
       <div className="craft-price-rows">
         {pricedMaterials.map((id) => priceRow(id, itemName(id),
-          priceField(c('priceOf', { name: itemName(id) }), plan.prices[id] ?? 0, (price) => setPrice(id, price))))}
+          priceField(c('priceOf', { name: itemName(id) }), plan.prices[id] ?? 0,
+            (price) => setPrice(id, price))))}
       </div>
       <div className="psec">{c('saleSection')}</div>
       <div className="craft-price-rows">
@@ -389,28 +445,26 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
 
                 {listed.length === 0 && adding?.kind !== 'skill' && <div className="rot-empty">
                   <p className="rot-empty-text">{c('emptyText')}</p>
-                  <Button icon="plus" label={c('addSkill')} onClick={() => setAdding({ kind: 'skill', value: null })} />
+                  <Button icon="plus" label={c('addSkill')} onClick={() => setAdding({ kind: 'skill' })} />
                 </div>}
 
                 {listed.map((entry) => {
                   const own = rows.filter((row) => row.skill.key === entry.key);
-                  const options = productOptions(entry);
+
                   const picking = adding?.kind === 'item' && adding.skill === entry.key;
                   return <div key={entry.key} className="craft-group">
                     <div className="craft-group-head">
-                      <Render tag="img" props={{ alt: '', className: 'craft-group-icon', src: iconUrl(entry.id, 'skill'), missingIcon: true }}></Render>
+                      <img alt="" className="craft-group-icon" src={iconUrl(entry.id, 'skill')} {...missingIcon} />
                       <span className="craft-group-name">{skillName(entry)}</span>
-                      <Select className="craft-level-select" options={createNumberDropdownList({ from: 1, to: entry.maxLevel })}
-                        value={levelOf(entry, entry.maxLevel)} ariaLabel={c('levelOf', { skill: skillName(entry) })}
+                      <Select className="craft-level-select" options={levelOptions(entry.maxLevel)}
+                        value={levelOf(entry)} ariaLabel={c('levelOf', { skill: skillName(entry) })}
                         onChange={(value: number) => setLevel(entry.key, value)} />
-                      <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
-                        label: c('removeSkill', { name: skillName(entry) }), activateWithKeys: true,
-                        click: () => removeSkill(entry.key) }}></Render>
+                      {removeIcon(c('removeSkill', { name: skillName(entry) }), () => removeSkill(entry.key))}
                     </div>
 
                     {own.length > 0 && <div className="rot-rows">
                       {own.map((row) => <div key={row.recipe.productId} className="rot-row craft-row">
-                        <Render tag="img" props={{ alt: '', className: 'rot-icon', src: iconUrl(row.recipe.productId), missingIcon: true }}></Render>
+                        <img alt="" className="rot-icon" src={iconUrl(row.recipe.productId)} {...missingIcon} />
                         <div className="rot-body">
                           <div className="rot-line1">
                             <span className="rot-name">{itemName(row.recipe.productId)}</span>
@@ -432,41 +486,26 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
                           <span className={['rot-dmg-val', 'craft-profit', row.outcome.profit < 0 ? 'craft-loss' : ''].filter(Boolean).join(' ')}>
                             {zeny(row.outcome.profit)}</span>
                         </div>
-                        <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
-                          label: c('remove', { name: itemName(row.recipe.productId) }), activateWithKeys: true,
-                          click: () => removeEntry(row.index) }}></Render>
+                        {removeIcon(c('remove', { name: itemName(row.recipe.productId) }), () => removeEntry(row.index))}
                       </div>)}
                     </div>}
 
                     {picking
-                      ? <div className="rot-addline">
-                        <Select options={options} value={null} placeholder={c('addPlaceholder')} filter autofocus
-                          ariaLabel={c('addPlaceholder')} autoDisplayFirst={false}
-                          renderItem={optionIcon('item')} renderSelected={optionIcon('item')}
-                          onChange={(value: number) => addEntry(entry.key, value)} />
-                        <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
-                          label: t('calc.cancel'), activateWithKeys: true, click: () => setAdding(null) }}></Render>
-                      </div>
-                      : options.length > 0 && plan.entries.length < MAX_CRAFTING_ENTRIES && <div className="rot-addline">
+                      ? picker(productOptions(entry), c('addPlaceholder'), 'item', true,
+                        (value: number) => addEntry(entry.key, value))
+                      : hasRoom(entry) && <div className="rot-addline">
                         <Button className="rot-add" icon="plus" label={c('addItem')}
-                          onClick={() => setAdding({ kind: 'item', skill: entry.key, value: null })} />
+                          onClick={() => setAdding({ kind: 'item', skill: entry.key })} />
                       </div>}
                   </div>;
                 })}
 
                 {adding?.kind === 'skill'
-                  ? <div className="rot-addline">
-                    <Select options={skillOptions} value={null} placeholder={c('skillPlaceholder')} autofocus
-                      ariaLabel={c('skillPlaceholder')} autoDisplayFirst={false}
-                      renderItem={optionIcon('skill')} renderSelected={optionIcon('skill')}
-                      onChange={(value: string) => addSkill(value)} />
-                    <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
-                      label: t('calc.cancel'), activateWithKeys: true, click: () => setAdding(null) }}></Render>
-                  </div>
+                  ? picker(skillOptions, c('skillPlaceholder'), 'skill', false, (value: string) => addSkill(value))
                   : listed.length > 0 && <div className="rot-addline">
                     {skillOptions.length > 0
                       ? <Button className="rot-add" icon="plus" label={c('addSkill')}
-                        onClick={() => setAdding({ kind: 'skill', value: null })} />
+                        onClick={() => setAdding({ kind: 'skill' })} />
                       : <span className="rot-full-note">{c('allSkillsAdded')}</span>}
                   </div>}
               </div>

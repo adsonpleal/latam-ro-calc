@@ -46,7 +46,9 @@ describe('ROS classes and blocked skills', () => {
   });
 
   it('blocks Maximizar Poder and leaves Amplificar Poder alone', () => {
-    expect(ROS_BLOCKED_SKILL_IDS.size).toBe(20);
+    expect(ROS_BLOCKED_SKILL_IDS.size).toBe(21);
+    // A homunculus passive: the character carries the row, no tournament tree grants it.
+    expect(ROS_BLOCKED_SKILL_IDS.has(8015)).toBe(true);
     expect(ROS_BLOCKED_SKILL_IDS.has(5014)).toBe(true);
     expect(ROS_BLOCKED_SKILL_IDS.has(114)).toBe(false);
   });

@@ -1923,7 +1923,15 @@ await ((_event?: unknown) => {
    * entirely for anyone else.
    */
   get hasCraftingPanel(): boolean {
-    return hasCraftingPanel(this.selectedCharacter?.className);
+    return hasCraftingPanel(this.selectedCharacter?.classNameSet);
+  }
+
+  /**
+   * The build's lineage, which is what decides the panel's skills — a Bioquímico brews
+   * what a Criador brews and two things more, because it carries one token more.
+   */
+  get craftingClassNames(): string[] {
+    return [...(this.selectedCharacter?.classNameSet ?? [])];
   }
 
   /**

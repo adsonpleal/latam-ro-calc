@@ -30,7 +30,11 @@ export interface CraftingPlan {
    */
   skills: string[];
   entries: CraftingPlanEntry[];
-  /** Learned level by skill key, the crafting skill's own and its support passives'. */
+  /**
+   * The level a crafting skill is being priced at, by skill key — a choice about this
+   * plan, which is why it is stored. Support passives are not here: they are read off the
+   * build's own skill tree, where the player set them.
+   */
   levels: Record<string, number>;
   /** Zeny each, by item id — what a material costs to buy. */
   prices: Record<number, number>;
@@ -89,6 +93,8 @@ export function sanitizeCraftingPlan(raw: unknown): CraftingPlan {
   }
   // A plan written before the panel drew one container per skill carries no `skills`: its
   // rows say which were in use, so it reopens on exactly the skills it was last showing.
+  // Never released on a tagged build, but every pull request deploys a preview, so a
+  // browser that opened one does hold plans in the old shape.
   const named = Array.isArray(skills) ? skills : kept.map((entry) => entry.skill);
   const chosen: string[] = [];
   for (const key of named) {
