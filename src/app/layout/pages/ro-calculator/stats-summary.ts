@@ -329,7 +329,7 @@ const SUSTAIN_ROWS: RowSpec[] = [
 //
 // The reflected-damage resistance is not here: it reads 0% on nearly every build, so it
 // lives in the "Redução de dano" popover off this group's header, as its last flat-cut
-// row (./reduction-breakdown), where a zero costs nothing to hide.
+// row (core/reduction-breakdown), where a zero costs nothing to hide.
 const DEFENCE_ROWS: RowSpec[] = [
   // DEF and DEFM print "50 + 120" and the origin row carries both halves, so its label
   // names them in the same order: an armour's own DEF is not a scripted bonus and can never

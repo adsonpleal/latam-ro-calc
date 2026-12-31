@@ -2,7 +2,7 @@ import { createElement, useState } from 'react';
 import { monsterDamageReductionTooltip } from '../../app/constants/monster-damage-reduction';
 import { elementPtBr, monsterTypePtBr, racePtBr, sizePtBr } from '../../app/constants/monster-i18n';
 import { elementTagClass } from '../../app/layout/pages/ro-calculator/battle-hud/battle-hud.logic';
-import { ReductionCategory, ReductionRow, reductionRowClickable } from '../../app/layout/pages/ro-calculator/reduction-breakdown';
+import { ReductionCategory, ReductionRow, reductionRowClickable } from '../../app/core/reduction-breakdown';
 import { DropdownModel } from '../../app/models/dropdown.model';
 import { getMonsterOffensiveSkills } from '../../app/constants/monster-offensive-skills';
 import { IncomingDamageStep } from '../../app/core/monster-damage-taken';

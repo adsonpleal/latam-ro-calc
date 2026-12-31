@@ -5,7 +5,7 @@ import { ElementType } from '../constants/element-type.const';
 import { WeaponTypeName } from '../constants';
 import { AdditionalBonusInput, InfoForClass } from '../models/info-for-class.model';
 import { ShieldSpellFn } from '../constants/share-active-skills';
-import { addBonus, floor, genSkillList, sortSkill } from '../utils';
+import { addBonus, genSkillList, sortSkill } from '../utils';
 import { prestigeBonus } from './_guard-skills';
 
 /** Every level of a skill, for the level picker in the UI. */

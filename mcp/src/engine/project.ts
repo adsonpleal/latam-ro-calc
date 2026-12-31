@@ -73,6 +73,8 @@ export function skillNumbers(calc: Calculator, rb: ResolvedBuild, effects: strin
     castsPerSec: num(dmg.skillDpsInputHitsPerSec) === undefined ? undefined : round(dmg.skillDpsInputHitsPerSec, 3),
     critRate: round2(dmg.skillCriRateToMonster),
     accuracy: round2(dmg.skillAccuracy),
+    // Only a player target blocks. Inside `dps`; every other figure is of a hit that lands.
+    blockChance: num(dmg.skillBlockChance) || undefined,
     castsToKill: casts(sure),
     castsToKillAllCrit: mayMissCrit ? casts(crit) : undefined,
     hpPctPerCast: hp && sure ? round((sure / hp) * 100, 2) : undefined,

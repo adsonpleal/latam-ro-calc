@@ -12,6 +12,8 @@ const { catalog } = dataset.ros();
 const GUNGNIR = catalog.store.find(({ id }) => dataset.ros().items[id]?.name === 'Gungnir')!.id;
 const RUNE_KNIGHT = 12;
 const SURA = 13;
+const ROYAL_GUARD = 11;
+const RANGER = 2;
 
 let client: Client;
 const call = async (name: string, args: Record<string, unknown> = {}) => {
@@ -160,6 +162,50 @@ describe('against another player', () => {
     expect(compared).toMatchObject({ best: 'Build 1', target: { name: 'Cavaleiro Rúnico', player: true } });
     expect(compared.ranking[0].dps).toBe(alone);
     expect((await call('optimize_slot', { build: attacker, slot: 'weapon', target })).data.current.dps).toBe(alone);
+  });
+
+  it('says how the exchange goes, cut by cut, and the same from the other side', async () => {
+    const tank = { ros: true, class: ROYAL_GUARD, stats: { vit: 120 }, gear: { shield: 2153 }, skills: { active: { 'Defending Aura': 5 }, passive: { 'Auto Guard': 10 } } };
+    const archer = { ros: true, class: RANGER, stats: { dex: 120, agi: 60 }, gear: { weapon: 1719, ammo: 1750 }, atkSkill: 'Double Strafe==10' };
+    const link = async (build: Record<string, unknown>) => (await call('share_link', { build })).data.url as string;
+    const [tankLink, archerLink] = await Promise.all([link(tank), link(archer)]);
+    const hit = (await call('calculate', { build: archer, target: { player: tankLink } })).data;
+    const taken = (await call('calculate', { build: tank, attackers: [archerLink] })).data;
+
+    expect(hit.exchange.blockChance).toBe(30);
+    expect(hit.damage.skill.blockChance).toBe(30);
+    expect(hit.exchange.cuts).toEqual(expect.arrayContaining([{ label: 'Aura Sagrada', percent: 80 }, { label: 'Redução do RO Stars', percent: 60 }]));
+    expect(hit.exchange.secondsToKill).toBeCloseTo(hit.target.hp / hit.damage.skill.dps, 1);
+    // One duel, read from both ends.
+    expect(taken.survival.attackers[0]).toMatchObject(hit.exchange);
+    expect(taken.survival.defenses).toMatchObject({ hp: hit.target.hp, armorElement: 'Neutro 1', reductions: { 'Chance de bloqueio': expect.any(Object) } });
+  });
+
+  it('keeps the opponent in the link, for the site and for the next call', async () => {
+    const target = { player: await opponent(80) };
+    const first = (await call('calculate', { build: attacker, target })).data;
+    const again = (await call('calculate', { build: { share: first.share } })).data;
+    const parsed = (await call('parse_share_link', { share: first.share })).data;
+
+    expect(again.target).toEqual(first.target);
+    expect(again.damage).toEqual(first.damage);
+    expect(parsed.battle.opponent).toMatchObject({ class: RUNE_KNIGHT, className: 'Cavaleiro Rúnico' });
+    expect((await call('calculate', { build: attacker, target: { player: parsed.battle.opponent.share } })).data.damage).toEqual(first.damage);
+    // A monster asked for by name wins over the link's opponent.
+    expect((await call('calculate', { build: { share: first.share }, target: { monsterId: 21067 } })).data.target.id).toBe(21067);
+  });
+
+  it('warns about a rate nobody has published, a defence without its shield and a buff that runs out', async () => {
+    const ranger = { ros: true, class: RANGER, stats: { dex: 120 }, gear: { weapon: 1719, ammo: 1750 } };
+    const bomb = (await call('calculate', { build: { ...ranger, atkSkill: 'Bomb Cluster==5' } })).data;
+    const bare = (await call('calculate', { build: { ros: true, class: ROYAL_GUARD, skills: { passive: { 'Auto Guard': 10 } } } })).data;
+    const strafe = (await call('calculate', { build: { ...ranger, atkSkill: 'Double Strafe==10', skills: { active: { 'No Limits': 5 } } } })).data;
+
+    expect(bomb.warnings.join()).toContain('é um teto');
+    expect(bare.warnings.join()).toContain('Bloqueio só vale com escudo');
+    expect(strafe.buffUptime).toEqual([expect.objectContaining({ buff: 'Ilimitar', durationSec: 150, cooldownSec: 300, uptimePct: 50 })]);
+    expect(strafe.buffUptime[0].dpsWithout).toBeLessThan(strafe.damage.skill.dps);
+    expect(strafe.buffUptime[0].dpsMean).toBeCloseTo((strafe.buffUptime[0].dpsWithout + strafe.damage.skill.dps) / 2, 1);
   });
 
   it('refuses an opponent or an attacker from outside the tournament', async () => {

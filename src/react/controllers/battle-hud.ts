@@ -36,7 +36,7 @@ import {
 
 import { DamageFormulaCalc, DamageFormulaNode } from '../../app/models/damage-summary.model';
 import { formatNumber } from '../../app/utils/format-number';
-import { ReductionCategory, ReductionRow } from '../../app/layout/pages/ro-calculator/reduction-breakdown';
+import { ReductionCategory, ReductionRow } from '../../app/core/reduction-breakdown';
 import { IncomingDamageStep } from '../../app/core/monster-damage-taken';
 
 
