@@ -41,10 +41,12 @@ const SHARED_CLASSES = [
   'hud-hero-divider', 'hud-hero-meta', 'hud-percycle', 'hud-meta', 'pnum', 'pdelta', 'cap2', 'cap2--plain',
   // The compact list of crafts, which is the rotation list's own row.
   'rot', 'rot-head', 'rot-head-actions', 'rot-rows', 'rot-row', 'rot-body', 'rot-icon', 'rot-line1',
-  'rot-line2', 'rot-name', 'rot-level--static', 'rot-dmg', 'rot-dmg-val', 'rot-remove', 'rot-add',
+  'rot-line2', 'rot-name', 'rot-dmg', 'rot-dmg-val', 'rot-remove', 'rot-add',
   'rot-addline', 'rot-clear', 'rot-empty', 'rot-empty-text', 'rot-pct', 'rot-sep',
-  // The two fields in the list's head.
-  'skill-formula-selector', 'skill-formula-field',
+  // Not `rot-level--static`, `skill-formula-selector` or `skill-formula-field`: the level
+  // used to be a chip on every row, set by a pair of fields in the head that could only
+  // describe one skill. It is now the container's own, next to the skill it belongs to,
+  // so a row says what it makes and the head says nothing twice.
   // A popover's rows.
   'ptitle', 'psec', 'pstats', 'kv', 'teal', 'mut-note', 'total', 'tight', 'one', 'clickable',
 ];

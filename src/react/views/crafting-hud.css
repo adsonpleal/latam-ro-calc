@@ -4,15 +4,20 @@
  * Everything structural comes from `battle-hud.css` and `rotation-list.css` through the
  * `ui-scope-app-battle-hud` and `ui-scope-app-rotation-list` classes on this panel's root,
  * its list column and its popover body: the card, the compact rows, the figures and the
- * `.ptitle` / `.psec` / `.pstats` / `.kv` rows inside a popover. What is left here is the
- * three controls Batalha has no equivalent of — a quantity on a row, a price in a dialog
- * and a small level select — plus the measure of a popover's sentences.
+ * `.ptitle` / `.psec` / `.pstats` / `.kv` rows inside a popover.
  *
- * `crafting-hud-ui.spec.ts` fails if this file starts re-declaring a shared class.
+ * Nothing here re-declares one of those shared classes. Where a row needs a layout the
+ * rotation list has no reason to have, the element carries a `craft-` class of its own
+ * beside the borrowed one and only that class is styled — so the shared look still arrives
+ * from the shared sheet, and a reviewer can see in one file everything this panel changed.
+ *
+ * `crafting-hud-ui.spec.ts` fails if this file starts re-declaring a shared class, leaves a
+ * rule unscoped, or grows past the size of "a handful of additions".
  */
 
 /* The same block `app-battle-hud` is: a sized, self-contained container, so the card
-   rules that measure against the panel have something to measure. */
+   rules that measure against the panel have something to measure — and so the row
+   figures below can size themselves in container units. */
 app-crafting-hud {
   display: block;
   min-width: 0;
@@ -20,18 +25,55 @@ app-crafting-hud {
   container-type: inline-size;
 }
 
-/* Two fields where Batalha's head has one select: let the second drop under the first on a
-   narrow column instead of pushing the list's own actions off the edge. */
-.craft-head-fields {
-  flex-wrap: wrap;
-  row-gap: 4px;
-  margin-bottom: 2px;
+/* ── One container per crafting skill ─────────────────────────────────────────────────
+   The card asked for several skills at once, with their crafts "de uma forma compacta,
+   como as skills na rotação". Each skill gets a block of its own, told apart by the same
+   hairline the list already puts between things rather than by a second card. */
+.craft-group + .craft-group {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--surface-border);
+}
+
+.craft-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+/* ── The rows share a baseline ────────────────────────────────────────────────────────
+   A rotation row is laid out by its contents, which is right when every row ends in a
+   damage figure of its own width. A row here ends in a field the reader types into, so by
+   content the inputs, the profits and the remove X land somewhere different on every line.
+   Fixed columns instead: the name takes the slack and the controls line up down the list.
+   The figures are given in container units so a narrow column shrinks them instead of
+   squeezing the name away. */
+app-crafting-hud .craft-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+
+app-crafting-hud .craft-figs {
+  display: grid;
+  grid-template-columns: clamp(60px, 18cqi, 72px) clamp(80px, 24cqi, 104px);
+  align-items: center;
+  gap: 8px;
+  justify-items: end;
+}
+
+/* A profit is read down the column, so it ends where the one above it ends rather than
+   starting where the quantity happens to leave off. */
+app-crafting-hud .craft-profit {
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* A quantity of at most seven digits, sitting where a damage figure does. Named with
    `.ui-inputtext` so it outweighs the full width `.ui-fluid` gives every input. */
 app-crafting-hud .ui-inputtext.craft-qty-input {
-  width: 72px;
+  width: 100%;
   padding: 4px 6px;
   text-align: right;
 }
@@ -42,7 +84,15 @@ app-crafting-hud .craft-loss {
   color: var(--red-400);
 }
 
-/* The dialog's rows: an icon, the item, and its price at the end of the line. */
+/* ── A dropdown line, in the list and in the closed field ─────────────────────────── */
+.craft-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ── The dialog's rows: an icon, the thing, and its price at the end of the line ──── */
 .craft-price-rows {
   display: flex;
   flex-direction: column;
@@ -56,22 +106,32 @@ app-crafting-hud .craft-loss {
   gap: 8px;
 }
 
-/* The list's own icon is `rot-icon`, which the rotation sheet sizes. A dialog row is not a
-   list row, so it carries its own class rather than re-declaring that one. */
-.craft-price-icon {
+/* The list's own icon is `rot-icon`, which the rotation sheet sizes. None of these is a
+   list row, so they carry their own class rather than re-declaring that one. */
+.craft-price-icon,
+.craft-group-icon,
+.craft-opt-icon {
   width: 22px;
   height: 22px;
   flex-shrink: 0;
   object-fit: contain;
 }
 
-.craft-price-name {
+/* Every name that has to give way before its row's controls do. */
+.craft-price-name,
+.craft-group-name,
+.craft-opt-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
+}
+
+/* A container's own heading, against the item names under it. */
+.craft-group-name {
+  font-weight: 600;
 }
 
 .craft-price-row .ui-inputtext.craft-price-input {

@@ -9,7 +9,7 @@ import {
 import { craftingItemName } from '../../app/core/crafting-item-names';
 import {
   ChanceRange, CostLine, CraftOutcome, CraftingCharacter, CraftingLevels, attemptCost, brewingBase,
-  chanceMidpoint, chanceOf, craftOutcome, craftTotals,
+  chanceMidpoint, chanceOf, craftOutcome, craftTotals, isYieldSkill, yieldOf,
 } from '../../app/core/crafting';
 import { createNumberDropdownList } from '../../app/utils/create-number-dropdown-list';
 import { formatNumber } from '../../app/utils/format-number';
@@ -61,9 +61,11 @@ export interface CraftingHudProps {
 /** The text key of each skill's own name, since none of them is in `SKILL_META`. */
 const SKILL_LABEL: Record<string, CraftingTextKey> = {
   pharmacy: 'skillPharmacy', iron: 'skillIron', steel: 'skillSteel', enchantedStone: 'skillStone',
+  specialPharmacy: 'skillSpecialPharmacy', mixedCooking: 'skillMixedCooking',
 };
 const SUPPORT_LABEL: Record<string, CraftingTextKey> = {
   potionResearch: 'potionResearch', instructionChange: 'instructionChange',
+  fullProtection: 'fullProtection',
 };
 
 /** A craft the panel has resolved: its skill, its recipe and everything worked out for it. */
@@ -77,10 +79,14 @@ interface CraftRow {
   cost: { lines: CostLine[]; total: number };
   outcome: CraftOutcome;
   salePrice: number;
+  /** True where `chance` is a batch size per preparation rather than a percentage. */
+  yields: boolean;
 }
 
 type PopoverKind = 'chance' | 'recipe';
 interface OpenPopover { kind: PopoverKind; anchor: HTMLElement; index: number; }
+/** The open picker: the skill list at the foot, or the item list inside one container. */
+type AddingPicker = { kind: 'skill'; value: string | null } | { kind: 'item'; skill: string; value: number | null };
 
 const whole = (value: number | null | undefined) => formatNumber(value ?? 0, 0, 0);
 /** Zeny, the way the game prints it: whole, grouped. */
@@ -89,6 +95,9 @@ const percent = (value: number) => `${formatNumber(value, 0, 2)}%`;
 /** A chance the source publishes as a range reads as one, so nobody takes it for exact. */
 const chanceText = (chance: ChanceRange) => (chance.min === chance.max
   ? percent(chance.min) : `${percent(chance.min)} ~ ${percent(chance.max)}`);
+/** The same, for a batch of items, which is a count and takes no percent sign. */
+const rangeText = (range: ChanceRange) => (range.min === range.max
+  ? whole(range.min) : `${whole(range.min)} ~ ${whole(range.max)}`);
 const anchorOf = (event: any): HTMLElement => event?.currentTarget ?? event?.target;
 const clamp = (value: number | string, max: number, min = 0) =>
   Math.max(min, Math.min(max, Math.floor(Number(value)) || 0));
@@ -97,13 +106,21 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
   const t = useText();
   const c = useCraftingText();
   const locale = useLocale();
-  const [chosenSkill, setChosenSkill] = useState<string | null>(null);
-  const [chosenProduct, setChosenProduct] = useState<number | null>(null);
+  /**
+   * Which picker is open, and what it has chosen so far. One at a time, the way the
+   * rotation list adds a skill: the field appears in place, takes a value and closes,
+   * instead of a select sitting on screen with nothing to do.
+   */
+  const [adding, setAdding] = useState<AddingPicker | null>(null);
   const [open, setOpen] = useState<OpenPopover | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const skills = useMemo(() => craftingSkillsForClass(className), [className]);
-  const skill = skills.find((entry) => entry.key === chosenSkill) ?? skills[0];
+  /** The skills on screen, in the order they were added; each draws a container. */
+  const listed = useMemo(
+    () => plan.skills.map((key) => skills.find((entry) => entry.key === key)).filter(Boolean) as CraftingSkill[],
+    [plan.skills, skills],
+  );
 
   /**
    * A level the panel was never told about reads as the skill's highest: somebody opening
@@ -136,13 +153,17 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
     const recipe = owner && recipeOf(owner, entry.productId);
     if (!owner || !recipe) return [];
     const levels = levelsFor(owner);
-    const chance = chanceOf(owner, recipe, levels, character);
+    const yields = isYieldSkill(owner);
+    // A chance is a fraction of an item per attempt; a batch is a count of them. Both are
+    // what one attempt hands back, which is all the money arithmetic needs to know.
+    const chance = yields ? yieldOf(owner, recipe, levels, character) : chanceOf(owner, recipe, levels, character);
     const cost = attemptCost(owner, recipe, plan.prices);
     const salePrice = plan.sale[entry.productId] ?? 0;
     const outcome = craftOutcome({
-      chance: chanceMidpoint(chance), quantity: entry.quantity, attemptCost: cost.total, salePrice,
+      perAttempt: chanceMidpoint(chance) / (yields ? 1 : 100),
+      quantity: entry.quantity, attemptCost: cost.total, salePrice,
     });
-    return [{ entry, index, skill: owner, recipe, levels, chance, cost, outcome, salePrice }];
+    return [{ entry, index, skill: owner, recipe, levels, chance, cost, outcome, salePrice, yields }];
   }), [plan, skills, character.jobLevel, character.dex, character.luk, character.int]);
 
   const totals = useMemo(() => ({
@@ -150,15 +171,6 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
     items: rows.reduce((sum, row) => sum + row.entry.quantity, 0),
   }), [rows]);
 
-  /** The skills the dialog has to ask about: the one on screen, plus every one on the list. */
-  const listedSkills = useMemo(() => {
-    const seen = new Map<string, CraftingSkill>();
-    for (const entry of [...(skill ? [skill] : []), ...plan.entries]) {
-      const owner = 'key' in entry ? entry : skills.find((candidate) => candidate.key === entry.skill);
-      if (owner && !seen.has(owner.key)) seen.set(owner.key, owner);
-    }
-    return [...seen.values()];
-  }, [skill, plan.entries, skills]);
 
   /**
    * Every material and catalyst the list touches, once each, in the order it appears. Built
@@ -177,15 +189,17 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
   }, [plan.entries, skills]);
 
 
-  const skillOptions = useMemo(() => skills.map((entry) => ({
-    label: c(SKILL_LABEL[entry.key]), value: entry.key,
-  })), [skills, locale]);
-  const productOptions = useMemo(() => (skill ? skill.recipes
-    .filter((recipe) => !plan.entries.some((entry) => entry.skill === skill.key && entry.productId === recipe.productId))
-    .map((recipe) => ({ label: craftingItemName(recipe.productId, locale), value: recipe.productId })) : []),
-  [skill, plan.entries, locale]);
+  /** The skills a class has that are not on the list yet. */
+  const skillOptions = useMemo(() => skills
+    .filter((entry) => !plan.skills.includes(entry.key))
+    .map((entry) => ({ label: c(SKILL_LABEL[entry.key]), value: entry.key, icon: entry.id })),
+  [skills, plan.skills, locale]);
+  /** What one skill can still make: its recipes, less the ones already under it. */
+  const productOptions = (entry: CraftingSkill) => entry.recipes
+    .filter((recipe) => !plan.entries.some((row) => row.skill === entry.key && row.productId === recipe.productId))
+    .map((recipe) => ({ label: craftingItemName(recipe.productId, locale), value: recipe.productId, icon: recipe.productId }));
 
-  if (!skill) return null;
+  if (skills.length === 0) return null;
 
   const skillName = (entry: CraftingSkill) => c(SKILL_LABEL[entry.key]);
   /** The client's own word for the item, in the reader's language. */
@@ -199,11 +213,21 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
     entries: plan.entries.map((entry, at) => (at === index ? { ...entry, quantity } : entry)),
   });
   const removeEntry = (index: number) => patch({ entries: plan.entries.filter((_unused, at) => at !== index) });
-  const addEntry = () => {
-    if (chosenProduct == null || plan.entries.length >= MAX_CRAFTING_ENTRIES) return;
+  const addSkill = (key: string) => {
+    setAdding(null);
+    if (plan.skills.includes(key)) return;
+    patch({ skills: [...plan.skills, key] });
+  };
+  /** Dropping a skill takes its crafts with it: a row under no container cannot be read. */
+  const removeSkill = (key: string) => patch({
+    skills: plan.skills.filter((other) => other !== key),
+    entries: plan.entries.filter((entry) => entry.skill !== key),
+  });
+  const addEntry = (key: string, productId: number) => {
+    setAdding(null);
+    if (plan.entries.length >= MAX_CRAFTING_ENTRIES) return;
     // A thousand is the figure on the card ("exemplo 1000"), and the row's own field moves it.
-    patch({ entries: [...plan.entries, { skill: skill.key, productId: chosenProduct, quantity: 1000 }] });
-    setChosenProduct(null);
+    patch({ entries: [...plan.entries, { skill: key, productId, quantity: 1000 }] });
   };
 
   const show = (kind: PopoverKind, event: any, index: number) => setOpen({ kind, anchor: anchorOf(event), index });
@@ -223,6 +247,15 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
     <Input className="craft-price-input" type="number" min={0} max={MAX_CRAFTING_PRICE} value={value || ''}
       aria-label={label} placeholder="0" onChange={event => store(clamp(event.target.value, MAX_CRAFTING_PRICE))} />
   );
+  /**
+   * A dropdown line: the thing's own icon, then its name. Both pickers use it for the list
+   * and for the closed field, so an item reads the same wherever it is shown.
+   */
+  const optionIcon = (kind: 'skill' | 'item') => (option: any) => <span className="craft-opt">
+    <Render tag="img" props={{ alt: '', className: 'craft-opt-icon', src: iconUrl(option?.icon, kind), missingIcon: true }}></Render>
+    <span className="craft-opt-name">{option?.label}</span>
+  </span>;
+
   /** One line of the dialog: the icon, the name, and whatever is being set for it. */
   const priceRow = (id: number, name: string, control: ReactNode, kind?: 'skill') => (
     <label key={`${kind ?? 'item'}-${id}`} className="craft-price-row">
@@ -261,11 +294,25 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
         {rate && rate.min !== rate.max && <p className="craft-note craft-note--muted">{c('rangeNote')}</p>}
         <p className="craft-note craft-note--muted">{c('disputedNote')}</p>
       </>;
+    /**
+     * A yield skill has no chance to break down — the batch is the answer, and the terms
+     * behind it are the two formulas named in `yieldOf`. The popover says what the figure
+     * is and why it is a range, rather than printing a sum nobody can check against a
+     * percentage.
+     */
+    const batch = <>
+      <p className="craft-note">{c('yieldNote')}</p>
+      <div className="pstats one">
+        {kv(c('rowOwn', { skill: skillName(row.skill), level: levels.skill, per: 0 }), '')}
+        {kv(c('yieldTitle'), rangeText(row.chance), 'total', 'teal')}
+      </div>
+    </>;
     return <>
-      <div className="ptitle">{c('chanceTitle')}</div>
-      {row.recipe.alwaysSucceeds
-        ? <p className="craft-note">{c('alwaysNote')}</p>
-        : row.skill.formula === 'pharmacy' ? brewed : flat}
+      <div className="ptitle">{row.yields ? c('yieldTitle') : c('chanceTitle')}</div>
+      {row.yields ? batch
+        : row.recipe.alwaysSucceeds
+          ? <p className="craft-note">{c('alwaysNote')}</p>
+          : row.skill.formula === 'pharmacy' ? brewed : flat}
       <div className="mut-note craft-note">{c('sourceNote')}</div>
     </>;
   };
@@ -340,54 +387,88 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
                   </div>
                 </div>
 
-                <div className="skill-formula-selector craft-head-fields">
-                  <label className="skill-formula-field"><span>{c('skillField')}</span>
-                    <Select options={skillOptions} value={skill.key} ariaLabel={c('skillField')}
-                      onChange={(value: string) => { setChosenSkill(value); setChosenProduct(null); }} />
-                  </label>
-                  <label className="skill-formula-field"><span>{c('levelField')}</span>
-                    <Select className="craft-level-select" options={createNumberDropdownList({ from: 1, to: skill.maxLevel })}
-                      value={levelOf(skill, skill.maxLevel)} ariaLabel={c('levelOf', { skill: skillName(skill) })}
-                      onChange={(value: number) => setLevel(skill.key, value)} />
-                  </label>
-                </div>
-
-                {rows.length === 0
-                  ? <div className="rot-empty"><p className="rot-empty-text">{c('emptyText')}</p></div>
-                  : <div className="rot-rows">
-                    {rows.map((row) => <div key={`${row.skill.key}-${row.recipe.productId}`} className="rot-row">
-                      <Render tag="img" props={{ alt: '', className: 'rot-icon', src: iconUrl(row.recipe.productId), missingIcon: true }}></Render>
-                      <div className="rot-body">
-                        <div className="rot-line1">
-                          <span className="rot-name">{itemName(row.recipe.productId)}</span>
-                          <span className="rot-level--static">{t('rv.levelChip', { level: row.levels.skill })}</span>
-                        </div>
-                        <div className="rot-line2">
-                          <Render tag="span" props={clickable('chance', c('chanceHelp'), row.index)}>
-                            {c('chanceCap')} {chanceText(row.chance)}</Render>
-                          <span className="rot-sep">·</span>
-                          <Render tag="span" props={clickable('recipe', c('recipeHelp'), row.index)}>
-                            {zeny(row.outcome.costPerItem)}</Render>
-                        </div>
-                      </div>
-                      <div className="rot-dmg">
-                        <Input className="craft-qty-input" type="number" min={1} max={MAX_CRAFTING_QUANTITY}
-                          value={row.entry.quantity} aria-label={c('quantityLabel', { name: itemName(row.recipe.productId) })}
-                          onChange={event => setQuantity(row.index, clamp(event.target.value, MAX_CRAFTING_QUANTITY, 1))} />
-                        <span className={['rot-dmg-val', row.outcome.profit < 0 ? 'craft-loss' : ''].filter(Boolean).join(' ')}>
-                          {zeny(row.outcome.profit)}</span>
-                      </div>
-                      <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
-                        label: c('remove', { name: itemName(row.recipe.productId) }), activateWithKeys: true,
-                        click: () => removeEntry(row.index) }}></Render>
-                    </div>)}
-                  </div>}
-
-                {plan.entries.length < MAX_CRAFTING_ENTRIES && productOptions.length > 0 && <div className="rot-addline">
-                  <Select options={productOptions} value={chosenProduct} placeholder={c('addPlaceholder')} filter
-                    ariaLabel={c('addPlaceholder')} autoDisplayFirst={false} onChange={(value: number) => setChosenProduct(value)} />
-                  <Button className="rot-add" icon="plus" label={c('add')} disabled={chosenProduct == null} onClick={addEntry} />
+                {listed.length === 0 && adding?.kind !== 'skill' && <div className="rot-empty">
+                  <p className="rot-empty-text">{c('emptyText')}</p>
+                  <Button icon="plus" label={c('addSkill')} onClick={() => setAdding({ kind: 'skill', value: null })} />
                 </div>}
+
+                {listed.map((entry) => {
+                  const own = rows.filter((row) => row.skill.key === entry.key);
+                  const options = productOptions(entry);
+                  const picking = adding?.kind === 'item' && adding.skill === entry.key;
+                  return <div key={entry.key} className="craft-group">
+                    <div className="craft-group-head">
+                      <Render tag="img" props={{ alt: '', className: 'craft-group-icon', src: iconUrl(entry.id, 'skill'), missingIcon: true }}></Render>
+                      <span className="craft-group-name">{skillName(entry)}</span>
+                      <Select className="craft-level-select" options={createNumberDropdownList({ from: 1, to: entry.maxLevel })}
+                        value={levelOf(entry, entry.maxLevel)} ariaLabel={c('levelOf', { skill: skillName(entry) })}
+                        onChange={(value: number) => setLevel(entry.key, value)} />
+                      <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
+                        label: c('removeSkill', { name: skillName(entry) }), activateWithKeys: true,
+                        click: () => removeSkill(entry.key) }}></Render>
+                    </div>
+
+                    {own.length > 0 && <div className="rot-rows">
+                      {own.map((row) => <div key={row.recipe.productId} className="rot-row craft-row">
+                        <Render tag="img" props={{ alt: '', className: 'rot-icon', src: iconUrl(row.recipe.productId), missingIcon: true }}></Render>
+                        <div className="rot-body">
+                          <div className="rot-line1">
+                            <span className="rot-name">{itemName(row.recipe.productId)}</span>
+                          </div>
+                          <div className="rot-line2">
+                            <Render tag="span" props={clickable('chance', c('chanceHelp'), row.index)}>
+                              {row.yields
+                                ? c('yieldCap', { batch: rangeText(row.chance) })
+                                : <>{c('chanceCap')} {chanceText(row.chance)}</>}</Render>
+                            <span className="rot-sep">·</span>
+                            <Render tag="span" props={clickable('recipe', c('recipeHelp'), row.index)}>
+                              {zeny(row.outcome.costPerItem)}</Render>
+                          </div>
+                        </div>
+                        <div className="rot-dmg craft-figs">
+                          <Input className="craft-qty-input" type="number" min={1} max={MAX_CRAFTING_QUANTITY}
+                            value={row.entry.quantity} aria-label={c('quantityLabel', { name: itemName(row.recipe.productId) })}
+                            onChange={event => setQuantity(row.index, clamp(event.target.value, MAX_CRAFTING_QUANTITY, 1))} />
+                          <span className={['rot-dmg-val', 'craft-profit', row.outcome.profit < 0 ? 'craft-loss' : ''].filter(Boolean).join(' ')}>
+                            {zeny(row.outcome.profit)}</span>
+                        </div>
+                        <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
+                          label: c('remove', { name: itemName(row.recipe.productId) }), activateWithKeys: true,
+                          click: () => removeEntry(row.index) }}></Render>
+                      </div>)}
+                    </div>}
+
+                    {picking
+                      ? <div className="rot-addline">
+                        <Select options={options} value={null} placeholder={c('addPlaceholder')} filter autofocus
+                          ariaLabel={c('addPlaceholder')} autoDisplayFirst={false}
+                          renderItem={optionIcon('item')} renderSelected={optionIcon('item')}
+                          onChange={(value: number) => addEntry(entry.key, value)} />
+                        <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
+                          label: t('calc.cancel'), activateWithKeys: true, click: () => setAdding(null) }}></Render>
+                      </div>
+                      : options.length > 0 && plan.entries.length < MAX_CRAFTING_ENTRIES && <div className="rot-addline">
+                        <Button className="rot-add" icon="plus" label={c('addItem')}
+                          onClick={() => setAdding({ kind: 'item', skill: entry.key, value: null })} />
+                      </div>}
+                  </div>;
+                })}
+
+                {adding?.kind === 'skill'
+                  ? <div className="rot-addline">
+                    <Select options={skillOptions} value={null} placeholder={c('skillPlaceholder')} autofocus
+                      ariaLabel={c('skillPlaceholder')} autoDisplayFirst={false}
+                      renderItem={optionIcon('skill')} renderSelected={optionIcon('skill')}
+                      onChange={(value: string) => addSkill(value)} />
+                    <Render tag="app-icon" props={{ role: 'button', tabIndex: '0', name: 'times', className: 'rot-remove',
+                      label: t('calc.cancel'), activateWithKeys: true, click: () => setAdding(null) }}></Render>
+                  </div>
+                  : listed.length > 0 && <div className="rot-addline">
+                    {skillOptions.length > 0
+                      ? <Button className="rot-add" icon="plus" label={c('addSkill')}
+                        onClick={() => setAdding({ kind: 'skill', value: null })} />
+                      : <span className="rot-full-note">{c('allSkillsAdded')}</span>}
+                  </div>}
               </div>
             </div>
 

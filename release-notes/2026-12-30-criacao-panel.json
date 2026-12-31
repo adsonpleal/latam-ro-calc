@@ -1,12 +1,15 @@
 {
   "type": "patch",
   "logs": [
-    "Nova seção Criação para as linhas de Ferreiro e Alquimista: escolha a habilidade e os itens que quer fabricar e veja a chance de sucesso, a receita, o custo esperado por item e o lucro na quantidade que você definir. A chance já conta as habilidades de apoio que você aprendeu em “Aprenda para ganhar bônus”. Os preços dos materiais e de venda ficam salvos no navegador. Reportado por Batuta."
+    "Nova seção Criação para as linhas de Ferreiro e Alquimista: escolha a habilidade e os itens que quer fabricar e veja a chance de sucesso, a receita, o custo esperado por item e o lucro na quantidade que você definir. A chance já conta as habilidades de apoio que você aprendeu em “Aprenda para ganhar bônus”. Os preços dos materiais e de venda ficam salvos no navegador. Reportado por Batuta.",
+    "Farmacologia Avançada e Culinária Avançada também entraram na seção Criação. Como elas não falham, a lista mostra quantos itens saem por preparo em vez de uma chance, e o custo por item já leva o tamanho do lote em conta."
   ],
   "logs_es": [
-    "Nueva sección Creación para las líneas de Herrero y Alquimista: elige la habilidad y los ítems que quieres fabricar y verás la probabilidad de éxito, la receta, el costo esperado por ítem y la ganancia en la cantidad que definas. La probabilidad ya tiene en cuenta las habilidades de apoyo que aprendiste en “Aprende para ganar bonificaciones”. Los precios de los materiales y de venta quedan guardados en el navegador. Reportado por Batuta."
+    "Nueva sección Creación para las líneas de Herrero y Alquimista: elige la habilidad y los ítems que quieres fabricar y verás la probabilidad de éxito, la receta, el costo esperado por ítem y la ganancia en la cantidad que definas. La probabilidad ya tiene en cuenta las habilidades de apoyo que aprendiste en “Aprende para ganar bonificaciones”. Los precios de los materiales y de venta quedan guardados en el navegador. Reportado por Batuta.",
+    "Farmacologia Avançada y Culinária Avançada también entraron en la sección Creación. Como no fallan, la lista muestra cuántos ítems salen por preparación en vez de una probabilidad, y el costo por ítem ya tiene en cuenta el tamaño del lote."
   ],
   "logs_en": [
-    "New Crafting section for the Blacksmith and Alchemist lines: pick the skill and the items you want to make and see the success rate, the recipe, the expected cost per item and the profit at whatever quantity you set. The rate already counts the support skills you learned under “Learn to get bonuses”. Material and sale prices are saved in the browser. Reported by Batuta."
+    "New Crafting section for the Blacksmith and Alchemist lines: pick the skill and the items you want to make and see the success rate, the recipe, the expected cost per item and the profit at whatever quantity you set. The rate already counts the support skills you learned under “Learn to get bonuses”. Material and sale prices are saved in the browser. Reported by Batuta.",
+    "Special Pharmacy and Mix Cooking joined the Crafting section too. They cannot fail, so the list shows how many items come out of one batch instead of a success rate, and the cost per item already accounts for the batch size."
   ]
 }

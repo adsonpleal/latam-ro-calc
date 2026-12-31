@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { CRAFTING_SKILLS, CraftingSkill, craftingSkillsForClass, recipeOf } from './crafting-catalog';
 import { CRAFTING_ITEM_NAMES, craftingItemName } from './crafting-item-names';
 import {
-  CraftingCharacter, CraftingLevels, attemptCost, brewingBase, chanceMidpoint, chanceOf, craftOutcome, craftTotals,
+  CraftingCharacter, CraftingLevels, attemptCost, brewingBase, chanceMidpoint, chanceOf, craftOutcome, craftTotals, yieldOf,
 } from './crafting';
 import { ClassName } from '../jobs/_class-name';
 import { CRAFTING_CLASS_LINES, hasCraftingPanel } from './crafting-gate';
@@ -196,6 +196,151 @@ describe('the recipes are the ones the wiki prints', () => {
  * This reads those files back: a name that drifts from the client — or an id added to a
  * recipe without a name — fails here rather than reaching a player as a wrong word.
  */
+
+/**
+ * The two skills that hand back a quantity instead of a chance.
+ *
+ * Both wikis publish a worked example, and those are the cases below: a figure this code
+ * computed would prove only that it agrees with itself.
+ */
+describe('how many items one preparation hands back', () => {
+  const skill = (key: string) => CRAFTING_SKILLS.find((entry) => entry.key === key)!;
+  const recipeFor = (key: string, productId: number) => recipeOf(skill(key), productId)!;
+  const levels = (own: number, support: Record<string, number> = {}) => ({ skill: own, support } as any);
+  const who = (over: Partial<CraftingCharacter> = {}): CraftingCharacter =>
+    ({ jobLevel: 0, baseLevel: 100, dex: 0, luk: 0, int: 0, ...over });
+
+  describe('Farmacologia Avançada — bROWiki /Farmacologia_Avançada', () => {
+    it("matches the page's own example: Nv.10, A 410 against Fator 420, yields 6", () => {
+      // "Nv. 10, Fator 420, taxa do item 0" with Fórmula A at 410 gives "6 - 12 itens = 6".
+      // A is built here out of INT alone so the roll is the only other term: at the low end
+      // of the 30..150 roll, 380 + 30 = 410, which is 10 short of B and so max − 6 = 6.
+      const character = who({ int: 380 });
+      const batch = yieldOf(skill('specialPharmacy'), { productId: 0, materials: [], difficulty: 0 },
+        levels(10), character);
+      expect(batch.min).toBe(6);
+    });
+
+    it('reaches the level\'s maximum once A runs 400 points clear of B', () => {
+      const character = who({ int: 1200 });
+      const batch = yieldOf(skill('specialPharmacy'), { productId: 0, materials: [], difficulty: 0 },
+        levels(10), character);
+      expect(batch.min).toBe(12);
+      expect(batch.max).toBe(12);
+    });
+
+    it('counts Pesquisa de Poções five points a level and the base level over 100', () => {
+      const recipe = { productId: 0, materials: [], difficulty: 0 };
+      const bare = yieldOf(skill('specialPharmacy'), recipe, levels(1), who({ int: 600 }));
+      // Fórmula A: "+ (Nv. de Pesquisa de Poções × 5)" and "+ (Nv. de base − 100)".
+      const studied = yieldOf(skill('specialPharmacy'), recipe, levels(1, { potionResearch: 10 }), who({ int: 550 }));
+      const levelled = yieldOf(skill('specialPharmacy'), recipe, levels(1), who({ int: 550, baseLevel: 150 }));
+      expect(studied.min).toBe(bare.min);
+      expect(levelled.min).toBe(bare.min);
+    });
+
+    it('is a range, because two of A\'s terms are rolled', () => {
+      // The 30..150 roll alone spans 120 points, which crosses a tier wherever A sits near
+      // one. Proteção Química Total rolls 4..10 a level on top of it.
+      const batch = yieldOf(skill('specialPharmacy'), { productId: 0, materials: [], difficulty: 0 },
+        levels(10, { fullProtection: 5 }), who({ int: 330 }));
+      expect(batch.max).toBeGreaterThan(batch.min);
+    });
+
+    it('prices the elixirs with bROWiki\'s Garrafa Vazia, not rAthena\'s Tubo de Ensaio', () => {
+      // The one place the two sources disagree on a material. bROWiki is the LATAM source.
+      for (const productId of [1100003, 1100004, 1100005]) {
+        const recipe = recipeFor('specialPharmacy', productId);
+        expect(recipe.materials.map((entry) => entry.id), String(productId)).toContain(713);
+        expect(recipe.materials.map((entry) => entry.id), String(productId)).not.toContain(1092);
+      }
+    });
+
+    it('carries the Taxa column as bROWiki prints it', () => {
+      const taxa = Object.fromEntries(skill('specialPharmacy').recipes.map((r) => [r.productId, r.difficulty]));
+      expect(taxa).toEqual({
+        12428: 10, 12436: 20, 12437: 30, 12475: 40, 1100003: 80, 1100004: 160, 1100005: 160,
+        100231: 160, 100232: 120, 100233: 120, 6210: 30, 6211: 30, 6212: 15,
+        12422: 10, 12423: 20, 12424: 40, 12425: 10, 12426: 15, 12427: 20,
+      });
+    });
+
+    it('burns no catalyst, because the page lists none', () => {
+      expect(skill('specialPharmacy').catalysts).toEqual([]);
+    });
+  });
+
+  describe('Culinária Avançada — bROWiki /Culinária_Avançada', () => {
+    const cooking = () => skill('mixedCooking');
+    const dish = () => recipeFor('mixedCooking', 12429);
+
+    /**
+     * **bROWiki contradicts itself here, and the tier table is the half that is followed.**
+     *
+     * Its table reads "Se a Criação for 30 pontos maior que a Dificuldade → cria entre 10 a
+     * 12 pratos", so a bigger Criação is a bigger batch. Its worked example then takes a
+     * character whose "criação (80) é menor que a dificuldade (120)" — forty points the
+     * wrong way, which the table answers with 5 pratos or a failure — and prints 10 a 12
+     * anyway. The two cannot both be right.
+     *
+     * The table wins because two other sources implement its direction and nothing
+     * implements the example's: rAthena subtracts `creation - difficulty` and reads its
+     * tiers off that, and iRO Wiki's `Mix_Cooking` reads the same way round. The example
+     * looks like its two labels were swapped — its own aside, "recebendo 2 pratos a mais do
+     * que o permitido pela habilidade", describes the top tier, which is where a character
+     * forty points *ahead* would land.
+     */
+    it('gives the top tier to a Criação 30 points clear, as the tier table has it', () => {
+      // Criação = (Nv. classe ÷ 4) + (DES ÷ 3) + (SOR ÷ 2): 120/4 = 30, 90/3 = 30, 40/2 = 20,
+      // so Criação is 80. At the kindest roll the Dificuldade is 30 + 15 = 45, leaving 35.
+      const batch = yieldOf(cooking(), dish(), levels(2), who({ jobLevel: 120, dex: 90, luk: 40 }));
+      expect(batch.max).toBe(12);
+    });
+
+    it('reads the example\'s own numbers the way the table says, not the way it prints', () => {
+      // The example's character: Criação 80 against a Dificuldade of 120, i.e. forty points
+      // short. The table gives that 5 pratos at best, and that is what this returns — the
+      // page's "entre 10 a 12 pratos" for the same character is the error. If a later
+      // reading of bROWiki settles it the other way, this is the test that should fail.
+      const batch = yieldOf(cooking(), { productId: 0, materials: [], difficulty: 90 },
+        levels(2), who({ jobLevel: 120, dex: 90, luk: 40 }));
+      expect(batch.max).toBe(5);
+    });
+
+    it('falls through the page\'s tiers as Criação drops away from Dificuldade', () => {
+      const at = (jobLevel: number) => yieldOf(cooking(), dish(), levels(2), who({ jobLevel })).max;
+      // The roll is at its kindest (30) in `max`, so Dificuldade is 45 throughout and only
+      // Criação moves: floor(job / 4) against 45.
+      expect(at(300)).toBe(12);   // 75 − 45 = 30 and over: 10 a 12 pratos
+      expect(at(220)).toBe(10);   // 55 − 45 = 10: 10 pratos
+      expect(at(180)).toBe(8);    // 45 − 45 = 0: 8 pratos
+      expect(at(60)).toBe(5);     // 15 − 45 = −30: 5 pratos
+      // Failure needs the Criação a full fifty points behind, which the kindest roll can
+      // never arrange against a difficulty of 45 — so it is read off the harshest one,
+      // where the Dificuldade is 150 + 15 = 165.
+      expect(yieldOf(cooking(), dish(), levels(2), who({ jobLevel: 4 })).min).toBe(0);
+    });
+
+    it('makes a single dish at Nv.1, which is all the page gives it', () => {
+      const batch = yieldOf(cooking(), dish(), levels(1), who({ jobLevel: 300, dex: 99, luk: 99 }));
+      expect(batch.max).toBe(1);
+    });
+
+    it('gives all six dishes the same difficulty, which bROWiki does not publish', () => {
+      // iRO Wiki's "Item Rate" column and rAthena both read 15 on every dish; the column was
+      // checked against GN_MAKEBOMB, where the value varies, before it was trusted here.
+      for (const recipe of cooking().recipes) expect(recipe.difficulty, String(recipe.productId)).toBe(15);
+      expect(cooking().recipes).toHaveLength(6);
+    });
+
+    it('burns one Vasilha Melange an attempt, and does not charge for the book', () => {
+      expect(cooking().catalysts).toEqual([{ id: 6248, amount: 1 }]);
+      const ids = cooking().recipes.flatMap((recipe) => recipe.materials.map((entry) => entry.id));
+      expect(ids, 'the Livro de Culinária Avançada is a requisite, not a cost').not.toContain(11022);
+    });
+  });
+});
+
 describe('the item names are the client\'s own', () => {
   const clientNames = (file: string): Record<string, { name: string }> =>
     JSON.parse(readFileSync(join(process.cwd(), 'src/assets/demo/data', file), 'utf8'));
@@ -265,7 +410,7 @@ describe('what a quantity of items is expected to cost and earn', () => {
   it('divides by the chance, because a failed attempt spends the materials too', () => {
     // A thousand potions at 70%: 1 428,57… attempts, and the panel is worth having
     // precisely because that is not a thousand.
-    const outcome = craftOutcome({ chance: 70, quantity: 1000, attemptCost: 1300, salePrice: 2500 });
+    const outcome = craftOutcome({ perAttempt: 0.7, quantity: 1000, attemptCost: 1300, salePrice: 2500 });
     expect(outcome.perAttempt).toBeCloseTo(0.7, 10);
     expect(outcome.attempts).toBeCloseTo(1000 / 0.7, 6);
     expect(outcome.cost).toBeCloseTo(1300 * 1000 / 0.7, 4);
@@ -278,7 +423,7 @@ describe('what a quantity of items is expected to cost and earn', () => {
   it('keeps the attempts fractional, so the cost is not quietly rounded up', () => {
     // Rounding 1 428,57 up to 1 429 before multiplying would add 557 zeny of materials
     // that nobody spends; at a million items the drift is the thing being measured.
-    const outcome = craftOutcome({ chance: 70, quantity: 1000, attemptCost: 1300, salePrice: 0 });
+    const outcome = craftOutcome({ perAttempt: 0.7, quantity: 1000, attemptCost: 1300, salePrice: 0 });
     expect(Number.isInteger(outcome.attempts)).toBe(false);
     expect(outcome.cost).toBeLessThan(1300 * 1429);
   });
@@ -290,15 +435,15 @@ describe('what a quantity of items is expected to cost and earn', () => {
   });
 
   it('reports a loss when the materials cost more than the item sells for', () => {
-    const outcome = craftOutcome({ chance: 50, quantity: 100, attemptCost: 1000, salePrice: 1500 });
+    const outcome = craftOutcome({ perAttempt: 0.5, quantity: 100, attemptCost: 1000, salePrice: 1500 });
     // Two attempts an item: 2 000 a piece against a 1 500 sale.
     expect(outcome.costPerItem).toBe(2000);
     expect(outcome.profit).toBe(-50_000);
   });
 
   it('adds several crafts up for the strip over the list', () => {
-    const one = craftOutcome({ chance: 50, quantity: 10, attemptCost: 100, salePrice: 500 });
-    const two = craftOutcome({ chance: 25, quantity: 4, attemptCost: 200, salePrice: 1000 });
+    const one = craftOutcome({ perAttempt: 0.5, quantity: 10, attemptCost: 100, salePrice: 500 });
+    const two = craftOutcome({ perAttempt: 0.25, quantity: 4, attemptCost: 200, salePrice: 1000 });
     expect(craftTotals([one, two])).toEqual({
       cost: one.cost + two.cost,
       revenue: one.revenue + two.revenue,
@@ -326,11 +471,21 @@ describe('which classes see the panel', () => {
     }
   });
 
-  it('gives the Ferreiro line the three ore skills and the Alquimista line the brewing one', () => {
+  it('gives the Ferreiro line the three ore skills and the Alquimista line the brewing ones', () => {
     expect(craftingSkillsForClass(ClassName.Whitesmith).map((entry) => entry.key))
       .toEqual(['iron', 'steel', 'enchantedStone']);
-    expect(craftingSkillsForClass(ClassName.Biolo).map((entry) => entry.key)).toEqual(['pharmacy']);
     expect(craftingSkillsForClass(ClassName.ArchBishop)).toEqual([]);
+  });
+
+  it('opens the two yield skills at the 3rd class, which is where their tree starts', () => {
+    // A Criador brews but is not a Bioquímico: Farmacologia Avançada and Culinária
+    // Avançada are 3rd-class skills, and offering them one tier down would price a craft
+    // the character cannot make.
+    expect(craftingSkillsForClass(ClassName.Creator).map((entry) => entry.key)).toEqual(['pharmacy']);
+    for (const className of [ClassName.Genetic, ClassName.Biolo]) {
+      expect(craftingSkillsForClass(className).map((entry) => entry.key), className)
+        .toEqual(['pharmacy', 'specialPharmacy', 'mixedCooking']);
+    }
   });
 
   it('lists no skill for a class the gate keeps out, so the tab can never be empty', () => {

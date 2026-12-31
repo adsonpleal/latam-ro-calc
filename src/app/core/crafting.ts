@@ -43,6 +43,8 @@ import { CraftingMaterial, CraftingRecipe, CraftingSkill, CraftingSupportKey } f
 /** DES, SOR, INT, base and job level, as the build already has them. */
 export interface CraftingCharacter {
   jobLevel: number;
+  /** Only the yield formulas read it: Farmacologia Avançada counts `base − 100`. */
+  baseLevel?: number;
   dex: number;
   luk: number;
   int: number;
@@ -104,6 +106,94 @@ export function chanceOf(
   return { min: clampPercent(base + rate.min), max: clampPercent(base + rate.max) };
 }
 
+
+/**
+ * How many items one preparation hands back, for the two skills that cannot fail.
+ *
+ * Both compare a figure built from the character against one built from the item, and read
+ * a batch size off the difference. Both put a random roll in that figure, so the answer is
+ * a range and never a number: the panel prints it as one, the way it prints a chance that
+ * the source publishes as a range.
+ *
+ * The roll only ever raises the character's side, so the smallest batch comes from its
+ * lowest roll and the largest from its highest. That is why each is solved at the two ends
+ * of the roll rather than sampled.
+ *
+ * ## Farmacologia Avançada
+ *
+ * bROWiki `/Farmacologia_Avançada`, read 30/12/2026:
+ *
+ *     Fórmula A = INT + (DES ÷ 2) + SOR + Nv. de classe + aleatório(30..150)
+ *                 + (Nv. de base − 100) + (Pesquisa de Poções × 5)
+ *                 + (Proteção Química Total × aleatório(4..10))
+ *     Fórmula B = Taxa do item + Fator
+ *
+ * `Fator` is 600 at Nv.1 and falls by 20 a level to 420 at Nv.10, so it is computed rather
+ * than tabled. The batch is then the level's "Máx. de poções", less a penalty that grows as
+ * A falls towards B.
+ *
+ * rAthena writes the same sum as `5 * (AM_LEARNINGPOTION - 20) + base_level`, which is
+ * algebraically bROWiki's. Its Proteção Química Total roll is `6 + rnd() % 4 + 1`, i.e.
+ * 7..10, against bROWiki's 4..10 — the wider, published range is used.
+ *
+ * ## Culinária Avançada
+ *
+ *     Criação     = (Nv. de classe ÷ 4) + (DES ÷ 3) + (SOR ÷ 2)
+ *     Dificuldade = aleatório(30..150) + dificuldade do item
+ *
+ * Nv.1 makes a single dish and can fail; Nv.2 reads a batch off the difference. See the
+ * note on `MIXED_COOKING` for where the item difficulty comes from, since bROWiki prints it
+ * as unknown, and for the tiers rAthena disagrees about.
+ */
+export function yieldOf(
+  skill: CraftingSkill, recipe: CraftingRecipe, levels: CraftingLevels, character: CraftingCharacter,
+): ChanceRange {
+  const at = (roll: number, supportRoll: number): number => {
+    const level = Math.max(1, levels.skill);
+    const difficulty = recipe.difficulty ?? 0;
+
+    if (skill.formula === 'mixedCooking') {
+      const creation = Math.floor(character.jobLevel / 4) + Math.floor(character.dex / 3) + Math.floor(character.luk / 2);
+      const difference = creation - (roll + difficulty);
+      // Nv.1 is one dish or none; the page gives it no tiers of its own.
+      if (level < 2) return difference >= 0 ? 1 : 0;
+      if (difference >= 30) return supportRoll >= 10 ? 12 : 10;
+      if (difference >= 10) return 10;
+      if (difference >= 0) return 8;
+      // The page gives "30 pontos menor → 5 pratos" and "50 pontos menor → falha", and
+      // defines nothing between: a threshold list is read downwards, so the last tier
+      // holds until the row that replaces it. rAthena instead fails from −31, which is the
+      // divergence noted on MIXED_COOKING — the published tiers are the ones followed.
+      return difference > -50 ? 5 : 0;
+    }
+
+    const max = skill.maxYield?.[Math.min(skill.maxYield.length, Math.max(1, level)) - 1] ?? 0;
+    const research = levels.support.potionResearch ?? 0;
+    const protection = levels.support.fullProtection ?? 0;
+    const a = character.int + Math.floor(character.dex / 2) + character.luk + character.jobLevel + roll
+      + ((character.baseLevel ?? 0) - 100) + research * 5 + protection * supportRoll;
+    const b = difficulty + (620 - 20 * level);
+    const difference = a - b;
+    const batch = difference >= 400 ? max
+      : difference >= 300 ? max - 3
+        : difference >= 100 ? max - 4
+          : difference >= 1 ? max - 5
+            : max - 6;
+    return Math.max(0, batch);
+  };
+
+  // The lowest roll of each random term against the highest. Culinária's roll is on the
+  // *difficulty*, so there the big roll is the bad one — hence the swap.
+  const cooking = skill.formula === 'mixedCooking';
+  const low = at(cooking ? 150 : 30, 4);
+  const high = at(cooking ? 30 : 150, 10);
+  return { min: Math.min(low, high), max: Math.max(low, high) };
+}
+
+/** Whether this skill answers with a batch size rather than with a chance of succeeding. */
+export const isYieldSkill = (skill: CraftingSkill): boolean =>
+  skill.formula === 'specialPharmacy' || skill.formula === 'mixedCooking';
+
 /**
  * The single figure the money is worked out from.
  *
@@ -141,7 +231,7 @@ export function attemptCost(
 }
 
 export interface CraftOutcome {
-  /** Items expected out of one attempt — the chance, as a fraction. */
+  /** Items expected out of one attempt: a chance as a fraction, or a batch size. */
   perAttempt: number;
   /** Attempts expected to reach `quantity` finished items. */
   attempts: number;
@@ -163,13 +253,17 @@ export interface CraftOutcome {
  * multiplying by the material cost would quietly overstate it. The panel rounds for
  * display, once, at the end.
  *
- * A chance of zero gives no items however many attempts are made, so the attempts, the
- * cost and the revenue are all zero rather than infinite.
+ * A craft that yields nothing gives no items however many attempts are made, so the
+ * attempts, the cost and the revenue are all zero rather than infinite.
+ *
+ * `perAttempt` is items out of one attempt, which is what a chance and a batch size both
+ * are: 0,65 for a skill that succeeds 65% of the time, 8 for one that always hands back
+ * eight. The money is the same arithmetic either way, so this knows about neither.
  */
 export function craftOutcome(input: {
-  chance: number; quantity: number; attemptCost: number; salePrice: number;
+  perAttempt: number; quantity: number; attemptCost: number; salePrice: number;
 }): CraftOutcome {
-  const perAttempt = Math.max(0, input.chance) / 100;
+  const perAttempt = Math.max(0, input.perAttempt);
   const quantity = Math.max(0, input.quantity);
   const attempts = perAttempt > 0 ? quantity / perAttempt : 0;
   const cost = attempts * Math.max(0, input.attemptCost);

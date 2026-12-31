@@ -1,5 +1,5 @@
 import { ClassName } from '../jobs/_class-name';
-import { ALQUIMISTA_LINE, FERREIRO_LINE } from './crafting-gate';
+import { ALQUIMISTA_LINE, BIOQUIMICO_LINE, FERREIRO_LINE } from './crafting-gate';
 
 /**
  * The crafting skills the **Criação** panel can solve, their recipes, and nothing else —
@@ -81,6 +81,12 @@ export interface CraftingRecipe {
   rate?: { min: number; max: number };
   /** bROWiki: "Fragmento Estelar sempre será 100% de sucesso." */
   alwaysSucceeds?: boolean;
+  /**
+   * The item's own term in the two yield formulas — bROWiki's "Taxa" column for
+   * Farmacologia Avançada, and the item difficulty for Culinária Avançada. A bigger
+   * number is a harder item and so a smaller batch.
+   */
+  difficulty?: number;
 }
 
 /** A passive that only raises another skill's chance, and so is asked for rather than read. */
@@ -93,7 +99,8 @@ export interface CraftingSupportSkill {
 }
 
 export type CraftingSupportKey = 'potionResearch' | 'instructionChange' | 'fullProtection';
-export type CraftingSkillKey = 'pharmacy' | 'iron' | 'steel' | 'enchantedStone';
+export type CraftingSkillKey = 'pharmacy' | 'iron' | 'steel' | 'enchantedStone'
+  | 'specialPharmacy' | 'mixedCooking';
 
 export interface CraftingSkill {
   key: CraftingSkillKey;
@@ -114,7 +121,12 @@ export interface CraftingSkill {
   /** Percentage points this skill's own level adds, for the skills solved by formula. */
   perLevel?: number;
   /** Which formula solves it; absent means {@link CraftingSkill.levelChance} is the answer. */
-  formula?: 'pharmacy';
+  formula?: 'pharmacy' | 'specialPharmacy' | 'mixedCooking';
+  /**
+   * How many items one attempt hands back, for the two skills that never fail. Present
+   * together with a `specialPharmacy` or `mixedCooking` formula and absent otherwise.
+   */
+  maxYield?: readonly number[];
   supportSkills?: readonly CraftingSupportSkill[];
   recipes: readonly CraftingRecipe[];
 }
@@ -230,8 +242,119 @@ const ENCHANTEDSTONE_CRAFT: CraftingSkill = {
   ],
 };
 
+
+/**
+ * Farmacologia Avançada — bROWiki `/Farmacologia_Avançada`, read 30/12/2026.
+ *
+ * It never fails: the two formulas are compared to decide *how many* potions one
+ * preparation hands back, between `max − 6` and `max`. The recipe's `difficulty` is the
+ * page's "Taxa" column.
+ *
+ * The page carries a warning of its own — "As taxas das poções diferem da tabela do iRO" —
+ * so the Taxa here is bROWiki's, the LATAM source, and not iRO's.
+ *
+ * **One divergence from rAthena, resolved in bROWiki's favour.** For the three elixirs
+ * rAthena's `produce_db` lists 10× Tubo de Ensaio (1092) where bROWiki prints 10× Garrafa
+ * Vazia (713). Every other material of all nineteen recipes agrees between the two.
+ *
+ * No catalyst: the page's Item field is "Ver tabela" and lists no Vasilha. The four books
+ * are requisites that are not consumed, which is why none is a material here.
+ */
+const SPECIAL_PHARMACY: CraftingSkill = {
+  key: 'specialPharmacy',
+  id: 2497,
+  aegisName: 'GN_S_PHARMACY',
+  maxLevel: 10,
+  classes: BIOQUIMICO_LINE,
+  catalysts: [],
+  formula: 'specialPharmacy',
+  // "Máx. de poções" by level, from the page's own table.
+  maxYield: [7, 8, 8, 9, 9, 10, 10, 11, 11, 12],
+  supportSkills: [
+    { key: 'potionResearch', id: 227, maxLevel: 10, perLevel: 5 },
+    { key: 'fullProtection', id: 479, maxLevel: 5, perLevel: 0 },
+  ],
+  recipes: [
+    // Livro de Farmacologia
+    { productId: 12428, difficulty: 10, materials: [material(1092, 10), material(504, 20), material(509, 10), material(970, 1)] },
+    { productId: 12436, difficulty: 20, materials: [material(1092, 10), material(514, 10), material(518, 10), material(510, 10)] },
+    { productId: 12437, difficulty: 30, materials: [material(1092, 10), material(7455, 5), material(656, 5), material(645, 5)] },
+    { productId: 12475, difficulty: 40, materials: [material(1092, 10), material(610, 1), material(511, 20), material(522, 1), material(525, 5)] },
+    { productId: 1100003, difficulty: 80, materials: [material(713, 10), material(1093, 5), material(11621, 15)] },
+    { productId: 1100004, difficulty: 160, materials: [material(713, 10), material(1093, 5), material(11624, 15)] },
+    { productId: 1100005, difficulty: 160, materials: [material(713, 10), material(1093, 5), material(11623, 10), material(11622, 10)] },
+    { productId: 100231, difficulty: 160, materials: [material(1092, 10), material(607, 10), material(969, 5)] },
+    { productId: 100232, difficulty: 120, materials: [material(1092, 10), material(507, 45), material(608, 5)] },
+    { productId: 100233, difficulty: 120, materials: [material(1092, 10), material(510, 15), material(608, 5)] },
+    // Livro de Genética Vegetal
+    { productId: 6210, difficulty: 30, materials: [material(576, 10)] },
+    { productId: 6211, difficulty: 30, materials: [material(1033, 10)] },
+    { productId: 6212, difficulty: 15, materials: [material(921, 10), material(7033, 5), material(6244, 2)] },
+    // Como aumentar sua Força
+    { productId: 12422, difficulty: 10, materials: [material(713, 10), material(509, 10), material(7455, 1), material(528, 5)] },
+    { productId: 12423, difficulty: 20, materials: [material(713, 10), material(509, 10), material(508, 10), material(7455, 1)] },
+    { productId: 12424, difficulty: 40, materials: [material(713, 10), material(509, 15), material(522, 3), material(523, 1), material(7455, 1)] },
+    // Como aumentar sua Energia
+    { productId: 12425, difficulty: 10, materials: [material(713, 10), material(568, 10), material(514, 10), material(7453, 1)] },
+    { productId: 12426, difficulty: 15, materials: [material(713, 10), material(518, 10), material(510, 10), material(7453, 1)] },
+    { productId: 12427, difficulty: 20, materials: [material(713, 10), material(526, 10), material(510, 15), material(7453, 1)] },
+  ],
+};
+
+/**
+ * Culinária Avançada — bROWiki `/Culinária_Avançada`, read 30/12/2026.
+ *
+ * Two levels: the first makes one dish or fails, the second a batch of up to twelve.
+ *
+ * **bROWiki does not publish the item difficulty** — "O valor de dificuldade do item é
+ * desconhecido." It is 15 for all six dishes, and that number is not a guess:
+ *
+ *  - iRO Wiki's `Mix_Cooking` prints an "Item Rate" column reading 15 on every dish;
+ *  - rAthena hardcodes `difficulty += 15` for the six (`src/map/skill.cpp`), as do
+ *    Hercules and the older forks.
+ *
+ * The two agree, which alone would not settle it — so the column was checked against the
+ * sister skill `GN_MAKEBOMB`, where the constant *varies* (Apple 5, Coconut 10, Melon 10,
+ * Pineapple 15, Banana 20) and iRO Wiki's column matches rAthena item for item. The column
+ * is therefore this constant, transcribed faithfully where the values differ, and the flat
+ * 15 is a real reading rather than a default standing in for one.
+ *
+ * `ItemLV = 27` in `produce_db` is **not** the difficulty: it is the client's recipe-group
+ * marker for the cooking list, and it is 27 for all six.
+ *
+ * **bROWiki's own worked example contradicts its tier table**, and the table is the half
+ * followed here: the example gives the top batch to a character whose Criação is forty
+ * points *behind* the Dificuldade, which the table answers with five dishes. rAthena and
+ * iRO Wiki both read the table's way round. `crafting.spec.ts` sets this out in full.
+ *
+ * The tiers below are bROWiki's and iRO Wiki's, which agree. rAthena's are narrower — its
+ * top tier is `10 + rnd() % 2`, so 10 or 11, and it fails below −31 rather than −50. Three
+ * published sources against one emulator, on a LATAM question: the wikis are followed.
+ */
+const MIXED_COOKING: CraftingSkill = {
+  key: 'mixedCooking',
+  id: 2495,
+  aegisName: 'GN_MIX_COOKING',
+  maxLevel: 2,
+  classes: BIOQUIMICO_LINE,
+  // "1 Vasilha Melange" in the page's Item field. The Livro de Culinária Avançada (11022)
+  // is a requisite that is not consumed, so it is not a cost.
+  catalysts: [{ id: 6248, amount: 1 }],
+  formula: 'mixedCooking',
+  // Nv.1 makes one dish; Nv.2's own table says "10 pratos", with the top tier reaching 12.
+  maxYield: [1, 12],
+  recipes: [
+    { productId: 12429, difficulty: 15, materials: [material(6249, 1), material(6250, 1), material(6251, 1)] },
+    { productId: 12430, difficulty: 15, materials: [material(6252, 3), material(6253, 2)] },
+    { productId: 12431, difficulty: 15, materials: [material(6254, 2), material(6255, 1)] },
+    { productId: 12432, difficulty: 15, materials: [material(6256, 3), material(6257, 2), material(6258, 1)] },
+    { productId: 12433, difficulty: 15, materials: [material(6259, 3), material(507, 3), material(509, 3), material(510, 3), material(6255, 1)] },
+    { productId: 12434, difficulty: 15, materials: [material(6260, 2), material(6261, 1), material(6262, 1)] },
+  ],
+};
+
 export const CRAFTING_SKILLS: readonly CraftingSkill[] = [
-  PREPARE_POTION, IRON_TEMPERING, STEEL_TEMPERING, ENCHANTEDSTONE_CRAFT,
+  PREPARE_POTION, SPECIAL_PHARMACY, MIXED_COOKING, IRON_TEMPERING, STEEL_TEMPERING, ENCHANTEDSTONE_CRAFT,
 ];
 
 /** The crafting skills this class's tree holds, in the order the panel offers them. */

@@ -14,8 +14,10 @@ import { useLocale } from '../state/use-text';
  *
  * The **skill** names are the client's own, in each language, as bROWiki's infobox prints
  * them ("Pharmacy / Farmacia", "Iron Tempering / Templado de Hierro"). `instructionChange`
- * is the exception: bROWiki publishes only the English name for `HVAN_INSTRUCT`, so the
- * Spanish entry keeps the pt-BR one rather than inventing a translation.
+ * is not the only exception: bROWiki publishes no Spanish name for `HVAN_INSTRUCT`,
+ * `CR_FULLPROTECTION`, `GN_S_PHARMACY` or `GN_MIX_COOKING`, so each of those Spanish
+ * entries keeps the pt-BR one rather than inventing a translation. The English names of
+ * the last two are iRO Wiki's own (`Special_Pharmacy`, `Mix_Cooking`).
  *
  * The **item** names are not here at all: they are the client's own in all three languages,
  * copied out of the `latam-items*.json` files into `crafting-item-names.ts` and read by id.
@@ -30,12 +32,20 @@ const ptBR = {
   instructionChange: 'Mudança de Planos',
 
   listCap: 'Criação',
-  skillField: 'Habilidade',
-  levelField: 'Nível',
   settings: 'Configurações',
   clear: 'Limpar',
-  add: 'Adicionar',
   addPlaceholder: 'Escolha o item',
+  skillSpecialPharmacy: 'Farmacologia Avançada',
+  skillMixedCooking: 'Culinária Avançada',
+  fullProtection: 'Proteção Química Total',
+  yieldCap: '{batch} por preparo',
+  yieldTitle: 'Quantos saem por preparo',
+  yieldNote: 'Esta habilidade não falha: ela devolve uma quantidade, que varia a cada preparo.',
+  addSkill: 'Adicionar habilidade',
+  addItem: 'Adicionar item',
+  skillPlaceholder: 'Escolha a habilidade',
+  removeSkill: 'Tirar {name} da lista',
+  allSkillsAdded: 'Todas as habilidades de criação já estão na lista.',
   emptyText: 'Escolha uma habilidade e adicione os itens que você quer fabricar.',
   remove: 'Tirar {name} da lista',
   quantityLabel: 'Quantos itens de {name}',
@@ -99,12 +109,20 @@ const es: Record<CraftingTextKey, string> = {
   instructionChange: 'Mudança de Planos',
 
   listCap: 'Creación',
-  skillField: 'Habilidad',
-  levelField: 'Nivel',
   settings: 'Ajustes',
   clear: 'Limpiar',
-  add: 'Añadir',
   addPlaceholder: 'Elige el ítem',
+  skillSpecialPharmacy: 'Farmacologia Avançada',
+  skillMixedCooking: 'Culinária Avançada',
+  fullProtection: 'Proteção Química Total',
+  yieldCap: '{batch} por preparación',
+  yieldTitle: 'Cuántos salen por preparación',
+  yieldNote: 'Esta habilidad no falla: devuelve una cantidad, que varía en cada preparación.',
+  addSkill: 'Agregar habilidad',
+  addItem: 'Agregar ítem',
+  skillPlaceholder: 'Elige la habilidad',
+  removeSkill: 'Quitar {name} de la lista',
+  allSkillsAdded: 'Todas las habilidades de creación ya están en la lista.',
   emptyText: 'Elige una habilidad y añade los ítems que quieres fabricar.',
   remove: 'Quitar {name} de la lista',
   quantityLabel: 'Cuántos ítems de {name}',
@@ -166,12 +184,20 @@ const en: Record<CraftingTextKey, string> = {
   instructionChange: 'Instruction Change',
 
   listCap: 'Crafting',
-  skillField: 'Skill',
-  levelField: 'Level',
   settings: 'Settings',
   clear: 'Clear',
-  add: 'Add',
   addPlaceholder: 'Pick the item',
+  skillSpecialPharmacy: 'Special Pharmacy',
+  skillMixedCooking: 'Mix Cooking',
+  fullProtection: 'Full Chemical Protection',
+  yieldCap: '{batch} per batch',
+  yieldTitle: 'How many come out of one batch',
+  yieldNote: 'This skill cannot fail: it hands back a quantity, which varies from batch to batch.',
+  addSkill: 'Add skill',
+  addItem: 'Add item',
+  skillPlaceholder: 'Pick the skill',
+  removeSkill: 'Take {name} off the list',
+  allSkillsAdded: 'Every crafting skill is already on the list.',
   emptyText: 'Pick a skill and add the items you want to make.',
   remove: 'Take {name} off the list',
   quantityLabel: 'How many {name}',

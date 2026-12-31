@@ -19,6 +19,8 @@ import { expect, Page, test } from '@playwright/test';
 const ALCHEMIST = { class: 4019, level: 250, jobLevel: 70, dex: 90, luk: 90, int: 80 };
 /** A Mestre-Ferreiro, for the ore half of the panel. */
 const BLACKSMITH = { class: 4011, level: 250, jobLevel: 70 };
+/** A Biólogo: the 3rd class, where the two skills that yield a batch open. */
+const BIOCHEMIST = { class: 4259, level: 250, jobLevel: 50, dex: 110, luk: 90, int: 110 };
 
 async function boot(page: Page, set: Record<string, unknown>, crafting?: unknown) {
   await page.addInitScript(([seed, plan]) => {
@@ -100,19 +102,56 @@ test('brewing answers a range, and shows the formula it came from', async ({ pag
   }
 });
 
+/** Opens the skill picker from the empty state and returns its listbox. */
+async function offeredSkills(page: Page) {
+  const panel = await openCrafting(page);
+  await panel.getByRole('button', { name: 'Adicionar habilidade', exact: true }).click();
+  await panel.getByRole('combobox', { name: 'Escolha a habilidade', exact: true }).click();
+  return page.getByRole('listbox');
+}
+
 test('each line is offered only its own skills', async ({ page }) => {
   await boot(page, BLACKSMITH);
-  let panel = await openCrafting(page);
-  await panel.getByRole('combobox', { name: 'Habilidade', exact: true }).click();
-  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(3);
+  await expect((await offeredSkills(page)).getByRole('option')).toHaveCount(3);
   await expect(page.getByRole('option', { name: 'Preparar Poção', exact: true })).toHaveCount(0);
   await page.keyboard.press('Escape');
 
+  // A Criador brews but is not a Bioquímico, so the two yield skills are not offered here.
   await boot(page, ALCHEMIST);
-  panel = await openCrafting(page);
-  await panel.getByRole('combobox', { name: 'Habilidade', exact: true }).click();
-  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1);
+  await expect((await offeredSkills(page)).getByRole('option')).toHaveCount(1);
   await expect(page.getByRole('option', { name: 'Preparar Poção', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // The 3rd class adds both: one container each, offered from the same picker.
+  await boot(page, BIOCHEMIST);
+  const listbox = await offeredSkills(page);
+  await expect(listbox.getByRole('option')).toHaveCount(3);
+  for (const name of ['Farmacologia Avançada', 'Culinária Avançada']) {
+    await expect(page.getByRole('option', { name, exact: true })).toBeVisible();
+  }
+});
+
+test('a skill that cannot fail shows a batch instead of a chance', async ({ page }) => {
+  // Culinária Avançada hands back a quantity, so the row says how many come out of one
+  // preparation. The cost per item follows from the batch rather than from a percentage:
+  // 3 Sangue de Lobo at 400 plus 2 Gelo at 200 plus the Vasilha Melange at 2 500 is 4 100
+  // an attempt, and the panel divides that by the batch it expects.
+  await boot(page, BIOCHEMIST, {
+    skills: ['mixedCooking'],
+    entries: [{ skill: 'mixedCooking', productId: 12430, quantity: 500 }],
+    levels: { mixedCooking: 2 }, prices: { 6252: 400, 6253: 200, 6248: 2500 }, sale: { 12430: 9000 },
+  });
+  const panel = await openCrafting(page);
+
+  await expect(panel.getByText('Coquetel Uivante', { exact: true })).toBeVisible();
+  // A batch and not a percentage: no "Chance" anywhere on the row.
+  const batch = panel.getByRole('button', { name: /por preparo$/ });
+  await expect(batch).toBeVisible();
+  await expect(panel.getByRole('button', { name: /^Chance/ })).toHaveCount(0);
+
+  // And the popover behind it explains the batch rather than breaking down a chance.
+  await batch.click();
+  await expect(page.getByText('Quantos saem por preparo').first()).toBeVisible();
 });
 
 test('a class with no crafting skill never sees the tab', async ({ page }) => {
@@ -127,9 +166,13 @@ test('a price typed into Configurações is still there after a reload', async (
   let panel = await openCrafting(page);
   await expect(panel.getByText('Escolha uma habilidade e adicione os itens que você quer fabricar.')).toBeVisible();
 
+  // The empty state picks a skill, which draws its container; the container picks an item.
+  await panel.getByRole('button', { name: 'Adicionar habilidade', exact: true }).click();
+  await panel.getByRole('combobox', { name: 'Escolha a habilidade', exact: true }).click();
+  await page.getByRole('option', { name: 'Preparar Poção', exact: true }).click();
+  await panel.getByRole('button', { name: 'Adicionar item', exact: true }).click();
   await panel.getByRole('combobox', { name: 'Escolha o item', exact: true }).click();
   await page.getByRole('option', { name: 'Poção Vermelha', exact: true }).click();
-  await panel.getByRole('button', { name: 'Adicionar', exact: true }).click();
   await expect(panel.getByText('Poção Vermelha', { exact: true })).toBeVisible();
 
   const openSettings = async () => {

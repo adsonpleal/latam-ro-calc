@@ -26,6 +26,12 @@ import { ClassName } from '../jobs/_class-name';
 export const FERREIRO_LINE = [ClassName.Whitesmith, ClassName.Mechanic, ClassName.Meister] as const;
 /** Criador and up: the brewing skills. */
 export const ALQUIMISTA_LINE = [ClassName.Creator, ClassName.Genetic, ClassName.Biolo] as const;
+/**
+ * Bioquímico and up: the two skills that hand back a quantity rather than a chance.
+ * A subset of {@link ALQUIMISTA_LINE} and not a line of its own — a Criador has the
+ * brewing tree but neither of these, which only open at the 3rd class.
+ */
+export const BIOQUIMICO_LINE = [ClassName.Genetic, ClassName.Biolo] as const;
 
 export const CRAFTING_CLASS_LINES: readonly ClassName[] = [...FERREIRO_LINE, ...ALQUIMISTA_LINE];
 
