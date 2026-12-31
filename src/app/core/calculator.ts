@@ -2204,6 +2204,38 @@ export class Calculator {
     return { ...this.allStatus, ...bonus };
   }
 
+  /**
+   * What a craft reads off the build — card uEik1SuGqvMlFbPEiPHH.
+   *
+   * The brewing rate is worked out from the job level and from DES, SOR and INT *after*
+   * equipment and buffs, which is what `status.total*` holds, plus the three passives that
+   * raise it. Those are learned levels off the character's own skill tree, so they travel
+   * with the build and arrive from a replay like any other passive — except Mudança de
+   * Planos, which belongs to the homunculus and so is never in an .rrf.
+   *
+   * The ore skills read none of this, but the panel still gets the same snapshot so it has
+   * one shape to solve every skill from.
+   */
+  getCraftingInputs() {
+    const status = this.dmgCalculator.status;
+    // One read of the getter, which builds a fresh context object on every access.
+    const state = this.skillState;
+    const learned = (name: string) => state?.learnedLevel(name as any) || 0;
+
+    return {
+      jobLevel: this.model.jobLevel,
+      baseLevel: this.model.level,
+      dex: status.totalDex,
+      luk: status.totalLuk,
+      int: status.totalInt,
+      learned: {
+        potionResearch: learned('Learning Potion'),
+        instructionChange: learned('Instruction Change'),
+        fullProtection: learned('Full Chemical Protection'),
+      },
+    };
+  }
+
   getItemSummary() {
     const obj = {};
     for (const [itemType, itemData] of this.equipItem) {

@@ -1,6 +1,6 @@
 ---
 name: optimize-build
-description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS list, a ranking of a class's skills by DPS on RO LATAM, a build that survives somebody else's ("tank", "aguentar a build X"), or a build for the RO Stars tournament (modo ROS). Also when they ask for an artifact, a page or a full report ("relatório completo") of a build or a matchup: what was used and why.
+description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS list, a ranking of a class's skills by DPS on RO LATAM, a build that survives somebody else's ("tank", "aguentar a build X"), a build for the RO Stars tournament (modo ROS), or a build for crafting — "melhor build pra criar poções", "build de Preparar Poção", raising the success rate of a craft. Also when they ask for an artifact, a page or a full report ("relatório completo") of a build or a matchup: what was used and why.
 ---
 
 # Optimize a build
@@ -16,6 +16,8 @@ Two kinds of request, two paths:
   empty slots", "make that one the main"): §0, then §8. Do not run the whole search for it.
 
 **RO Stars** ("modo ROS", "torneio", a link made in that mode) has its own rules: read §9 first.
+**Crafting** ("build pra criar poções", "aumentar a chance de criação") scores a craft instead of a
+damage skill: read §10, which replaces §1 and most of §4.
 
 Every command below is `node .agents/skills/optimize-build/run.mjs <command>`, from the repo root.
 
@@ -462,3 +464,49 @@ report the uses it takes.
 
 - Keep ROS and normal runs in separate profiles. The rules and what the simulator leaves out are in
   `docs/ros-mode.md`.
+
+## 10. Crafting (Criação)
+
+A crafting build is scored by one craft, not by damage: `"craft": { "skill": "<key>", "item": <id> }`
+in the profile, and every section above runs unchanged around it. `"level"` sets the crafting skill's
+own level; without it the search uses the skill's highest.
+
+```json
+{ "class": 4019, "craft": { "skill": "pharmacy", "item": 504 },
+  "skills": { "passive": { "Learning Potion": 10 } } }
+```
+
+The keys are the crafting catalog's own: `pharmacy` (Preparar Poção), `iron`, `steel`,
+`enchantedStone`, `specialPharmacy` (Farmacologia Avançada) and `mixedCooking` (Culinária
+Avançada). `src/app/core/crafting-catalog.ts` lists every recipe with the id it makes, and
+`src/app/core/crafting.ts` holds the formulas with their sources.
+
+**What moves the number, and what does not.** The chance is `base + the item's own rate`, where the
+base is `skill level × its per-level + the support passives + job level × 0,2 + DES × 0,1 +
+SOR × 0,1 + INT × 0,05`. So:
+
+- Only **DES, SOR, INT and the job level** reach it, and they reach it *after* equipment and buffs.
+  Gear counts for exactly what it adds to those three stats; everything the rest of this skill ranks
+  items by — ATK, MATK, crit, penetration, a card against a race — is worth nothing here. Expect the
+  search to dress the build in stat gear and leave the weapon doing nothing.
+- The **support passives** (Pesquisa de Poções, Mudança de Planos, Proteção Química Total) come off
+  the build's own skill tree: put them in `skills.passive`, or the run prices a character who never
+  learned them. They are worth a point of chance per level, which is a lot.
+- The **ore skills** (`iron`, `steel`, `enchantedStone`) read no attribute at all: their chance is a
+  flat figure per learned level, so there is nothing for a search to find. Say so instead of running
+  one.
+- The two **yield skills** cannot fail. Their score is how many items come out of one preparation,
+  which is what `per batch` means in the report.
+- The chance is **capped at 100%**: once the build reaches it more stats are worth nothing, and
+  every further round is noise. Read the first line of the report and stop there.
+
+**No item in LATAM raises a craft's chance directly** — the simulator models none, and a clause that
+claimed to would not reach the formula. If a player names one, read its pt-BR description against
+`docs/item-json.md` and report that it is not modelled, rather than letting the search ignore it
+silently.
+
+**Confirming (§6)** is the connector's `optimize_slot` with `craft`, which ranks a field by the same
+figure: `{ "build": { "share": "…" }, "slot": "armor", "craft": { "skill": "pharmacy", "item": 504 } }`.
+Its `current.chance` is what the build already does, and the ranking is in points of chance. The app's own
+**Criação** tab prints the same number for the same build, so the report can end with the link and a
+figure the player sees for themselves.

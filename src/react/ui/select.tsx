@@ -23,6 +23,8 @@ export interface SelectProps {
   hideSelected?: boolean;
   showClear?: boolean; showToggleAll?: boolean; resetFilterOnHide?: boolean;
   autoDisplayFirst?: boolean; autofocus?: boolean; scrollHeight?: string;
+  /** Opens the list as soon as the field is mounted, for a field put on screen to be answered. */
+  autoOpen?: boolean;
   className?: string; panelClassName?: string; emptyFilterMessage?: string;
   virtualScroll?: boolean; virtualScrollItemSize?: number;
   optionGroupLabel?: string; optionGroupChildren?: string[];
@@ -34,7 +36,7 @@ interface Row { option: any; group?: boolean; }
 export function Select({ options, value, onChange, kind = 'dropdown', optionLabel: labelKey = '', optionValue: valueKey = '',
   group = false, disabled = false, inputId, ariaLabel, ariaLabelledBy, filter = false, filterBy = 'label', filterPlaceholder = '',
   placeholder = '', defaultLabel = '', selectedItemsLabel, hideSelected = false, showClear = false, showToggleAll = true,
-  resetFilterOnHide = false, autoDisplayFirst = true, autofocus = false, scrollHeight = '200px', className = '', panelClassName = '',
+  resetFilterOnHide = false, autoDisplayFirst = true, autofocus = false, autoOpen = false, scrollHeight = '200px', className = '', panelClassName = '',
   emptyFilterMessage, virtualScroll = false, virtualScrollItemSize = 38,
   optionGroupLabel = 'label', optionGroupChildren = ['items'], renderItem, renderSelected, renderGroup, renderFilterIcon,
   onOpened, onClosed, onCleared, onBlur, optionFilter, ref }: SelectProps) {
@@ -121,6 +123,20 @@ export function Select({ options, value, onChange, kind = 'dropdown', optionLabe
     if (!autofocus) return;
     trigger.current?.focus();
   }, [autofocus]);
+  /**
+   * A field that replaced the button that asked for it has one job: it opens on the list, so
+   * the choice takes one click rather than two.
+   *
+   * On the next frame, never in this effect: the open panel registers a document-level click
+   * listener as it mounts, and the click that mounted this field is still on its way up to
+   * the document. Opening synchronously had that very click counted as a click outside, which
+   * closed the panel again before it was ever painted — the field looked dead.
+   */
+  useLayoutEffect(() => {
+    if (!autoOpen) return undefined;
+    const frame = requestAnimationFrame(() => show());
+    return () => cancelAnimationFrame(frame);
+  }, [autoOpen]);
   useLayoutEffect(() => { if (disabled && open) hide(); }, [disabled, open]);
   useLayoutEffect(() => {
     if (!open) return undefined;

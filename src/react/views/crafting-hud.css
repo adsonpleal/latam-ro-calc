@@ -1,0 +1,379 @@
+/*
+ * The Criação panel's own styles — only what Batalha's stylesheets do not already give it.
+ *
+ * Everything structural comes from `battle-hud.css` and `rotation-list.css` through the
+ * `ui-scope-app-battle-hud` and `ui-scope-app-rotation-list` classes on this panel's root,
+ * its list column and its popover body: the card, the compact rows, the figures and the
+ * `.ptitle` / `.psec` / `.pstats` / `.kv` rows inside a popover.
+ *
+ * Nothing here restyles one of those shared classes for anybody else. Where a row needs a
+ * layout the rotation list has no reason to have, the element carries a `craft-` class of
+ * its own beside the borrowed one, and the rule names BOTH: `app-crafting-hud .rot-row
+ * .craft-row` reaches this panel's rows and nothing else, and — unlike `.craft-row` alone —
+ * it outweighs `:is(app-rotation-list, .ui-scope-app-rotation-list) .rot-row`, which is a
+ * class more specific. A rule here that names only its own class silently loses that
+ * contest and never applies at all.
+ *
+ * `crafting-hud-ui.spec.ts` fails if this file starts re-declaring a shared class, leaves a
+ * rule unscoped, or grows past the size of "a handful of additions".
+ */
+
+/* The same block `app-battle-hud` is: a sized, self-contained container, so the card
+   rules that measure against the panel have something to measure — and so the row
+   figures below can size themselves in container units. */
+app-crafting-hud {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  container-type: inline-size;
+}
+
+/* ── One container per crafting skill ─────────────────────────────────────────────────
+   The card asked for several skills at once, with their crafts "de uma forma compacta,
+   como as skills na rotação". Each skill is a box of its own: a hairline between them
+   said where one ended but not that the last one had, so the panel's own "Adicionar
+   habilidade" — which belongs to no skill — read as the last container's second button. */
+.craft-group {
+  display: flex;
+  flex-direction: column;
+  /* The point the item list hangs from is taken out of the flow against this. */
+  position: relative;
+  /* The 6px the list outside keeps between its own children. The heading used to carry
+     it as a margin, which left "Adicionar item" sitting flush on the last row. */
+  gap: 6px;
+  /* Named because the picker below is pinned to this same edge. */
+  --craft-group-pad: 8px;
+  padding: var(--craft-group-pad);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+}
+
+/* The button that adds a container, and the note for when there is nothing left to add,
+   on one line outside the boxes. */
+.craft-addline {
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/*
+ * The picker is its list and nothing else: the row it lives in is only the point the list
+ * hangs from, directly under the "Adicionar item" button that asked for it. The field keeps
+ * its place in the page — it is what the keyboard lands on and what the panel is measured
+ * against — but it is given no height and nothing to see, so the reader is asked once.
+ *
+ * Out of the flow, and not merely flat: a child of zero height is still a child, and the
+ * column's own 6px gap was spent on it, so the container grew by that much the moment the
+ * list opened. Pinned to the bottom edge of the padding box, which is where the row that
+ * asked for it ends, it lands in the same place at no cost to the container's height.
+ */
+app-crafting-hud .craft-picker {
+  position: absolute;
+  inset: auto var(--craft-group-pad) var(--craft-group-pad);
+  height: 0;
+}
+
+/* `.ui-dropdown` is in the selector to outrank `app-rotation-list .rot-add-dd.ui-dropdown`,
+ * which is as specific as this rule and is declared after it. */
+app-crafting-hud .rot-add-dd.craft-picker-dd.ui-dropdown {
+  height: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  /* The focus ring too: on a field with no height it is a line of its own. */
+  outline: 0;
+  box-shadow: none;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* The rotation's column is a card: border, fill and padding, drawn around its list. Here
+   every skill already draws one, so that outer card was a second box around the first — a
+   frame around a frame, inside an accordion that is itself a panel. */
+app-crafting-hud .hud-rot-col.craft-col {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Nothing is left of the head but its two buttons: without the caption that used to
+   hold the left end, `space-between` would walk them over to it. */
+app-crafting-hud .rot-head.craft-head {
+  justify-content: flex-end;
+}
+
+.craft-full-note {
+  font-size: 12px;
+  color: var(--text-color-secondary);
+}
+
+.craft-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── The rows share a baseline ────────────────────────────────────────────────────────
+   A rotation row is laid out by its contents, which is right when every row ends in a
+   damage figure of its own width. A row here ends in a field the reader types into, so by
+   content the inputs, the profits and the remove X land somewhere different on every line.
+   Fixed columns instead: the name takes the slack and the controls line up down the list.
+   The figures are given in container units so a narrow column shrinks them instead of
+   squeezing the name away. */
+app-crafting-hud .rot-row.craft-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+
+app-crafting-hud .rot-dmg.craft-figs {
+  display: grid;
+  /* Both columns take what they need: the quantity its label and seven digits, the
+     profit a figure of no fixed length. A fixed column for either put a billion zeny on
+     top of the field. The name beside them is the 1fr that gives way. */
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 8px;
+  justify-items: end;
+}
+
+/* The quantity and its word, which sit together as one control. */
+.craft-qty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.craft-qty-cap {
+  font-size: 11.5px;
+  color: var(--text-color-secondary);
+}
+
+/* ── The narrow row ──────────────────────────────────────────────────────────────────
+   Under 440px of the sections container, `responsive.css` gives the rotation's `.rot-body`
+   `display: contents` so a flex row can rewrap its two lines. This row is a grid, and a
+   dissolved body hands it five items for four tracks: the name collapsed to 0px and the X
+   wrapped to a row of its own. The body stays a box here, and the figures take a second
+   row under the name instead of fighting it for the width of a phone. */
+@container sections (max-width: 439.98px) {
+  app-crafting-hud .rot-row.craft-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon body remove'
+      'icon figs figs';
+  }
+
+  app-crafting-hud .rot-row.craft-row > .rot-icon {
+    grid-area: icon;
+    align-self: start;
+  }
+
+  app-crafting-hud .rot-row.craft-row > .rot-body {
+    display: block;
+    grid-area: body;
+  }
+
+  app-crafting-hud .rot-row.craft-row > .craft-figs {
+    grid-area: figs;
+    justify-content: end;
+  }
+
+  app-crafting-hud .rot-row.craft-row > .rot-remove {
+    grid-area: remove;
+    align-self: start;
+  }
+
+  /* `.rot-name` is already told to wrap at this width rather than be cut. A container's
+     own heading is the one name with nowhere else to be read, so it wraps too. */
+  app-crafting-hud .craft-group-head .craft-group-name {
+    white-space: normal;
+  }
+}
+
+/* A profit is read down the column, so it ends where the one above it ends rather than
+   starting where the quantity happens to leave off. */
+app-crafting-hud .rot-dmg-val.craft-profit {
+  text-align: right;
+  white-space: nowrap;
+  /* Every row's figure gets the width of the longest one on the list, set on the list
+     itself: a row is its own grid, so two of them line up only from outside. */
+  min-width: var(--craft-fig, auto);
+}
+
+/* A quantity below one is not stored, so the figures beside it are still answering the
+   last one that was: they say so instead of contradicting the field. */
+app-crafting-hud .rot-dmg.craft-figs.craft-stale .craft-profit {
+  opacity: 0.45;
+}
+
+/* The three figures that open a panel: the chance and the cost under the name, and the
+   profit at the end of the row. `rot-pct` sets `cursor: default` for the rotation, where
+   the percentage is a number and not a button. */
+app-crafting-hud .rot-pct.craft-link,
+app-crafting-hud .rot-dmg-val.craft-link {
+  cursor: pointer;
+}
+
+/* The dotted underline Batalha's own openable figures use, on the same two triggers. */
+@media (hover: hover) {
+  app-crafting-hud .rot-pct.craft-link:hover,
+  app-crafting-hud .rot-dmg-val.craft-link:hover {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+  }
+}
+
+@media (hover: none) {
+  app-crafting-hud .rot-pct.craft-link:active,
+  app-crafting-hud .rot-dmg-val.craft-link:active {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+  }
+}
+
+app-crafting-hud .rot-pct.craft-link:focus-visible,
+app-crafting-hud .rot-dmg-val.craft-link:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: var(--border-radius);
+}
+
+/* No pointer to hover with: the figure has to be big enough to hit. Padding on an inline
+   box grows the target without moving the line it sits on. */
+@media (hover: none) {
+  app-crafting-hud .rot-pct.craft-link,
+  app-crafting-hud .rot-dmg-val.craft-link {
+    padding-block: 10px;
+  }
+}
+
+/* A quantity of at most seven digits, sitting where a damage figure does. Named with
+   `.ui-inputtext` so it outweighs the full width `.ui-fluid` gives every input. */
+app-crafting-hud .ui-inputtext.craft-qty-input {
+  width: clamp(68px, 20cqi, 84px);
+  padding: 4px 6px;
+  text-align: right;
+}
+
+/* A loss is not a smaller profit: the row says so in the theme's own red, the one
+   `battle-hud.css` uses for a negative comparison. */
+app-crafting-hud .rot-dmg-val.craft-loss {
+  color: var(--red-400);
+}
+
+/* ── A dropdown line, in the list and in the closed field ─────────────────────────── */
+.craft-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ── The dialog's rows: an icon, the thing, and its price at the end of the line ──── */
+.craft-price-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.craft-price-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The list's own icon is `rot-icon`, which the rotation sheet sizes. None of these is a
+   list row, so they carry their own class rather than re-declaring that one. */
+.craft-price-icon,
+.craft-group-icon,
+.craft-opt-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Every name that has to give way before its row's controls do. */
+.craft-price-name,
+.craft-group-name,
+.craft-opt-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* A container's own heading, against the item names under it. */
+.craft-group-name {
+  font-weight: 600;
+}
+
+.craft-price-row .ui-inputtext.craft-price-input {
+  width: min(128px, 40%);
+  padding: 4px 6px;
+  text-align: right;
+}
+
+/* `rot-clear` gives a head button its shape, its quiet colour — and the red hover of the
+   button it is named after. This one opens a dialog, so it takes the neutral hover back.
+   `.ui-button` is named too, because the rule being outranked carries it. */
+@media (hover: hover) {
+  app-crafting-hud .rot-clear.craft-settings.ui-button:enabled:hover {
+    background: var(--surface-hover);
+    border-color: var(--surface-border);
+    color: var(--text-color);
+  }
+}
+
+/* A level is one or two digits, so its trigger does not need the standard width — and
+   keeps it on a touch device, where a Batalha rule drops every dropdown's minimum to 0. */
+app-crafting-hud .craft-level-select.ui-dropdown {
+  min-width: 4.5rem;
+}
+
+/* The X that takes a whole container away is the panel's most destructive control and the
+   rotation's smallest glyph. The icon keeps the shared size, so the row is unmoved; the
+   area that answers a finger is grown under it, as far as the level select beside it. */
+app-crafting-hud .craft-group-head .rot-remove {
+  position: relative;
+}
+
+app-crafting-hud .craft-group-head .rot-remove::after {
+  content: '';
+  position: absolute;
+  inset: -16px -10px -16px -6px;
+}
+
+/* Batalha's hero line holds a damage figure and never wraps. A zeny total runs to twelve
+   digits, and at 360px it was leaving the screen with no scroll to reach it. */
+app-crafting-hud .hud-hero-nums.craft-hero-nums {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* The unit every other figure in the panel carries. */
+.craft-price-unit {
+  font-size: 11.5px;
+  color: var(--text-color-secondary);
+}
+
+/* A popover's sentences: Batalha's own measure and size for the same kind of note. */
+.craft-pop-body {
+  max-width: 320px;
+}
+
+/* A popover and a dialog are both drawn in a portal at the end of the body, outside this
+   panel's element, so these two are scoped by their own name alone. */
+.craft-note {
+  margin: 0 0 6px;
+  max-width: 300px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.craft-note--muted {
+  color: var(--text-color-secondary);
+}

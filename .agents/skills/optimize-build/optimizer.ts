@@ -13,6 +13,8 @@ import { EQUIPMENT_SLOTS, EquipmentSlotDescriptor } from 'src/app/app-config/equ
 import { aspdPotionsFor } from 'src/app/constants/aspd-potion-list';
 import { isEquipmentEnchant } from 'src/app/constants/enchant_item/equipment_enchants';
 import { collectConsumables } from 'src/app/core/calculator-controller';
+import { chanceMidpoint, craftFor, isYieldSkill } from 'src/app/core/crafting';
+import { CRAFTING_SKILLS } from 'src/app/core/crafting-catalog';
 import { BaseStateCalculator } from 'src/app/core/base-state-calculator';
 import { deriveSlot } from 'src/app/core/equipment-slot-derivation';
 import { itemAllowsShield } from 'src/app/domain/weapon';
@@ -162,6 +164,15 @@ interface Profile {
   /** Attack skills to run, as `Name==Lv`. Empty means every one the class offers. */
   atkSkills: string[];
   objective: 'dps' | 'damage';
+  /**
+   * Score the build by a craft instead of by damage: the chance of making this item (or how
+   * many come out of one preparation, for a skill that cannot fail). The chance reads DES,
+   * SOR, INT and the job level *after* equipment, so the search has gear to move; the
+   * support passives come off the build's own skill tree, like every other learned level.
+   * `skill` is a key of the crafting catalog — pharmacy, iron, steel, enchantedStone,
+   * specialPharmacy, mixedCooking — and `item` the id the recipe makes.
+   */
+  craft?: { skill: string; item: number; level?: number };
   /**
    * Monsters to be good against at once: the score is the geometric mean of the DPS on each, so no
    * one of them can carry the build. Replaces `monster`, which stays the one the link opens on.
@@ -655,7 +666,9 @@ class World {
     const key = JSON.stringify([state.pieces, state.stats, state.supplies, extraOptions]);
     const hit = this.cache.get(key);
     if (hit) return hit;
-    const out = this.profile.attackers ? this.measureSurvival(state, extraOptions) : this.profile.goal ? this.measureGoal(state, extraOptions) : this.measureAll(state, extraOptions);
+    const out = this.profile.craft ? this.measureCraft(state, extraOptions)
+      : this.profile.attackers ? this.measureSurvival(state, extraOptions)
+        : this.profile.goal ? this.measureGoal(state, extraOptions) : this.measureAll(state, extraOptions);
     // Over the budget is worth less than anything inside it, and the nearer the better: the way back in is a slope.
     const cost = this.cost(state);
     if (cost > this.zeny) out.score *= (0.1 * this.zeny) / cost;
@@ -789,6 +802,21 @@ class World {
     const dps = Math.min(...ratios) * 100;
     const damage = (ratios.reduce((sum, r) => sum + r, 0) / ratios.length) * 100;
     return { dps, damage, score: dps + damage * 1e-4 };
+  }
+
+  /**
+   * The craft, in place of the damage. One solve, then the catalog's own arithmetic over
+   * what the build ended up with — the same function the Criação panel prints.
+   *
+   * `dps` carries the chance and `damage` the top of its range, so everything downstream —
+   * the search, the history, the report — is the same code it is for a damage build.
+   */
+  private measureCraft(state: State, extraOptions: string[]) {
+    const want = this.profile.craft!;
+    const solved = craftFor(want.skill, want.item, (this.solve(state, extraOptions) as any).getCraftingInputs(), want.level);
+    if (!solved) fail(`craft: ${want.skill} não faz o item ${want.item}`);
+    const chance = chanceMidpoint(solved.chance);
+    return { dps: chance, damage: solved.chance.max, score: chance + solved.chance.max * 1e-6 };
   }
 
   private measureAll(state: State, extraOptions: string[]) {
@@ -1618,8 +1646,14 @@ function contributions(w: World, state: State) {
 type Move = { at: string; what: string; apply: (state: State) => State | undefined };
 
 const full = (v: number) => Math.round(v).toLocaleString('pt-BR');
-/** A score as the reader should see it: DPS, or how far along a goal is. */
-const shown = (w: World, dps: number) => (w.profile.attackers ? `${dps.toFixed(2)} s to die` : w.profile.goal ? `${dps.toFixed(1)}% of the goal` : full(dps));
+/** What a craft's score is measured in: a percentage, or items out of one preparation. */
+const craftUnit = (w: World) => {
+  const skill = CRAFTING_SKILLS.find((entry) => entry.key === w.profile.craft?.skill);
+  return skill && isYieldSkill(skill) ? ' per batch' : '% to succeed';
+};
+/** A score as the reader should see it: DPS, a craft, or how far along a goal is. */
+const shown = (w: World, dps: number) => (w.profile.craft ? `${dps.toFixed(2)}${craftUnit(w)}`
+  : w.profile.attackers ? `${dps.toFixed(2)} s to die` : w.profile.goal ? `${dps.toFixed(1)}% of the goal` : full(dps));
 
 const describe = (state: State): string =>
   [

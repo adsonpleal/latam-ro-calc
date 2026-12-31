@@ -46,6 +46,7 @@ export const ROS_UNAVAILABLE_BUFFS: ReadonlySet<string> = new Set([
   'Intoxication', 'Bitter Cold', 'Pollen', 'Impalement', 'Gravitation', '_Meister_Quake',
 ]);
 
+
 export const isRosBuffAvailable = (name: string): boolean =>
   !ROS_UNAVAILABLE_BUFFS.has(name) && !ROS_BLOCKED_SKILL_IDS.has(SKILL_ID_BY_NAME[name]);
 

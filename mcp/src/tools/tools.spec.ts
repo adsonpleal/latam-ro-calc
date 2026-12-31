@@ -222,6 +222,51 @@ describe('optimize_slot', () => {
     expect(parsed.data.compare.slots).toEqual(['weapon']);
     expect(parsed.data.compare.items.weapon.id).toBe(data.ranking[0].id);
   });
+
+  /**
+   * Card uEik1SuGqvMlFbPEiPHH. The candidates are three accessories whose whole effect is
+   * known: Brinco is INT +1, worth 0,05 points of brewing chance, while Anel (FOR +1) and
+   * Anel de Defesa (DEFM) reach the formula with nothing at all. A ranking that reads DES,
+   * SOR and INT separates them; one that reads damage does not.
+   */
+  it('ranks by a craft instead of by damage when asked for one', async () => {
+    const { data } = await call('optimize_slot', {
+      build: { class: 4019, level: 250, jobLevel: 70, stats: { dex: 90, luk: 90, int: 80 } },
+      slot: 'accRight',
+      candidates: [2621, 2622, 2615],
+      craft: { skill: 'pharmacy', item: 504 },
+    });
+
+    expect(data.craft).toMatchObject({ skill: 'pharmacy', item: 504, unit: '% de sucesso' });
+    expect(data.ranking[0].id).toBe(2622);
+    expect(data.ranking[0].delta).toBeCloseTo(0.05, 5);
+    expect(data.ranking.map((row: any) => row.dps)).toEqual([undefined, undefined, undefined]);
+    expect(data.current.chance).toBeCloseTo(data.ranking[0].chance - 0.05, 5);
+  });
+
+  it('answers with the flat chance of an ore skill, which no gear can move', async () => {
+    const { data } = await call('optimize_slot', {
+      build: { class: 4011, level: 250, jobLevel: 70 },
+      slot: 'accRight',
+      candidates: [2621, 2622],
+      craft: { skill: 'iron', item: 998 },
+    });
+
+    // Trabalhar Ferro is 45% at Nv.1 and +5 a level, and reads no attribute at all.
+    expect(data.current.chance).toBe(65);
+    expect(data.ranking.map((row: any) => row.delta)).toEqual([0, 0]);
+  });
+
+  it('refuses a craft the class does not have, and says what it does have', async () => {
+    const { data } = await call('optimize_slot', {
+      build: { class: 4019, level: 250, jobLevel: 70 },
+      slot: 'accRight',
+      candidates: [2621],
+      craft: { skill: 'iron', item: 998 },
+    });
+
+    expect(data.error).toMatch(/não tem iron.*pharmacy/);
+  });
 });
 
 describe('regressions', () => {

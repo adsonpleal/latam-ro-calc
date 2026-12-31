@@ -29,6 +29,7 @@ describe('party buffs in ROS', () => {
   });
 });
 
+
 describe.each(rosClasses)('skills of $name in ROS', ({ id }) => {
   const character = ros(id);
 
@@ -53,7 +54,8 @@ describe.each(rosClasses)('skills of $name in ROS', ({ id }) => {
     const access = accessFor(id, levels);
 
     expect(rosCastableSkills(character, access)).toHaveLength(character.getAtkSkills().length);
-    for (const row of character.passiveSkills.filter((entry) => !ROS_BLOCKED_SKILL_IDS.has(SKILL_ID_BY_NAME[entry.name]))) {
+    const granted = (name: string) => !ROS_BLOCKED_SKILL_IDS.has(SKILL_ID_BY_NAME[name]);
+    for (const row of character.passiveSkills.filter((entry) => granted(entry.name))) {
       expect(access.passiveOptions(row), row.name).toHaveLength(1);
       expect(access.passiveOptions(row)[0].isUse, row.name).toBe(true);
     }

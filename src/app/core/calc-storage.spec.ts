@@ -90,6 +90,51 @@ describe('CalcStorage — the slot colour hint', () => {
   });
 });
 
+/**
+ * The Criação plan — card uEik1SuGqvMlFbPEiPHH. Adson asked for one thing to survive a
+ * reload ("os valores dos preços devem ficar salvos para próximas sessões"), so the round
+ * trip through a *fresh* reader is the part worth pinning: a plan kept only in the panel's
+ * own state reads back fine from the same instance and is gone on the next visit.
+ */
+describe('CalcStorage — the Criação plan', () => {
+  let errSpy: any;
+  beforeEach(() => (errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})));
+
+  it('starts empty on a browser that has never opened the panel', () => {
+    expect(new CalcStorage(fakeStorage()).readCraftingPlan())
+      .toEqual({ entries: [], levels: {}, prices: {}, sale: {} });
+  });
+
+  it('gives a new reader back the prices the last one wrote', () => {
+    const storage = fakeStorage();
+    const plan = {
+      entries: [{ skill: 'pharmacy', productId: 504, quantity: 1000 }],
+      levels: { pharmacy: 10 },
+      prices: { 1093: 500, 509: 1200, 7134: 300 },
+      sale: { 504: 1800 },
+    };
+    new CalcStorage(storage).writeCraftingPlan(plan);
+    expect(new CalcStorage(storage).readCraftingPlan()).toEqual(plan);
+  });
+
+  it('validates on the way in as well as on the way out', () => {
+    // The panel's own state is sanitized too, so a bad row never reaches the key at all.
+    const storage = fakeStorage();
+    new CalcStorage(storage).writeCraftingPlan({
+      entries: [{ skill: '', productId: 504, quantity: 1 }], levels: {}, prices: { 1093: -5 }, sale: {},
+    });
+    expect(storage.getItem('ro-crafting')).toBe('{"entries":[],"levels":{},"prices":{},"sale":{}}');
+  });
+
+  it('reads an unparseable or hand-edited key as an empty plan', () => {
+    expect(new CalcStorage(fakeStorage({ 'ro-crafting': 'not json' })).readCraftingPlan())
+      .toEqual({ entries: [], levels: {}, prices: {}, sale: {} });
+    expect(errSpy).toHaveBeenCalled();
+    expect(new CalcStorage(fakeStorage({ 'ro-crafting': '[1,2,3]' })).readCraftingPlan())
+      .toEqual({ entries: [], levels: {}, prices: {}, sale: {} });
+  });
+});
+
 /** Each mode has its own autosave: a RO Stars build never lands on somebody's own one. */
 describe('CalcStorage — one autosave per mode', () => {
   it('leaves the normal build and comparison byte for byte while ROS writes its own', () => {

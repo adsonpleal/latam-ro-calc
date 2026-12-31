@@ -745,7 +745,7 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
   every other class rather than rendering it empty. */}
 {vm.hasHealingPanel && <Render tag="app-ui-accordion-tab" props={{"header": t('calc.healing')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="app-heal-hud" props={{"inputs": vm.healInputs,
 "inputs2": (vm.isComparing ? vm.healInputs2 : null),
-"className": vm.selectedCharacter?.className,
+"classNames": vm.craftingClassNames,
 "model": vm.model,
 "items": vm.items,
 "compareItemNames": vm.compareItemNames,
@@ -753,6 +753,13 @@ const i = __index59; return <Fragment key={identityKey(__entry59)}><>{(() => { c
 "isInProcessingPreset": vm.isInProcessingPreset,
 "levelCap": vm.rosHealLevelCap,
 "change": (patch: any) => vm.action(() => vm.onHealChange(patch))}}></Render></Render></Render></Render>}
+{/* Criação — card uEik1SuGqvMlFbPEiPHH. Next to Cura, as the report asked, and only for
+  the Ferreiro and Alquimista lines: `hasCraftingPanel` keeps the tab out of the accordion
+  for every other class. */}
+{vm.hasCraftingPanel && <Render tag="app-ui-accordion-tab" props={{"header": t('calc.crafting')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="app-crafting-hud" props={{"inputs": vm.craftingInputs,
+"classNames": vm.craftingClassNames,
+"plan": vm.craftingPlan,
+"change": (plan: any) => vm.action(() => vm.onCraftingPlanChange(plan))}}></Render></Render></Render></Render>}
 {!vm.rosMode && <Render tag="app-ui-accordion-tab" props={{"header": t('calc.autoCast')}}><Render tag="div" props={{"className": ["grid grid-nogutter battle_summary"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["col-12"].filter(Boolean).join(' ')}}><Render tag="div" props={{"role": "status",
 "className": ["auto-cast-beta-alert"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["auto-cast-beta-copy"].filter(Boolean).join(' ')}}><Render tag="app-icon" props={{"aria-hidden": "true",
 "name": "info-circle"}}></Render>

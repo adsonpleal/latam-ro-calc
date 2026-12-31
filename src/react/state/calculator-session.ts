@@ -14,6 +14,8 @@ import { IconName } from 'src/app/ui/icon-names';
 import { TextKey, Translate } from 'src/app/i18n';
 import { PresetModel } from 'src/app/api-services/models/preset-model';
 import { SKILL_ID_BY_NAME, resolveSkillMeta } from 'src/app/skills';
+import { hasCraftingPanel } from 'src/app/core/crafting-gate';
+import { CraftingPlan } from 'src/app/core/crafting-plan';
 import { hasHealingPanel } from 'src/app/core/heal-gate';
 import { BUFF_BONUS_LABELS, bonusKeyLabel, resolveSkillKey } from 'src/app/core/bonus-key-label';
 import { AllowedCompareItemTypes } from 'src/app/app-config';
@@ -165,6 +167,17 @@ const SHARED_OPPONENT_ID = 'shared-opponent';
 const compareItemNames = new Intl.Collator('pt-BR').compare;
 
 /** True when `value` picks an option of `dropdown` that counts as "on" (`isUse`). */
+/**
+ * Where a skill row starts when the build has never set it: 0 for everything, except a
+ * `startsMaxed` row, which opens at the highest level it offers. Used only as a fallback —
+ * a level the build has saved always wins, including a deliberate 0.
+ */
+const startingLevel = (skill: { dropdown?: { value: any; isUse?: boolean }[]; startsMaxed?: boolean }): number => {
+  if (!skill?.startsMaxed) return 0;
+  const usable = (skill.dropdown ?? []).filter((option) => option.isUse !== false && typeof option.value === 'number');
+  return usable.reduce((best, option) => Math.max(best, option.value as number), 0);
+};
+
 const isOptionOn = (dropdown: { value: any; isUse?: boolean }[], value: any) =>
   !!dropdown.find((option) => option.value === value)?.isUse;
 
@@ -375,6 +388,15 @@ export class CalculatorSession extends Store<number> {
    */
   healInputs: any = null;
   healInputs2: any = null;
+  /**
+   * What a craft reads off the build, for the Criação panel — card uEik1SuGqvMlFbPEiPHH.
+   *
+   * A snapshot like `healInputs`, for the same reason: the chances, the costs and the
+   * profit are worked out by the panel when it renders, with code that loads on demand.
+   * Null for every class without a crafting skill. Unlike the heal rotation, the craft
+   * list itself is *not* part of the build — see `crafting-plan.ts`.
+   */
+  craftingInputs: any = null;
   /** "Redução de dano" popover data: the current build's own reductions (main stats,
    *  mode-independent) and the selected PVP target's reductions (HUD, with the WoE
    *  layer for the active mode). Recomputed on each calculate()/calculatePvp(). */
@@ -506,6 +528,9 @@ export class CalculatorSession extends Store<number> {
 
   /** UI-only preference; it is deliberately separate from saved/shareable builds. */
   rightAccordionActiveIndices = this.readRightAccordionActiveIndices();
+
+  /** The Criação panel's own list and prices, kept per browser rather than per build. */
+  craftingPlan: CraftingPlan = this.calcStorage.readCraftingPlan();
 
 
   groupMonsterList: MonsterSelectItemGroup[] = [];
@@ -1915,11 +1940,40 @@ await ((_event?: unknown) => {
     return this.hasHealingPanel ? { ...calc.getHealInputs(), hitPerSecs: summary?.calc?.hitPerSecs || 0 } : null;
   }
 
+  /**
+   * Whether the Criação panel is shown at all: only for the Ferreiro and Alquimista lines,
+   * as card uEik1SuGqvMlFbPEiPHH asks. Read by the accordion, which leaves the tab out
+   * entirely for anyone else.
+   */
+  get hasCraftingPanel(): boolean {
+    return hasCraftingPanel(this.selectedCharacter?.classNameSet);
+  }
+
+  /**
+   * The build's lineage, which is what decides the panel's skills — a Bioquímico brews
+   * what a Criador brews and two things more, because it carries one token more.
+   */
+  get craftingClassNames(): string[] {
+    return [...(this.selectedCharacter?.classNameSet ?? [])];
+  }
+
+  /**
+   * Store a change the Criação panel made to its list, its levels or its prices.
+   *
+   * Nothing is recalculated and nothing touches the build: the plan is this browser's own
+   * (`ro-crafting`), so writing it and repainting is all a change needs.
+   */
+  onCraftingPlanChange(plan: CraftingPlan) {
+    this.craftingPlan = this.calcStorage.writeCraftingPlan(plan);
+    this.publish();
+  }
+
   private calculate() {
     const calc = this.prepare(this.calculator);
 
     this.totalSummary = calc.getTotalSummary();
     this.healInputs = this.healInputsOf(calc, this.totalSummary);
+    this.craftingInputs = this.hasCraftingPanel ? calc.getCraftingInputs() : null;
     this.autoCastSimulation = buildAutoCastSimulation({
       calc,
       model: this.model,
@@ -3673,7 +3727,8 @@ await ((_event?: unknown) => {
 
     const isEqualPassiveLenght = this.selectedCharacter.matchesSavedSkillCount('passive', this.model.passiveSkills?.length);
     this.model.passiveSkills = passiveSkills.map((skill, i) => {
-      const savedVal = passiveSkillMap[skill.name] ?? (isEqualPassiveLenght ? this.model.passiveSkills[i] : 0);
+      const fallback = isEqualPassiveLenght ? this.model.passiveSkills[i] : startingLevel(skill);
+      const savedVal = passiveSkillMap[skill.name] ?? fallback;
       const found = skill.dropdown.find((a) => a.value === savedVal);
 
       return found ? savedVal : 0;

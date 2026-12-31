@@ -108,10 +108,50 @@ export class Creator extends Merchant {
   ];
   protected readonly activeSkillListHi: ActiveSkillModel[] = [];
   protected readonly passiveSkillListHi: PassiveSkillModel[] = [
+    /**
+     * Proteção Química Total and Mudança de Planos earn their place here only because the
+     * Criação panel reads their learned level — neither changes a single damage number.
+     * They sit on the Criador so the Bioquímico and the Cientista inherit them, and they
+     * start maxed because a character who brews at all has them maxed.
+     *
+     * Mudança de Planos is the Vanilmirth's own skill (HVAN_INSTRUCT), not the brewer's, so
+     * unlike its neighbours it can never arrive from a replay: an .rrf carries the
+     * character's skill tree, and the homunculus's tree is not in it.
+     */
+    {
+      label: 'Full Chemical Protection',
+      name: 'Full Chemical Protection',
+      inputType: 'dropdown',
+      startsMaxed: true,
+      dropdown: [
+        { label: '-', isUse: false, value: 0 },
+        { label: 'Nv 1', isUse: true, value: 1 },
+        { label: 'Nv 2', isUse: true, value: 2 },
+        { label: 'Nv 3', isUse: true, value: 3 },
+        { label: 'Nv 4', isUse: true, value: 4 },
+        { label: 'Nv 5', isUse: true, value: 5 },
+      ],
+    },
+    {
+      label: 'Instruction Change',
+      name: 'Instruction Change',
+      inputType: 'dropdown',
+      startsMaxed: true,
+      dropdown: [
+        { label: '-', isUse: false, value: 0 },
+        { label: 'Nv 1', isUse: true, value: 1 },
+        { label: 'Nv 2', isUse: true, value: 2 },
+        { label: 'Nv 3', isUse: true, value: 3 },
+        { label: 'Nv 4', isUse: true, value: 4 },
+        { label: 'Nv 5', isUse: true, value: 5 },
+      ],
+    },
     {
       label: 'Learn Potion',
       name: 'Learning Potion',
       inputType: 'dropdown',
+      // The third crafting passive: maxed by anyone who brews. See the note above.
+      startsMaxed: true,
       dropdown: [
         { label: '-', isUse: false, value: 0 },
         { label: 'Nv 1', isUse: true, value: 1 },

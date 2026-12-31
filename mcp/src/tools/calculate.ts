@@ -12,6 +12,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { BETELGEUSE_ID, withBetelgeuseHp } from 'src/app/constants/betelgeuse-hp';
 import { MAX_RELIEVE_LEVEL, normalizeMonsterRelieveLevel } from 'src/app/constants/monster-relieve';
 import { CompareState } from 'src/app/core/compare-state';
+import { CRAFTING_SKILLS, craftingSkillsForClass } from 'src/app/core/crafting-catalog';
+import { chanceMidpoint, craftFor, isYieldSkill } from 'src/app/core/crafting';
 import { PlayerTargetProfile } from 'src/app/core/pvp';
 import { ShareBattle } from 'src/app/core/share-codec';
 import { round } from 'src/app/utils';
@@ -371,13 +373,15 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
     fill?: boolean;
     target?: TargetArg;
     effects?: string[];
+    craft?: { skill: string; item: number; level?: number };
     limit?: number;
   }>(server, 'optimize_slot', {
     title: 'Otimizar um slot',
     description:
       'Testa os itens que cabem em um campo e ordena pelo ganho de DPS contra o alvo do link (ou `target`). Sem `candidates`, testa todos os que a classe pode usar no nível da build. Serve para peças (weapon, armor), cartas (weaponCard1) e encantes (armorEnchant3). ' +
       'A peça testada herda refino, grau, cartas e encantes da atual; o que não cabe nela sai e aparece em `dropped`. Com `fill`, os encaixes das melhores peças são preenchidos antes da ordem final. ' +
-      'O link devolvido já vem com a comparação armada (peça atual → peça sugerida), então o jogador abre o simulador e vê a diferença.',
+      'Com `craft`, ordena pela criação em vez do DPS: a chance de sucesso da receita (ou quantos itens saem por preparo), que sobe com DES, SOR, INT e nível de classe. '
+      + 'O link devolvido já vem com a comparação armada (peça atual → peça sugerida), então o jogador abre o simulador e vê a diferença.',
     inputSchema: {
       build: buildInputSchema,
       slot: z.string().describe('Campo do equipamento a variar, ex.: "weapon", "armor", "boot", "accLeft", "weaponCard1", "armorEnchant3".'),
@@ -390,19 +394,41 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
       fill: z.boolean().optional().default(false).describe(`Escolhe cartas e encantes para as ${config.limits.maxFilled} melhores peças. Mais lento e mais justo entre peças diferentes.`),
       target: targetSchema,
       effects: effectsSchema,
+      craft: z.object({
+        skill: z.enum(CRAFTING_SKILLS.map((entry) => entry.key) as [string, ...string[]])
+          .describe('Habilidade de criação: ' + CRAFTING_SKILLS.map((entry) => entry.key).join(', ') + '.'),
+        item: z.number().int().describe('Id do item fabricado, como aparece na receita.'),
+        level: z.number().int().min(1).max(10).optional().describe('Nível da habilidade. Por padrão, o máximo dela.'),
+      }).optional().describe('Ordena pela criação deste item em vez do DPS. As passivas de apoio vêm da árvore da build.'),
       limit: z.number().int().min(1).max(20).optional().default(10),
     },
-  }, async ({ build, slot, candidates, slotTag, query, mvpCards, refine, grade, fill, target, effects, limit = 10 }) => {
+  }, async ({ build, slot, candidates, slotTag, query, mvpCards, refine, grade, fill, target, effects, craft, limit = 10 }) => {
     const input = await normalizeShare(build, shortener);
     const baseRb = resolveBuild(input, dataset);
     const battle = resolveBattle(dataset, baseRb, await normalizeTarget(target, shortener), effects);
     const nameOf = (id: number) => baseRb.items[id]?.name ?? dataset.itemIndex.get(id)?.name ?? String(id);
     const { ids, available, explicit } = listCandidates(dataset, baseRb, slot, { candidates, slotTag, query, mvpCards });
 
+    // A craft is scored instead of the damage, from the same solve: the chance reads DES,
+    // SOR, INT and the job level *after* equipment, which is what the gear being tried
+    // moves. `dps` stays the name of the score so the search below is the same search.
     const measure = (rb: ResolvedBuild) => {
-      const { dps = 0, max = 0 } = skillNumbers(solveAgainst(rb, dataset, battle), rb, battle.effects);
+      const calc = solveAgainst(rb, dataset, battle);
+      if (craft) {
+        const solved = craftFor(craft.skill, craft.item, calc.getCraftingInputs(), craft.level);
+        if (!solved) throw new Error(`A receita de ${craft.item} não existe em ${craft.skill}.`);
+        return { dps: chanceMidpoint(solved.chance), max: solved.chance.max };
+      }
+      const { dps = 0, max = 0 } = skillNumbers(calc, rb, battle.effects);
       return { dps, max };
     };
+    const owned: string[] = craft ? craftingSkillsForClass(baseRb.char?.classNameSet).map((entry) => entry.key) : [];
+    if (craft && !owned.includes(craft.skill)) {
+      throw new Error(`Esta classe não tem ${craft.skill}. Tem: ${owned.join(', ') || 'nenhuma habilidade de criação'}.`);
+    }
+    // A yield skill answers with a batch of items, not a percentage: the figures below are
+    // the same arithmetic either way, and only the unit changes.
+    const baseYields = !!craft && isYieldSkill(CRAFTING_SKILLS.find((entry) => entry.key === craft.skill)!);
     const base = measure(baseRb);
 
     // Decode the share token once — resolveBuild would re-decompress it per candidate.
@@ -466,7 +492,8 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
     return json(compact({
       slot,
       target: targetRow(battle),
-      current: { id: currentId || null, name: currentId ? nameOf(currentId) : null, dps: round(base.dps, 2) },
+      current: compact({ id: currentId || null, name: currentId ? nameOf(currentId) : null,
+        dps: craft ? undefined : round(base.dps, 2), chance: craft ? round(base.dps, 2) : undefined }),
       assumed: FIELD_INFO.get(slot)?.kind === 'item'
         ? compact({ refine: refine ?? (Number(baseRb.model[`${slot}Refine`]) || 0), grade: grade ?? (baseRb.model[`${slot}Grade`] || undefined) })
         : undefined,
@@ -474,13 +501,16 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
       available,
       tested: scored.length,
       untested: available - scored.length || undefined,
+      craft: craft ? { ...craft, unit: baseYields ? 'itens por preparo' : '% de sucesso' } : undefined,
       ranking: top.map(({ id, dps, max, dropped, filled }) => compact({
         id,
         name: nameOf(id),
         price: baseRb.model.rosMode ? dataset.ros().catalog.priceOf(id) : undefined,
-        dps: round(dps, 2),
+        dps: craft ? undefined : round(dps, 2),
+        chance: craft ? round(dps, 2) : undefined,
         max,
-        deltaDps: round(dps - base.dps, 2),
+        deltaDps: craft ? undefined : round(dps - base.dps, 2),
+        delta: craft ? round(dps - base.dps, 2) : undefined,
         deltaPct: deltaPct(dps, base.dps),
         mvpCard: dataset.itemIndex.get(id)?.mvpCard,
         dropped: dropped.length ? dropped : undefined,
