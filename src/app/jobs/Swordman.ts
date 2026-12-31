@@ -265,9 +265,9 @@ export class Swordman extends CharacterBase {
   }
 
   override matchesSavedSkillCount(kind: 'active' | 'passive', count: number | undefined): boolean {
-    let known = (kind === 'active' ? this.activeSkills : this.passiveSkills).length;
     const groups = kind === 'active' ? this.appendedActives : this.appendedPassives;
+    let known = (kind === 'active' ? this.activeSkills : this.passiveSkills).length - groups.flat().length;
 
-    return count === known || [...groups].reverse().some((group) => count === (known -= group.length));
+    return count === known || groups.some((group) => count === (known += group.length));
   }
 }

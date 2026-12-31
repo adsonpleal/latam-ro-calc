@@ -260,6 +260,36 @@ export function defenderReductionSteps(input: DefenderReductionInput): DefenderR
   return cats.filter((c) => c.pct !== 0).map((c) => ({ label: c.label, keys: c.keys, factor: factor(c.pct) }));
 }
 
+export interface PvpReductionParts {
+  /** One per gear category that applies, in the order they multiply. */
+  steps: DefenderReductionStep[];
+  /** Their combined multiplier. */
+  defender: number;
+  /** The layer of the map or tournament, not gear. */
+  woe: number;
+}
+
+/** Everything a player target takes off one attack: its own reductions, then the map's layer. */
+export function pvpReductionParts(pvp: PvpContext, attack: { dmgType: 'physical' | 'magical'; isSkill: boolean; isMelee: boolean; attackElement: string; isMisc?: boolean }): PvpReductionParts {
+  if (pvp.mode === 'none') return { steps: [], defender: 1, woe: 1 };
+
+  const steps = defenderReductionSteps({
+    bonus: pvp.defenderBonus,
+    dmgType: attack.dmgType,
+    attackerRace: pvp.attackerRace,
+    attackerElement: (attack.attackElement || 'neutral').toLowerCase(),
+    attackerSize: 'm', // players are Medium
+    attackerType: 'normal', // players are Normal class
+    isRanged: !attack.isMelee, // ranged bow / ranged skill gates dmg_taken_range
+    isMisc: attack.isMisc,
+  });
+
+  return { steps, defender: steps.reduce((mult, s) => mult * s.factor, 1), woe: woeGlobalMultiplier(pvp.mode, pvpChannelOf(attack)) };
+}
+
+/** What the layer of a mode is called where the cuts are listed. */
+export const pvpLayerLabel = (mode: PvpMode): string => (mode === 'ros' ? 'Redução do RO Stars' : 'Redução da guerra');
+
 /**
  * Chance (0-100) that the target blocks the hit outright: Bloqueio against weapon attacks,
  * Prestígio Divino against magic. The two never meet, so there is nothing to combine.

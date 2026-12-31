@@ -1,22 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RoyalGuard } from 'src/app/jobs';
-import { createMainModel } from 'src/app/utils';
-import { Calculator } from './calculator';
+import { ITEM_DB, wornBonus } from './__tests__/worn-bonus';
 
 /** The three "de Cerco" sets and the weapons that ignore a player's DEF, held to their
  *  pt-BR descriptions. */
-const db = JSON.parse(readFileSync('src/assets/demo/data/item.json', 'utf8'));
-
-const bonusOf = (gear: Record<string, number>) => {
-  const character = new RoyalGuard().setLearnSkills({ activeSkillIds: [], passiveSkillIds: [] });
-  character.getSkillBonusAndName();
-  const calc = new Calculator().setMasterItems(db).setClass(character);
-  const model = Object.assign(createMainModel(), { class: 11, level: 170, jobLevel: 60 }, gear);
-  calc.loadItemFromModel(model as any).prepareAllItemBonus();
-
-  return (calc as any).totalEquipStatus;
-};
+const bonusOf = (gear: Record<string, number>) => wornBonus({ ...gear, level: 170, cls: new RoyalGuard() });
 
 describe('conjuntos de Cerco', () => {
   it.each([
@@ -38,9 +27,9 @@ describe('weapons that ignore 100% of the DEF of Humano and Humanoide', () => {
   it('all pay it, as the description of each says', () => {
     const descriptions = JSON.parse(readFileSync('src/assets/demo/data/latam-items.json', 'utf8'));
     const text = (id: number) => String(descriptions[id]?.description ?? '').replace(/\^[0-9a-f]{6}/gi, '');
-    const ids = Object.values<any>(db).filter(({ id, itemTypeId }) => itemTypeId === 1 && text(id).includes('Ignora 100% da DEF das raças Humano e Humanoide')).map(({ id }) => id);
+    const ids = Object.values<any>(ITEM_DB).filter(({ id, itemTypeId }) => itemTypeId === 1 && text(id).includes('Ignora 100% da DEF das raças Humano e Humanoide')).map(({ id }) => id);
 
     expect(ids).toEqual(expect.arrayContaining([1169, 1179, 1228, 1482]));
-    for (const id of ids) expect(db[id].script, id).toMatchObject({ p_pene_race_player_human: ['100'], p_pene_race_demihuman: ['100'] });
+    for (const id of ids) expect(ITEM_DB[id].script, id).toMatchObject({ p_pene_race_player_human: ['100'], p_pene_race_demihuman: ['100'] });
   });
 });

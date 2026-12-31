@@ -45,6 +45,15 @@ export function castDamage(dmg: any): { sure: number; crit: number; mayMissCrit:
 }
 
 /**
+ * The damage summary of the pass the caller asked for: `getTotalSummary()` alone is the one
+ * without procs, and after a re-target still the first target's (`retargeted`).
+ */
+export const solvedDamage = (calc: Calculator, rb: ResolvedBuild, effects: string[] = [], retargeted = false): any =>
+  effects.length || retargeted
+    ? calc.calcDmgWithExtraBonus({ skillValue: rb.model.selectedAtkSkill, isUseHpL: collectConsumables(rb.model, rb.items).usedHpL })
+    : calc.getTotalSummary().dmg ?? {};
+
+/**
  * The attack skill's numbers for the pass the caller asked for, procs included.
  *
  * `min`/`max` are one hit, and on a skill that can crit they are the critical one. What a
@@ -54,10 +63,7 @@ export function castDamage(dmg: any): { sure: number; crit: number; mayMissCrit:
  * `monster` is for a caller that re-targeted `calc` after solving it.
  */
 export function skillNumbers(calc: Calculator, rb: ResolvedBuild, effects: string[] = [], monster?: any) {
-  // A re-targeted calculator still holds the first target's summary, so that case solves too.
-  const dmg = (effects.length || monster
-    ? calc.calcDmgWithExtraBonus({ skillValue: rb.model.selectedAtkSkill, isUseHpL: collectConsumables(rb.model, rb.items).usedHpL })
-    : calc.getTotalSummary().dmg ?? {}) as any;
+  const dmg = solvedDamage(calc, rb, effects, !!monster);
   const hp = num(monster ? monster.stats?.health : (calc.getTotalSummary() as any).monster?.hp);
   const second = { min: num(dmg.skillMinDamage2) ?? 0, max: num(dmg.skillMaxDamage2) ?? 0 };
   const { sure, crit, mayMissCrit } = castDamage(dmg);

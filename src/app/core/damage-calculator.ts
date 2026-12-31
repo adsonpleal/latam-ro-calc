@@ -19,7 +19,7 @@ import { computeBasicCritRate, computeSkillCritRate, EMPTY_CRIT_RATE } from './c
 import { findRotationSkill } from './rotation';
 import { targetReduction } from './target-reduction';
 import { RESIST_REDUCTION_KEYS, RESIST_REDUCTION_KEYS_BY_ELE } from './summary-tables';
-import { DEFAULT_PVP_CONTEXT, DefenderReductionStep, PvpContext, defenderReductionSteps, pvpChannelOf, targetBlockChance, woeGlobalMultiplier } from './pvp';
+import { DEFAULT_PVP_CONTEXT, DefenderReductionStep, PvpContext, pvpLayerLabel, PvpReductionParts, pvpReductionParts, targetBlockChance } from './pvp';
 import { IGNORES_AUTO_GUARD_SKILL_IDS, MISC_DAMAGE_SKILL_IDS } from '../constants/block-immune-skills';
 import { AllowLeftWeaponMapper } from 'src/app/constants/allow-left-weapon-mapper';
 import { BasicAttackHand, getHandRates } from './dual-wield';
@@ -1007,27 +1007,8 @@ export class DamageCalculator {
    *   - `woe`: the WoE-castle global layer (mode + channel), not gear.
    * All are empty/1 whenever no player target is active.
    */
-  private getPvpReductionParts(params: { dmgType: 'physical' | 'magical'; isSkill: boolean; isMelee: boolean; attackElement: string; skillName?: string }): {
-    steps: DefenderReductionStep[];
-    defender: number;
-    woe: number;
-  } {
-    if (this.pvp.mode === 'none') return { steps: [], defender: 1, woe: 1 };
-
-    const steps = defenderReductionSteps({
-      bonus: this.pvp.defenderBonus,
-      dmgType: params.dmgType,
-      attackerRace: this.pvp.attackerRace,
-      attackerElement: (params.attackElement || 'neutral').toLowerCase(),
-      attackerSize: 'm', // players are Medium
-      attackerType: 'normal', // players are Normal class
-      isRanged: !params.isMelee, // ranged bow / ranged skill gates dmg_taken_range
-      isMisc: MISC_DAMAGE_SKILL_IDS.has(SKILL_ID_BY_NAME[params.skillName]),
-    });
-    const defender = steps.reduce((mult, s) => mult * s.factor, 1);
-    const channel = pvpChannelOf({ isSkill: params.isSkill, isMelee: params.isMelee });
-    const woe = woeGlobalMultiplier(this.pvp.mode, channel);
-    return { steps, defender, woe };
+  private getPvpReductionParts(params: { dmgType: 'physical' | 'magical'; isSkill: boolean; isMelee: boolean; attackElement: string; skillName?: string }): PvpReductionParts {
+    return pvpReductionParts(this.pvp, { ...params, isMisc: MISC_DAMAGE_SKILL_IDS.has(SKILL_ID_BY_NAME[params.skillName]) });
   }
 
   /**
@@ -1050,7 +1031,7 @@ export class DamageCalculator {
     }
     if (parts.woe !== 1) {
       total = floor(total * parts.woe);
-      const label = this.pvp.mode === 'ros' ? 'Redução do RO Stars' : 'Redução da guerra';
+      const label = pvpLayerLabel(this.pvp.mode);
       push?.(label, total);
       emit?.('pvpWoeReduction', label, total, [], { multiplier: parts.woe });
     }

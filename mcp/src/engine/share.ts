@@ -41,10 +41,10 @@ export const buildShareUrl = (
   compare?: CompareState | null,
   items?: CustomItemDefinition[],
   battle?: ShareBattle | null,
-  warnings?: string[],
+  warnings: string[] = [],
 ): string => {
   const { token, opponentLeftOut } = encodeBuildForLink(preset, compare, items, battle);
-  if (opponentLeftOut) warnings?.push('A build do oponente não coube no link, que abre sem ela. Envie o oponente em um link separado.');
+  if (opponentLeftOut) warnings.push('A build do oponente não coube no link, que abre sem ela. Envie o oponente em um link separado.');
   return `${appOrigin.replace(/\/+$/, '')}${buildSharePath(token)}`;
 };
 

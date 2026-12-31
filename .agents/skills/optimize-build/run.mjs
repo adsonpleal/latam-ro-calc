@@ -11,7 +11,7 @@
  * the runs folder, where `optimize` takes it on to convergence.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
@@ -63,33 +63,32 @@ async function race() {
   const flag = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
   const run = (rest, stdio) => spawnSync(process.execPath, [outfile, ...rest], { cwd: root, stdio, encoding: 'utf8' });
   const file = flag('profile');
-  const listed = run(['attacks', '--profile', file ?? ''], ['ignore', 'pipe', 'inherit']);
+  const listed = run(['attacks', '--profile', file ?? '', ...(flag('skill') ? ['--skill', flag('skill')] : [])], ['ignore', 'pipe', 'inherit']);
   if (listed.status) return listed.status;
-  const skills = flag('skill') ? [flag('skill')] : JSON.parse(listed.stdout);
+  const skills = JSON.parse(listed.stdout);
   const out = flag('out', `${file.replace(/\.json$/, '')}-runs`);
   const dice = Number(flag('dice', skills.length > 1 ? 2 : 6));
   const seconds = Number(flag('max-seconds', 50));
   const lanes = Math.max(1, Number(flag('jobs', availableParallelism() - 2)));
-  const jobs = Array.from({ length: dice }, (_, i) => skills.map((skill) => ({ skill, folder: `${out}/dice/${i + 1}`, rng: 1 + i * 1009 }))).flat();
+  const jobs = Array.from({ length: dice }, (_, i) => skills.map(([skill, name]) => ({ skill, name, folder: `${out}/dice/${i + 1}`, rng: 1 + i * 1009 }))).flat();
   console.log(`${skills.length} skills × ${dice} dice, ${lanes} at a time: about ${Math.ceil(jobs.length / lanes) * (seconds + 10)} s`);
   mkdirSync(resolve(root, out, 'dice'), { recursive: true });
   const extra = flag('seeds') ? ['--seeds', flag('seeds')] : [];
-  const names = new Map();
   const lane = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
-      const { skill, folder, rng } = job;
+      const { skill, name, folder, rng } = job;
       mkdirSync(resolve(root, folder), { recursive: true });
-      const name = skill.replace(/==/g, '-lv').replace(/[^\p{L}\p{N}-]+/gu, '_').replace(/^_+|_+$/g, '');
-      names.set(skill, name);
       const log = openSync(resolve(root, folder, `${name}.log`), 'w');
       const code = await new Promise((done) => {
-        spawn(process.execPath, [outfile, 'optimize', '--profile', file, '--skill', skill, '--out', folder, '--fresh', '--starts', '1', '--rng', String(rng), '--max-seconds', String(seconds), ...extra], { cwd: root, stdio: ['ignore', log, log] }).on('close', done);
+        const child = spawn(process.execPath, [outfile, 'optimize', '--profile', file, '--skill', skill, '--out', folder, '--fresh', '--starts', '1', '--rng', String(rng), '--max-seconds', String(seconds), ...extra], { cwd: root, stdio: ['ignore', log, log] });
+        closeSync(log);
+        child.on('close', done);
       });
       if (code) console.log(`${skill}, dice ${rng} failed: see ${folder}/${name}.log`);
     }
   };
   await Promise.all(Array.from({ length: lanes }, lane));
-  for (const name of names.values()) run(['gather', `${out}/${name}.json`, ...Array.from({ length: dice }, (_, i) => `${out}/dice/${i + 1}/${name}.json`)], 'inherit');
+  for (const [, name] of skills) run(['gather', `${out}/${name}.json`, ...Array.from({ length: dice }, (_, i) => `${out}/dice/${i + 1}/${name}.json`)], 'inherit');
   return run(['table', '--profile', file, '--out', out], 'inherit').status;
 }
 

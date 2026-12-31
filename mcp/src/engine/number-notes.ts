@@ -2,6 +2,7 @@
  * What a reader has to know before trusting a DPS: things the engine counts one way and a
  * fight goes another. Not mistakes of the build, so `validate_build` does not list them.
  */
+import { findRotationSkill } from 'src/app/core/rotation';
 import { resolveSkillMeta } from 'src/app/skills';
 import { buffUptime, BuffUptime } from 'src/app/skills/buff-uptime';
 import { ResolvedBuild } from './build-input';
@@ -31,9 +32,7 @@ export function buffWindows(rb: ResolvedBuild): BuffWindow[] {
 
 /** Whether the rate of the build's attack skill is only VelAtq's (`rateUnconfirmed`). */
 export function hasUnconfirmedRate(rb: ResolvedBuild): boolean {
-  const name = String((rb.model as any).selectedAtkSkill ?? '').split('==')[0];
-
-  return !!rb.char.atkSkills.find((skill) => skill.name === name || skill.value.split('==')[0] === name)?.rateUnconfirmed;
+  return !!findRotationSkill(rb.char.getAtkSkills(), (rb.model as any).selectedAtkSkill)?.rateUnconfirmed;
 }
 
 /** Defences the build has learned or switched on and does not get, for want of a shield. */

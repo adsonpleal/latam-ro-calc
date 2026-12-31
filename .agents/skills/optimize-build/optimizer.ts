@@ -33,7 +33,8 @@ import { rosOpponent, rosSummary } from '../../../mcp/src/engine/ros-report';
 import { solve } from '../../../mcp/src/engine/solve';
 import { WeaponTypeName, WeaponTypeNameMapBySubTypeId } from 'src/app/constants/weapon-type-mapper';
 import { PlayerTargetProfile } from 'src/app/core/pvp';
-import { computeRosCart, isRosFreeSkill, legalRosTree, maximizeRosSkill, raiseRosSkill, ROS_CONVERTER_IDS, ROS_TOTAL_POINTS, rosCastableSkills, RosClassTree, rosPointsToOpen, RosSkillAccess, rosSkillLevel, RosSkillLevels, rosSpentPoints } from 'src/app/ros/ros-runtime';
+import { findRotationSkill } from 'src/app/core/rotation';
+import { closedTabInUse, computeRosCart, isRosFreeSkill, legalRosTree, maximizeRosSkill, meetsRequirements, raiseRosSkill, ROS_CONVERTER_IDS, ROS_TOTAL_POINTS, rosCastableSkills, RosClassTree, rosPointsToOpen, RosSkillAccess, rosSkillLevel, RosSkillLevels, rosSpentPoints } from 'src/app/ros/ros-runtime';
 import { isRosClass, ROS_BUDGET, ROS_CLOSED_SLOT_KEYS, ROS_JOB_LEVEL, ROS_LEVEL, rosRefineCap } from 'src/app/ros/ros-rules';
 
 /** The engine logs rounding notes of its own through console.log; only ours should print. */
@@ -88,7 +89,12 @@ interface Foe {
   skill: string;
   usedHpL: boolean;
   rb: ResolvedBuild;
+  /** Its gear was summed against a player. No bonus tells one player from another, so once is enough. */
+  ready?: boolean;
 }
+
+/** The attacks of each list of attackers: a command opens many worlds on the same one. */
+const foesOf = new Map<string, Foe[]>();
 
 interface Profile {
   class: number;
@@ -200,6 +206,7 @@ interface Target {
   casts: number;
   monster: any;
   player?: PlayerTargetProfile;
+  opponent?: Opponent;
 }
 
 const ONE_TARGET = '^(chance__)?[mp]_(race|element|size)_(?!all$)';
@@ -330,17 +337,21 @@ function setMode(ros: boolean) {
   playingRos = ros;
 }
 
-const opponents = new Map<string, PlayerTargetProfile>();
-/** The same opponents as the presets a share link carries. */
-const opponentPresets = new Map<string, Record<string, any>>();
-function opponent(link: string): PlayerTargetProfile {
-  let profile = opponents.get(link);
-  if (!profile) {
+/** An opponent as a target, and as the preset a share link carries. */
+interface Opponent {
+  link: string;
+  player: PlayerTargetProfile;
+  preset: Record<string, any>;
+}
+
+const opponents = new Map<string, Opponent>();
+function opponent(link: string): Opponent {
+  let known = opponents.get(link);
+  if (!known) {
     const rb = resolveBuild({ share: link }, ds);
-    opponents.set(link, (profile = rosOpponent(rb, ds)));
-    opponentPresets.set(link, toPreset(rb.model, rb.char) as Record<string, any>);
+    opponents.set(link, (known = { link, player: rosOpponent(rb, ds), preset: toPreset(rb.model, rb.char) }));
   }
-  return profile;
+  return known;
 }
 
 class World {
@@ -375,7 +386,7 @@ class World {
       if (!player) return monsterTarget(ds.monsters[id!] ?? fail(`Unknown monster ${id}`), casts);
       if (!profile.ros) fail('a player as the target needs "ros": true');
       const foe = opponent(player);
-      return { name: foe.name, hp: foe.hp, casts, monster: Object.values(ds.monsters)[0], player: foe };
+      return { name: foe.player.name, hp: foe.player.hp, casts, monster: Object.values(ds.monsters)[0], player: foe.player, opponent: foe };
     });
     dropIgnoredKeys([...(profile.ignoreKeys ?? []), ...(profile.generic ? [ONE_TARGET] : [])]);
     this.deny = profile.denyNames.map((r) => new RegExp(r, 'i'));
@@ -638,15 +649,18 @@ class World {
     return out;
   }
 
-  private foes?: Foe[];
   /** The attacks worth asking about while searching: the others never beat them on a build seen so far. */
   private readonly worstFoes = new Set<Foe>();
   private readonly taken = new Map<string, number>();
+  /** Builds already checked against every attack. */
+  private readonly checked = new Set<string>();
 
   /** Every attack of every attacker. */
   foeList(): Foe[] {
-    if (this.foes) return this.foes;
-    this.foes = [];
+    const key = JSON.stringify(this.profile.attackers);
+    const known = foesOf.get(key);
+    if (known) return known;
+    const foes: Foe[] = [];
     for (const attacker of this.profile.attackers ?? []) {
       const { link, skills, ammo, endow } = typeof attacker === 'string' ? { link: attacker } as Attacker : attacker;
       const own = resolveBuild({ share: link } as any, ds);
@@ -666,12 +680,14 @@ class World {
           for (const propertyAtk of endows) {
             const rb = resolveBuild({ share: link, atkSkill: skill, ...(arrow ? { gear: { ammo: arrow } } : {}), ...(propertyAtk ? { propertyAtk } : {}) } as any, ds);
             const { usedHpL } = collectConsumables(rb.model as any, ds.items as any);
-            this.foes.push({ link, label: [own.classInfo.name, skill, arrow ? nameOf(arrow) : '', propertyAtk ? `endow ${propertyAtk}` : ''].filter(Boolean).join(', '), calc: solve(rb, ds, Object.values(ds.monsters)[0], effects, 0), skill, usedHpL, rb });
+            foes.push({ link, label: [own.classInfo.name, skill, arrow ? nameOf(arrow) : '', propertyAtk ? `endow ${propertyAtk}` : ''].filter(Boolean).join(', '), calc: solve(rb, ds, Object.values(ds.monsters)[0], effects, 0), skill, usedHpL, rb });
           }
         }
       }
     }
-    return this.foes.length ? this.foes : fail('attackers: none of them has an attack to use');
+    if (!foes.length) fail('attackers: none of them has an attack to use');
+    foesOf.set(key, foes);
+    return foes;
   }
 
   /** The build as somebody else's target. */
@@ -681,9 +697,16 @@ class World {
 
   /** One attack on this defender, from the numbers the engine gives. */
   strike(foe: Foe, defender: PlayerTargetProfile): { duel: Duel; dmg: any } {
-    foe.calc.setPlayerTarget(defender, 'ros').prepareAllItemBonus();
+    foe.calc.setPlayerTarget(defender, 'ros');
+    if (!foe.ready) foe.calc.prepareAllItemBonus();
+    foe.ready = true;
     const dmg = foe.calc.calcDmgWithExtraBonus({ skillValue: foe.skill, isUseHpL: foe.usedHpL } as any);
     return { duel: duel(dmg, defender.hp), dmg };
+  }
+
+  /** Every attack on this defender, the deadliest first. */
+  strikes(defender: PlayerTargetProfile): { foe: Foe; duel: Duel; dmg: any }[] {
+    return this.foeList().map((foe) => ({ foe, ...this.strike(foe, defender) })).sort((a, b) => b.duel.dps - a.duel.dps);
   }
 
   /**
@@ -692,8 +715,11 @@ class World {
    * True when that attack was not in it: every survival measured before was too kind.
    */
   learnWorst(state: State): boolean {
-    const defender = this.defender(state);
-    const ranked = this.foeList().map((foe) => ({ foe, dps: this.strike(foe, defender).duel.dps })).sort((a, b) => b.dps - a.dps);
+    // The list only grows, so a build that passed once passes again.
+    const key = JSON.stringify([state.pieces, state.stats, state.supplies]);
+    if (this.checked.has(key)) return false;
+    this.checked.add(key);
+    const ranked = this.strikes(this.defender(state)).map(({ foe, duel: { dps } }) => ({ foe, dps }));
     const worst = ranked[0].foe;
     // An equal of a known attack (a converter that changes nothing) teaches nothing.
     const known = Math.max(0, ...ranked.filter(({ foe }) => this.worstFoes.has(foe)).map(({ dps }) => dps));
@@ -746,13 +772,11 @@ class World {
   }
 
   private read(dmg: any): { dps: number; damage: number; score: number } {
-    // A skill the weapon rules out still reports a number.
-    const dps = dmg.requireTxt ? 0 : Number(dmg.skillDps) || 0;
+    const { dps, perUse, usesPerSec } = duel(dmg, 0);
     // Per cast, every hit and every separate packet included: the summary's own min/max
     // is one hit of the first packet (Arbitrium lands two, Magnus Exorcismus ten).
-    const uses = Number(dmg.skillDpsInputHitsPerSec) || 0;
     const oneHit = (Number(dmg.skillMinDamage) + Number(dmg.skillMaxDamage)) / 2 || 0;
-    const damage = uses ? dps / uses : oneHit;
+    const damage = usesPerSec ? perUse : oneHit;
     // A hair of the other objective breaks ties, so a capped one still has a gradient.
     const score = this.profile.objective === 'damage' ? damage + dps * 1e-6 : dps + damage * 1e-6;
     return { dps, damage, score };
@@ -765,14 +789,9 @@ class World {
   share(state: State): string {
     const { relieveLevel, effects } = this.profile;
     const model = this.model(state);
-    return buildShareUrl(toPreset(model, this.rb.char), APP_URL, null, this.rb.customItems, this.playerLink
-      ? { effects, opponent: opponentPresets.get(this.playerLink) }
+    return buildShareUrl(toPreset(model, this.rb.char), APP_URL, null, this.rb.customItems, this.target.opponent
+      ? { effects, opponent: this.target.opponent.preset }
       : { monster: this.profile.attackers ? undefined : this.profile.monster, relieveLevel, effects });
-  }
-
-  /** The opponent a link opens on, out of the ones the profile names. */
-  private get playerLink(): string | undefined {
-    return this.targets[0].player && (this.profile.goal?.find((g) => g.player)?.player ?? this.profile.players![0]);
   }
 
   /** The `build`/`target` arguments the connector's `calculate` takes. */
@@ -799,7 +818,7 @@ class World {
         atkSkill: this.atkSkill,
       },
       ...(p.attackers ? { attackers: p.attackers.map((a) => (typeof a === 'string' ? a : a.link)) } : {}),
-      target: this.playerLink ? { player: this.playerLink } : p.attackers ? undefined : { monsterId: p.monster, relieveLevel: p.relieveLevel },
+      target: this.target.opponent ? { player: this.target.opponent.link } : p.attackers ? undefined : { monsterId: p.monster, relieveLevel: p.relieveLevel },
       effects: p.effects,
     };
   }
@@ -1510,14 +1529,10 @@ function marginals(w: World, state: State) {
 /** The bonuses that keep a build alive against the attacks it was measured on. */
 function defenceKeys(w: World, state: State): string[] {
   const defender = w.defender(state);
-  const { dmg } = worstOf(w, defender);
+  const { dmg } = w.strikes(defender)[0];
   const element = String(dmg.skillPropertyAtk || 'neutral').toLowerCase();
   return ['hp', 'hpPercent', 'def', 'defPercent', 'softDef', 'mdef', 'softMdef', 'flee', 'subrace_player_human', 'subele_all', `subele_${element}`, 'subsize_all', 'subsize_m', 'subclass_normal', 'dmg_taken_range', 'dmg_taken_physical', 'dmg_taken_magical', 'dmg_taken_all', ...BASE_STATS];
 }
-
-/** The attack that kills this defender first, out of all of them. */
-const worstOf = (w: World, defender: PlayerTargetProfile) =>
-  w.foeList().map((foe) => ({ foe, ...w.strike(foe, defender) })).sort((a, b) => a.duel.secondsToDie - b.duel.secondsToDie)[0];
 
 /** Cost of taking each piece, card, enchant and roll off: what the build actually leans on. */
 function contributions(w: World, state: State) {
@@ -1824,7 +1839,7 @@ const commands: Record<string, () => void> = {
     const save = () => writeFileSync(file, JSON.stringify(run, null, 1));
     const round = (how: string, state: State) => {
       // An attacker answers a new defence with another arrow, which makes every earlier score too kind.
-      for (let found = 0; profile.attackers && w.learnWorst(state); found += 1) {
+      if (profile.attackers && w.learnWorst(state)) {
         if (Object.keys(run.best.pieces).length) Object.assign(run, { dps: w.measure(run.best).dps, anchor: w.measure(run.best).dps });
         log('the attackers found a better attack on it: every build is measured against that one too');
       }
@@ -1943,17 +1958,17 @@ const commands: Record<string, () => void> = {
   check() {
     const { run, w } = loadRun();
     const m = w.measure(run.best);
+    const rb = resolveBuild(w.mcpInput(run.best).build as any, ds);
     print(describe(w.pin(run.best)));
-    print(w.profile.goal || w.profile.attackers ? `\n${shown(w, m.dps)}` : `\nDPS ${Math.round(m.dps)} | damage per use ${Math.round(m.damage)}${hasUnconfirmedRate(resolveBuild(w.mcpInput(run.best).build as any, ds)) ? ' | the rate is a guess (VelAtq alone), the DPS a ceiling' : ''}`);
+    print(w.profile.goal || w.profile.attackers ? `\n${shown(w, m.dps)}` : `\nDPS ${Math.round(m.dps)} | damage per use ${Math.round(m.damage)}${hasUnconfirmedRate(rb) ? ' | the rate is a guess (VelAtq alone), the DPS a ceiling' : ''}`);
     printBreakpoints(w, run.best);
     if (w.profile.attackers) printSurvival(w, run.best);
     else printDuels(w, run.best);
-    printUptime(w, run.best);
+    printUptime(w, run.best, rb);
     print(`${run.rounds} rounds, ${run.done ? 'converged' : 'NOT converged'}`);
     if (run.elites && run.elites.length > 1) print(`separate starts ended at ${run.elites.map((e) => shown(w, e.dps)).join(' | ')}: the wider apart, the likelier something better is still out there`);
     if (w.profile.goal) for (const r of w.goalRows(run.best)) print(`  ${r.name}: ${r.castsNeeded} casts (wanted ${r.casts}), ${(r.ratio * 100).toFixed(1)}%, critical ${r.critRate}%, accuracy ${r.accuracy}%${r.blockChance ? `, blocked ${r.blockChance}% of the time, so never certain` : ''}`);
     const bad = violations(w, w.pin(run.best));
-    const rb = resolveBuild(w.mcpInput(run.best).build as any, ds);
     const { statPoints, traitPoints } = pointBudget(rb);
     print(`points left: ${statPoints.left} stat, ${traitPoints?.left ?? 0} trait`);
     if (w.profile.ros) printRos(rb);
@@ -2199,10 +2214,10 @@ const commands: Record<string, () => void> = {
       let next: RosSkillLevels = Object.fromEntries(Object.entries(levels).filter(([key]) => !gone.has(Number(key))));
       const before = next;
       for (const s of [...tree.byId.values()].sort((a, b) => a.tab - b.tab)) {
-        const shut = [1, 2].filter((tab) => rosSpentPoints(tree, next).tabs[tab] > 0).map((tab) => rosPointsToOpen(tree, next, tab)).find((n) => n > 0);
-        if (!shut) break;
-        if (gone.has(s.id) || s.blocked || isRosFreeSkill(s) || s.requires.some((r) => rosSkillLevel(tree, next, r.id) < r.level)) continue;
-        next = { ...next, [s.id]: Math.min(s.maxLevel, (next[s.id] ?? 0) + shut) };
+        const shut = closedTabInUse(tree, next);
+        if (shut < 0) break;
+        if (gone.has(s.id) || s.blocked || isRosFreeSkill(s) || !meetsRequirements(tree, next, s)) continue;
+        next = { ...next, [s.id]: Math.min(s.maxLevel, (next[s.id] ?? 0) + rosPointsToOpen(tree, next, shut)) };
       }
       const refill = Object.entries(next).filter(([key, lv]) => lv > (before[Number(key)] ?? 0)).map(([key, lv]) => `${label(key)} ${lv}`);
       return { levels: legalRosTree(tree, next), refill };
@@ -2274,7 +2289,8 @@ const commands: Record<string, () => void> = {
     const { run, w } = loadRun();
     if (!w.profile.attackers) fail('the profile needs "attackers"');
     const p = w.defender(run.best);
-    const gear = Object.entries(p.defenderBonus as Record<string, number>).filter(([key, v]) => typeof v === 'number' && v && /^(subrace|subele|subsize|subclass|dmg_taken|block)/.test(key));
+    // No attacker here is a monster.
+    const gear = Object.entries(p.defenderBonus as Record<string, number>).filter(([key]) => key !== 'submonster');
     const rows: [string, Partial<PlayerTargetProfile>][] = [
       ['as it is', {}],
       ['HP +10%', { hp: p.hp * 1.1 }],
@@ -2288,7 +2304,7 @@ const commands: Record<string, () => void> = {
     ];
     // The worst attack of each attacker link on the build as it is.
     const columns: Foe[] = [];
-    for (const { foe } of w.foeList().map((f) => ({ foe: f, dps: w.strike(f, p).duel.dps })).sort((a, b) => b.dps - a.dps)) if (columns.length < 6 && !columns.some((c) => c.link === foe.link && c.skill === foe.skill)) columns.push(foe);
+    for (const { foe } of w.strikes(p)) if (columns.length < 6 && !columns.some((c) => c.link === foe.link && c.skill === foe.skill)) columns.push(foe);
     columns.forEach((foe, i) => print(`[${i + 1}] ${foe.label}`));
     print(`\n${'seconds to die to'.padEnd(34)}${columns.map((_, i) => `[${i + 1}]`.padStart(16)).join('')}`);
     const base = columns.map((foe) => w.strike(foe, p).duel.secondsToDie);
@@ -2300,9 +2316,11 @@ const commands: Record<string, () => void> = {
     }
   },
 
-  /** The profile's attacks, one JSON line: what `race` in run.mjs runs. */
+  /** The attacks to search and the name each one's run is filed under, one JSON line: what `race` in run.mjs runs. */
   attacks() {
-    print(JSON.stringify(loadProfile(profileFile()).atkSkills));
+    const { atkSkills } = loadProfile(profileFile());
+    const only = flag('skill');
+    print(JSON.stringify((only ? [only] : atkSkills).map((skill) => [skill, slug(skill)])));
   },
 
   /** The best of several runs of the same search, kept as one with the others as its elites. */
@@ -2310,8 +2328,8 @@ const commands: Record<string, () => void> = {
     const [into, ...from] = args.slice(1);
     const all = [into, ...from].filter((file) => existsSync(file)).map((file) => readJson(file) as Run).filter((run) => Object.keys(run.best.pieces).length);
     if (!all.length) fail(`no run finished a round: ${from.join(', ')}`);
-    const score = (run: Run) => new World(run.profile, run.atkSkill).measure(run.best).score;
-    const best = [...all].sort((a, b) => score(b) - score(a))[0];
+    const scored = all.map((run) => ({ run, score: new World(run.profile, run.atkSkill).measure(run.best).score }));
+    const best = scored.sort((a, b) => b.score - a.score)[0].run;
     writeFileSync(into, JSON.stringify({ ...best, elites: all.map((run) => ({ dps: run.dps, state: run.best })) }, null, 1));
   },
 
@@ -2327,7 +2345,7 @@ const commands: Record<string, () => void> = {
         const lw = new World({ ...run.profile, ...change }, run.atkSkill);
         return lw.measure(legalizeCaps(lw, run.best)).dps;
       };
-      const skill: any = w.char.atkSkills.find((a: any) => a.value === run.atkSkill);
+      const skill: any = findRotationSkill(w.char.getAtkSkills(), run.atkSkill);
       return { run, w, m, label: `${(skill?.label ?? run.atkSkill).replace(/\s*(?:[LN]v\.? ?|==)\d+$/, '')} Lv${run.atkSkill.split('==')[1] ?? 1}`, ceiling: !!skill?.rateUnconfirmed, low: run.profile.ros ? 0 : at({ gradeCap: '', baQuality: 0.5 }), lower: lowerRefines(w, run.best) };
       // A rate nobody has confirmed ranks after the ones that are known.
     }).sort((a, b) => Number(a.ceiling) - Number(b.ceiling) || b.m.dps - a.m.dps);
@@ -2347,26 +2365,26 @@ const commands: Record<string, () => void> = {
   },
 };
 
+/** Smallest whole number above `low` for which it holds, given that it holds at `high`. */
+function firstWhere(low: number, high: number, holds: (n: number) => boolean): number {
+  while (high - low > 1) {
+    const mid = (low + high) >> 1;
+    if (holds(mid)) high = mid;
+    else low = mid;
+  }
+  return high;
+}
+
 /** Where more of a bonus stops counting, and how much of it the build could do without. */
 function printBreakpoints(w: World, state: State) {
   const dps = (key: string, n: number) => w.measure(state, n ? [`${key}:${n}`] : []).dps;
   const now = dps('hit', 0);
-  /** Smallest n from 1 to top for which it holds, given that it holds at top. */
-  const first = (top: number, holds: (n: number) => boolean) => {
-    let [low, high] = [0, top];
-    while (high - low > 1) {
-      const mid = (low + high) >> 1;
-      if (holds(mid)) high = mid;
-      else low = mid;
-    }
-    return high;
-  };
   const lines = ([['hit', 'accuracy (HIT)', 1000], ['cri', 'critical rate', 300], ['vct', 'variable cast %', 100], ['acd', 'pós-conjuração %', 100]] as const).flatMap(([key, label, top]) => {
     if (w.profile.attackers) return [];
     const most = dps(key, top);
-    if (most > now * 1.0001) return [`${label}: +${first(top, (n) => dps(key, n) >= most * 0.99999)} reaches its cap, +${((most / now - 1) * 100).toFixed(1)}% DPS`];
+    if (most > now * 1.0001) return [`${label}: +${firstWhere(0, top, (n) => dps(key, n) >= most * 0.99999)} reaches its cap, +${((most / now - 1) * 100).toFixed(1)}% DPS`];
     if (dps(key, -top) >= now * 0.9999) return [];
-    return [`${label}: at its cap, ${first(top, (n) => dps(key, -n) < now * 0.99999) - 1} to spare`];
+    return [`${label}: at its cap, ${firstWhere(0, top, (n) => dps(key, -n) < now * 0.99999) - 1} to spare`];
   });
   if (lines.length) print(`breakpoints: ${lines.join('; ')}`);
 }
@@ -2376,9 +2394,11 @@ function printDuels(w: World, state: State) {
   for (const { name, player, dmg } of w.duels(state)) {
     const d = duel(dmg, player.hp);
     print(`against ${name} (${full(d.hp)} HP): ${duelText(d)}`);
-    print(`  cuts: ${cutsAgainst(dmg, w.atkSkill.split('==')[0], player).map((c) => `${c.label} ${c.percent}%`).join(', ')}`);
+    print(`  cuts: ${cutsText(dmg, w.atkSkill, player)}`);
   }
 }
+
+const cutsText = (dmg: any, atkSkill: string, player: PlayerTargetProfile) => cutsAgainst(dmg, atkSkill, player).map((c) => `${c.label} ${c.percent}%`).join(', ');
 
 const duelText = (d: Duel) => `${full(d.dps)} DPS, ${full(d.perUse)} per use on average, ${d.usesToDie.toFixed(1)} uses and ${d.secondsToDie.toFixed(2)} s to die, accuracy ${d.accuracy}%${d.blockChance ? `, blocked ${d.blockChance}%` : ''}`;
 
@@ -2388,25 +2408,23 @@ function printSurvival(w: World, state: State) {
   const { hp, def, softDef, mdef, softMdef, flee, armorElement, reductions } = defenseSheet(defender);
   print(`HP ${full(hp)} | DEF ${def} + ${softDef} | DEFM ${mdef} + ${softMdef} | flee ${flee} | armour ${armorElement}`);
   for (const [label, rows] of Object.entries(reductions)) print(`  ${label}: ${Object.entries(rows).map(([what, percent]) => `${what} ${percent}%`).join(', ')}`);
-  const all = w.foeList().map((foe) => ({ foe, ...w.strike(foe, defender) })).sort((a, b) => a.duel.secondsToDie - b.duel.secondsToDie);
+  const all = w.strikes(defender);
   print(`${all.length} attacks tried, the worst:`);
   // Converters that change nothing give the same number: one row stands for them.
   const rows = all.filter((x, i) => all.findIndex((y) => y.foe.link === x.foe.link && y.foe.skill === x.foe.skill && Math.abs(y.duel.dps - x.duel.dps) < 0.5) === i);
   for (const { foe, duel: d, dmg } of rows.slice(0, Number(flag('top', '5')))) {
     print(`  ${foe.label}: ${duelText(d)}${hasUnconfirmedRate(foe.rb) ? ' (its rate is a guess: a ceiling)' : ''}`);
-    print(`    cuts: ${cutsAgainst(dmg, foe.skill.split('==')[0], defender).map((c) => `${c.label} ${c.percent}%`).join(', ')}`);
+    print(`    cuts: ${cutsText(dmg, foe.skill, defender)}`);
   }
   const { foe } = all[0];
   const at = (value: number) => w.strike(foe, { ...defender, flee: value }).duel.dps;
   const [sure, least] = [at(1), at(5000)];
   if (least >= sure) return;
-  const edge = (holds: (value: number) => boolean) => { let [low, high] = [1, 5000]; while (high - low > 1) { const mid = (low + high) >> 1; if (holds(mid)) high = mid; else low = mid; } return high; };
-  print(`  flee against the worst: nothing below ${edge((v) => at(v) < sure)}, no more to gain above ${edge((v) => at(v) <= least)}`);
+  print(`  flee against the worst: nothing below ${firstWhere(1, 5000, (v) => at(v) < sure)}, no more to gain above ${firstWhere(1, 5000, (v) => at(v) <= least)}`);
 }
 
 /** The buffs that run out before they can be used again: the number with, without and over a long fight. */
-function printUptime(w: World, state: State) {
-  const rb = resolveBuild(w.mcpInput(state).build as any, ds);
+function printUptime(w: World, state: State, rb: ResolvedBuild) {
   const now = w.measure(state).dps;
   for (const { name, label, level, duration, cooldown, share } of buffWindows(rb)) {
     const { [name]: _off, ...active } = w.profile.skills.active;

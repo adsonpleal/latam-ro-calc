@@ -183,6 +183,14 @@ describe('against another player', () => {
     expect(taken.survival.defenses).toMatchObject({ hp: hit.target.hp, armorElement: 'Neutro 1', reductions: { 'Chance de bloqueio': expect.any(Object) } });
   });
 
+  it('says so when the compared links were made against different opponents', async () => {
+    const against = async (vit: number) => ({ share: (await call('calculate', { build: attacker, target: { player: await opponent(vit) } })).data.share });
+    const [one, same, other] = await Promise.all([against(1), against(1), against(120)]);
+
+    expect((await call('compare_builds', { builds: [one, same] })).data.warnings).toBeUndefined();
+    expect((await call('compare_builds', { builds: [one, other] })).data.warnings.join()).toContain('alvos diferentes');
+  });
+
   it('keeps the opponent in the link, for the site and for the next call', async () => {
     const target = { player: await opponent(80) };
     const first = (await call('calculate', { build: attacker, target })).data;

@@ -356,8 +356,6 @@ export class CalculatorSession extends Store<number> {
    * Kept with the autosave until another link is opened.
    */
   private sharedOpponent: SavedSimulation | null = null;
-  /** The name it goes by in a link, without the note that says where it came from. */
-  private sharedOpponentName: string | undefined;
   /** Read from the storage once: from then on this tab's own choice is what counts. */
   private rosTarget: RosTarget | null = null;
   /** Another tab wrote its own build over the RO Stars autosave of this one. */
@@ -2846,7 +2844,7 @@ await ((_event?: unknown) => {
       return {
         ...effects,
         opponent: target && compactRotationForShare(target.preset as unknown as Record<string, any>),
-        opponentName: target && target === this.sharedOpponent ? this.sharedOpponentName : target?.name,
+        opponentName: target && target === this.sharedOpponent ? this.rosTarget?.linked?.name : target?.name,
       };
     }
     return {
@@ -2881,7 +2879,6 @@ await ((_event?: unknown) => {
 
   /** The linked opponent as a target. Named after its origin, as its owner's save may be here too. */
   private setSharedOpponent(linked: RosTarget['linked']): void {
-    this.sharedOpponentName = linked?.name;
     this.sharedOpponent = linked ? {
       id: SHARED_OPPONENT_ID,
       name: linked.name ? this.text('cs.sharedOpponentNamed', { name: linked.name }) : this.text('cs.sharedOpponent'),
@@ -2897,13 +2894,11 @@ await ((_event?: unknown) => {
     if (!this.rosMode) return;
 
     const linked = battle?.opponent ? { preset: battle.opponent, name: battle.opponentName } : undefined;
-    this.setSharedOpponent(linked);
     this.keepRosTarget(linked ? { linked, picked: SHARED_OPPONENT_ID } : {});
-    this.selectedPvpTargetId = this.rosTarget?.picked ?? null;
+    this.restoreRosTarget();
     this.refreshPvpTargets();
-    if (!linked) { this.calculatePvp(); return; }
     // For this visit: what the player keeps open is theirs to say.
-    if (!this.rightAccordionActiveIndices.includes(ROS_PVP_TAB)) this.rightAccordionActiveIndices = [...this.rightAccordionActiveIndices, ROS_PVP_TAB].sort((a, b) => a - b);
+    if (linked && !this.rightAccordionActiveIndices.includes(ROS_PVP_TAB)) this.rightAccordionActiveIndices = [...this.rightAccordionActiveIndices, ROS_PVP_TAB].sort((a, b) => a - b);
     this.calculatePvp();
   }
 

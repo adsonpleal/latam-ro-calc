@@ -9,7 +9,7 @@
 import { MISC_DAMAGE_SKILL_IDS } from 'src/app/constants/block-immune-skills';
 import { SkillType } from 'src/app/models/damage-summary.model';
 import { elementPtBr } from 'src/app/constants/monster-i18n';
-import { defenderReductionSteps, isGvgMode, PlayerTargetProfile, PvpMode, woeGlobalMultiplier } from 'src/app/core/pvp';
+import { PlayerTargetProfile, pvpLayerLabel, pvpReductionParts } from 'src/app/core/pvp';
 import { buildReductionCategories } from 'src/app/core/reduction-breakdown';
 import { SKILL_ID_BY_NAME } from 'src/app/skills';
 import { round } from 'src/app/utils';
@@ -46,21 +46,17 @@ export function duel(dmg: any, hp: number): Duel {
  * The cuts the target takes off this attack, one per stage and in the order they multiply.
  * The names are the formula graph's. Aura Sagrada is a stage of its own (docs/pvp.md §4.1).
  */
-export function cutsAgainst(dmg: any, skillName: string, target: PlayerTargetProfile, mode: PvpMode = 'ros'): { label: string; percent: number }[] {
-  const steps = defenderReductionSteps({
-    bonus: target.defenderBonus,
+export function cutsAgainst(dmg: any, atkSkill: string, target: PlayerTargetProfile): { label: string; percent: number }[] {
+  // Every RO Stars class is human.
+  const { steps, woe } = pvpReductionParts({ mode: 'ros', attackerRace: 'player_human', defenderBonus: target.defenderBonus }, {
     dmgType: dmg.dmgType === SkillType.MAGICAL ? 'magical' : 'physical',
-    attackerRace: 'player_human',
-    attackerElement: String(dmg.skillPropertyAtk || 'neutral').toLowerCase(),
-    attackerSize: 'm',
-    attackerType: 'normal',
-    isRanged: dmg.dmgType === SkillType.RANGE,
-    isMisc: MISC_DAMAGE_SKILL_IDS.has(SKILL_ID_BY_NAME[skillName]),
+    isSkill: true,
+    isMelee: dmg.dmgType !== SkillType.RANGE,
+    attackElement: dmg.skillPropertyAtk,
+    isMisc: MISC_DAMAGE_SKILL_IDS.has(SKILL_ID_BY_NAME[atkSkill.split('==')[0]]),
   });
-  const layer = woeGlobalMultiplier(mode, 'skill');
-  const rows = steps.map(({ label, factor }) => ({ label, percent: round((1 - factor) * 100, 2) }));
 
-  return layer === 1 ? rows : [...rows, { label: isGvgMode(mode) && mode !== 'ros' ? 'Redução da guerra' : 'Redução do RO Stars', percent: round((1 - layer) * 100, 2) }];
+  return [...steps, { label: pvpLayerLabel('ros'), factor: woe }].map(({ label, factor }) => ({ label, percent: round((1 - factor) * 100, 2) }));
 }
 
 /** Everything about a build that decides what it takes, whoever attacks it. */
