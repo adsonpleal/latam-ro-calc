@@ -24,7 +24,10 @@ const TR: Record<string, string> = {
   // English "Long Range" and matched neither, so nobody looking for the roll found it.
   'Long Range': 'À distância',
   Melee: 'Corpo a corpo',
-  'CRI Rate': 'Taxa Crít.',
+  // Flat CRIT, which the client names "CRÍT +N" (AddRandomOptionNameTable_ptBR, id 24).
+  // It was labelled "Taxa Crít. +N %", so players looking for the shadow gear's
+  // CRÍT +1~10 read it as a percentage roll and thought the flat one was missing.
+  CRI: 'CRÍT',
   'CRI Dmg': 'Dano Crít.',
   VCT: 'Conj. Variável',
   Delay: 'Pós-conjuração',
@@ -225,7 +228,7 @@ export const createExtraOptionList = () => {
     ['Matk %', 'matkPercent', 1, 30, 1, ' %'],
     ['Long Range', 'range', 1, 30, 1, ' %'],
     ['Melee', 'melee', 1, 30, 1, ' %'],
-    ['CRI Rate', 'cri', 1, 30, 1, ' %'],
+    ['CRI', 'cri', 1, 30, 1],
     ['CRI Dmg', 'criDmg', 1, 30, 1, ' %'],
     ['ASPD', 'aspd', 1, 5, 1],
     ['ASPD %', 'aspdPercent', 1, 30, 1, ' %'],

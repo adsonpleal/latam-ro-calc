@@ -15,6 +15,8 @@ import { join } from 'node:path';
  * remembered.
  */
 const SRC = 'src/assets/demo/data';
+/** The RO Stars sources live beside the module that reads them, not with the item database. */
+const ROS = 'src/app/ros/data';
 const OUT = 'src/assets/data';
 const MANIFEST = 'src/assets/data-manifest.json';
 const SKILLS = 'src/app/skills/skill-meta.generated.ts';
@@ -41,7 +43,7 @@ const newest = (dir: string): number => {
 function complete(): boolean {
   try {
     const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8')) as { base: string; files: Record<string, string> };
-    return !!manifest.files['skillDescriptions'] && !!manifest.files['releaseHistory']
+    return !!manifest.files['skillDescriptions'] && !!manifest.files['releaseHistory'] && !!manifest.files['rosData']
       && Object.values(manifest.files).every((file) => existsSync(join('src', manifest.base + file)));
   } catch {
     return false;
@@ -50,7 +52,7 @@ function complete(): boolean {
 
 export default function setup(): void {
   const generated = newest(OUT);
-  if (generated > 0 && generated >= Math.max(newest(SRC), statSync(SKILLS).mtimeMs, statSync(HISTORY).mtimeMs) && complete()) return;
+  if (generated > 0 && generated >= Math.max(newest(SRC), newest(ROS), statSync(SKILLS).mtimeMs, statSync(HISTORY).mtimeMs) && complete()) return;
 
   execFileSync(process.execPath, ['tools/build-web-data.mjs'], { stdio: 'inherit' });
 }

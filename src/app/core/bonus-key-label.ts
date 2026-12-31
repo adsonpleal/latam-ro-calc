@@ -61,6 +61,9 @@ export const ITEM_BONUS_LABELS: Record<string, string> = {
   dmg_taken_physical: 'Redução de dano físico recebido',
   dmg_taken_magical: 'Redução de dano mágico recebido',
   dmg_taken_range: 'Redução de dano físico à distância recebido',
+  dmg_taken_range_final: 'Aura Sagrada: redução de dano físico à distância',
+  block_chance_physical: 'Chance de bloquear dano físico',
+  block_chance_magical: 'Chance de bloquear dano mágico',
 };
 
 /**
@@ -87,7 +90,7 @@ export const BUFF_BONUS_LABELS: Record<string, string> = {
   pAtk: 'P.ATQ', sMatk: 'S.ATQM', cRate: 'T.CRIT',
   hit: 'Precisão', cri: 'Crítico', criDmg: 'Dano crítico', perfectHit: 'Precisão perfeita',
   perfectDodge: 'Esquiva Perfeita', flatDmg: 'Dano fixo',
-  aspd: 'Vel.Atq', aspdPercent: 'Vel.Atq %', skillAspd: 'Vel.Atq (hab.)',
+  aspd: 'Vel.Atq', aspdPercent: 'Vel.Atq %', skillAspd: 'Vel.Atq (hab.)', aspdFixed: 'Vel.Atq fixa',
   vct: 'Conj. Variável', vctBySkill: 'Conj. Variável (hab.)', acd: 'Pós-conjuração', fctPercent: 'Conj. Fixa %',
   str: 'FOR', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DES', luk: 'SOR',
   // Concentrar grants its DES/AGI as a percentage of the stat, not as flat points.
@@ -122,7 +125,7 @@ export const BUFF_BONUS_LABELS: Record<string, string> = {
   statusResist: 'Tolerância a efeitos negativos %', wugSkillRatio: 'ATQ das habilidades de Worg %',
   gravitation: 'Dano físico e mágico recebido',
   comet: 'Dano Cometa', raid: 'Dano físico recebido', darkClaw: 'Garra Sombria',
-  shadowScar: 'Profanação',
+  shadowScar: 'Profanação', lexAeterna: 'Lex Aeterna',
   sporeExplosion: 'Dano recebido', quake: 'Dano físico recebido', oleumSanctum: 'Oleum Sanctum',
   mysticAmp: 'Ampl. Mística', magnumBreakPsedoBonus: 'Impacto Explosivo', magnumBreakClearEDP: 'Limpar EDP',
   ignore_size_penalty: 'Ignora penalidade de tamanho', m_my_element_water: 'Dano Mágico (Água)',

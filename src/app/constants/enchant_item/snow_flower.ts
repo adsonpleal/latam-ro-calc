@@ -82,8 +82,16 @@ export const snowFwGarment3 = [
   'Ice_F_Orb_Critical',
   'Ice_F_Orb_Guide',
 ]
+// Slot 2 of the Invernais garments (480159 Manto / 480160 Manta). bROWiki's "Apenas no
+// Slot 2" table gives the Capa column three stones — Total, Dano and Espelho — but only
+// Dano (`Ice_F_Orb_P_Full`) had a record when the line was imported, so the other two were
+// reachable from nowhere. Same gap, same two stones, as the Gray Wolf capes in
+// `grayWolfGarment_slot2`.
+// @see https://browiki.org/wiki/Equipamentos_Invernais
 export const snowFwGarment2 = [
+  'Ice_F_Orb_Above',
   'Ice_F_Orb_P_Full',
+  'Ice_F_Orb_M_Counter',
 ]
 
 export const snowFwBoot4 = [

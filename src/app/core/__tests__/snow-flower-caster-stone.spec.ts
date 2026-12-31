@@ -8,22 +8,26 @@ import { plainDescription } from './refine-line';
  * Flor Invernal (Variável) — 311107, `Ice_F_Orb_Caster`, the garment slot-3 stone of the
  * Snow Flower family (card r07yI1Nf2wjSffW7LkCz, reported by Reagan*).
  *
- * The LATAM description, in all three published languages, gives an **ungated** -10% plus
- * three -8% refine steps, so a +11 garment reaches -34%:
+ * The LATAM description gives an **ungated** base plus three -8% refine steps, so a +11
+ * garment reaches four times the step:
  *
- *   ATQM +30. / Conjuração variável -10%.
+ *   ATQM +30. / Conjuração variável -8%.
  *   Refino +7 ou mais:  Conjuração variável -8% adicional.
  *   Refino +9 ou mais:  Conjuração variável -8% adicional.
  *   Refino +11 ou mais: Conjuração variável -8% adicional.
  *
  * The record arrived from the Thai calculator in 9ac46140 ("added Snow Flower sets") with
- * the Thai base of 8%, which is also what kRO publishes (divine-pride 311107 reads "reduces
- * variable casting time by 8%", total 32%). LATAM ships 10% instead, and that is the number
- * this file pins: `pt-BR description is source of truth`, and here the es and en client
- * tables agree with it, so there is no single-language typo to discount.
+ * the Thai base of 8%, which is what kRO publishes too (divine-pride 311107 reads "reduces
+ * variable casting time by 8%", total 32%). The client then shipped 10% in all three LATAM
+ * languages, so this file was written around 10 and the record was raised to match.
  *
- * Each step is asserted on its own rather than through the +11 total, because the bug was
- * exactly one of the four values: the base read 8 while the three steps were right.
+ * The 10/12/2026 client patch reverses that: pt-BR, es and en now all read 8%, agreeing
+ * with kRO and with the Thai record the entry came from. The base is 8 again and the
+ * numbers below follow the client — `pt-BR description is source of truth`, and the
+ * earlier 10 was the client's own figure while it stood, not a misreading of ours.
+ *
+ * Each step is asserted on its own rather than through the +11 total, because the bug this
+ * file was opened for was exactly one of the four values: the base, while the steps held.
  */
 
 const db = JSON.parse(readFileSync('src/assets/demo/data/item.json', 'utf8'));
@@ -43,17 +47,17 @@ function worn(refine: number) {
 }
 
 describe('Flor Invernal (Variável)', () => {
-  it('pays the ungated -10% with no refine at all', () => {
-    expect(worn(0)).toMatchObject({ vct: 10, matk: 30 });
+  it('pays the ungated -8% with no refine at all', () => {
+    expect(worn(0)).toMatchObject({ vct: 8, matk: 30 });
   });
 
   it.each([
     // 8 and 10 are not filler: they bracket the 9 and 11 gates from below, so a gate read
     // off the wrong element of this record's own `vct` array cannot stay green.
-    [6, 10], // below the first gate the base is all there is
-    [7, 18], [8, 18],
-    [9, 26], [10, 26],
-    [11, 34],
+    [6, 8], // below the first gate the base is all there is
+    [7, 16], [8, 16],
+    [9, 24], [10, 24],
+    [11, 32],
   ])('reaches -%i%% variable cast at refine +%i', (refine, expected) => {
     expect(worn(refine).vct).toBe(expected);
   });
@@ -61,7 +65,7 @@ describe('Flor Invernal (Variável)', () => {
   it('still matches the LATAM description it was read from', () => {
     const pt = plainDescription(latam[STONE].description);
     expect(latam[STONE].name).toBe('Flor Invernal (Variável)');
-    expect(pt).toContain('Conjuração variável -10%.');
+    expect(pt).toContain('Conjuração variável -8%.');
     expect(pt.match(/Conjuração variável -8% adicional\./g)).toHaveLength(3);
   });
 });

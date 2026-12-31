@@ -6,7 +6,7 @@ import { ShadowWarrior } from '../constants/share-active-skills/shadow-warrior';
 import { AdditionalBonusInput, InfoForClass } from '../models/info-for-class.model';
 import { floor } from '../utils';
 import { DistortedCrescent, S16thNight } from '../constants/share-active-skills';
-import { IllusionShockFn, PureSoulFn, RighthandMasteryFn, S16thNightFn } from '../constants/share-passive-skills';
+import { IllusionShockFn, LefthandMasteryKoFn, PureSoulFn, RighthandMasteryFn, S16thNightFn } from '../constants/share-passive-skills';
 
 const jobBonusTable: Record<number, [number, number, number, number, number, number]> = {
   1: [0, 0, 0, 0, 1, 0],
@@ -159,6 +159,18 @@ export class Oboro extends Ninja {
       passiveSkillList: this.passiveSkillList2nd,
       classNames: this.classNames2nd,
     });
+  }
+
+  /**
+   * Perícia com a Mão Esquerda, appended for the same reason Kagerou appends it: passive
+   * levels are saved positionally, so inserting one mid-list re-reads every later passive
+   * of every build saved before it — Shiranui's included. See Kagerou.passiveSkills.
+   */
+  override get passiveSkills() { return [...super.passiveSkills, LefthandMasteryKoFn()]; }
+
+  override matchesSavedSkillCount(kind: 'active' | 'passive', count: number | undefined): boolean {
+    const current = (kind === 'active' ? this.activeSkills : this.passiveSkills).length;
+    return count === current || (kind === 'passive' && count === current - 1);
   }
 
   override getMasteryAtk(info: InfoForClass): number {

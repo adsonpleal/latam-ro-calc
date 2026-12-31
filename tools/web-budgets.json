@@ -1,6 +1,6 @@
 {
   "initialWarning": 2300000,
-  "initialError": 2460000,
+  "initialError": 2480000,
   "releaseVersionsLimit": 8000,
   "componentStyleWarning": 6000,
   "componentStyleError": 10000,

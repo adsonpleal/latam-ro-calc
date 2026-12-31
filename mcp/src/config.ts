@@ -31,7 +31,12 @@ const DEFAULTS = {
   allowedOrigins: ['https://claude.ai', 'https://simulador.latam-tools.com.br', 'http://localhost:4200'],
 
   limits: {
+    /** Ids a caller may name in one optimize_slot call. */
     maxOptimizeCandidates: 40,
+    /** Items optimize_slot tries when it picks them itself: more than any slot has, a few ms each. */
+    maxAutoCandidates: 1200,
+    /** Finalists whose sockets `fill` works on. */
+    maxFilled: 5,
     maxTableMonsters: 20,
     maxCompareBuilds: 4,
     maxSearchResults: 50,
@@ -75,6 +80,8 @@ export function initConfig(env: object): void {
   config.allowedOrigins = list('ALLOWED_ORIGINS', DEFAULTS.allowedOrigins);
   config.limits = {
     maxOptimizeCandidates: int('MAX_OPTIMIZE_CANDIDATES', DEFAULTS.limits.maxOptimizeCandidates),
+    maxAutoCandidates: int('MAX_AUTO_CANDIDATES', DEFAULTS.limits.maxAutoCandidates),
+    maxFilled: int('MAX_FILLED', DEFAULTS.limits.maxFilled),
     maxTableMonsters: int('MAX_TABLE_MONSTERS', DEFAULTS.limits.maxTableMonsters),
     maxCompareBuilds: int('MAX_COMPARE_BUILDS', DEFAULTS.limits.maxCompareBuilds),
     maxSearchResults: int('MAX_SEARCH_RESULTS', DEFAULTS.limits.maxSearchResults),

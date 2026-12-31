@@ -213,6 +213,10 @@ export class AppTopBarComponent extends ViewState {
 
   openCustomItems() { this.layoutService.openCustomItems(); }
 
+  /** RO Stars mode. The calculator owns the switch: it has a build to put away first. */
+  get rosMode(): boolean { return this.layoutService.rosMode.getSnapshot(); }
+  toggleRosMode(): void { this.layoutService.rosModeRequest.next(!this.rosMode); }
+
   get showPreviews(): boolean { return this.layoutService.previews.getSnapshot(); }
   setShowPreviews(value: boolean): void {
     if (typeof value === 'boolean') this.layoutService.previews.set(value);

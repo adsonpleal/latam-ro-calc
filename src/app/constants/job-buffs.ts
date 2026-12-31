@@ -1,6 +1,6 @@
 import { ActiveSkillModel } from '../jobs/_character-base.abstract';
 import { ElementType } from './element-type.const';
-import { BragisPoemFn, DarkClawFn, GloriaFn, ImproveConcentrationFn, ShieldSpellFn, SwingDanceFn } from './share-active-skills';
+import { BragisPoemFn, DarkClawFn, GloriaFn, ImproveConcentrationFn, ShieldSpellFn, SuffragiumFn, SwingDanceFn } from './share-active-skills';
 import { ArtistPartyBuffs } from './artist-party-buffs';
 import { ArgutusTelumBuff, ArgutusVitaBuff, LaudaAgnusBuff, LaudaRamusBuff, PresensAciesBuff, SacramentumBuff } from './cleric-party-buffs';
 
@@ -194,10 +194,11 @@ const JobBuffsList: ActiveSkillModel[] = [
   LaudaAgnusBuff,
   LaudaRamusBuff,
   SacramentumBuff,
-  // Both of these are cast by a class of their own as well as received from a party, so the
+  // Each of these is cast by a class of its own as well as received from a party, so the
   // same factory feeds this list and that class's own list; `supersededBuffNames` is what
   // keeps the Sacerdote line and the Arqueiro line from being offered the row twice.
   GloriaFn(),
+  SuffragiumFn(),
   ImproveConcentrationFn(),
   {
     name: 'Adrenaline Rush',
@@ -519,6 +520,22 @@ const JobBuffsList: ActiveSkillModel[] = [
     isDebuff: true,
     dropdown: [
       { label: 'Sim', isUse: true, value: 10, bonus: { oratio: 20 } },
+      { label: 'Não', isUse: false, value: 0 },
+    ],
+  },
+  {
+    // Lex Aeterna (AL/PR 78) — "Permite que um alvo receba o dobro de dano no próximo
+    // ataque, cancelando o efeito de Lex Aeterna logo em seguida." Physical and magical
+    // alike, bosses included; rAthena doubles the finished damage of that one attack
+    // (battle_calc_damage, `damage *= 2`) and ends the status. See _getLexAeternaMultiplier
+    // for what "one attack" means to the numbers shown here.
+    name: 'Lex Aeterna',
+    label: 'Lex Aeterna',
+    icon: 78,
+    inputType: 'selectButton',
+    isDebuff: true,
+    dropdown: [
+      { label: 'Sim', isUse: true, value: 1, bonus: { lexAeterna: 1 } },
       { label: 'Não', isUse: false, value: 0 },
     ],
   },

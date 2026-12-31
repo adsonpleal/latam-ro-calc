@@ -99,6 +99,15 @@ export interface EquipmentSummaryModel {
   softMdefPercent: number;
   aspd: number;
   aspdPercent: number;
+  /**
+   * Vel.Atq. **replaced** by a flat value instead of added to — Superestimular
+   * (MH_OVERED_BOOST), the only source in the game: "Substitui a Esquiva e a velocidade de
+   * ataque do mestre e da Eira". `calcAspd` swaps it in for the whole base+equip+flat sum
+   * and still clamps it to the class's Vel.Atq ceiling, so at Nv 5 (190) a build already
+   * sitting at the 193 cap comes out slower, which is what the skill does in game.
+   * `isMaxSemantics` keeps two sources from summing into a nonsense number.
+   */
+  aspdFixed?: number;
   skillAspd: number;
   skillAspdPercent: number;
   decreaseSkillAspdPercent: number;
@@ -328,6 +337,13 @@ export interface EquipmentSummaryModel {
   /** Long-ranged physical damage reduction (Gazeti-card family). Only applied
    *  vs a ranged physical hit (see core/pvp.ts `isRanged`). Percentage (0-100). */
   dmg_taken_range: number;
+  /** Aura Sagrada: a cut of the finished ranged physical damage, multiplied over every gear
+   *  category instead of added to one (docs/pvp.md §4). Percentage (0-100). */
+  dmg_taken_range_final: number;
+  /** Chance (0-100) of not taking a hit at all: Bloqueio against physical attacks,
+   *  Prestígio Divino against magic. Weighs the expected damage, never the min and max. */
+  block_chance_physical: number;
+  block_chance_magical: number;
 
   /** Element and race resistances limited to physical or magical incoming damage. */
   subele_all_physical: number;

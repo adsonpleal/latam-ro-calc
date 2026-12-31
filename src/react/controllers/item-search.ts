@@ -4,7 +4,7 @@ import { prettyItemDesc } from '../../app/utils/pretty-item-desc';
 import { DropdownModel } from '../../app/models/dropdown.model';
 import type { CustomKind } from '../../app/core/custom-items';
 import { ItemModel } from '../../app/models/item.model';
-import { filterSearchItems, ITEM_SEARCH_BONUS_OPTIONS, ItemSearchRow } from '../../app/core/item-search';
+import { filterSearchItems, ITEM_SEARCH_BONUS_OPTIONS, ItemSearchLevelOption, itemSearchLevelOptions, ItemSearchRow } from '../../app/core/item-search';
 import { CalculatorLayout as LayoutService, ItemShop as ItemShopService } from '../services/calculator-services';
 import { SKILL_ID_BY_NAME } from 'src/app/skills';
 import { DescriptionStore as ItemDescriptionStore } from '../services/data-client';
@@ -53,6 +53,10 @@ const positions = [
   { value: 'shadowPendantList', iconKind: 'shadowPendant' },
 ] as const satisfies readonly { value: string; iconKind: CustomKind }[];
 
+/** Positions the RO Stars store has nothing for. */
+const NOT_IN_ROS = /^(enchants|petList|costumeList|shadow)/;
+const rosPositions = positions.filter(({ value }) => !NOT_IN_ROS.test(value));
+
 export class ItemSearchComponent extends ViewState {
   items: Record<number, ItemModel> = {};
   selectedCharacter?: { className: string };
@@ -77,10 +81,12 @@ export class ItemSearchComponent extends ViewState {
   ) { super(); }
 
   isShowSearchDialog = false;
-  readonly itemPositions = positions;
+  get rosMode(): boolean { return this.layoutService.rosMode.getSnapshot(); }
+  get itemPositions(): readonly (typeof positions)[number][] { return this.rosMode ? rosPositions : positions; }
   readonly bonusNameList = ITEM_SEARCH_BONUS_OPTIONS;
   searchName = '';
   selectedItemPositions: string[] = [];
+  selectedItemLevels: string[] = [];
   selectedOffensiveSkills: string[] = [];
   bonusPickers: { id: number; value: string | null }[] = [{ id: 0, value: null }];
   matchAllBonuses = true;
@@ -89,6 +95,10 @@ export class ItemSearchComponent extends ViewState {
   filteredItems: ItemSearchRow[] = [];
   activeFilteredItem: ItemSearchRow | null = null;
 
+  /** The levels the type filter leaves on offer; empty hides the field — see the view. */
+  get itemLevels(): readonly ItemSearchLevelOption[] {
+    return itemSearchLevelOptions(this.items, this.equipableItems, this.selectedItemPositions);
+  }
   get totalFilteredItems(): number { return this.filteredItems.length; }
   get activeItem(): ItemModel | undefined { return this.items[this.activeFilteredItem?.id]; }
   // controllerView already subscribes to DescriptionStore. Read the current value on
@@ -158,10 +168,15 @@ export class ItemSearchComponent extends ViewState {
   }
 
   onItemSearchFilterChange(): void {
+    // A level the types now selected do not carry would narrow the list from behind a
+    // field that is no longer there, so the selection follows what is on offer.
+    const levels = this.itemLevels;
+    this.selectedItemLevels = this.selectedItemLevels.filter(value => levels.some(option => option.value === value));
     this.filteredItems = filterSearchItems(this.items, this.equipableItems.filter(row =>
       this.layoutService.previews.getSnapshot() || !this.items[row.id]?.preRelease), {
       name: this.searchName,
       positions: this.selectedItemPositions,
+      levels: this.selectedItemLevels,
       skillIds: this.selectedOffensiveSkills.map(name => SKILL_ID_BY_NAME[name]).filter(id => id != null),
       bonuses: this.bonusPickers.map(picker => picker.value),
       matchAllBonuses: this.matchAllBonuses,

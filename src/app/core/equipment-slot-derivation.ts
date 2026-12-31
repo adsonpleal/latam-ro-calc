@@ -35,6 +35,11 @@ export interface DeriveSlotInput {
   refineList: DropdownModel[];
   /** The shared 0-10 list. */
   shadowRefineList: DropdownModel[];
+  /**
+   * RO Stars mode: how far the tournament refines a piece, 0 for "it does not". Its presence
+   * also closes everything a piece cannot carry there — enchants, grade, Bônus Aleatórios.
+   */
+  rosRefineCap?: ((item: ItemModel) => number) | null;
 }
 
 const toEnchantOptions = (aegisNames: unknown, mapEnchant: Map<string, ItemModel>): DropdownModel[] =>
@@ -100,6 +105,16 @@ export function deriveSlot(input: DeriveSlotInput): SlotDerivation {
       enchantLists: descriptor.enchantFields.map(() => null),
       gradeList: item.canGrade ? GRADE_OPTIONS : [],
       refineList: item.isRefinable ? (descriptor.group === 'shadow' ? input.shadowRefineList : input.refineList) : [],
+      optionSlots: 0,
+    };
+  }
+  if (input.rosRefineCap) {
+    const cap = item ? input.rosRefineCap(item) : 0;
+    return {
+      cardSlots: Math.min(item?.slots || 0, descriptor.cardFields.length),
+      enchantLists: descriptor.enchantFields.map(() => null),
+      gradeList: [],
+      refineList: cap > 0 ? input.refineList.filter(({ value }) => Number(value) <= cap) : [],
       optionSlots: 0,
     };
   }

@@ -52,6 +52,7 @@ describe('which shared rows a class loses', () => {
     expect(supersededFor(SNIPER)).toEqual(['Improve Concentration']);
     expect(supersededFor(CARDINAL)).toEqual([
       'Argutus Telum', 'Argutus Vita', 'Gloria', 'Lauda Ramus', 'Laudaagnus', 'Presens Acies', 'Sacramentum',
+      'Suffragium',
     ]);
   });
 
@@ -146,7 +147,7 @@ describe('the bonus behind the two controls', () => {
     }
     // Every shared row some class also casts. A new collision has to be looked at rather
     // than silently joining the sweep.
-    expect(casters.size).toBe(21);
+    expect(casters.size).toBe(22);
 
     for (const [name, classId] of casters) {
       const classOnly = equipBonusOf(classId, name, { classRow: true });

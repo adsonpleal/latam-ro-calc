@@ -1,0 +1,74 @@
+/* The cookie notice. Its words and behaviour come from lt.js, shared by every latam-tools site;
+   this dresses it as one of this app's dialogs (`.ui-dialog`, `.ui-button-outlined`). */
+lt-consent::part(box) {
+  /* Under the dialogs (`.ui-overlay-host`) and over the top and bottom bars: on a first visit the
+     language question comes first, and on a phone both want the bottom of the screen. */
+  z-index: 1049;
+  max-width: 36rem;
+  padding: 1.5rem;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  box-shadow: var(--ui-dialog-shadow);
+  color: var(--text-color);
+  font-size: 1rem;
+}
+
+lt-consent::part(text) {
+  margin-bottom: 1.5rem;
+}
+
+lt-consent::part(link) {
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+lt-consent::part(link):hover {
+  text-decoration: underline;
+}
+
+lt-consent::part(actions) {
+  justify-content: flex-end;
+}
+
+/* One look for both answers: refusing has to be as easy to see as accepting. */
+lt-consent::part(button) {
+  flex: 0 0 auto;
+  min-width: 6rem;
+  min-height: 0;
+  padding: var(--ui-control-padding) var(--ui-button-padding-inline);
+  background: transparent;
+  border: 1px solid var(--primary-color);
+  border-radius: var(--border-radius);
+  color: var(--primary-color);
+  font-weight: 400;
+  font-size: 1rem;
+}
+
+lt-consent::part(button):hover {
+  background: color-mix(in srgb, var(--primary-color) 4%, transparent);
+}
+
+lt-consent::part(button):focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* A phone: clear of the bottom tab bar, with finger-sized answers side by side. */
+@media (max-width: 767.98px) {
+  lt-consent::part(box) {
+    bottom: calc(var(--pane-bar-height) + env(safe-area-inset-bottom) + 0.5rem);
+    left: 0.5rem;
+    right: 0.5rem;
+    padding: 1rem;
+  }
+
+  lt-consent::part(text) {
+    margin-bottom: 1rem;
+  }
+
+  lt-consent::part(button) {
+    flex: 1;
+    min-height: 44px;
+  }
+}

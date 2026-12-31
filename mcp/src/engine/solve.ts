@@ -15,6 +15,7 @@
 import { JobBuffs } from 'src/app/constants/job-buffs';
 import { Calculator } from 'src/app/core/calculator';
 import { applyGuaranaCandy, CalculatorController, collectBuffBonuses, collectConsumables } from 'src/app/core/calculator-controller';
+import { PlayerTargetProfile } from 'src/app/core/pvp';
 import { parseOptionScripts } from 'src/app/core/option-scripts';
 import { Dataset } from '../data/dataset';
 import { ResolvedBuild } from './build-input';
@@ -29,8 +30,11 @@ const controller = new CalculatorController();
  * `selectedChances` is intentionally empty on the first pass: the available proc
  * effects only exist on `calc.chanceList` *after* a solve, so a caller wanting them
  * applied re-solves with `effects`.
+ *
+ * `player` takes the monster's place: an opponent in RO Stars, the one player-versus-player
+ * mode the server knows.
  */
-export function solve(rb: ResolvedBuild, dataset: Dataset, monster: any, effects: string[] = []): Calculator {
+export function solve(rb: ResolvedBuild, dataset: Dataset, monster: any, effects: string[] = [], relieveLevel = 0, player?: PlayerTargetProfile): Calculator {
   const { model, char } = rb;
 
   const { equipAtks, masteryAtks, activeSkillNames, learnedSkillMap } = char
@@ -55,6 +59,8 @@ export function solve(rb: ResolvedBuild, dataset: Dataset, monster: any, effects
 
   controller.runChain(calc, {
     monster,
+    relieveLevel,
+    ...(player ? { playerTarget: player, pvpMode: 'ros' as const } : {}),
     equipAtks,
     masteryAtks,
     buffEquips: buffBonuses.equipAtk,

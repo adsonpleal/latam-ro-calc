@@ -248,3 +248,49 @@ than from a transliteration of the Korean.
 | Capítulo 1's enchant crystals | The 16 Dimension World Crystals divine-pride lists (313908-313948) are the top rung of what their `Ch01_S_E_*` aegis names suggest are six-level pools, and an enchant needs more than a record: a pool file plus a `_enchant_table.ts` entry saying which slot of which item accepts it. The only published wiring is rAthena's `item_enchant.yml` group **163**, which is **commented out** there — "Skipped (some fields are not supported on rAthena for now)". Building the pools off a block its own maintainers disabled is the kind of guess this page exists to refuse. |
 | Capítulo 1 monsters and cards | divine-pride indexes none at all. |
 | Jardim do Tempo bosses | Named on the iRO page, with no stats. |
+
+## Previews outside the roadmap table
+
+The seven entries above are the roadmap's own. This page is also the catalogue of *every*
+`preRelease` batch, so what follows is a preview that no roadmap entry names.
+
+### Flush and Muqaddas weapons
+
+Two Einbech Dungeon 3 weapon families, one weapon per fourth class, all at Required Level
+250: **19 Flush** (`F_Ein_*`) and **23 Muqaddas** (`Mocadas_*`), plus the **8 enchants** the
+Muqaddas pools draw on (Bishop's Blessing 1-5 and Warped Spell 1-3, 312004-312011). As with
+the table above, nothing was authored: all 50 ids were already complete records with English
+text and a modelled `script`, and the change is one flag each. The id lists are in
+`src/app/api-services/flush-and-muqaddas-weapons.spec.ts`.
+
+They are here because they were asked for, by the same reporter, on both cards
+2Qu2YNQQm301Dj7816V5 and P3L8O7bwXgQ6JDqdDW6e — "já está chegando o level 260". That
+expectation is plausible but is **not** a sourced attribution: divine-pride dates both
+families 2022-12-23, two days after kRO raised the cap to base 260 / job 55 on 2022-12-21,
+which is the same patch cycle and nothing stronger. No official page ties them to a LATAM
+quarter, so they are catalogued on their own rather than filed under Q1.
+
+The id lists come from divine-pride's name search, `?q=Flush` and `?q=Muqaddas` — the two
+queries the cards linked. That is what makes them complete: the ids sit in one block per
+weapon class, so no range would enumerate them. Four ids those queries return are
+deliberately out:
+
+| Id | Why |
+|---|---|
+| 520047 Flush Grinder Axe | Gated to **Alitea**, a class the calculator does not model — the same class `preview-285-reference.ts` already marks `unavailableClass`. A job gate with no token is a skip, never a widening to `["all"]`. |
+| 590104 Muqaddas Garz | Same gate, same reason. Between them these two are the whole Alitea half of both families. |
+| 470362 Flush Sandals, 470363 Muqaddas Shoes | Not weapons and not this content: `_US` aegis names, Required Level 1, All Jobs, and bonuses an order of magnitude above the weapons. iRO promotional footwear that borrows the names. |
+
+The 23 `Muqaddas Slabs (…)` ids (102040-102062) are the crafting materials, a category
+`item.json` holds nothing of.
+
+Two things worth knowing about the records themselves, since they are now visible:
+
+- **Both off-hand partners are inside the batch.** 510103 Muqaddas Nazar gates its set
+  bonus on 510104 Muqaddas Kanjar, and 510105 Flush Metal Detector Mk47 on 510106 Mk47-2;
+  both halves are flagged, so neither bonus gates on something invisible.
+- **Both set bonuses were converted to `EQUIP_ID`.** They gated on the partner's display
+  name (`EQUIP[Muqaddas Kanjar]`), which resolves only while no pt-BR name exists — the day
+  LATAM ships the family, the overlay renames both halves and the bonus stops firing. The
+  16 tokens are now `EQUIP_ID[510104]` / `EQUIP_ID[510106]`, and the spec equips each pair
+  and asserts the bonus appears with the off hand and not without it.

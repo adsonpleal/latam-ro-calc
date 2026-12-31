@@ -311,6 +311,7 @@ export interface BasicDpsBreakdown {
   criDmg: number;
   criRate: number;
   accuracy: number;
+  blockChance: number;
   criPart: number;
   noCriPart: number;
   totalDamage: number;
@@ -318,7 +319,7 @@ export interface BasicDpsBreakdown {
 }
 
 export function basicDpsBreakdown(input: {
-  min: number; max: number; criDmg: number; criRate: number; accuracy: number; hitsPerSec: number;
+  min: number; max: number; criDmg: number; criRate: number; accuracy: number; blockChance?: number; hitsPerSec: number;
 }): BasicDpsBreakdown {
   const detailed = calcDmgDpsDetailed({
     min: input.min,
@@ -327,11 +328,12 @@ export function basicDpsBreakdown(input: {
     criDmg: input.criDmg,
     hitsPerSec: input.hitsPerSec,
     accRate: input.accuracy,
+    blockChance: input.blockChance,
   });
   return {
     min: input.min, max: input.max, criDmg: input.criDmg,
     avgBasicDamage: detailed.avgBasicDamage, criRate: detailed.limitedCriRate,
-    accuracy: detailed.limitedAccuracy, criPart: detailed.criHit / 100,
+    accuracy: detailed.limitedAccuracy, blockChance: detailed.blockChance, criPart: detailed.criHit / 100,
     noCriPart: detailed.nonCriHit / 100, totalDamage: detailed.totalDamage,
     hitsPerSec: input.hitsPerSec,
   };
@@ -343,7 +345,7 @@ export interface AutoCastActivationBreakdown extends BasicDpsBreakdown {
 }
 
 export function autoCastActivationBreakdown(input: {
-  min: number; max: number; criDmg: number; criRate: number; accuracy: number; totalHit: number;
+  min: number; max: number; criDmg: number; criRate: number; accuracy: number; blockChance?: number; totalHit: number;
 }): AutoCastActivationBreakdown {
   const perHit = basicDpsBreakdown({ ...input, hitsPerSec: 1 });
   const totalHit = Math.max(1, input.totalHit || 1);
@@ -375,6 +377,7 @@ function solveCastSource(calc: Calculator, source: AutoCastSource, summary: any)
     criDmg: solved.skillDpsInputCriDmg,
     hitsPerSec: 1,
     accRate: solved.skillAccuracy,
+    blockChance: solved.skillBlockChance,
   }).oneHitDps;
   let expectedDamagePerActivation = perHit * solved.skillTotalHit;
   if (source.skillId === 77 && summary?.monster?.race === 'undead'
@@ -459,7 +462,8 @@ export function buildAutoCastSimulation(input: {
   const normalHitRate = clampRate(dmg.accuracy ?? summary?.calc?.hitRate ?? 0);
   const criticalRate = Math.max(0, Number(dmg.criRateToMonster ?? 0));
   const effectiveHitRate = effectiveBasicHitRate(criticalRate, normalHitRate);
-  const eligibleAttacksPerSecond = attacksPerSecond * effectiveHitRate / 100;
+  // A blocked swing is no hit: rAthena leaves battle_calc_damage before any proc is rolled.
+  const eligibleAttacksPerSecond = attacksPerSecond * effectiveHitRate / 100 * (1 - Number(dmg.blockChance ?? 0) / 100);
   const basicAttackDps = Number((hasSelectedEffects && dmg.effectedBasicDps) || dmg.basicDps || 0);
   const classResult = classSources(calc, model, summary);
   const doubleAttack = doubleAttackSources(calc, summary);

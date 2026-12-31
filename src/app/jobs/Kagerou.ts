@@ -6,7 +6,7 @@ import { ShadowWarrior } from '../constants/share-active-skills/shadow-warrior';
 import { AdditionalBonusInput, InfoForClass } from '../models/info-for-class.model';
 import { floor } from '../utils';
 import { DistortedCrescent, S16thNight } from '../constants/share-active-skills';
-import { IllusionShockFn, PureSoulFn, RighthandMasteryFn, S16thNightFn } from '../constants/share-passive-skills';
+import { IllusionShockFn, LefthandMasteryKoFn, PureSoulFn, RighthandMasteryFn, S16thNightFn } from '../constants/share-passive-skills';
 
 const jobBonusTable: Record<number, [number, number, number, number, number, number]> = {
   1: [0, 0, 0, 0, 1, 0],
@@ -210,6 +210,24 @@ export class Kagerou extends Ninja {
       passiveSkillList: this.passiveSkillList2nd,
       classNames: this.classNames2nd,
     });
+  }
+
+  /**
+   * Perícia com a Mão Esquerda, appended rather than listed beside its right-hand twin
+   * in `passiveSkillList2nd`.
+   *
+   * Passive levels are saved positionally (`model.passiveSkills[idx]`), so a passive
+   * inserted in the middle of the list silently re-reads every later passive of every
+   * build saved before it existed — including the ones Shinkiro pushes after this class's.
+   * Appending here puts it last for this class and for Shinkiro, leaving every existing
+   * index where it was; `matchesSavedSkillCount` then lets the shorter saved arrays
+   * through. (Newer saves are keyed by name and never relied on the position.)
+   */
+  override get passiveSkills() { return [...super.passiveSkills, LefthandMasteryKoFn()]; }
+
+  override matchesSavedSkillCount(kind: 'active' | 'passive', count: number | undefined): boolean {
+    const current = (kind === 'active' ? this.activeSkills : this.passiveSkills).length;
+    return count === current || (kind === 'passive' && count === current - 1);
   }
 
   /**

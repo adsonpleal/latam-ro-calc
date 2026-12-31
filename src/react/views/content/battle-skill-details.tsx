@@ -84,7 +84,7 @@ const skillDetails = (context: any) => {  return <><Render tag="div" props={{"cl
 <Render tag="td" props={{}}>{interpolate(["","s"], [displayPipe("number", vm.calcSkill?.clientFct, ["1.0-3"], services)])}</Render>
 <Render tag="td" props={{}}>{interpolate(["","s"], [displayPipe("number", vm.calcSkill?.clientVct, ["1.0-3"], services)])}</Render>
 <Render tag="td" props={{}}>{interpolate(["","s"], [displayPipe("number", vm.calcSkill?.clientAcd, ["1.0-3"], services)])}</Render>
-<Render tag="td" props={{}}>{interpolate(["","s"], [displayPipe("number", vm.calcSkill?.clientCd, ["1.0-3"], services)])}</Render></Render></Render></Render></></> : null; })()}</>; }; return <>{vm.calcSkill?.timingUnknown && <p className="pd-note">{t('skd.timingUnknown')}</p>}<Render tag="div" props={{"className": ["ptitle"].filter(Boolean).join(' ')}}>{interpolate(["",""], [t(vm.entry?.isBasic ? 'skd.basicAttack' : 'tl.skillDetails')])}</Render>
+<Render tag="td" props={{}}>{interpolate(["","s"], [displayPipe("number", vm.calcSkill?.clientCd, ["1.0-3"], services)])}</Render></Render></Render></Render></></> : null; })()}</>; }; return <>{vm.calcSkill?.timingUnknown && <p className="pd-note">{t('skd.timingUnknown')}</p>}{vm.calcSkill?.rateUnconfirmed && <p className="pd-note">{t('hud.rateUnconfirmed')}</p>}<Render tag="div" props={{"className": ["ptitle"].filter(Boolean).join(' ')}}>{interpolate(["",""], [t(vm.entry?.isBasic ? 'skd.basicAttack' : 'tl.skillDetails')])}</Render>
 {(() => { const __condition18 = vm.entry; const e = __condition18; return __condition18 ? <><Render tag="div" props={{"className": ["pd-head"].filter(Boolean).join(' ')}}><Render tag="img" props={{"alt": "",
 "src": (e.isBasic ? vm.basicAttackIcon : displayPipe("iconUrl", e.icon, ["skill"], services)),
 "className": ["pd-icon"].filter(Boolean).join(' '),
@@ -124,6 +124,10 @@ const skillDetails = (context: any) => {  return <><Render tag="div" props={{"cl
 <Render tag="span" props={{}}>{interpolate(["","%"], [displayPipe("number", vm.dmg?.accuracy, ["1.0-1"], services)])}
 {(() => { const __condition27 = vm.isComparing;  return __condition27 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate(["","%"], [displayPipe("number", vm.dmg2?.accuracy, ["1.0-1"], services)])}</Render></></> : null; })()}</Render></Render>
+{(() => { const __conditionOffHand = (vm.dmg?.offHandMinDamage != null);  return __conditionOffHand ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.offHand')}</Render>
+<Render tag="span" props={{}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg?.offHandMinDamage, [], services),displayPipe("number", vm.dmg?.offHandMaxDamage, [], services)])}
+{(() => { const __conditionOffHandb = vm.isComparing;  return __conditionOffHandb ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
+<Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.offHandMinDamage, [], services),displayPipe("number", vm.dmg2?.offHandMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render></> : null; })()}
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.criRate')}</Render>
 <Render tag="span" props={{"role": "button",
 "tabIndex": "0",
@@ -136,6 +140,10 @@ const skillDetails = (context: any) => {  return <><Render tag="div" props={{"cl
 <Render tag="span" props={{}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg?.criMinDamage, [], services),displayPipe("number", vm.dmg?.criMaxDamage, [], services)])}
 {(() => { const __condition29 = vm.isComparing;  return __condition29 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.criMinDamage, [], services),displayPipe("number", vm.dmg2?.criMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render>
+{(() => { const __conditionOffHandCri = (vm.dmg?.offHandCriMinDamage != null);  return __conditionOffHandCri ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.offHandCri')}</Render>
+<Render tag="span" props={{}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg?.offHandCriMinDamage, [], services),displayPipe("number", vm.dmg?.offHandCriMaxDamage, [], services)])}
+{(() => { const __conditionOffHandCrib = vm.isComparing;  return __conditionOffHandCrib ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
+<Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.offHandCriMinDamage, [], services),displayPipe("number", vm.dmg2?.offHandCriMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render></> : null; })()}
 <Render tag="div" props={{"className": ["kv total"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{"DPS"}</Render>
 <Render tag="span" props={{"className": ["teal"].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", vm.dmg?.basicDps, ["1.0-0"], services)])}
 {(() => { const __condition30 = vm.isComparing;  return __condition30 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>

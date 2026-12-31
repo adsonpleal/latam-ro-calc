@@ -2,7 +2,7 @@ import { createElement, useState } from 'react';
 import { monsterDamageReductionTooltip } from '../../app/constants/monster-damage-reduction';
 import { elementPtBr, monsterTypePtBr, racePtBr, sizePtBr } from '../../app/constants/monster-i18n';
 import { elementTagClass } from '../../app/layout/pages/ro-calculator/battle-hud/battle-hud.logic';
-import { ReductionCategory, ReductionRow, reductionRowClickable } from '../../app/layout/pages/ro-calculator/reduction-breakdown';
+import { ReductionCategory, ReductionRow, reductionRowClickable } from '../../app/core/reduction-breakdown';
 import { DropdownModel } from '../../app/models/dropdown.model';
 import { getMonsterOffensiveSkills } from '../../app/constants/monster-offensive-skills';
 import { IncomingDamageStep } from '../../app/core/monster-damage-taken';
@@ -23,6 +23,8 @@ export interface BattleMonsterCardProps {
   isInProcessingPreset?: boolean; isRelieveTarget?: boolean; relieveLevelOptions?: DropdownModel[];
   relieveLevel?: number; onRelieveLevelChange?: (value: number) => void;
   betelgeuseHp?: number; betelgeuseHpOptions?: DropdownModel[]; onBetelgeuseHpChange?: (value: number) => void;
+  /** RO Stars: link that opens the target's build in a new tab. Without it there is no pencil. */
+  targetEditUrl?: string | null;
   spriteUrlOverride?: string | null; spriteFallbackUrl?: string | null;
   reductionCategories?: ReductionCategory[]; reductionSources?: Record<string, any>;
   onShowElementTable?: () => void; onReductionRowClick?: (row: ReductionRow) => void;
@@ -31,7 +33,7 @@ export interface BattleMonsterCardProps {
 export function BattleMonsterCard({ totalSummary, selectedMonster, selectedMonsterName, isInProcessingPreset = false,
   isRelieveTarget = false, relieveLevelOptions = [], relieveLevel = 0, onRelieveLevelChange,
   betelgeuseHp, betelgeuseHpOptions = [], onBetelgeuseHpChange,
-  spriteUrlOverride, spriteFallbackUrl, reductionCategories = [], reductionSources = {},
+  targetEditUrl, spriteUrlOverride, spriteFallbackUrl, reductionCategories = [], reductionSources = {},
   onShowElementTable, onReductionRowClick, onIncomingReductionClick }: BattleMonsterCardProps) {
   const t = useText();
   const monster = totalSummary?.monster;
@@ -42,6 +44,9 @@ export function BattleMonsterCard({ totalSummary, selectedMonster, selectedMonst
   const element = useTooltip({ text: t('hud.elementTable'), position: 'top', tap: false });
   const relieve = useTooltip({ text: t('hud.relieveTooltip'), position: 'top' });
   const defMultiplier = useTooltip({ text: monster?.defMultiplier > 1 ? t('hud.defMultiplierTooltip', { factor: monster.defMultiplier }) : '', position: 'top' });
+  // A tap follows the link, so the tip only names it.
+  const editTarget = useTooltip({ text: t('hud.editTargetTooltip'), position: 'top', tap: false });
+  const targetName = useTooltip({ text: targetEditUrl ? selectedMonsterName : '', position: 'top' });
   // Angular's number pipe renders an absent value as an empty string.
   const number = (value: number | null | undefined) => value == null ? '' : formatNumber(value);
   return createElement('app-battle-monster-card', null, <div className="hud-card-col hud-card-col--monster"><Card className="hud-card">
@@ -50,7 +55,10 @@ export function BattleMonsterCard({ totalSummary, selectedMonster, selectedMonst
         style={{ imageRendering: 'pixelated', maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} /> :
         <img src={monsterSpriteUrl(selectedMonster)} alt="" {...missingIcon} />}
     </div><div className="hud-monster-info">
-      <div className="np-name">{selectedMonsterName}</div><div className="np-badges">
+      {targetEditUrl ? <div className="np-name np-name--target"><span {...targetName.triggerProps} tabIndex={0} className="np-name-text">{selectedMonsterName}</span>
+        <a {...editTarget.triggerProps} className="np-edit" href={targetEditUrl} target="_blank" rel="noopener noreferrer"
+          aria-label={t('hud.editTarget', { name: selectedMonsterName })}><Icon name="pencil" /></a></div> :
+        <div className="np-name">{selectedMonsterName}</div>}<div className="np-badges">
         {monster?.typeUpper && <Tag severity="danger" value={monsterTypePtBr(monster.typeUpper)} />}
         {monster?.isMvp && <Tag severity="warning" value="MVP" />}
         {monster?.isRedAura && <Tag {...aura.triggerProps} tabIndex={0} className="tag-aura" value="AURA" />}
@@ -94,7 +102,7 @@ export function BattleMonsterCard({ totalSummary, selectedMonster, selectedMonst
       {([['stat.str', 'str', 'for'], ['stat.int', 'int', 'int'], ['stat.dex', 'dex', 'des'], ['stat.agi', 'agi', 'des'], ['stat.vit', 'vit', 'vit'], ['stat.luk', 'luk', 'vit']] as const)
         .map(([label, key, color]) => <div className="kv" key={key}><span>{t(label)}</span><span className={`v-${color}`}>{number(monster?.[key])}</span></div>)}
     </div></div>
-    {monster?.isRedAura && aura.tooltip}{reduction.tooltip}{defMultiplier.tooltip}{isRelieveTarget && relieve.tooltip}{element.tooltip}
+    {monster?.isRedAura && aura.tooltip}{reduction.tooltip}{defMultiplier.tooltip}{isRelieveTarget && relieve.tooltip}{element.tooltip}{!!targetEditUrl && <>{targetName.tooltip}{editTarget.tooltip}</>}
   </Card>{totalSummary?.incomingDamage?.attacker.id === selectedMonster && !!getMonsterOffensiveSkills(selectedMonster).length &&
     <BattleDamageTakenCard key={selectedMonster} profile={totalSummary.incomingDamage} disabled={isInProcessingPreset} onReductionClick={onIncomingReductionClick} />}
   </div>);

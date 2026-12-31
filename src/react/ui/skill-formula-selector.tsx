@@ -17,14 +17,17 @@ import './skill-formula-selector.css';
  * moves the other and rebuilds the catalog once (card ewYzNqc7k9A95Ckur4vb).
  *
  * The previews gate lives here rather than at each mount point, because every mount point
- * wants it: the whole feature is hidden while the reader has previews off.
+ * wants it: the whole feature is hidden while the reader has previews off, and so is RO
+ * Stars, which runs on one set of formulas.
  */
 export function SkillFormulaSelector() {
   const layout = useServices().layout;
   const t = useText();
   const value = useSyncExternalStore(layout.skillFormula.subscribe, layout.skillFormula.getSnapshot);
   const disabled = useSyncExternalStore(layout.skillFormulaBusy.subscribe, layout.skillFormulaBusy.getSnapshot);
-  const visible = useSyncExternalStore(layout.previews.subscribe, layout.previews.getSnapshot);
+  const showsPreviews = useSyncExternalStore(layout.previews.subscribe, layout.previews.getSnapshot);
+  // The tournament runs on one set of formulas.
+  const visible = !useSyncExternalStore(layout.rosMode.subscribe, layout.rosMode.getSnapshot) && showsPreviews;
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const id = useId();
   useEffect(() => { if (!visible) setAnchor(null); }, [visible]);

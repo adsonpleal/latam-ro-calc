@@ -207,6 +207,43 @@ export class Genetic extends Creator {
       ],
     },
     {
+      // Superestimular (MH_OVERED_BOOST 8023, Eira) — the one homunculus skill that REPLACES
+      // the master's numbers instead of adding to them: "Substitui a Esquiva e a velocidade de
+      // ataque do mestre e da Eira por alguns segundos", with the client's own table reading
+      // Esquiva 440…600 and Velocidade de ataque 182…190 across the five levels. bROWiki gives
+      // the same two columns under "Mestre e Homunculus" and spells the replacement out — "Os
+      // valores de esquiva e velocidade de ataque não são somados aos bônus atuais, eles são
+      // substituídos" — and rAthena computes both (`val2 = 400 + 40 * val1`, `val3 = 180 + 2 *
+      // val1`), hands the status to the master as well as to the homunculus, and applies them
+      // as fixed values rather than bonuses (`status_calc_fix_aspd` returns the flat ASPD,
+      // `status_calc_flee` returns the flat Esquiva, both marked "final and unmodifiable").
+      // https://browiki.org/wiki/Superestimular
+      //
+      // Only the Vel.Atq half is carried, as `aspdFixed` (see calcAspd): it is the one of the
+      // two that moves a damage figure, through Golpes/Hab. por segundo. The Esquiva half is
+      // defensive and never enters a hit, and an additive `flee` would state a replacement as
+      // a bonus; the row's description tooltip still shows the client's full table. The DEF
+      // -50% is the Eira's own, not the master's, and this simulator does not model the
+      // homunculus. Eira is a Homunculus S, so the row sits with Piroclástico on the
+      // Geneticista and the Cientista inherits it.
+      //
+      // Watch the ceiling: 190 at Nv 5 is under the 193 Vel.Atq cap, so a build already at the
+      // cap gets SLOWER with this up. That is the skill, not a bug in the row.
+      label: 'Superestimular',
+      name: 'Overed Boost',
+      icon: 8023,
+      inputType: 'dropdown',
+      dropdown: [
+        { label: '-', value: 0, isUse: false },
+        ...Array.from({ length: 5 }, (_, i) => ({
+          label: `Nv ${i + 1}`,
+          value: i + 1,
+          isUse: true,
+          bonus: { aspdFixed: 180 + 2 * (i + 1) },
+        })),
+      ],
+    },
+    {
       // Fortaleza (HAMI_DEFENCE 8006, Amistr line): "Melhora a DEF do Amistr e a VIT do Mestre",
       // +10/+15/+20/+25/+30 VIT per the client table. The master gets no status icon for it,
       // so a recording only shows it as the homunculus's own `skillUses` entry plus a VIT

@@ -19,6 +19,7 @@ import { ASPD_CAP, sortSkill, StackLimits } from '../utils';
 import { AspdTable } from './_aspd-table';
 import { ClassName } from './_class-name';
 import { JOB_TIER_CAPS } from './_job-tier';
+import { rosActiveSkills, rosAtkSkills } from '../ros/ros-skills';
 import { rebalancedSkillCatalog } from '../skills/rebalance-2026';
 import type { SkillFormulaVersion } from '../skills/skill-formula-version';
 import { previewSkillsForClass, previewBuffsForClass, applyPreviewBuffs } from '../skills/preview-275';
@@ -62,6 +63,8 @@ export interface AtkSkillModel extends StackLimits {
   fct: number | ((skillLevel: number) => number);
   vct: number | ((skillLevel: number) => number);
   cd: number | ((skillLevel: number) => number);
+  /** Recarga this skill still pays when Lançar Magia fires it. Absent is none, as in LATAM. */
+  releasedCd?: number;
   levelList?: { label: string; value: any; }[];
   formula: (input: AtkSkillFormulaInput) => number;
   /** Adjust this skill's hit rate, without changing basic attacks. `accuracy` is the raw,
@@ -145,6 +148,13 @@ export interface AtkSkillModel extends StackLimits {
   isMelee?: boolean | ((weaponType: WeaponTypeName, input?: AtkSkillFormulaInput) => boolean);
   /** No published timing data: damage per use is available, DPS is not. */
   timingUnknown?: boolean;
+  /**
+   * Neither the client, bROWiki nor rAthena states a conjuração, pós-conjuração or recarga,
+   * so only VelAtq paces it here, and something the simulator does not see paces it in game
+   * (a trap has to be placed and stepped on, a Worg has to run). Its DPS is shown as the
+   * ceiling it is; damage per use is unaffected.
+   */
+  rateUnconfirmed?: boolean;
   /**
    * The skill is not held back by VelAtq: its own pós-conjuração paces it, and the
    * attack motion never gets a say. Off by default, because the cap is right for almost
@@ -234,6 +244,8 @@ export interface AspdInput {
   isEquipShield?: boolean;
   aspd: number;
   aspdPercent: number;
+  /** A Vel.Atq that replaces the computed one outright; 0 means "nobody is replacing it". */
+  aspdFixed?: number;
   totalAgi: number;
   totalDex: number;
   potionAspds: number[];
@@ -262,6 +274,13 @@ export abstract class CharacterBase {
   protected abstract _activeSkillList: ActiveSkillModel[];
   protected abstract _passiveSkillList: PassiveSkillModel[];
   protected readonly _autoCastDefinitions: ClassAutoCastDefinition[] = [];
+
+  /**
+   * Whether this character is being played under the RO Stars rules, which change some
+   * skills (src/app/ros/ros-skills.ts). Set from `MainModel.rosMode` by whoever pairs a
+   * class with a model, so the pickers and the engine read the same catalog.
+   */
+  private rosMode = false;
 
   protected learnSkillMap = new Map<string, number>();
   protected activeSkillIds: number[] = [];
@@ -331,7 +350,19 @@ export abstract class CharacterBase {
   }
 
   getAtkSkills(version?: SkillFormulaVersion): AtkSkillModel[] {
-    return rebalancedSkillCatalog([...this.atkSkills, ...previewSkillsForClass(this.className), ...preview285SkillsForClass(this.className)], this.className, version).map(applyPreviewBuffs);
+    const catalog = rebalancedSkillCatalog([...this.atkSkills, ...previewSkillsForClass(this.className), ...preview285SkillsForClass(this.className)], this.className, version).map(applyPreviewBuffs);
+
+    return this.rosMode ? rosAtkSkills(catalog) : catalog;
+  }
+
+  setRosMode(rosMode: boolean) {
+    this.rosMode = rosMode;
+
+    return this;
+  }
+
+  get isRosMode() {
+    return this.rosMode;
   }
 
   get passiveSkills() {
@@ -354,7 +385,8 @@ export abstract class CharacterBase {
   }
 
   get activeSkills() {
-    const sortedSkill = this._activeSkillList.map((a) => {
+    const activeSkillList = this.rosMode ? rosActiveSkills(this._activeSkillList) : this._activeSkillList;
+    const sortedSkill = activeSkillList.map((a) => {
       if (a.inputType === 'selectButton') return a;
       const sortedDropdown = a.dropdown.sort(sortSkill);
 
@@ -525,28 +557,6 @@ export abstract class CharacterBase {
     return AspdTable[this.className]?.[`left-${weaponSubType}`] || 0;
   }
 
-  protected getDynimicBonusFromSkill(prefix: string): Record<string, number> {
-    const totalBonus = {};
-    const addBonus = (key: string, val: number) => {
-      if (totalBonus[key]) {
-        totalBonus[key] += val;
-      } else {
-        totalBonus[key] = val;
-      }
-    };
-
-    for (const bonus of [...this.passiveBonus.values(), ...this.activeBonus.values()]) {
-      for (const [attr, val] of Object.entries(bonus)) {
-        if (attr.startsWith(prefix)) {
-          const actualAttr = attr.replace(prefix, '');
-          addBonus(actualAttr, val);
-        }
-      }
-    }
-
-    return totalBonus;
-  }
-
   protected getMasteryAtkByMonsterRace(race: string) {
     const allBonus = { ...(this.bonuses?.masteryAtks || {}), ...(this.bonuses?.equipAtks || {}) };
 
@@ -598,7 +608,7 @@ export abstract class CharacterBase {
   }
 
   calcAspd(a: AspdInput): number {
-    const { weapon, weapon2, isEquipShield, aspd, aspdPercent, totalAgi, totalDex, potionAspds, skillAspd } = a;
+    const { weapon, weapon2, isEquipShield, aspd, aspdPercent, aspdFixed = 0, totalAgi, totalDex, potionAspds, skillAspd } = a;
     const aspdByPotion = potionAspds.reduce((total, potionAspd) => total + (AspdPotionFixBonus.get(potionAspd) || 0), 0);
 
     const isAllowShield = weapon.isAllowShield();
@@ -620,7 +630,12 @@ export abstract class CharacterBase {
     // card at all (tracker n6vaoExfL7IRa7yRsDWb). Above the ceiling the bonus is simply
     // worth nothing, which is what the clamp says.
     const equip = Math.floor(Math.max(0, 195 - baseAspd2) * (aspdPercent * 0.01));
-    const final = Math.min(baseAspd2 + equip + aspd, this.maxAspd);
+    // Superestimular is the one skill that *replaces* Vel.Atq instead of adding to it, so it
+    // takes the place of the whole base+equip+flat sum rather than joining it. The class
+    // ceiling still applies — rAthena caps the fixed value by `pc_maxaspd` too — which is why
+    // the skill reads as a downgrade on a build already parked at the cap.
+    const computed = aspdFixed > 0 ? aspdFixed : baseAspd2 + equip + aspd;
+    const final = Math.min(computed, this.maxAspd);
 
     // console.log({
     //   weapon,

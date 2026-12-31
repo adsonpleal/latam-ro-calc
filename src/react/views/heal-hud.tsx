@@ -9,11 +9,10 @@ import {
   selectRotationTab, syncRotationTabs,
 } from '../../app/core/rotation-tabs';
 import {
-  HealInputs, HealPulseSolve, HealRotationView, HealStepView, buildHealRotationView, healStepValue,
+  HealInputs, HealPulseSolve, HealRotationView, HealStepView, HealLevelCap, buildHealRotationView, castableHealSkills, healStepValue,
 } from '../../app/layout/pages/ro-calculator/battle-hud/heal-rotation-view';
 import { MainModel } from '../../app/models/main.model';
 import { resolveSkillMeta } from '../../app/skills';
-import { healSkillsForClass } from '../../app/skills/healing-skills';
 import { skillDescHtml } from '../../app/utils';
 import { formatNumber } from '../../app/utils/format-number';
 import { HealRotationListComponent } from '../controllers/heal-rotation-list';
@@ -66,6 +65,8 @@ export interface HealHudProps {
   compareStats?: boolean;
   isInProcessingPreset?: boolean;
   /** Stores a change to the build's `heal*` fields. */
+  /** How far each healing skill was learned, where the build's tree says so. */
+  levelCap?: HealLevelCap;
   onChange?: (patch: Partial<MainModel>) => void;
 }
 
@@ -86,7 +87,7 @@ const percent = (value: number | null | undefined) => `+${formatNumber(value ?? 
 const anchorOf = (event: any): HTMLElement => event?.currentTarget ?? event?.target;
 
 export function HealHud({
-  inputs, inputs2 = null, className, model, items, compareItemNames, compareStats = false, isInProcessingPreset = false, onChange,
+  inputs, inputs2 = null, className, model, items, compareItemNames, compareStats = false, isInProcessingPreset = false, levelCap, onChange,
 }: HealHudProps) {
   const t = useText();
   const rich = useRichText();
@@ -113,13 +114,13 @@ export function HealHud({
   }), [locale]);
 
   const solve = (from: HealInputs | null): HealRotationView | null => (from ? buildHealRotationView({
-    inputs: from, className, rotation: model.healRotation, stacks: model.healRotationStacks, target, labels,
+    inputs: from, className, rotation: model.healRotation, stacks: model.healRotationStacks, target, labels, levelCap,
   }) : null);
-  const deps = [className, model.healRotation, model.healRotationStacks, target.healReceived, target.maxHp, labels];
+  const deps = [className, model.healRotation, model.healRotationStacks, target.healReceived, target.maxHp, labels, levelCap];
   const view = useMemo(() => solve(inputs), [inputs, ...deps]);
   const view2 = useMemo(() => solve(inputs2), [inputs2, ...deps]);
 
-  const skills = useMemo(() => healSkillsForClass(className), [className]);
+  const skills = useMemo(() => castableHealSkills(className, levelCap), [className, levelCap]);
   const healOptions = useMemo(() => skills.map((skill) => ({
     label: resolveSkillMeta(skill.name)?.label ?? skill.name, value: healStepValue(skill), icon: skill.id,
   })), [skills]);

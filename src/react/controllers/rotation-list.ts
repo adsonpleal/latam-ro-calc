@@ -99,6 +99,10 @@ export class RotationListComponent extends ViewState {
     return this.text('rot.tipHit', { pct: formatNumber(entry.hitRate, 0, 1) });
   }
 
+  blockTooltip(entry: RotationEntryView): string {
+    return this.text('rot.tipBlock', { pct: formatNumber(entry.blockChance, 0, 1) });
+  }
+
   /** A row's figure is explained by whatever it is: the average where there is a roll to
    *  average, the formula itself where the damage never varies. Takes a glued proc's row
    *  too — its figure is the same reading of the same kind. */

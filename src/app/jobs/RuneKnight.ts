@@ -593,17 +593,6 @@ export class RuneKnight extends LordKnight {
       }
     }
 
-    if (!wType) return totalBonus;
-
-    const bonus = this.getDynimicBonusFromSkill(`${wType}_`);
-    for (const [key, value] of Object.entries(bonus)) {
-      if (totalBonus[key]) {
-        totalBonus[key] += value;
-      } else {
-        totalBonus[key] = value;
-      }
-    }
-
     return totalBonus;
   }
 

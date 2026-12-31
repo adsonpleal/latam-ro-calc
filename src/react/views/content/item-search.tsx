@@ -12,6 +12,7 @@ import { SelectButton } from '../../ui/select-button';
 import { Table } from '../../ui/table';
 import { hoverless, useViewportBand } from '../../ui/viewport';
 import { sanitizeHtml } from '../../ui/sanitize-html';
+import { formatNumber } from '../../../app/utils/format-number';
 
 export function Content({ vm, services }: { vm: ItemSearchComponent; services: ApplicationServices }) {
   const t = useText();
@@ -40,6 +41,14 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
   const typeOptions = useMemo(() => typeIcons.map(option => ({
     ...option, label: t(`itemPosition.${option.value}`),
   })), [typeIcons, t]);
+  // The levels follow the type filter: only the scales the selected slots hold, and none
+  // at all for slots that carry no level, where the field below hides itself. Options
+  // still name their scale, the way the client's own item text does, because the type
+  // filter takes several slots at once and both scales are on offer with none selected.
+  // Memoized on what `vm.itemLevels` reads, since it has to scan the equipable rows.
+  const itemLevelOptions = useMemo(() => vm.itemLevels.map(option => ({
+    value: option.value, label: t(`itemSearch.${option.scale}Level`, { level: option.level }),
+  })), [vm.items, vm.equipableItems, vm.selectedItemPositions, t]);
   const yesNoOptions = useMemo(() => [{ label: t('common.yes'), value: true }, { label: t('common.no'), value: false }], [t]);
   const renderFilterOption = (option: { label: string; icon?: number }, type: 'item' | 'skill') =>
     <span className="item-search-filter-option">
@@ -49,6 +58,7 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
     </span>;
   const itemIcon = (id: number) => iconUrl(id, 'item', customId => services.customItems.iconFor(customId));
   const equipTargets = vm.equipTargetOptions;
+  const rosPrice = services.itemPicker.rosPriceOf?.(vm.activeFilteredItem?.id);
   const description = <div className="item-description-card" role="region" aria-label={t('itemSearch.itemDescription')} tabIndex={0}>
     {!vm.activeFilteredItem ? <div className="item-description-empty">
       <Icon name="arrow-circle-left" />
@@ -60,7 +70,9 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
           <strong>{vm.activeItem?.name}</strong>
           {vm.activeItem?.custom ? <span>{t('itemSearch.customItem', { id: vm.activeFilteredItem.id })}</span> : <div>
             <a href={vm.divinePrideItemUrl} target="_blank" rel="noopener noreferrer">{t('itemSearch.itemId', { id: vm.activeFilteredItem.id })}</a>
-            <a href={vm.marketItemUrl} target="_blank" rel="noopener noreferrer"><Icon name="shopping-cart" /> {t('itemSearch.market')}</a>
+            {vm.rosMode
+              ? rosPrice !== undefined && <span className="ros-price">{t('ros.price', { price: formatNumber(rosPrice, 0, 0) })}</span>
+              : <a href={vm.marketItemUrl} target="_blank" rel="noopener noreferrer"><Icon name="shopping-cart" /> {t('itemSearch.market')}</a>}
           </div>}
         </div>
       </div>
@@ -115,6 +127,12 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
                 optionLabel="label" optionValue="value" placeholder={t('itemSearch.typePlaceholder')} filter showClear resetFilterOnHide
                 value={vm.selectedItemPositions} onChange={value => action(() => { vm.selectedItemPositions = value; })} />
             </div>
+            {itemLevelOptions.length > 0 && <div className="item-search-field">
+              <label className="calc-field-label" htmlFor="item-search-item-level">{t('itemSearch.itemLevel')}</label>
+              <Select kind="multiselect" inputId="item-search-item-level" ariaLabel={t('itemSearch.itemLevel')} options={itemLevelOptions}
+                optionLabel="label" optionValue="value" placeholder={t('itemSearch.itemLevelPlaceholder')} showClear
+                value={vm.selectedItemLevels} onChange={value => action(() => { vm.selectedItemLevels = value; })} />
+            </div>}
             <div className="item-search-field">
               <label className="calc-field-label" htmlFor="item-search-skill">{t('itemSearch.skill')}</label>
               <Select kind="multiselect" inputId="item-search-skill" ariaLabel={t('itemSearch.skill')} options={vm.offensiveSkills}
@@ -122,11 +140,11 @@ export function Content({ vm, services }: { vm: ItemSearchComponent; services: A
                 optionLabel="label" optionValue="value" placeholder={t('itemSearch.skillPlaceholder')} filter showClear resetFilterOnHide
                 value={vm.selectedOffensiveSkills} onChange={value => action(() => { vm.selectedOffensiveSkills = value; })} />
             </div>
-            <div className="item-search-field">
+            {!vm.rosMode && <div className="item-search-field">
               <label className="calc-field-label" htmlFor="item-search-server">{t('itemSearch.server')}</label>
               <Select inputId="item-search-server" ariaLabel={t('itemSearch.server')} options={vm.shopServerOptions} optionLabel="label" optionValue="value"
                 value={vm.selectedShopServer} onChange={value => action(() => { vm.selectedShopServer = value; })} />
-            </div>
+            </div>}
           </div>
           {!phone && levelFilter}
           <div className="calc-section-heading item-search-bonus-heading">

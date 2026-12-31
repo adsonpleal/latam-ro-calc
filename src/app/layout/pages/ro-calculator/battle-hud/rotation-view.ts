@@ -105,6 +105,8 @@ export interface RotationEntryView {
    */
   hitRate: number;
   hitWeighted: boolean;
+  /** Chance (0-100) that a player target blocks the use, already in {@link damage}. */
+  blockChance: number;
   /**
    * The outcomes {@link damage} averages, each as the min–max roll it actually is: the
    * non-crit roll and the crit one where the skill crits some of the time, a single roll
@@ -145,6 +147,8 @@ export interface RotationEntryView {
 
 export interface RotationView {
   timingUnknown?: boolean;
+  /** Some entry's rate is only VelAtq's, so every per-second figure here is a ceiling. */
+  rateUnconfirmed?: boolean;
   entries: RotationEntryView[];
   cycle: RotationCycle;
   /** Null when nothing can die — zero DPS, or an immune target. */
@@ -493,6 +497,7 @@ export function buildRotationView(input: {
 
     const critRate = basic ? dmg?.criRateToMonster ?? 0 : edmg?.skillCriRateToMonster ?? 0;
     const hitRate = Math.min(100, (basic ? dmg?.accuracy : edmg?.skillAccuracy) ?? 100);
+    const blockChance = noDamage ? 0 : (basic ? dmg?.blockChance : edmg?.skillBlockChance) ?? 0;
 
     return {
       index,
@@ -507,7 +512,8 @@ export function buildRotationView(input: {
       stackLabel: stackMax > 0 ? text(meta?.stackLabelKey ?? 'rot.stack') : '',
       damage: readings.damage,
       damageRanges: readings.ranges,
-      hasDamageSpread: isSpread(readings.ranges),
+      // A blocked share makes the figure a mean even where the roll never varies.
+      hasDamageSpread: isSpread(readings.ranges) || blockChance > 0,
       contributionPercent: 0,
       dmgTypeLabel: dmgTypeLabel(basic ? 'Melee' : summary?.calcSkill?.dmgType ?? '', text),
       element: basic ? summary?.propertyAtk ?? '' : summary?.calcSkill?.propertySkill ?? '',
@@ -520,6 +526,7 @@ export function buildRotationView(input: {
       critRate,
       hitRate,
       hitWeighted: !noDamage && hitRate < 100 && critRate < 100,
+      blockChance,
       critConditional: !basic && typeof meta?.canCri === 'function',
       // Ataque básico's own damage figure is recovered from basicDps, which is averaged
       // the same way, so both kinds of row answer this the same question.
@@ -571,6 +578,7 @@ export function buildRotationView(input: {
   return {
     entries,
     timingUnknown: partial.some(entry => !entry.isBasic && entry.summary?.calcSkill?.timingUnknown),
+    rateUnconfirmed: partial.some(entry => !entry.isBasic && entry.summary?.calcSkill?.rateUnconfirmed),
     cycle,
     ttk: computeRotationTimeToKill(monsterHp, cycle),
     cyclesToKill: cycle.damagePerCycle > 0 ? Math.ceil(monsterHp / cycle.damagePerCycle) : 0,

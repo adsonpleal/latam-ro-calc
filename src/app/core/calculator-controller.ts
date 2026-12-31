@@ -1,4 +1,4 @@
-import { StatStickIds } from 'src/app/constants/food-stat-list';
+import { OwnStatusStatConsumableIds, StatStickIds } from 'src/app/constants/food-stat-list';
 import { MainModel } from 'src/app/models/main.model';
 import { MonsterModel } from 'src/app/models/monster.model';
 import { ChanceModel } from 'src/app/models/chance-model';
@@ -82,8 +82,10 @@ export function collectConsumables(
     .map((id: ConsumableId) => (items[id] as any).custom ? { __customItem: items[id] }
       // Tagged, not flattened: the engine merges main-stat consumables per in-game status
       // group, and a biscuit stick's `_CASH` buff adds on top of the dish's instead of
-      // replacing it. See {@link StatStickIds}.
-      : StatStickIds.has(id) ? { __cashStatFood: scriptFor(id) } : scriptFor(id)),
+      // replacing it. See {@link StatStickIds}. A stat line that is no food at all gets its
+      // own tag for the same reason. See {@link OwnStatusStatConsumableIds}.
+      : StatStickIds.has(id) ? { __cashStatFood: scriptFor(id) }
+        : OwnStatusStatConsumableIds.has(id) ? { __ownStatusStat: scriptFor(id) } : scriptFor(id)),
     sources, usedHpL, usedSupBattlePill };
 }
 

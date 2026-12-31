@@ -17,6 +17,7 @@ import {
 } from 'src/app/core/summary-tables';
 import { elementPtBr, monsterTypePtBr, racePtBr, sizePtBr } from 'src/app/constants/monster-i18n';
 import { round } from 'src/app/utils';
+import { collectConsumables } from 'src/app/core/calculator-controller';
 import { compact } from '../tools/helpers';
 import { STAT_KEYS } from './build-input';
 import { ResolvedBuild } from './build-input';
@@ -29,13 +30,63 @@ const round2 = (v: unknown): number | undefined => {
   return n === undefined ? undefined : round(n, 2);
 };
 
-/** The engine's own skillHitKill is `ceil(HP / dano minimo)` on the base roll; the
- *  triggered pass needs the same division against its own minimum. */
-const hitsToKill = (monster: any, min: unknown): number | undefined => {
-  const hp = num(monster?.hp);
-  const d = num(min);
-  return hp === undefined || !d ? undefined : Math.ceil(hp / d);
-};
+/**
+ * What one cast lands, every hit and both packets counted: the weakest one a player can plan
+ * a kill with (`sure`, without a critical until the rate reaches 100%) and the weakest critical.
+ */
+export function castDamage(dmg: any): { sure: number; crit: number; mayMissCrit: boolean } {
+  // A skill the weapon rules out still reports 1 damage, which is no way to kill anything.
+  if (dmg.requireTxt) return { sure: 0, crit: 0, mayMissCrit: false };
+  const hits = num(dmg.skillTotalHit) || 1;
+  const second = num(dmg.skillMinDamage2) ?? 0;
+  const mayMissCrit = !!dmg.skillCanCri && (num(dmg.skillCriRateToMonster) ?? 0) < 100;
+  const crit = hits * ((num(dmg.skillMinDamage) ?? 0) + second);
+  return { sure: mayMissCrit ? hits * ((num(dmg.skillMinDamageNoCri) ?? 0) + second) : crit, crit, mayMissCrit };
+}
+
+/**
+ * The damage summary of the pass the caller asked for: `getTotalSummary()` alone is the one
+ * without procs, and after a re-target still the first target's (`retargeted`).
+ */
+export const solvedDamage = (calc: Calculator, rb: ResolvedBuild, effects: string[] = [], retargeted = false): any =>
+  effects.length || retargeted
+    ? calc.calcDmgWithExtraBonus({ skillValue: rb.model.selectedAtkSkill, isUseHpL: collectConsumables(rb.model, rb.items).usedHpL })
+    : calc.getTotalSummary().dmg ?? {};
+
+/**
+ * The attack skill's numbers for the pass the caller asked for, procs included.
+ *
+ * `min`/`max` are one hit, and on a skill that can crit they are the critical one. What a
+ * player plans a kill with is the cast that does not crit, with every hit of it counted, so
+ * `castsToKill` uses that until the critical rate reaches 100%.
+ *
+ * `monster` is for a caller that re-targeted `calc` after solving it.
+ */
+export function skillNumbers(calc: Calculator, rb: ResolvedBuild, effects: string[] = [], monster?: any) {
+  const dmg = solvedDamage(calc, rb, effects, !!monster);
+  const hp = num(monster ? monster.stats?.health : (calc.getTotalSummary() as any).monster?.hp);
+  const second = { min: num(dmg.skillMinDamage2) ?? 0, max: num(dmg.skillMaxDamage2) ?? 0 };
+  const { sure, crit, mayMissCrit } = castDamage(dmg);
+  const casts = (damage: number) => (hp && damage > 0 ? Math.ceil(hp / damage) : undefined);
+
+  return compact({
+    min: num(dmg.skillMinDamage),
+    max: num(dmg.skillMaxDamage),
+    noCrit: mayMissCrit ? { min: num(dmg.skillMinDamageNoCri), max: num(dmg.skillMaxDamageNoCri) } : undefined,
+    secondPacket: second.max ? second : undefined,
+    hits: num(dmg.skillTotalHit),
+    dps: round2(dmg.skillDps),
+    castsPerSec: num(dmg.skillDpsInputHitsPerSec) === undefined ? undefined : round(dmg.skillDpsInputHitsPerSec, 3),
+    critRate: round2(dmg.skillCriRateToMonster),
+    accuracy: round2(dmg.skillAccuracy),
+    // Only a player target blocks. Inside `dps`; every other figure is of a hit that lands.
+    blockChance: num(dmg.skillBlockChance) || undefined,
+    castsToKill: casts(sure),
+    castsToKillAllCrit: mayMissCrit ? casts(crit) : undefined,
+    hpPctPerCast: hp && sure ? round((sure / hp) * 100, 2) : undefined,
+    requires: dmg.requireTxt || undefined,
+  });
+}
 
 export interface ProjectOptions {
   include?: IncludeSection[];
@@ -47,6 +98,12 @@ export interface ProjectOptions {
    *  its own `effected*` fields, so without this the reported damage would be the base
    *  roll while the ATQ next to it was the triggered one. */
   effects?: string[];
+  /** The Aliviar level the target was solved under; reported only when it is on. */
+  relieveLevel?: number;
+  /** Cost and skill points of a build in RO Stars mode. */
+  ros?: Record<string, unknown>;
+  /** What `buildProblems` found, reported with the resolver's own warnings. */
+  problems?: string[];
 }
 
 export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: ProjectOptions = {}) {
@@ -59,8 +116,6 @@ export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: Project
   // populated (it falls back to the base figures when nothing is ticked), so this only
   // diverges when an effect actually fired.
   const effected = (opts.effects?.length ?? 0) > 0 && num(dmg.effectedSkillDamageMin) !== undefined;
-  const skillMin = effected ? dmg.effectedSkillDamageMin : dmg.skillMinDamage;
-  const skillMax = effected ? dmg.effectedSkillDamageMax : dmg.skillMaxDamage;
 
   const result: Record<string, any> = {
     build: compact({
@@ -80,6 +135,7 @@ export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: Project
           name: monster.name,
           level: num(monster.level),
           hp: num(monster.hp),
+          relieveLevel: opts.relieveLevel || undefined,
           // elementPtBr already translates the head word and keeps the level suffix.
           element: monster.elementName ? elementPtBr(String(monster.elementName)) : undefined,
           race: monster.raceUpper ? racePtBr(monster.raceUpper) : undefined,
@@ -95,15 +151,9 @@ export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: Project
 
     damage: compact({
       skill: compact({
-        min: num(skillMin),
-        max: num(skillMax),
-        dps: round2(effected ? dmg.effectedSkillDps : dmg.skillDps),
-        hits: num(effected ? dmg.effectedSkillTotalHit : dmg.skillTotalHit),
-        hitsToKill: num(effected ? hitsToKill(monster, skillMin) : dmg.skillHitKill),
+        ...skillNumbers(calc, rb, opts.effects),
         type: calcSkill.dmgType,
         element: calcSkill.propertySkill,
-        accuracy: round2(effected ? dmg.effectedSkillAccuracy : dmg.skillAccuracy),
-        critRate: round2(effected ? dmg.effectedSkillCriRateToMonster : dmg.skillCriRateToMonster),
         baseRatio: num(calcSkill.baseSkillDamage),
       }),
       basic: compact({
@@ -132,9 +182,18 @@ export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: Project
       softMdef: num(c.softMdef),
       res: num(c.res),
       mres: num(c.mres),
-      cast: compact({ vct: round2(calcSkill.vct), fct: round2(calcSkill.fct), acd: round2(calcSkill.acd), cd: round2(calcSkill.cd) }),
+      // What is left after every reduction, the skill's own included; `base` is the client's row.
+      cast: compact({
+        vct: round2(calcSkill.reducedVct),
+        fct: round2(calcSkill.reducedFct),
+        acd: round2(calcSkill.reducedAcd),
+        cd: round2(calcSkill.reducedCd),
+        base: compact({ vct: round2(calcSkill.clientVct), fct: round2(calcSkill.clientFct), acd: round2(calcSkill.clientAcd), cd: round2(calcSkill.clientCd) }),
+      }),
     }),
   };
+
+  if (opts.ros) result['ros'] = opts.ros;
 
   const effects = (calc.chanceList ?? []).map((ch: any) => ch?.label).filter(Boolean);
   if (effects.length) result['availableEffects'] = effects;
@@ -156,7 +215,8 @@ export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: Project
   }
 
   if (opts.share) result['share'] = opts.share;
-  if (rb.warnings.length) result['warnings'] = rb.warnings;
+  const warnings = [...rb.warnings, ...(opts.problems ?? [])];
+  if (warnings.length) result['warnings'] = warnings;
 
   return result;
 }

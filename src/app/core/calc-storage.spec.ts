@@ -89,3 +89,45 @@ describe('CalcStorage — the slot colour hint', () => {
     expect(new CalcStorage(fakeStorage({ 'ro-color-seen': 'false' })).readSlotColorSeen()).toBe(false);
   });
 });
+
+/** Each mode has its own autosave: a RO Stars build never lands on somebody's own one. */
+describe('CalcStorage — one autosave per mode', () => {
+  it('leaves the normal build and comparison byte for byte while ROS writes its own', () => {
+    const normal = { 'ro-set': '{"class": 12,  "level":99}', 'ro-set-compare': '{"itemNames":["weapon"],"model2":{}}' };
+    const storage = fakeStorage(normal);
+    const store = new CalcStorage(storage);
+    store.writeRosMode(true);
+    store.writeBuild({ rosMode: 1 });
+    store.writeCompareState({ itemNames: ['armor'], model2: {} }, true);
+
+    expect(storage.getItem('ro-set')).toBe(normal['ro-set']);
+    expect(storage.getItem('ro-set-compare')).toBe(normal['ro-set-compare']);
+    expect(store.readBuild(true)).toBe('{"rosMode":1}');
+    expect(store.readBuild(false)).toBe(normal['ro-set']);
+    expect(store.readCompareState(true)?.itemNames).toEqual(['armor']);
+    expect(store.readRosMode()).toBe(true);
+  });
+
+  it('keeps the RO Stars target, and reads a broken one as none', () => {
+    const storage = fakeStorage();
+    const store = new CalcStorage(storage);
+    expect(store.readRosTarget()).toEqual({});
+    store.writeRosTarget({ linked: { preset: { class: 11, vit: 120 }, name: 'Tanque' }, picked: 'some-save' });
+    expect(store.readRosTarget()).toEqual({ linked: { preset: { class: 11, vit: 120 }, name: 'Tanque' }, picked: 'some-save' });
+    for (const broken of ['{', 'null', '{"linked":{"preset":{"vit":1}},"picked":7}']) {
+      storage.setItem('ro-ros-target', broken);
+      expect(store.readRosTarget()).toEqual({});
+    }
+  });
+
+  it('lets the build say where it goes, and adds no mode key for a reader who never used ROS', () => {
+    const storage = fakeStorage();
+    const store = new CalcStorage(storage);
+    store.writeRosMode(false);
+    store.writeBuild({ rosMode: 0 });
+    store.writeBuild({});
+    expect(storage.getItem('ro-mode')).toBeNull();
+    expect(storage.getItem('ro-set-ros')).toBeNull();
+    expect(storage.getItem('ro-set')).toBe('{}');
+  });
+});

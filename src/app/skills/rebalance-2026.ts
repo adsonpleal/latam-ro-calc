@@ -105,7 +105,14 @@ export const REBALANCE_2026_PATCHES: Record<string, Patch> = {
   'Explosion Blaster': { formula: i => scale(i, (active(i, 'Oleum Sanctum') ? 350 : 0) + lv(i) * (active(i, 'Oleum Sanctum') ? 3450 : 2400) + pow(i) * (active(i, 'Oleum Sanctum') ? 15 : 10)), canCri: true },
   'Massive Flame Blaster': { formula: i => scale(i, lv(i) * (race(i, 'demihuman', 'brute') ? 2450 : 2300) + pow(i) * 15), canCri: true },
 
-  'Overslash': { formula: i => scale(i, lv(i) * (160 + learned(i, 'Spear & Sword Mastery') * 250) + pow(i) * 7), totalHit: i => (i.stack ?? 1) >= 4 ? 7 : (i.stack ?? 1) >= 2 ? 5 : 3, minStack: 1, maxStack: 4, defaultStack: 1 },
+  // The article prints "skill level x (160 + Spear & Sword Mastery x 250)", but 250 is the
+  // Lv10 row of the client's two-column table, not a per-level figure. Divine-pride's
+  // 25/12/2022 revision lists it level by level -- 160 + Mastery x25 at Lv1 rising to
+  // 1600 + Mastery x250 at Lv10 -- the same shape the pre-rebalance table has, where
+  // 120 + x10 per level reads as x100 on its own Lv10 row. The article divided the base
+  // column by 10 and left the mastery column alone, so taking it verbatim paid the mastery
+  // term ten times over: ~5,4x the whole skill at Mastery 10, where the term dwarfs the 160.
+  'Overslash': { formula: i => scale(i, lv(i) * (160 + learned(i, 'Spear & Sword Mastery') * 25) + pow(i) * 7), totalHit: i => (i.stack ?? 1) >= 4 ? 7 : (i.stack ?? 1) >= 2 ? 5 : 3, minStack: 1, maxStack: 4, defaultStack: 1 },
   'Shield Shooting': { formula: i => scale(i, 650 + lv(i) * (2850 + learned(i, 'Shield Mastery') * 50) + pow(i) * 7 + (i.equipmentBonus.shield?.weight ?? 0) + (i.equipmentBonus.shield?.refine ?? 0) * 25) },
   'Cross Rain': { formula: i => scale(i, lv(i) * (active(i, 'Holy Shield') ? 450 + learned(i, 'Spear & Sword Mastery') * 15 : 320 + learned(i, 'Spear & Sword Mastery') * 10) + spl(i) * 7), totalHit: 8 },
   'Grand Judgement': { formula: i => scale(i, (race(i, 'plant', 'insect') ? 350 : 250) + lv(i) * (race(i, 'plant', 'insect') ? 1650 : 1250) + pow(i) * 7) },
@@ -393,6 +400,11 @@ export function resolveRebalancedSkill(skill: AtkSkillModel, version?: SkillForm
   const patch = (historical ? REBALANCE_2022_PATCHES : REBALANCE_2026_PATCHES)[skill.name];
   if (!reference || !patch) return skill;
   return {
+    // Half the *equipment* crit damage is the engine's convention for a skill critical,
+    // and a skill the rebalance brings in has no job file to state it — see
+    // rebalance-2026.skill-crit-damage.spec.ts for the four that went without. First in
+    // the literal, so it is a default the job file and the patch still override.
+    ...(patch.canCri ? { criDmgPercentage: 0.5 } : {}),
     ...skill,
     levelList: levelListFor(skill, reference.maxLevel),
     hit: reference.hit, totalHit: reference.totalHit, damageRepeat: undefined,
@@ -404,7 +416,6 @@ export function resolveRebalancedSkill(skill: AtkSkillModel, version?: SkillForm
     // A patch replaces `part2` wholesale, which used to drop the name the job file
     // gives the second packet and leave every one of them reading `Dano adicional`.
     ...(patch.part2 ? { part2: { labelKey: skill.part2?.labelKey, ...patch.part2 } } : {}),
-    ...(historical && patch.canCri ? { criDmgPercentage: 0.5 } : {}),
     ...hyperVariant(skill),
   };
 }

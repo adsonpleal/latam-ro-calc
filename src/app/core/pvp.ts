@@ -1,3 +1,4 @@
+import { ElementType } from '../constants/element-type.const';
 import { EquipmentSummaryModel } from '../models/equipment-summary.model';
 
 /**
@@ -12,7 +13,14 @@ import { EquipmentSummaryModel } from '../models/equipment-summary.model';
  * rAthena is only a secondary naming reference here, never the authority.
  */
 
-export type PvpMode = 'none' | 'pvp' | 'woe' | 'woe-te';
+export type PvpMode = 'none' | 'pvp' | 'woe' | 'woe-te' | 'ros';
+
+/**
+ * Raised whenever a profile starts carrying something older ones lack. Saved simulations
+ * cache theirs, and a cached profile below this is solved again instead of being read as a
+ * target without that defence. 2: armour property, Aura Sagrada, block chances.
+ */
+export const TARGET_PROFILE_VERSION = 2;
 
 /**
  * A player used as a damage TARGET. Carries the defender's already-computed
@@ -40,6 +48,11 @@ export interface PlayerTargetProfile {
   luk: number;
   /** The target's aggregated defender-side reductions (its totalEquipStatus). */
   defenderBonus: Partial<EquipmentSummaryModel>;
+  /** Property of the armour it wears, from the card or the piece, always level 1. Absent on
+   *  profiles cached before it was read, which are Neutro until solved again. */
+  armorElement?: ElementType;
+  /** {@link TARGET_PROFILE_VERSION} of the app that solved this profile. */
+  version?: number;
   /**
    * True when the target is a Doram — its race is `player_doram` rather than
    * `player_human`. Optional: profiles cached in simulations saved before this
@@ -62,7 +75,7 @@ export interface PvpContext {
 export const DEFAULT_PVP_CONTEXT: PvpContext = { mode: 'none', attackerRace: 'player_human', defenderBonus: {} };
 
 /** Key prefixes that make up the defender-reduction namespace (docs/pvp.md §4). */
-export const DEFENDER_KEY_PREFIXES = ['subrace_', 'subele_', 'subsize_', 'subclass_', 'submonster', 'dmg_taken_'];
+export const DEFENDER_KEY_PREFIXES = ['subrace_', 'subele_', 'subsize_', 'subclass_', 'submonster', 'dmg_taken_', 'block_chance_'];
 
 /**
  * The two races a player attacker can have. `subrace_all` does NOT cover them: the
@@ -115,7 +128,13 @@ const WOE_LAYER: Record<Exclude<PvpMode, 'none'>, Record<PvpDamageChannel, numbe
   // Both castles: melee −90%, ranged −95%, skills −90%.
   woe: { phys_melee: 0.1, phys_ranged: 0.05, skill: 0.1 },
   'woe-te': { phys_melee: 0.1, phys_ranged: 0.05, skill: 0.1 },
+  // RO Stars: skills deal 40%. The rules name skills only, so a basic attack is left whole.
+  ros: { phys_melee: 1, phys_ranged: 1, skill: 0.4 },
 };
+
+/** Maps under Guerra do Emperium rules (GvG): both castles and the ROS arena. What a skill
+ *  does differently "no Castelo" follows this, not the damage layer above. */
+export const isGvgMode = (mode: PvpMode | undefined): boolean => mode === 'woe' || mode === 'woe-te' || mode === 'ros';
 
 /** The WoE-castle global multiplier for a mode + channel (1 = no reduction). */
 export function woeGlobalMultiplier(mode: PvpMode, channel: PvpDamageChannel): number {
@@ -149,6 +168,9 @@ export interface DefenderReductionInput {
   /** True when the incoming attack is long-ranged (basic bow or a ranged skill).
    *  Gates the physical-ranged reduction (Gazeti-card family). */
   isRanged?: boolean;
+  /** True for the physical skills the server counts as neither weapon nor magic (falcon,
+   *  traps). Gear still reduces them; Aura Sagrada and Bloqueio only see weapon attacks. */
+  isMisc?: boolean;
   /** Present only for incoming PvE. MONSTER_ID scripts already select the matching bonus. */
   attackerMonsterId?: number;
 }
@@ -206,6 +228,7 @@ export function defenderReductionSteps(input: DefenderReductionInput): DefenderR
   // "Resistência física/mágica a oponentes de tamanho X" — same size category, but only
   // against its own damage type, so it needs its own pair of keys next to the untyped ones.
   const sizeType = input.dmgType === 'physical' ? '_physical' : '_magical';
+  const isWeaponHit = input.dmgType === 'physical' && !input.isMisc;
   const sizeKeys = ['subsize_all', `subsize_${input.attackerSize}`, `subsize_all${sizeType}`, `subsize_${input.attackerSize}${sizeType}`];
   // `subrace_all` is "todas as raças de monstros" — it never covers a player attacker,
   // so vs a player only the matching player-race key counts. See PLAYER_RACES.
@@ -229,7 +252,54 @@ export function defenderReductionSteps(input: DefenderReductionInput): DefenderR
     // Long-ranged physical reduction (Gazeti-card family) — only vs a ranged physical hit.
     { pct: input.dmgType === 'physical' && input.isRanged ? v('dmg_taken_range') : 0, label: 'Redução à distância', keys: ['dmg_taken_range'] },
     { pct: v('dmg_taken_all') + v(flatKey), label: 'Redução plana', keys: ['dmg_taken_all', flatKey] },
+    // Aura Sagrada. Never added to 'Redução à distância': rAthena's battle_calc_damage takes it
+    // off the finished damage, after battle_calc_cardfix applied everything above.
+    { pct: isWeaponHit && input.isRanged ? v('dmg_taken_range_final') : 0, label: 'Aura Sagrada', keys: ['dmg_taken_range_final'] },
   ];
 
   return cats.filter((c) => c.pct !== 0).map((c) => ({ label: c.label, keys: c.keys, factor: factor(c.pct) }));
+}
+
+export interface PvpReductionParts {
+  /** One per gear category that applies, in the order they multiply. */
+  steps: DefenderReductionStep[];
+  /** Their combined multiplier. */
+  defender: number;
+  /** The layer of the map or tournament, not gear. */
+  woe: number;
+}
+
+/** Everything a player target takes off one attack: its own reductions, then the map's layer. */
+export function pvpReductionParts(pvp: PvpContext, attack: { dmgType: 'physical' | 'magical'; isSkill: boolean; isMelee: boolean; attackElement: string; isMisc?: boolean }): PvpReductionParts {
+  if (pvp.mode === 'none') return { steps: [], defender: 1, woe: 1 };
+
+  const steps = defenderReductionSteps({
+    bonus: pvp.defenderBonus,
+    dmgType: attack.dmgType,
+    attackerRace: pvp.attackerRace,
+    attackerElement: (attack.attackElement || 'neutral').toLowerCase(),
+    attackerSize: 'm', // players are Medium
+    attackerType: 'normal', // players are Normal class
+    isRanged: !attack.isMelee, // ranged bow / ranged skill gates dmg_taken_range
+    isMisc: attack.isMisc,
+  });
+
+  return { steps, defender: steps.reduce((mult, s) => mult * s.factor, 1), woe: woeGlobalMultiplier(pvp.mode, pvpChannelOf(attack)) };
+}
+
+/** What the layer of a mode is called where the cuts are listed. */
+export const pvpLayerLabel = (mode: PvpMode): string => (mode === 'ros' ? 'Redução do RO Stars' : 'Redução da guerra');
+
+/**
+ * Chance (0-100) that the target blocks the hit outright: Bloqueio against weapon attacks,
+ * Prestígio Divino against magic. The two never meet, so there is nothing to combine.
+ *
+ * A block is all or nothing, so it is no reduction stage: it weighs the expected damage (the
+ * mean of a use, the DPS) and leaves the min and max of a hit that lands alone.
+ */
+export function targetBlockChance(input: { bonus: Partial<EquipmentSummaryModel>; dmgType: 'physical' | 'magical'; ignoresBlock?: boolean }): number {
+  const { bonus, dmgType, ignoresBlock } = input;
+  const chance = dmgType === 'magical' ? bonus.block_chance_magical : ignoresBlock ? 0 : bonus.block_chance_physical;
+
+  return Math.min(Math.max(chance || 0, 0), 100);
 }

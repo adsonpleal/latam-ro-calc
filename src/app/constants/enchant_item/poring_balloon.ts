@@ -43,9 +43,10 @@ export const poringBalloonSlot4 = [
  * Slot 3 — the eleven "Mestre" stones, ten races at 9,95% each and "Mestre dos Mestres"
  * at 0,50% for monsters at large.
  *
- * Every one of them is an EXP-rate bonus ("EXP adquirida ao derrotar a raça Bruto +5%"),
- * and the engine has no key for experience or drop rate — the same reason the balloons'
- * own "Taxa de DROP +5%" and "EXP adquirida por monstros +5%" lines carry no script. They
+ * Every one of them is an EXP-rate bonus ("EXP adquirida ao derrotar a raça Bruto +5%").
+ * The ten race stones carry no script: the engine has no key for race-specific experience
+ * or for drop rate. "Mestre dos Mestres" is the one general line, and it carries
+ * `expGainPercent` like the balloons' own "EXP adquirida por monstros +5%". The race stones
  * are listed anyway so the picker offers the roll the game offers; picking one moves no
  * number, and nothing here should be read as a damage bonus that failed to register.
  */

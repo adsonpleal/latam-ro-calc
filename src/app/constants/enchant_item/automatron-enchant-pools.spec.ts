@@ -15,6 +15,15 @@ import { getEnchants } from './_enchant_table';
  * found here — they had no row at all, so their sockets offered nothing; F-Eternidade on
  * the Perna and H-Maré on the Colete were the next two, both reported from the game.
  *
+ * The [Apoio] pieces are the event mirror of the set and are held to the same columns here.
+ * Their aegisName is E_ + the real one, and their structural fields match piece for piece;
+ * each carries the same "Pode ser aprimorado usando automoduladores." line as its twin. They
+ * need no rows of their own: `getEnchants` falls back from `E_<name>` to `<name>`, which is
+ * what makes every [Apoio] set inherit its original's sockets. Naming them here is what
+ * proves that fallback still reaches them — it is the only check that would catch an [Apoio]
+ * piece silently losing its automódulos. The client ships no [Apoio] shield, which is why
+ * the Escudo column has no E_ twin.
+ *
  * @see https://browiki.org/wiki/Equipamentos_Automatron
  */
 
@@ -49,30 +58,30 @@ const H_MODULES = [
 const COLUMNS: [string, string[], string[]][] = [
   [
     'Colete',
-    ['Auto_Armor_A', 'Auto_Armor_B'],
+    ['Auto_Armor_A', 'Auto_Armor_B', 'E_Auto_Armor_A', 'E_Auto_Armor_B'],
     ['B-DEF', 'B-DEFM', 'M-ATQ', 'M-ATQM', 'M-Tiro', 'P-Mágico', 'P-Bárbaro', 'P-Artilheiro',
       'P-Crítico', 'P-Curandeiro', 'P-Pós', 'P-Híbrido', 'P-Espelho', ...H_MODULES],
   ],
   [
     'Motor',
-    ['Auto_Engine_A', 'Auto_Engine_B'],
+    ['Auto_Engine_A', 'Auto_Engine_B', 'E_Auto_Engine_A', 'E_Auto_Engine_B'],
     ['B-DEF', 'B-DEFM', 'M-Rapidez', 'M-Magia', 'M-CRIT', 'P-Total', 'P-Dano', 'P-Refletor'],
   ],
   [
     'Perna',
-    ['Auto_Leg_A', 'Auto_Leg_B'],
+    ['Auto_Leg_A', 'Auto_Leg_B', 'E_Auto_Leg_A', 'E_Auto_Leg_B'],
     ['B-DEF', 'B-DEFM', 'M-HPMax', 'M-SPMax', 'M-Cura', 'P-Fixa', 'P-Robusto',
       'F-Superpoder', 'F-Lampejo', 'F-Eternidade', 'F-Sortilégio', 'F-Astúcia', 'F-Fortuna'],
   ],
   [
     'Acessório direito',
-    ['Auto_B_R', 'Auto_BC_R'],
+    ['Auto_B_R', 'Auto_BC_R', 'E_Auto_B_R', 'E_Auto_BC_R'],
     ['B-FOR', 'B-AGI', 'B-VIT', 'B-SOR', 'M-HPR', 'M-Encanto', 'M-Atraso', 'M-Fatal', 'M-Mira',
       'P-Vida', 'P-Mental', 'P-Geral'],
   ],
   [
     'Acessório esquerdo',
-    ['Auto_B_L', 'Auto_BC_L'],
+    ['Auto_B_L', 'Auto_BC_L', 'E_Auto_B_L', 'E_Auto_BC_L'],
     ['B-VIT', 'B-INT', 'B-DES', 'B-SOR', 'M-SPR', 'M-Encanto', 'M-Atraso', 'M-Fatal', 'M-Mira',
       'P-Alma', 'P-Mana', 'P-Geral'],
   ],

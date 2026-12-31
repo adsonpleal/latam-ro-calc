@@ -5,6 +5,7 @@
  * agent doesn't pick a target `calculate` would reject.
  */
 import { elementPtBr, monsterTypePtBr, racePtBr, sizePtBr } from 'src/app/constants/monster-i18n';
+import { getMonsterSpawnMap } from 'src/app/constants/monster-spawn-mapper';
 import { MVP_IDS } from 'src/app/constants/mvp';
 import { ItemMap } from './dataset';
 import { foldAccents, tokenize } from './text';
@@ -22,13 +23,25 @@ export interface MonsterRow {
   size?: string;
   boss?: boolean;
   mvp?: boolean;
+  /** Map code and the label the app groups it under: "amicitia1", "215 - 230 amicitia1". */
+  map?: string;
+  mapNorm?: string;
 }
+
+const mapOf = (spawn?: string): Pick<MonsterRow, 'map' | 'mapNorm'> => {
+  if (!spawn) return {};
+  const label = getMonsterSpawnMap(spawn);
+  const map = label && label !== spawn && !label.includes(spawn) ? `${spawn} (${label})` : spawn;
+  return { map, mapNorm: foldAccents(`${spawn} ${label}`) };
+};
 
 /** Hoisted: a per-sort collator dominated the sort itself. */
 const COLLATOR = new Intl.Collator('pt-BR');
 
 export interface MonsterFilters {
   query?: string;
+  /** Map code or label, in part. */
+  map?: string;
   minLevel?: number;
   maxLevel?: number;
   race?: string;
@@ -64,6 +77,7 @@ export class MonsterIndex {
         size: s.scaleName,
         boss: s.class === 1 || undefined,
         mvp: MVP_IDS.has(record.id) || undefined,
+        ...mapOf(record.spawn),
       };
       this.rows.push(row);
       this.byId.set(row.id, row);
@@ -111,6 +125,7 @@ export class MonsterIndex {
     return {
       id,
       name: row.name,
+      map: row.map,
       level: s.level,
       hp: s.health,
       ...this.labels(row, s.elementName),
@@ -128,14 +143,17 @@ export class MonsterIndex {
   }
 
   search(filters: MonsterFilters): { total: number; rows: MonsterRow[] } {
-    const { query, minLevel, maxLevel, race, element, size, boss, hasStats = true, limit = 20, offset = 0 } = filters;
+    const { query, map, minLevel, maxLevel, race, element, size, boss, hasStats = true, limit = 20, offset = 0 } = filters;
     const terms = query ? tokenize(query) : [];
     const wantedId = query && /^\d+$/.test(query.trim()) ? Number(query.trim()) : undefined;
 
-    const matched = this.rows.filter((row) => {
+    const wantedMap = map ? foldAccents(map).trim() : '';
+
+    const passes = (row: MonsterRow, text: string | undefined) => {
       if (hasStats && !row.hasStats) return false;
       if (wantedId !== undefined && row.id === wantedId) return true;
-      if (terms.length && !terms.every((t) => row.norm.includes(t))) return false;
+      if (terms.length && !terms.every((t) => text?.includes(t))) return false;
+      if (wantedMap && !row.mapNorm?.includes(wantedMap)) return false;
       if (minLevel !== undefined && (row.level ?? 0) < minLevel) return false;
       if (maxLevel !== undefined && (row.level ?? 0) > maxLevel) return false;
       if (race && row.race !== race) return false;
@@ -143,7 +161,11 @@ export class MonsterIndex {
       if (size && row.size !== size) return false;
       if (boss !== undefined && !!row.boss !== boss) return false;
       return true;
-    });
+    };
+
+    const byName = this.rows.filter((row) => passes(row, row.norm));
+    // A text that names no monster is often a map ("amicitia1", "Glastheim Antiga").
+    const matched = byName.length || !terms.length ? byName : this.rows.filter((row) => passes(row, row.mapNorm));
 
     matched.sort((a, b) => (a.level ?? 0) - (b.level ?? 0) || COLLATOR.compare(a.name, b.name));
     return { total: matched.length, rows: matched.slice(offset, offset + limit) };

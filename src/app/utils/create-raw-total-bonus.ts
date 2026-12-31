@@ -256,6 +256,9 @@ export const createRawTotalBonus = (): EquipmentSummaryModel => {
     dmg_taken_magical: 0,
     dmg_taken_all: 0,
     dmg_taken_range: 0,
+    dmg_taken_range_final: 0,
+    block_chance_physical: 0,
+    block_chance_magical: 0,
 
     subele_all_physical: 0,
     subele_all_magical: 0,

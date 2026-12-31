@@ -22,12 +22,19 @@ export class CalculatorData {
   getItemDescriptions(locale: Locale): Promise<void> { return this.client.loadDescriptions(locale); }
   getItemNames(locale: Locale): Promise<Record<string, string>> { return this.client.loadItemNames(locale); }
   getSkillDescriptions(): Promise<void> { return this.client.loadSkillDescriptions(); }
+  getRosData<T>(): Promise<T> { return this.client.load('rosData'); }
+  getRosSkillTrees<T>(): Promise<T> { return this.client.load('rosSkillTrees'); }
+  getRosSkillText<T>(): Promise<T> { return this.client.load('rosSkillText'); }
 }
 export class CalculatorLayout {
   readonly previews: PreviewPreferences;
   constructor(storage: StorageLike | undefined = typeof localStorage === 'undefined' ? undefined : localStorage) {
     this.previews = new PreviewPreferences(storage);
   }
+  /** Whether the calculator is in RO Stars mode. The session writes it; the topbar reads it. */
+  readonly rosMode = new Store(false);
+  /** The topbar's switch, asking the session for a mode. */
+  readonly rosModeRequest = new Events<boolean>();
   readonly customItemsOpen = new Events<void>();
   readonly customItemCreate = new Events<{ kind: string; slot: string; compare: boolean }>();
   readonly customItemEdit = new Events<number>();
@@ -43,8 +50,9 @@ export class CalculatorLayout {
    * It used to sit in Batalha's head and in the Auto-conjuração head, out of reach of the
    * panel it was being read against (card ewYzNqc7k9A95Ckur4vb).
    *
-   * The session owns the value and mirrors it into `skillFormula`; the topbar writes back
-   * through `skillFormulaChange`, which the session turns into the catalog rebuild.
+   * The session owns the value and mirrors it into `skillFormula`; either mount point
+   * writes back through `skillFormulaChange`, which the session turns into the catalog
+   * rebuild.
    * `skillFormulaBusy` mirrors `isInProcessingPreset`, which greys the control out: a
    * preset being applied must not take a version switch halfway.
    */

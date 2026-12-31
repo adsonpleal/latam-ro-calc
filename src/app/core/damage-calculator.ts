@@ -4,7 +4,7 @@ import { elementPtBr, racePtBr } from 'src/app/constants/monster-i18n';
 import { Monster, Weapon } from 'src/app/domain';
 import { AtkSkillFormulaInput, AtkSkillModel, CharacterBase } from 'src/app/jobs/_character-base.abstract';
 import { ClassName } from 'src/app/jobs/_class-name';
-import { BasicDamageSummaryModel, DamageFormulaCalc, DamageFormulaCalcRow, DamageFormulaGraph, DamageFormulaNode, DamageFormulaStep, DamageFormulaTrace, DamageSummaryModel, MiscModel, SkillDamageComponent, SkillDamageSummaryModel, SkillType } from 'src/app/models/damage-summary.model';
+import { BasicDamageSummaryModel, DamageFormulaCalc, DamageFormulaCalcRow, DamageFormulaGraph, DamageFormulaNode, DamageFormulaStep, DamageFormulaTrace, DamageSummaryModel, MiscModel, OffHandDamage, SkillDamageComponent, SkillDamageSummaryModel, SkillType } from 'src/app/models/damage-summary.model';
 import { EquipmentSummaryModel } from 'src/app/models/equipment-summary.model';
 import { InfoForClass } from 'src/app/models/info-for-class.model';
 import { MainModel } from 'src/app/models/main.model';
@@ -12,13 +12,17 @@ import { StatusSummary } from 'src/app/models/status-summary.model';
 import type { TextKey } from 'src/app/i18n';
 import { SKILL_ID_BY_NAME, resolveSkillMeta } from 'src/app/skills';
 import { resolveRebalancedSkill } from 'src/app/skills/rebalance-2026';
+import { applyRosSkill } from 'src/app/ros/ros-skills';
 import { applyPreviewBuffs } from 'src/app/skills/preview-275';
 import { calcDmgDps, calcSkillAspd, engineHitsPerSec, floor, formatCalcNumber, isSkillCanEDP, round, stackRange } from 'src/app/utils';
 import { computeBasicCritRate, computeSkillCritRate, EMPTY_CRIT_RATE } from './crit-rate';
 import { findRotationSkill } from './rotation';
 import { targetReduction } from './target-reduction';
 import { RESIST_REDUCTION_KEYS, RESIST_REDUCTION_KEYS_BY_ELE } from './summary-tables';
-import { DEFAULT_PVP_CONTEXT, DefenderReductionStep, PvpContext, defenderReductionSteps, pvpChannelOf, woeGlobalMultiplier } from './pvp';
+import { DEFAULT_PVP_CONTEXT, DefenderReductionStep, PvpContext, pvpLayerLabel, PvpReductionParts, pvpReductionParts, targetBlockChance } from './pvp';
+import { IGNORES_AUTO_GUARD_SKILL_IDS, MISC_DAMAGE_SKILL_IDS } from '../constants/block-immune-skills';
+import { AllowLeftWeaponMapper } from 'src/app/constants/allow-left-weapon-mapper';
+import { BasicAttackHand, getHandRates } from './dual-wield';
 
 interface DamageResultModel {
   minDamage: number;
@@ -186,6 +190,9 @@ function resReductionMultiplier(restRes: number): number {
 }
 
 /** Shared DamageFormulaCalc notes — each is used by more than one derivation. */
+/** The damage-taken debuffs with no melee/ranged/magical gate — what the "Debuff no monstro"
+ *  stage of every damage kind is traced back to. */
+const TARGET_DEBUFF_KEYS = ['raid', 'gravitation', 'lexAeterna'];
 const MASTERY_NOTE = 'Somado depois de todos os multiplicadores — maestria não é escalada por % de dano.';
 const WEAPON_VARIANCE_NOTE = 'A variação da arma é o que separa o dano mínimo do máximo.';
 
@@ -241,6 +248,7 @@ export class DamageCalculator {
     skillTotalHit: 0,
     skillHit: 0,
     skillAccuracy: 0,
+    skillBlockChance: 0,
     skillDps: 0,
     skillHitKill: 0,
     skillCriRateToMonster: 0,
@@ -401,10 +409,103 @@ export class DamageCalculator {
     const { pAtkOrSMatk } = this.weaponData?.data || { pAtkOrSMatk: 0 };
 
     return {
-      pAtk: floor(totalPow / 3) + floor(totalCon / 5) + this.totalBonus.pAtk + pAtkOrSMatk,
-      sMatk: floor(totalSpl / 3) + floor(totalCon / 5) + this.totalBonus.sMatk + pAtkOrSMatk,
+      pAtk: floor(totalPow / 3) + floor(totalCon / 5) + this.totalBonus.pAtk + pAtkOrSMatk + this.offHandPAtkOrSMatk,
+      sMatk: floor(totalSpl / 3) + floor(totalCon / 5) + this.totalBonus.sMatk + pAtkOrSMatk + this.offHandPAtkOrSMatk,
       cRate: floor(totalCrt / 3) + this.totalBonus.cRate,
     };
+  }
+
+  /**
+   * The off hand's share of P.ATQ and S.ATQM: 2 per refine level, level-5 weapons only,
+   * on the same table the main hand reads. Reported by Kyume on the board card
+   * ("você ganha 100% dos bonus da arma, incluindo ataque e p.atk no caso da arma nível 5").
+   *
+   * The server computes one number and the client only prints it:
+   * `clif_par_change( sd, SP_PATK, sd.battle_status.patk )` (rAthena `clif.cpp`) sends the
+   * very field `battle_calc_weapon_attack` multiplies by, `wd.damage * (100 + sstatus->patk)
+   * / 100` (`battle.cpp`). So a status window that counts the off hand and a damage formula
+   * that ignores it is not a thing the client can do on its own. And it does count it:
+   * `status_calc_pc_`'s `if (wlv == 5) base_status->patk += refine * 2` sits in the
+   * `for (i = 0; i < EQI_MAX; i++)` equipment loop, after the left/right split that only
+   * picks which `weapon_atk` takes the ATK, and the loop's single `continue` is `EQI_AMMO`
+   * (a two-hander is skipped once more by `pc_is_same_equip_index`, which is why this reads
+   * the model's own off-hand slot rather than a second copy of the main hand). Kyume's
+   * 29/11/2026 A/B measures exactly that on LATAM: a Shiranui holding a +6 and a +4 Lâmina
+   * Decadente do Guarda reads P.ATQ 38 / S.ATQM 20, and 30 / 12 the moment the +4 off hand
+   * comes off — 2 per refine, on both stats at once.
+   *
+   * **Why `pre-rebalance` gets nothing.** `sc-shadow-scar-stacks.rrf` (25/08/2026) is the
+   * only dual-wield recording in the corpus with a level-5 off hand, a +11 dagger worth 22
+   * P.ATQ, and its damage says the server was not counting it: with this bonus the 0-stack
+   * floor lands 11,7% *above* the file's opening Cross Impact cast, the smallest of its 18
+   * packets and the one cast before anything had landed on the target. That build is not in
+   * doubt — its hand-typed POD 100 / CRV 59 sum to 159, exactly the trait budget at base 240
+   * — so the two measurements disagree, and they sit on either side of the 28/10/2026
+   * rebalance. The simulator models the game as it is now, where the server itself reports
+   * the off hand; a recording from before that patch keeps what it measured, under the flag
+   * the replay specs already carry for everything recorded up to 09/2026.
+   *
+   * That flag marks where each measurement holds, not a documented change: no patch note
+   * says the rebalance moved this, and any other pre-rebalance difference would look the
+   * same from here. A dual-wield recording with a level-5 off hand made after 28/10/2026
+   * is what would tell the two apart.
+   */
+  private get offHandPAtkOrSMatk(): number {
+    if (this.model?.skillFormulaVersion === 'pre-rebalance') return 0;
+
+    return this.leftWeaponData?.data?.pAtkOrSMatk ?? 0;
+  }
+
+  /**
+   * True when the character is swinging a weapon in each hand.
+   *
+   * Katars are excluded the way renewal rAthena excludes them — `is_attack_left_handed(...)
+   * && sd->status.weapon != W_KATAR` — and they are two-handed anyway, so the off hand
+   * cannot be filled; the guard is here so the katar's own double-attack branch stays the
+   * only thing that reads it. The class list is `AllowLeftWeaponMapper`, which is already
+   * what decides whether the off-hand slot is offered at all.
+   */
+  private isDualWielding(): boolean {
+    if (!AllowLeftWeaponMapper[this._class.className]) return false;
+    if (this.weaponData?.data?.typeName === 'katar') return false;
+
+    return !!this.leftWeaponData?.data?.typeName;
+  }
+
+  /**
+   * The two hands of a dual-wield normal attack, or nothing at all when single wielding —
+   * single wielding never enters rAthena's hand branch, so it takes no rate, not even a
+   * 100% one that would merely round the same number twice.
+   */
+  private getBasicAttackHands(): { main?: BasicAttackHand; off?: BasicAttackHand } {
+    if (!this.isDualWielding()) return {};
+
+    const { right, left, rightPercent, leftPercent } = getHandRates({
+      className: this._class.className,
+      learnedRight: this.totalBonus['weapon_right'],
+      learnedLeft: this.totalBonus['weapon_left'],
+    });
+
+    return {
+      main: { rate: right, percent: rightPercent, label: 'Mão direita', isOffHand: false },
+      off: { rate: left, percent: leftPercent, label: 'Mão esquerda', isOffHand: true },
+    };
+  }
+
+  /**
+   * The element the off hand's strike lands with.
+   *
+   * An endow, a converter, Ventania, an Insígnia or the ammunition overrides both hands at
+   * once, so the two agree; it is only when the attack's element is the main *weapon's*
+   * own that the hands can differ, and then each takes its own. Comparing against the main
+   * weapon's element is how that case is told apart, since `calcPropertyAtkType` falls back
+   * to exactly that value when nothing overrides it.
+   */
+  private getOffHandPropertyAtk(propertyAtk: ElementType): ElementType {
+    const mainWeaponEle = this.weaponData?.data?.propertyAtk;
+    if (propertyAtk !== mainWeaponEle) return propertyAtk;
+
+    return this.leftWeaponData?.data?.propertyAtk ?? ElementType.Neutral;
   }
 
   get criMultiplier() {
@@ -602,6 +703,18 @@ export class DamageCalculator {
     return 100 + bonus;
   }
 
+  /** Lex Aeterna — the target takes double damage from the next attack, of any kind, and the
+   *  status ends there (client text of skill 78; rAthena battle_calc_damage, `damage *= 2`).
+   *  It works on bosses and has no melee/ranged/magical gate.
+   *
+   *  "The next attack" is one damage instance, and this stage has no notion of which one is
+   *  first: the doubled number is what the cast that consumes Lex Aeterna lands for. Read
+   *  with it on, the hit lines are that one cast; the DPS line is not a sustained figure, and
+   *  a skill that lands as several separate packets only has its first one doubled in game. */
+  private _getLexAeternaMultiplier(): number {
+    return this.totalBonus['lexAeterna'] ? 200 : 0;
+  }
+
   /** Profanação (Profanar Arma's [Shadow Scar]) — each stack on the target takes 3% off its
    *  melee physical resistance, stacking to 20 for 60% (bROWiki). rAthena applies it as a
    *  plain multiplier on the finished damage, not as a DEF reduction:
@@ -630,6 +743,7 @@ export class DamageCalculator {
     const sources = [
       this._getRaidMultiplier(),
       this._getGravitationBonus(),
+      this._getLexAeternaMultiplier(),
       this._getQuakeBonus(atkType),
       ...(atkType === SkillType.MELEE
         ? [this._getDarkClawBonus(atkType), this._getShadowScarBonus(atkType)]
@@ -740,6 +854,7 @@ export class DamageCalculator {
       isEquipShield: this.model.shield > 0,
       aspd: this.totalBonus.aspd,
       aspdPercent: this.totalBonus.aspdPercent,
+      aspdFixed: this.totalBonus.aspdFixed || 0,
       decreaseSkillAspdPercent: this.totalBonus.decreaseSkillAspdPercent,
     });
 
@@ -892,26 +1007,8 @@ export class DamageCalculator {
    *   - `woe`: the WoE-castle global layer (mode + channel), not gear.
    * All are empty/1 whenever no player target is active.
    */
-  private getPvpReductionParts(params: { dmgType: 'physical' | 'magical'; isSkill: boolean; isMelee: boolean; attackElement: string }): {
-    steps: DefenderReductionStep[];
-    defender: number;
-    woe: number;
-  } {
-    if (this.pvp.mode === 'none') return { steps: [], defender: 1, woe: 1 };
-
-    const steps = defenderReductionSteps({
-      bonus: this.pvp.defenderBonus,
-      dmgType: params.dmgType,
-      attackerRace: this.pvp.attackerRace,
-      attackerElement: (params.attackElement || 'neutral').toLowerCase(),
-      attackerSize: 'm', // players are Medium
-      attackerType: 'normal', // players are Normal class
-      isRanged: !params.isMelee, // ranged bow / ranged skill gates dmg_taken_range
-    });
-    const defender = steps.reduce((mult, s) => mult * s.factor, 1);
-    const channel = pvpChannelOf({ isSkill: params.isSkill, isMelee: params.isMelee });
-    const woe = woeGlobalMultiplier(this.pvp.mode, channel);
-    return { steps, defender, woe };
+  private getPvpReductionParts(params: { dmgType: 'physical' | 'magical'; isSkill: boolean; isMelee: boolean; attackElement: string; skillName?: string }): PvpReductionParts {
+    return pvpReductionParts(this.pvp, { ...params, isMisc: MISC_DAMAGE_SKILL_IDS.has(SKILL_ID_BY_NAME[params.skillName]) });
   }
 
   /**
@@ -934,10 +1031,19 @@ export class DamageCalculator {
     }
     if (parts.woe !== 1) {
       total = floor(total * parts.woe);
-      push?.('Redução da guerra', total);
-      emit?.('pvpWoeReduction', 'Redução da guerra', total, [], { multiplier: parts.woe });
+      const label = pvpLayerLabel(this.pvp.mode);
+      push?.(label, total);
+      emit?.('pvpWoeReduction', label, total, [], { multiplier: parts.woe });
     }
     return total;
+  }
+
+  /** Chance (0-100) that the player target blocks this attack; 0 against a monster. */
+  private getBlockChance(dmgType: 'physical' | 'magical', skillName?: string): number {
+    const skillId = SKILL_ID_BY_NAME[skillName];
+    const ignoresBlock = MISC_DAMAGE_SKILL_IDS.has(skillId) || IGNORES_AUTO_GUARD_SKILL_IDS.has(skillId);
+
+    return this.pvp.mode === 'none' ? 0 : targetBlockChance({ bonus: this.pvp.defenderBonus, dmgType, ignoresBlock });
   }
 
   private getSkillBonus(skillName: string) {
@@ -1205,9 +1311,15 @@ export class DamageCalculator {
     return { total: skillAtk + buffAtk + uiMastery + hiddenMastery, skillAtk, buffAtk, uiMastery, hiddenMastery };
   }
 
-  private getWeaponAtk(params: { isEDP: boolean; sizePenalty: number; }) {
+  /**
+   * `weapon` defaults to the main hand. The off hand passes its own `Weapon` so the second
+   * strike of a dual-wield attack is built from its own base ATK, weapon level (which sets
+   * the variance) and refine — everything else about the character is shared, exactly as
+   * rAthena builds `damage2` from `sstatus->lhw` through the same formula as `damage`.
+   */
+  private getWeaponAtk(params: { isEDP: boolean; sizePenalty: number; weapon?: Weapon; }) {
     const { isEDP, sizePenalty } = params;
-    const { baseWeaponAtk, baseWeaponLevel, refineBonus, overUpgradeBonus, highUpgradeBonus } = this.weaponData.data;
+    const { baseWeaponAtk, baseWeaponLevel, refineBonus, overUpgradeBonus, highUpgradeBonus } = (params.weapon ?? this.weaponData).data;
     const variant = baseWeaponAtk * baseWeaponLevel * 0.05;
 
     let pseudoElementAtk = undefined;
@@ -1324,7 +1436,7 @@ export class DamageCalculator {
     return this.toPercent(pMultiplier);
   }
 
-  private calcTotalAtk(params: { propertyAtk: ElementType; isEDP: boolean; sizePenalty: number; isExcludeCannanball: boolean; isAmmoAttack: boolean; }) {
+  private calcTotalAtk(params: { propertyAtk: ElementType; isEDP: boolean; sizePenalty: number; isExcludeCannanball: boolean; isAmmoAttack: boolean; weapon?: Weapon; }) {
     const { propertyAtk, isEDP, sizePenalty, isExcludeCannanball, isAmmoAttack } = params;
     const propertyMultiplier = this.getPropertyMultiplier(propertyAtk);
 
@@ -1372,7 +1484,7 @@ export class DamageCalculator {
         : this.getPropertyMultiplier(ElementType.Neutral);
     const statusAtk = this.getStatusAtk() * 2 * statusAtkMultiplier;
 
-    const { totalMin: _weaMin, totalMax: weaMax, totalMaxOver: weaMaxOver, parts: weaponAtkParts } = this.getWeaponAtk({ sizePenalty, isEDP });
+    const { totalMin: _weaMin, totalMax: weaMax, totalMaxOver: weaMaxOver, parts: weaponAtkParts } = this.getWeaponAtk({ sizePenalty, isEDP, weapon: params.weapon });
     const weaMin = this.isMaximizeWeapon ? weaMax : _weaMin;
 
     const aMin = this.getAtkGroupA({ totalAtk: weaMin + extraAtk });
@@ -1641,7 +1753,7 @@ export class DamageCalculator {
     // skillMinDamage/skillMaxDamage, so the HUD can show the real per-hit formula
     // instead of an approximation. Every other call (rawMinNoCri/rawMaxNoCri) omits it.
     const skillBonusKey = String(SKILL_ID_BY_NAME[skillName] ?? skillName);
-    const debuffKeys = ['raid', 'gravitation', ...(isMelee ? ['quake', 'darkClaw'] : ['quake', 'sporeExplosion', 'oleumSanctum'])];
+    const debuffKeys = [...TARGET_DEBUFF_KEYS, ...(isMelee ? ['quake', 'darkClaw'] : ['quake', 'sporeExplosion', 'oleumSanctum'])];
 
     // Also builds the node-graph view (`graphNodes`) when passed — a 1:1 mirror of the
     // `trace` steps below, `emit()` recording both at once so they can never drift.
@@ -1812,7 +1924,7 @@ export class DamageCalculator {
     // Built once (not per min/max/noCri call of skillFormula, nor per hit) — its inputs
     // are fixed for this skill calc. Also reused by the extraDmgCri cut below.
     const pvpParts = this.pvp.mode !== 'none'
-      ? this.getPvpReductionParts({ dmgType: 'physical', isSkill: true, isMelee, attackElement: propertyAtk })
+      ? this.getPvpReductionParts({ dmgType: 'physical', isSkill: true, isMelee, attackElement: propertyAtk, skillName })
       : null;
     const {
       totalMin,
@@ -2220,8 +2332,8 @@ export class DamageCalculator {
       }
       total = floor(total * debuffMultiplier);
       if (debuffMultiplier !== 1) {
-        push('Debuff no monstro', total, ['raid', 'gravitation']);
-        emit('debuff', 'Debuff no monstro', total, ['raid', 'gravitation'], { multiplier: debuffMultiplier });
+        push('Debuff no monstro', total, TARGET_DEBUFF_KEYS);
+        emit('debuff', 'Debuff no monstro', total, TARGET_DEBUFF_KEYS, { multiplier: debuffMultiplier });
       }
 
       if (!!finalDmgFormula && typeof finalDmgFormula === 'function') {
@@ -2359,8 +2471,8 @@ export class DamageCalculator {
     };
   }
 
-  private calcBasicDamage(params: { totalMin: number; totalMax: number; minAtkNodes?: DamageFormulaNode[]; maxAtkNodes?: DamageFormulaNode[]; }) {
-    const { totalMax, totalMin, minAtkNodes, maxAtkNodes } = params;
+  private calcBasicDamage(params: { totalMin: number; totalMax: number; minAtkNodes?: DamageFormulaNode[]; maxAtkNodes?: DamageFormulaNode[]; hand?: BasicAttackHand; }) {
+    const { totalMax, totalMin, minAtkNodes, maxAtkNodes, hand } = params;
     const { range, melee, dmg } = this.totalBonus;
     const isRangeType = this.isRangeAtk();
     const dmgType = isRangeType ? SkillType.RANGE : SkillType.MELEE;
@@ -2419,9 +2531,18 @@ export class DamageCalculator {
       if (isCalcDef) total = total - softDef;
       if (isCalcDef) emit('basicSoftDef', `DEF -${this.fmtCalc(softDef)}`, total);
       total = floor(total * debuffMultiplier);
-      if (debuffMultiplier !== 1) emit('basicDebuff', 'Debuff no monstro', total, ['raid', 'gravitation'], debuffMultiplier);
+      if (debuffMultiplier !== 1) emit('basicDebuff', 'Debuff no monstro', total, TARGET_DEBUFF_KEYS, debuffMultiplier);
       total = floor(total * pvpMult); // PVP: última linha (1 when no player target)
       if (pvpMult !== 1) emit('basicPvp', 'Redução PVP', total, [], pvpMult);
+      // Dual wielding, last of all: rAthena's battle_calc_attack_left_right_hands runs
+      // after the weapon-attack path is otherwise complete and scales the finished damage
+      // — `ATK_RATER(wd->damage, 70 + skill*10)` for the right hand, `ATK_RATEL(wd->damage2,
+      // 50 + skill*10)` for the left — then clamps each to 1, which is what the floor below
+      // does. Absent while single wielding, where the branch is never entered at all.
+      if (hand) {
+        total = floor(total * hand.rate);
+        emit(hand.isOffHand ? 'basicOffHandMastery' : 'basicMainHandMastery', `${hand.label} ${this.fmtCalc(hand.percent)}%`, total, [hand.isOffHand ? 'weapon_left' : 'weapon_right'], hand.rate);
+      }
 
       const final = this.toPreventNegativeDmg(total);
       if (final !== total) emit('basicFloor', 'Dano mínimo', final);
@@ -2452,8 +2573,8 @@ export class DamageCalculator {
     return { basicMinDamage, basicMaxDamage, basicFormulaGraph: minResult.graph && maxResult.graph ? { min: { nodes: minResult.graph }, max: { nodes: maxResult.graph } } : undefined };
   }
 
-  private calcBasicCriDamage(params: { totalMaxAtk: number; totalMaxAtkOver: number; maxAtkNodes?: DamageFormulaNode[]; maxOverAtkNodes?: DamageFormulaNode[]; }) {
-    const { totalMaxAtk, totalMaxAtkOver, maxAtkNodes, maxOverAtkNodes } = params;
+  private calcBasicCriDamage(params: { totalMaxAtk: number; totalMaxAtkOver: number; maxAtkNodes?: DamageFormulaNode[]; maxOverAtkNodes?: DamageFormulaNode[]; hand?: BasicAttackHand; }) {
+    const { totalMaxAtk, totalMaxAtkOver, maxAtkNodes, maxOverAtkNodes, hand } = params;
     const { range, melee, criDmg, dmg } = this.totalBonus;
 
     const bonusCriDmgMultiplier = this.toPercent((criDmg || 0) + 100);
@@ -2505,9 +2626,15 @@ export class DamageCalculator {
       total = floor(total * this.criMultiplier);
       emit('basicCriBase', `Crítico base ${this.fmtCalc(round(this._BASE_CRI_MULTIPLIER * 100, 0))}% + T.Crít ${this.fmtCalc(this.traitBonus.cRate)}%`, total, ['cRate'], this.criMultiplier);
       total = floor(total * debuffMultiplier);
-      if (debuffMultiplier !== 1) emit('basicCriDebuff', 'Debuff no monstro', total, ['raid', 'gravitation'], debuffMultiplier);
+      if (debuffMultiplier !== 1) emit('basicCriDebuff', 'Debuff no monstro', total, TARGET_DEBUFF_KEYS, debuffMultiplier);
       total = floor(total * pvpMult); // PVP: última linha (1 when no player target)
       if (pvpMult !== 1) emit('basicCriPvp', 'Redução PVP', total, [], pvpMult);
+      // Same last step as the ordinary basic attack — a critical is still a normal attack,
+      // so it goes through battle_calc_attack_left_right_hands exactly the same way.
+      if (hand) {
+        total = floor(total * hand.rate);
+        emit(hand.isOffHand ? 'basicCriOffHandMastery' : 'basicCriMainHandMastery', `${hand.label} ${this.fmtCalc(hand.percent)}%`, total, [hand.isOffHand ? 'weapon_left' : 'weapon_right'], hand.rate);
+      }
 
       const final = this.toPreventNegativeDmg(total);
       if (final !== total) emit('basicCriFloor', 'Dano mínimo', final);
@@ -2564,13 +2691,46 @@ export class DamageCalculator {
       isAmmoAttack: this.isRangeAtk() || !this.weaponData?.data?.typeName,
     });
 
-    let { basicMinDamage, basicMaxDamage, basicFormulaGraph } = this.calcBasicDamage({ totalMin: totalMin, totalMax: totalMaxOver, minAtkNodes, maxAtkNodes: maxOverAtkNodes });
+    // Dual wielding splits the normal attack in two. The main hand keeps this whole path
+    // and its formula graph, now scaled by the right-hand rate; the off hand runs the same
+    // pipeline again below with its own weapon and is reported on its own line, because
+    // the two are separate damage values in the game too (`wd->damage` and `wd->damage2`)
+    // and summing them into one min–max would invent a range neither strike ever rolls.
+    const hands = this.getBasicAttackHands();
+    let { basicMinDamage, basicMaxDamage, basicFormulaGraph } = this.calcBasicDamage({ totalMin: totalMin, totalMax: totalMaxOver, minAtkNodes, maxAtkNodes: maxOverAtkNodes, hand: hands.main });
     let { criMinDamage, criMaxDamage, basicFormulaGraphCri } = this.calcBasicCriDamage({
       totalMaxAtk: totalMax,
       totalMaxAtkOver: totalMaxOver,
       maxAtkNodes,
       maxOverAtkNodes,
+      hand: hands.main,
     });
+
+    let offHand: OffHandDamage | undefined;
+    if (hands.off) {
+      const offPropertyAtk = this.getOffHandPropertyAtk(propertyAtk);
+      const offTotals = this.calcTotalAtk({
+        propertyAtk: offPropertyAtk,
+        sizePenalty,
+        isEDP: this.isActiveEDP(''),
+        isExcludeCannanball: true,
+        // The off hand is always a melee weapon — nothing that fires ammunition can be
+        // held there — so the quiver never joins its strike.
+        isAmmoAttack: false,
+        weapon: this.leftWeaponData,
+      });
+      const offBasic = this.calcBasicDamage({ totalMin: offTotals.totalMin, totalMax: offTotals.totalMaxOver, hand: hands.off });
+      const offCri = this.calcBasicCriDamage({ totalMaxAtk: offTotals.totalMax, totalMaxAtkOver: offTotals.totalMaxOver, hand: hands.off });
+      offHand = {
+        offHandMinDamage: offBasic.basicMinDamage,
+        offHandMaxDamage: offBasic.basicMaxDamage,
+        offHandCriMinDamage: offCri.criMinDamage,
+        offHandCriMaxDamage: offCri.criMaxDamage,
+        offHandPropertyAtk: offPropertyAtk,
+        mainHandRate: hands.main.percent,
+        offHandRate: hands.off.percent,
+      };
+    }
 
     const criShield = this.monster.data.criShield;
     const misc = this.getMiscData();
@@ -2603,6 +2763,7 @@ export class DamageCalculator {
     let basicPropertyAtk = propertyAtk;
     let basicPropertyMultiplier = propertyMultiplier;
     let basicAccuracy = misc.accuracy;
+    let basicBlockChance = this.getBlockChance('physical');
 
     // Punho Arcano turns each ordinary attack into one magical hit from the interrupted
     // bolt. It is an active state, not an attack that can be put in the skill rotation.
@@ -2630,15 +2791,21 @@ export class DamageCalculator {
         basicPropertyAtk = fistDamage.propertyAtk;
         basicPropertyMultiplier = fistDamage.propertyMultiplier;
         basicAccuracy = 100;
+        basicBlockChance = this.getBlockChance('magical');
       }
     }
+    // Both hands swing on the same attack command, so one attack cycle delivers both
+    // strikes and the DPS counts them together. This is where equipping an off hand stops
+    // being a pure loss: it buys a second strike at the price of the ASPD the engine
+    // already charged for it.
     const basicDps = calcDmgDps({
       accRate: basicAccuracy,
+      blockChance: basicBlockChance,
       cri: criRateToMonster,
-      criDmg: floor((criMinDamage + criMaxDamage) / 2),
+      criDmg: floor((criMinDamage + criMaxDamage) / 2) + (offHand ? floor((offHand.offHandCriMinDamage + offHand.offHandCriMaxDamage) / 2) : 0),
       hitsPerSec: basicAspd.hitsPerSec,
-      max: basicMaxDamage,
-      min: basicMinDamage,
+      max: basicMaxDamage + (offHand?.offHandMaxDamage ?? 0),
+      min: basicMinDamage + (offHand?.offHandMinDamage ?? 0),
     });
 
     const { pAtk, sMatk, cRate } = this.traitBonus;
@@ -2659,12 +2826,14 @@ export class DamageCalculator {
       criRateBreakdown,
       totalPene: this.isActiveInfilltration ? 100 : this.getTotalPhysicalPene(),
       accuracy: basicAccuracy,
+      blockChance: basicBlockChance,
       basicDps,
       pAtk,
       sMatk,
       cRate,
       basicFormulaGraph,
       basicFormulaGraphCri,
+      ...offHand,
     };
 
     const [, _skillName, skillLevelStr] = skillValue?.match(/(.+)==(\d+)/) ?? [];
@@ -2674,7 +2843,7 @@ export class DamageCalculator {
     // link or saved simulation built before the merge still carries it. Without the alias
     // leg such a rotation row resolves to nothing, which `isValidSkill` below reads as
     // "basic attack only" — the row would silently stop dealing damage.
-    let skillData = args.skillData ? applyPreviewBuffs(resolveRebalancedSkill(args.skillData, this.infoForClass.model.skillFormulaVersion))
+    let skillData = args.skillData ? this.resolveGivenSkill(args.skillData)
       : findRotationSkill(this._class.getAtkSkills(this.infoForClass.model.skillFormulaVersion), skillValue);
     const isValidSkill = !!_skillName && !!skillLevelStr && typeof skillData?.formula === 'function';
 
@@ -2782,7 +2951,7 @@ export class DamageCalculator {
       // What the branch still skips is skipped on purpose — the custom formulas subtract
       // DEF, scale by the element and read their own equip-skill bonus themselves.
       const pvpPartsCustom = this.pvp.mode !== 'none'
-        ? this.getPvpReductionParts({ dmgType: isMatk ? 'magical' : 'physical', isSkill: true, isMelee, attackElement: skillPropertyAtk })
+        ? this.getPvpReductionParts({ dmgType: isMatk ? 'magical' : 'physical', isSkill: true, isMelee, attackElement: skillPropertyAtk, skillName })
         : null;
       const rawCustom = customFormula({
         ...formulaParams,
@@ -2911,6 +3080,7 @@ export class DamageCalculator {
     const skillAccRate = isHit100 || isMatk ? 100
       : skillData.accuracy ? hitChance(skillData.accuracy({ ...formulaParams, accuracy: misc.rawHitRate }), misc.totalPerfectHit)
       : misc.accuracy;
+    const skillBlockChance = this.getBlockChance(isMatk ? 'magical' : 'physical', skillName);
     const { avgCriDamage, avgNoCriDamage } = calculated;
 
     const isAutoSpell = autoSpellChance != 1;
@@ -2937,6 +3107,7 @@ export class DamageCalculator {
         criDmg: skillDpsInputCriDmg,
         hitsPerSec: skillHitsPerSec,
         accRate: skillAccRate,
+        blockChance: skillBlockChance,
       });
     const skillDps = floor(totalHit * oneHitDps * autoSpellChance);
     const hitKill = Math.ceil(this.monster.data.hp / minDamage);
@@ -2966,6 +3137,7 @@ export class DamageCalculator {
       skillMaxDamageNoCri: calculated.rawMaxNoCri,
       skillHit: skillData?.hit || 1,
       skillAccuracy: skillAccRate,
+      skillBlockChance,
       skillDps,
       skillHitKill: hitKill,
       skillCriRateToMonster: actualCri,
@@ -3007,6 +3179,13 @@ export class DamageCalculator {
     return { basicDmg, misc, skillDmg, skillAspd, basicAspd };
   }
 
+  /** A skill handed in rather than looked up, put through the same layers the class catalog applies. */
+  private resolveGivenSkill(skill: AtkSkillModel): AtkSkillModel {
+    const resolved = applyPreviewBuffs(resolveRebalancedSkill(skill, this.infoForClass.model.skillFormulaVersion));
+
+    return this._class.isRosMode ? applyRosSkill(resolved) : resolved;
+  }
+
   /** Combo Rápido casts three *different* skills, each through its own damage path.
    * Garra de Tigre is the ordinary version, not the stronger manual combo version.
    * https://browiki.org/wiki/Combo_R%C3%A1pido (tracker PciDnRUoYW6FMh3lNXp4)
@@ -3044,7 +3223,7 @@ export class DamageCalculator {
     const max = pieces.reduce((sum, piece) => sum + piece.damage.skillMaxDamage * piece.damage.skillTotalHit, 0);
     // The sequence itself lasts four seconds even when its cooldown is shorter.
     const timing = calcSkillAspd({
-      skillData: { ...flashSkill, cd: 18 - flashLevel * 3 },
+      skillData: flashSkill,
       status: this.status,
       totalEquipStatus: this.totalBonus,
       skillLevel: flashLevel,
@@ -3052,7 +3231,8 @@ export class DamageCalculator {
     const hitPeriod = Math.max(4, timing.hitPeriod);
     const skillAspd = { ...timing, hitPeriod, totalHitPerSec: floor(1 / hitPeriod, 6) };
     const hitsPerSec = Math.min(skillAspd.totalHitPerSec, base.basicAspd.hitsPerSec);
-    const skillDps = calcDmgDps({ min, max, cri: 0, criDmg: 0, hitsPerSec, accRate: base.misc.accuracy });
+    const skillBlockChance = this.getBlockChance('physical');
+    const skillDps = calcDmgDps({ min, max, cri: 0, criDmg: 0, hitsPerSec, accRate: base.misc.accuracy, blockChance: skillBlockChance });
     const components: SkillDamageComponent[] = pieces.map((piece) => ({
       label: `${piece.label} Nv ${piece.level}`,
       hits: piece.damage.skillTotalHit,
@@ -3071,6 +3251,7 @@ export class DamageCalculator {
       skillCanCri: false,
       skillCriRateToMonster: 0,
       skillAccuracy: base.misc.accuracy,
+      skillBlockChance,
       skillDps,
       skillHitKill: min ? Math.ceil(this.monster.data.hp / min) : 0,
       skillBonusFromEquipment: 0,

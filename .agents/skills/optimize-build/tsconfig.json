@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.backend-tests.json",
+  "compilerOptions": { "noEmit": true, "noPropertyAccessFromIndexSignature": false },
+  "include": ["optimizer.ts"]
+}

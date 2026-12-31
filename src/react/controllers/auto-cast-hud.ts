@@ -336,7 +336,7 @@ public readonly itemDescriptions: ItemDescriptionStore,
     const criDmg = isEffected ? dmg.effectedBasicCriDamageMin : dmg.criMinDamage;
     return basicDpsBreakdown({
       min: min ?? 0, max: max ?? 0, criDmg: criDmg ?? 0,
-      criRate: sim.criticalRate, accuracy: dmg.accuracy ?? 0,
+      criRate: sim.criticalRate, accuracy: dmg.accuracy ?? 0, blockChance: dmg.blockChance,
       hitsPerSec: sim.attacksPerSecond,
     });
   }
@@ -355,6 +355,7 @@ public readonly itemDescriptions: ItemDescriptionStore,
       criDmg: dmg.skillDpsInputCriDmg,
       criRate: dmg.skillCriRateToMonster,
       accuracy: dmg.skillAccuracy,
+      blockChance: dmg.skillBlockChance,
       totalHit: dmg.skillTotalHit,
     });
   }

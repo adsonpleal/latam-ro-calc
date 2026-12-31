@@ -1,4 +1,4 @@
-import { AdditionalBonusInput, InfoForClass } from '../models/info-for-class.model';
+import { InfoForClass } from '../models/info-for-class.model';
 import { ClassName } from './_class-name';
 import { ActiveSkillModel, AtkSkillModel, PassiveSkillModel } from './_character-base.abstract';
 import { Mage } from './Mage';
@@ -456,21 +456,5 @@ export class Scholar extends Mage {
     }
 
     return atk;
-  }
-
-  override setAdditionalBonus(params: AdditionalBonusInput) {
-    const { totalBonus, weapon } = params;
-    if (!this.bonuses?.masteryAtks) return totalBonus;
-
-    const typeName = weapon?.data?.typeName;
-    const { masteryAtks, equipAtks } = this.bonuses;
-
-    let aspdPercent = 0;
-    for (const [_skillName, bonus] of Object.entries({ ...masteryAtks, ...equipAtks })) {
-      aspdPercent += bonus[`${typeName}_aspdPercent`] || 0;
-    }
-    totalBonus.aspdPercent = (totalBonus.aspdPercent || 0) + aspdPercent;
-
-    return totalBonus;
   }
 }

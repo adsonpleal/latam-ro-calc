@@ -19,6 +19,9 @@ import './help-improve.css';
 import './topbar.css';
 import './elemental-table.css';
 import './locale-first-run.css';
+import './cookie-notice.css';
 import './ro-calculator.css';
+// RO Stars mode, whose views load on demand like the Cura panel's.
+import './ros.css';
 // Last: the responsive bands adjust the sheets above.
 import './responsive.css';

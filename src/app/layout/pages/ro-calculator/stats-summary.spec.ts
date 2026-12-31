@@ -148,7 +148,7 @@ describe('buildStatsSummary — the groups', () => {
   // taller than the two input cells it sits beside. Back at the 8 / 8 / 7 it was designed
   // at: the sustain family briefly took five rows in this column, and now the four
   // healing/regen ones sit behind the Recursos link (see `sustain` below) and the
-  // reflected-damage one behind the Defesa one (./reduction-breakdown).
+  // reflected-damage one behind the Defesa one (core/reduction-breakdown).
   it('pairs the groups into three columns of roughly equal depth', () => {
     const view = buildStatsSummary(summary(), null, OPTS);
 

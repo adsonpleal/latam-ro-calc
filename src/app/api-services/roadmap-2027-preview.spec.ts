@@ -274,8 +274,11 @@ describe('ROADMAP 2027 preview items', () => {
     // The other half of the same invariant, and the mechanical proof of the release note's
     // "Nada do que já está no jogo foi alterado": no shipped, unflagged item may offer an
     // enchant this change newly revealed.
+    // Only the ones still waiting count: an enchant the client has since shipped is no
+    // longer revealed by this change, and the gear it belongs to usually ships with it —
+    // the Cristais de Varmunt and the Rune set graduated together on 10/12/2026.
     const revealed = new Set(
-      ALL.filter((id) => db[id].itemTypeId === ItemTypeId.ENCHANT).map((id) => db[id].aegisName),
+      ALL.filter((id) => db[id].itemTypeId === ItemTypeId.ENCHANT && !shipped(id)).map((id) => db[id].aegisName),
     );
     const leaked: string[] = [];
     for (const [key, item] of Object.entries(db)) {

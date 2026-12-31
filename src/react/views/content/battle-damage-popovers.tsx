@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Render, displayPipe, interpolate, parseStyle, normalizeStyle, identityKey } from '../render';
 import { useText } from '../../state/use-text';
+import { BlockChanceRow } from './block-chance-row';
 export function Content({vm, services}: {vm: any; services: any}) {
 const t = useText();
 return <>{(() => { const graphCluster = (context: any) => { const c = context["c"];
@@ -75,6 +76,7 @@ return <>
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.noCriPart')}</Render>
 <Render tag="span" props={{}}>{interpolate(["",""], [displayPipe("number", m.noCriPart, ["1.0-0"], services)])}</Render></Render></></> : plainMean({}); })()}
 
+<BlockChanceRow chance={m.blockChance} services={services} />
 <Render tag="div" props={{"className": ["kv total"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.avgPerHit')}</Render>
 <Render tag="span" props={{"className": ["teal"].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", m.avgDamagePerHit, ["1.0-0"], services)])}</Render></Render>
 {(() => { const __condition17 = (m.totalHit > 1);  return __condition17 ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.timesHits')}</Render>

@@ -291,6 +291,45 @@ describe('DamageCalculator Gravitação increases damage taken (+10%, phys & mag
 });
 
 /**
+ * Lex Aeterna (skill 78): "Permite que um alvo receba o dobro de dano no próximo ataque,
+ * cancelando o efeito de Lex Aeterna logo em seguida." rAthena doubles the finished damage
+ * of that attack in battle_calc_damage, whatever its kind, and has no boss branch.
+ *
+ * Recording se-betelgeuse-firmamento-240 is where it was needed: the boss has the icon lit
+ * (EFST 22) when a Firmamento lands for 541,9 M, twice what the build reaches without it.
+ */
+describe('DamageCalculator Lex Aeterna doubles the damage taken', () => {
+  it('doubles melee, ranged and magical damage alike', () => {
+    const dc = makeCalc({ lexAeterna: 1 });
+    (dc as any).monster.data.type = 'normal';
+    for (const t of [SkillType.MELEE, SkillType.RANGE, SkillType.MAGICAL]) {
+      expect((dc as any).getDebuffMultiplier(t)).toBe(2);
+    }
+  });
+
+  it('is not reduced against boss monsters', () => {
+    const dc = makeCalc({ lexAeterna: 1 });
+    (dc as any).monster.data.type = 'boss';
+    for (const t of [SkillType.MELEE, SkillType.RANGE, SkillType.MAGICAL]) {
+      expect((dc as any).getDebuffMultiplier(t)).toBe(2);
+    }
+  });
+
+  it('compounds with the other damage-taken debuffs', () => {
+    const dc = makeCalc({ lexAeterna: 1, quake: 50 });
+    (dc as any).monster.data.type = 'boss';
+    expect((dc as any).getDebuffMultiplier(SkillType.MELEE)).toBeCloseTo(2 * 1.5, 10);
+    expect((dc as any).getDebuffMultiplier(SkillType.MAGICAL)).toBe(2);
+  });
+
+  it('is a no-op when the debuff is off', () => {
+    const dc = makeCalc({ lexAeterna: 0 });
+    (dc as any).monster.data.type = 'normal';
+    expect((dc as any).getDebuffMultiplier(SkillType.MELEE)).toBe(1);
+  });
+});
+
+/**
  * Profanação, the target state Profanar Arma (SHC_ENCHANTING_SHADOW 5293) applies. Each stack
  * takes 3% off the target's melee physical resistance and they cap at 20, for 60% — bROWiki
  * https://browiki.org/wiki/Profanar_Arma. rAthena spends it as a plain multiplier on the

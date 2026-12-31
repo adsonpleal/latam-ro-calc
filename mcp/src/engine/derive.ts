@@ -72,14 +72,17 @@ export function applySkillMaps(model: MainModel, char: CharacterBase): void {
  * Validate `selectedAtkSkill` against the class's offensive skills, falling back to
  * the class default. Accepts the three forms the picker produces: a skill's own
  * `value`, one of its `values[]` variants, or an entry from its `levelList[]`.
+ *
+ * Returns false when the wanted skill is not the class's and the default took its place.
  */
-export function resolveAtkSkill(model: MainModel, char: CharacterBase): void {
-  const atkSkills = char.atkSkills;
+export function resolveAtkSkill(model: MainModel, char: CharacterBase): boolean {
+  // A ROS build casts below the last level, and only the ROS catalog lists those levels.
+  const atkSkills = char.isRosMode ? char.getAtkSkills() : char.atkSkills;
   const fallback = defaultAtkSkill(atkSkills);
   const wanted = model.selectedAtkSkill;
   if (!wanted) {
     model.selectedAtkSkill = fallback;
-    return;
+    return true;
   }
 
   const direct = atkSkills.find((a) => a.value === wanted || (Array.isArray(a.values) && a.values.includes(wanted)));
@@ -87,5 +90,9 @@ export function resolveAtkSkill(model: MainModel, char: CharacterBase): void {
 
   if (direct?.value) model.selectedAtkSkill = direct.value;
   else if (byLevel?.value) model.selectedAtkSkill = wanted;
-  else model.selectedAtkSkill = fallback;
+  else {
+    model.selectedAtkSkill = fallback;
+    return false;
+  }
+  return true;
 }

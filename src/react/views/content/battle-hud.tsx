@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { Render, displayPipe, interpolate, classNames, parseStyle, normalizeStyle, identityKey } from '../render';
 import { sanitizeHtml } from '../../ui/sanitize-html';
 import { useRichText, useText } from '../../state/use-text';
+import { BlockChanceRow } from './block-chance-row';
 export function Content({vm, services}: {vm: any; services: any}) {
 const t = useText();
 const rich = useRichText();
@@ -133,7 +134,7 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "isComparing": vm.isComparing,
 "selectedChancesChange": (event: any) => vm.action(() => { const $event = event; vm.selectedChancesChange.emit($event) }),
 "selectedChances2Change": (event: any) => vm.action(() => { const $event = event; vm.selectedChances2Change.emit($event) })}}></Render>
-{(() => { const __condition21 = (((vm.dmg?.requireTxt || (vm.showLeftWeapon && vm.model?.leftWeapon)) || vm.isAutoSpell) || vm.hasFlashCombo);  return __condition21 ? <><Render tag="div" props={{"className": ["hud-flags"].filter(Boolean).join(' ')}}>{(() => { const __condition22 = vm.dmg?.requireTxt;  return __condition22 ? <><Render tag="app-ui-tag" props={{"severity": "danger",
+{(() => { const __condition21 = ((vm.dmg?.requireTxt || vm.isAutoSpell) || vm.hasFlashCombo);  return __condition21 ? <><Render tag="div" props={{"className": ["hud-flags"].filter(Boolean).join(' ')}}>{(() => { const __condition22 = vm.dmg?.requireTxt;  return __condition22 ? <><Render tag="app-ui-tag" props={{"severity": "danger",
 "value": t('hud.requires'),
 "tooltipPosition": "top",
 "tooltip": {text: vm.dmg?.requireTxt, position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false}}}></Render></> : null; })()}
@@ -141,10 +142,6 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "value": t('hud.flashCombo'),
 "tooltipPosition": "top",
 "tooltip": {text: t('hud.flashComboTip'), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false}}}></Render></> : null; })()}
-{(() => { const __condition24 = (vm.showLeftWeapon && vm.model?.leftWeapon);  return __condition24 ? <><Render tag="app-ui-tag" props={{"severity": "danger",
-"value": t('hud.leftHand'),
-"tooltipPosition": "top",
-"tooltip": {text: t('hud.leftHandTip'), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false}}}></Render></> : null; })()}
 {(() => { const __condition25 = vm.isAutoSpell;  return __condition25 ? <><Render tag="app-ui-tag" props={{"severity": "warning",
 "value": "Autospell",
 "tooltipPosition": "top",
@@ -159,6 +156,7 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "betelgeuseHp": vm.betelgeuseHp,
 "betelgeuseHpOptions": vm.betelgeuseHpOptions,
 "betelgeuseHpChange": (value: number) => vm.action(() => { vm.betelgeuseHpChange.emit(value) }),
+"targetEditUrl": vm.targetEditUrl,
 "spriteUrlOverride": vm.spriteUrlOverride,
 "spriteFallbackUrl": vm.spriteFallbackUrl,
 "reductionCategories": vm.reductionCategories,
@@ -201,6 +199,7 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "autoCastDamageClick": (event: any) => vm.action(() => { const $event = event; vm.openAutoCastDamage($event,sharedDamagePopovers) }),
 "className": ["hud-rot-col"].filter(Boolean).join(' ')}}></Render>
 {(vm.rotationView?.timingUnknown || vm.rotationView2?.timingUnknown) && <p className="pd-note">{t('hud.timingUnknownFull')}</p>}
+{(vm.rotationView?.rateUnconfirmed || vm.rotationView2?.rateUnconfirmed) && <p className="pd-note">{t('hud.rateUnconfirmed')}</p>}
 {(() => { const __condition26 = !vm.rotationView?.timingUnknown && !vm.rotationView2?.timingUnknown && vm.cycle; const c = __condition26; return __condition26 ? <><Render tag="div" props={{"className": ["hud-dps-col",(!(vm.rotation.length) ? "hud-dps-col--empty" : '')].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-hero-strip"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["hud-hero-fig"].filter(Boolean).join(' ')}}><Render tag="div" props={{"className": ["cap2"].filter(Boolean).join(' ')}}>{interpolate(["",""], [vm.isSingleEntryRotation ? 'DPS' : t('hud.dpsCombo')])}</Render>
 <Render tag="div" props={{"className": ["hud-hero-nums"].filter(Boolean).join(' ')}}><Render tag="span" props={{"tooltipPosition": "top",
 "click": (event: any) => vm.action(() => { const $event = event; dpsStepsPanel.toggle($event) }),
@@ -235,15 +234,16 @@ let sharedDamagePopovers: any = vm["sharedDamagePopovers"]; return <>{(() => { c
 "className": ["habps clickable"].filter(Boolean).join(' '),
 "tooltip": {text: t('hud.skillsPerSecTip'), position: "top", className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false},
 "activateWithKeys": true}}>{t('hud.skillsPerSec', { value: displayPipe("number", vm.heroHitsPerSec, ["1.0-2"], services) })}
-{(() => { const __condition33 = (vm.heroHitsPerSecSim !== null);  return __condition33 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
+{(() => { const __condition33 = (vm.heroHitsPerSecSim !== null);  return __condition33 ? <><><Render tag="span" props={{"className": ["vsarrow"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", vm.heroHitsPerSecSim, ["1.0-2"], services)])}</Render></></> : null; })()}</Render></Render></> : cycleLen({}); })()}
 
-{(() => { const __condition34 = vm.rotationView?.ttk; const ttk = __condition34; return __condition34 ? <><Render tag="div" props={{"className": ["hud-meta"].filter(Boolean).join(' ')}}>{' '}{t('ac.diesIn')}{' '}
-<Render tag="b" props={{}}>{interpolate(["",""], [ttk.text])}</Render>
-<Render tag="span" props={{"className": ["hud-sep"].filter(Boolean).join(' ')}}>{"·"}</Render>
-<Render tag="span" props={{}}>{interpolate([""," ",""], [displayPipe("number", vm.rotationView.cyclesToKill, ["1.0-0"], services),vm.killCountLabel])}</Render></Render></> : null; })()}
-{(() => { const __condition35 = !(vm.rotationView?.ttk);  return __condition35 ? <><Render tag="div" props={{"className": ["hud-meta"].filter(Boolean).join(' ')}}>{t('ac.diesIn')}{' '}
-<Render tag="b" props={{}}>{"—"}</Render></Render></> : null; })()}
+{(() => { const v = vm.rotationView; const v2 = vm.comparedRotationView; const kills = (view: any) => view?.ttk ? displayPipe("number", view.cyclesToKill, ["1.0-0"], services) : "—"; return <Render tag="div" props={{"className": ["hud-meta"].filter(Boolean).join(' ')}}>{t('ac.diesIn')}{' '}
+<Render tag="b" props={{}}>{v?.ttk?.text ?? "—"}</Render>
+{v2 ? <><Render tag="span" props={{"className": ["vsarrow"].filter(Boolean).join(' ')}}>{"→"}</Render>
+<Render tag="b" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{v2.ttk?.text ?? "—"}</Render></> : null}
+{(v?.ttk || v2?.ttk) ? <><Render tag="span" props={{"className": ["hud-sep"].filter(Boolean).join(' ')}}>{"·"}</Render>
+<Render tag="span" props={{}}>{kills(v)}{v2 ? <><Render tag="span" props={{"className": ["vsarrow"].filter(Boolean).join(' ')}}>{"→"}</Render>
+<Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{kills(v2)}</Render></> : null}{' '}{vm.killCountLabel}</Render></> : null}</Render>; })()}
 {(() => { const __condition36 = vm.showsFirstCycle;  return __condition36 ? <><Render tag="div" props={{"click": (event: any) => vm.action(() => { const $event = event; firstCyclePanel.toggle($event) }),
 "className": ["hud-meta clickable dotted"].filter(Boolean).join(' '),
 "activateWithKeys": true}}>{' '}{t('hud.firstCycleChip')}{' '}
@@ -377,6 +377,7 @@ const noFormulaTrace = (context: any) => {  return <><Render tag="div" props={{"
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('ac.noCriPartRow', { rate: displayPipe("number", (100 - m.criRate), ["1.0-1"], services) })}</Render>
 <Render tag="span" props={{}}>{interpolate(["",""], [displayPipe("number", m.noCriPart, ["1.0-0"], services)])}</Render></Render></></> : plainMeanParts({}); })()}
 
+<BlockChanceRow chance={m.blockChance} services={services} />
 <Render tag="div" props={{"className": ["kv total"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.avgPerHit')}</Render>
 <Render tag="span" props={{"className": ["teal"].filter(Boolean).join(' ')}}>{interpolate(["",""], [displayPipe("number", m.avgDamagePerHit, ["1.0-0"], services)])}</Render></Render>
 {(() => { const __condition66 = (m.totalHit > 1);  return __condition66 ? <><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('pop.timesHits')}</Render>
@@ -511,16 +512,18 @@ const noFormulaTrace = (context: any) => {  return <><Render tag="div" props={{"
 <Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.basicMinDamage, [], services),displayPipe("number", vm.dmg?.basicMaxDamage, [], services)])}
 {(() => { const __condition99 = vm.isComparing;  return __condition99 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.basicMinDamage, [], services),displayPipe("number", vm.dmg2?.basicMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render>
+{kvPair({"label": t('skd.offHand'),"cur": vm.dmg?.offHandMinDamage,"curMax": vm.dmg?.offHandMaxDamage,"sim": vm.dmg2?.offHandMinDamage,"simMax": vm.dmg2?.offHandMaxDamage,"hidden": (vm.dmg?.offHandMinDamage == null)})}
 {kvPair({"label": t('pop.criRate'),"cur": vm.dmg?.criRateToMonster,"sim": vm.dmg2?.criRateToMonster,"unit": "%","panel": critRatePanel,"tip": t('hud.critRateTip')})}
 <Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('skd.criDamage')}</Render>
 <Render tag="span" props={{}}>{interpolate([" "," – "," "], [displayPipe("number", vm.dmg?.criMinDamage, [], services),displayPipe("number", vm.dmg?.criMaxDamage, [], services)])}
 {(() => { const __condition100 = vm.isComparing;  return __condition100 ? <><><Render tag="span" props={{"className": ["arr"].filter(Boolean).join(' ')}}>{"→"}</Render>
 <Render tag="span" props={{"className": ["sim"].filter(Boolean).join(' ')}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg2?.criMinDamage, [], services),displayPipe("number", vm.dmg2?.criMaxDamage, [], services)])}</Render></></> : null; })()}</Render></Render>
+{kvPair({"label": t('skd.offHandCri'),"cur": vm.dmg?.offHandCriMinDamage,"curMax": vm.dmg?.offHandCriMaxDamage,"sim": vm.dmg2?.offHandCriMinDamage,"simMax": vm.dmg2?.offHandCriMaxDamage,"hidden": (vm.dmg?.offHandCriMinDamage == null)})}
 {kvPair({"label": "DPS","cur": vm.dmg?.basicDps,"sim": vm.dmg2?.basicDps})}
 {(() => { const __condition101 = ((vm.dmg?.effectedBasicDamageMin > 0) && vm.selectedChances?.length);  return __condition101 ? <><><Render tag="div" props={{"className": ["kv"].filter(Boolean).join(' ')}}><Render tag="span" props={{}}>{t('hud.triggeredCri')}</Render>
 <Render tag="span" props={{}}>{interpolate([""," – ",""], [displayPipe("number", vm.dmg?.effectedBasicCriDamageMin, [], services),displayPipe("number", vm.dmg?.effectedBasicCriDamageMax, [], services)])}</Render></Render>
 {kvPair({"label": t('hud.triggeredDps'),"cur": vm.dmg?.effectedBasicDps,"sim": (vm.dmg2?.effectedBasicDps || vm.dmg2?.basicDps)})}</></> : null; })()}</Render>
-{(() => { const __condition102 = (vm.showLeftWeapon && vm.model?.leftWeapon);  return __condition102 ? <><Render tag="div" props={{"className": ["hud-left-weapon-warn"].filter(Boolean).join(' ')}}>{t('hud.leftHandWarn')}</Render></> : null; })()}</Render>
+</Render>
 <Render tag="app-battle-skill-details" props={{"breakdownClick": (event: any) => vm.action(() => { const $event = event; vm.showBonusBreakdownClick.emit($event) }),
 "elementTableClick": (event: any) => vm.action(() => { const $event = event; vm.onShowElementalTableClick() }),
 "reference": (value: any) => { sharedSkillDetails = value; vm["sharedSkillDetails"] = value; }}}></Render>

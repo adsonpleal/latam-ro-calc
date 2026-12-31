@@ -26,7 +26,8 @@ describe('historical URI compression format', () => {
   it('preserves historical build links with and without comparisons', () => {
     for (const { preset, compare, token } of fixtures.builds) {
       expect(encodeBuild(preset, compare)).toBe(token);
-      expect(decodeShared(token)).toEqual({ preset, compare });
+      // No historical token names a target: the battle context reads back as absent.
+      expect(decodeShared(token)).toEqual({ preset, compare, battle: null });
     }
   });
   it('preserves saved custom-item bundle tokens', () => {

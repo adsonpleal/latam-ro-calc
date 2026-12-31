@@ -1,5 +1,409 @@
 [
   {
+    "v": "0.1.257-beta",
+    "date": "31-12-2026",
+    "logs": [
+      "O link de uma build do **Modo ROS** passa a levar também o alvo escolhido em **PVP ROS**, com a build inteira. Quem abre o link já encontra o alvo selecionado, sem que ele entre nas simulações salvas.",
+      "Adicionado um **lápis** ao lado do nome do alvo em **PVP ROS**: ele abre a build do alvo em outra aba, para alterar e salvar. A versão salva aparece na lista de alvos da primeira aba sem recarregar a página.",
+      "As defesas próprias de um jogador passam a contar no PVP, na WOE e no PVP ROS: **Aura Sagrada**, **Bloqueio**, **Prestígio Divino**, **Fé**, **Vigor** e a propriedade da armadura do alvo. A chance de bloqueio aparece ao lado da habilidade e entra apenas no DPS.",
+      "Corrigidos os bônus de atributo da **Placa de Cerco**, da **Túnica de Cerco** e do **Manto de Cerco** com suas peças de conjunto, e a DEF das raças Humano e Humanoide ignorada por **Faca de Combate**, **Executora** e **Lança de Assalto de Duas Mãos**.",
+      "**Bomba Relógio** e **Investida de Worg** passam a avisar que o DPS é apenas um teto: o jogo não informa a conjuração, a pós-conjuração nem a recarga dessas habilidades.",
+      "IAs conectadas ao simulador (MCP) passam a informar, no **Modo ROS**, quantos usos e segundos são necessários para derrotar o oponente, o efeito de cada redução dele, quanto a build aguenta de cada atacante e quanto um buff de curta duração pesa no DPS."
+    ],
+    "logs_es": [
+      "El enlace de una build del **Modo ROS** ahora también lleva el objetivo elegido en **PVP ROS**, con la build completa. Quien abre el enlace ya encuentra el objetivo seleccionado, sin que este entre en sus simulaciones guardadas.",
+      "Se agregó un **lápiz** junto al nombre del objetivo en **PVP ROS**: abre la build del objetivo en otra pestaña, para modificarla y guardarla. La versión guardada aparece en la lista de objetivos de la primera pestaña sin recargar la página.",
+      "Las defensas propias de un jugador ahora cuentan en PVP, en WOE y en PVP ROS: **Defensor**, **Guardia**, **Prestigio**, **Fe**, **Aguante** y la propiedad de la armadura del objetivo. La probabilidad de bloqueo aparece junto a la habilidad y solo entra en el DPS.",
+      "Corregidos los bonos de atributo de la **Placa WoE**, los **Trajes WoE** y la **Bata WoE** con sus piezas de conjunto, y la DEF de las razas Humana y Humanoide ignorada por **Cuchillo de combate**, **Verdugo** y **Lanza valerosa**.",
+      "**Bomba de Tiempo** y **Golpe de Worg** ahora avisan que el DPS es solo un máximo: el juego no informa la conjuración, la posconjuración ni la recarga de estas habilidades.",
+      "Las IA conectadas al simulador (MCP) ahora informan, en el **Modo ROS**, cuántos usos y segundos hacen falta para derrotar al oponente, el efecto de cada una de sus reducciones, cuánto aguanta la build ante cada atacante y cuánto pesa en el DPS un buff de corta duración."
+    ],
+    "logs_en": [
+      "The link of a **ROS mode** build now also carries the target picked in **PVP ROS**, with its whole build. Whoever opens the link finds the target already selected, without it joining their saved simulations.",
+      "Added a **pencil** next to the target's name in **PVP ROS**: it opens the target's build in another tab, to change and save. The saved version shows up in the first tab's list of targets without reloading the page.",
+      "A player's own defences now count in PVP, WOE and PVP ROS: **Defender**, **Auto Guard**, **Prestige**, **Faith**, **Endure** and the property of the target's armor. The block chance is shown next to the skill and counts only towards the DPS.",
+      "Fixed the stat bonuses of **WoE Plate**, **WoE Suits** and **WoE Robe** with their set pieces, and the DEF of the Human and Humanoid races ignored by **Combat Knife**, **Executioner** and **Valorous Lance**.",
+      "**Cluster Bomb** and **Worg Strike** now warn that their DPS is only an upper limit: the game does not state the cast time, after-cast delay or cooldown of these skills.",
+      "AIs connected to the simulator (MCP) now report, in **ROS mode**, how many uses and seconds it takes to defeat the opponent, what each of its reductions does, how long the build lasts against each attacker and how much a short buff weighs on the DPS."
+    ]
+  },
+  {
+    "v": "0.1.256-beta",
+    "date": "30-12-2026",
+    "logs": [
+      "A busca de itens ganhou o filtro Nível do item: dá para pedir só armas de um nível (de 1 a 5) ou só equipamentos de um nível (1 ou 2), e marcar vários de uma vez. Os níveis oferecidos acompanham o tipo escolhido, e o filtro nem aparece nos tipos que não têm nível, como cartas e pets. Enquanto nenhum nível estiver marcado a lista continua inteira. Reportado por Pazzolino.",
+      "O Escudo Sombrio de Renegado não dava nada ao marcar [Desejo das Sombras]: o efeito de 50 segundos que o item descreve não estava no simulador. Agora vale o que está escrito, somando com o refino: Velocidade de ataque +1% a cada refino, +1 no refino +7 ou mais e mais +1 no refino +9 ou mais. Reportado por BatiCastei."
+    ],
+    "logs_es": [
+      "La búsqueda de objetos ganó el filtro Nivel del ítem: se puede pedir solo armas de un nivel (de 1 a 5) o solo equipos de un nivel (1 o 2), y marcar varios a la vez. Los niveles ofrecidos acompañan al tipo elegido, y el filtro ni aparece en los tipos que no tienen nivel, como cartas y mascotas. Mientras no haya ningún nivel marcado la lista sigue entera. Reportado por Pazzolino.",
+      "El Escudo Sombrío del Perseguidor de Sombras no daba nada al marcar [Shadow Wish]: el efecto de 50 segundos que describe el ítem no estaba en el simulador. Ahora vale lo que está escrito, sumando con el refino: Velocidad de ataque +1% por cada refino, +1 en el refino +7 o más y +1 adicional en el refino +9 o más. Reportado por BatiCastei."
+    ],
+    "logs_en": [
+      "Item search gained an Item level filter: you can ask for weapons of one level (1 to 5) or equipment of one level (1 or 2), and tick several at once. The levels on offer follow the chosen type, and the filter is not even there for types that carry no level, such as cards and pets. While no level is ticked the list stays whole. Reported by Pazzolino.",
+      "The Shadow Chaser Shadow Shield gave nothing when [Shadow Spell] was ticked: the 50-second effect the item describes was missing from the simulator. It now pays what it says, adding up with the refine: attack speed +1% per refine, +1 at refine +7 or higher and +1 more at refine +9 or higher. Reported by BatiCastei."
+    ]
+  },
+  {
+    "v": "0.1.255-beta",
+    "date": "30-12-2026",
+    "logs": [
+      "**Modo ROS** adicionado: montagem de builds do RO Stars com as 13 classes no nível 170/60, apenas os itens da loja do torneio, o refino permitido e as habilidades bloqueadas e alteradas. A build normal fica guardada à parte e volta ao desligar o modo.",
+      "**Carrinho do RO Stars** adicionado: total de equipamentos, cartas, minérios de refino e consumíveis sempre visível, com o que resta dos 20.000.000 de zeny e os limites de compra por item.",
+      "**Árvore de habilidades** adicionada ao modo ROS, no formato do jogo, com os 177 pontos, os pré-requisitos e a trava de cada classe. A seção **PVP ROS** calcula o dano contra outras builds de RO Stars salvas.",
+      "IAs conectadas ao simulador (MCP) também montam builds do **Modo ROS**: itens e preços da loja, árvore de habilidades, conferência do orçamento e dano contra a build de um oponente, informada por link."
+    ],
+    "logs_es": [
+      "Se agregó el **Modo ROS**: armado de builds de RO Stars con las 13 clases en el nivel 170/60, solo los objetos de la tienda del torneo, el refinamiento permitido y las habilidades bloqueadas y modificadas. La build normal se guarda aparte y vuelve al apagar el modo.",
+      "Se agregó el **Carrito del RO Stars**: total de equipos, cartas, minerales de refinamiento y consumibles siempre visible, con lo que queda de los 20.000.000 de zeny y los límites de compra por objeto.",
+      "Se agregó el **Árbol de habilidades** al modo ROS, con el formato del juego, los 177 puntos, los requisitos previos y el bloqueo de cada clase. La sección **PVP ROS** calcula el daño contra otras builds de RO Stars guardadas.",
+      "Las IA conectadas al simulador (MCP) también arman builds del **Modo ROS**: objetos y precios de la tienda, árbol de habilidades, verificación del presupuesto y daño contra la build de un oponente, indicada por enlace."
+    ],
+    "logs_en": [
+      "**ROS mode** added: RO Stars builds with the 13 classes at level 170/60, only the items of the tournament store, the refine it allows and its blocked and changed skills. The normal build is kept apart and comes back when the mode is turned off.",
+      "**RO Stars cart** added: the total of gear, cards, refine ores and consumables is always in sight, with what is left of the 20,000,000 zeny and the purchase limit of each item.",
+      "**Skill tree** added to ROS mode, laid out as in the game, with its 177 points, prerequisites and the lock of each class. The **PVP ROS** section works out damage against other saved RO Stars builds.",
+      "AIs connected to the simulator (MCP) can also put together **ROS mode** builds: store items and prices, skill tree, budget check and damage against an opponent's build, given as a link."
+    ]
+  },
+  {
+    "v": "0.1.254-beta",
+    "date": "30-12-2026",
+    "logs": [
+      "Os Bônus Aleatórios de uma peça agora aparecem entre os Bônus calculados dela, em Descrições dos Itens, identificados como Bônus Aleatório desta peça — antes o painel listava só o que vinha do script do próprio item. Reportado por Desordeirando/Fabrino/Fanficno.",
+      "O Bônus Aleatório de Custo de SP era o único com valor negativo e acabava descartado na leitura, então não valia nada em nenhuma peça. Agora é aplicado normalmente.",
+      "Corrigido o dano de Golpe do Destino na fórmula \"Rebalance - 21/12/2022 - (kRO)\": o bônus de Maestria da Guarda era pago por nível da habilidade com o valor que a tabela do cliente traz apenas na linha do Nv 10, o que inflava a habilidade."
+    ],
+    "logs_es": [
+      "Los Bonus Aleatorios de una pieza ahora aparecen entre sus Bonificaciones calculadas, en Descripciones de los Objetos, identificados como Bonus Aleatorio de esta pieza — antes el panel listaba solo lo que venía del script del propio objeto. Reportado por Desordeirando/Fabrino/Fanficno.",
+      "El Bonus Aleatorio de Custo de SP era el único con valor negativo y terminaba descartado en la lectura, así que no valía nada en ninguna pieza. Ahora se aplica normalmente.",
+      "Corregido el daño de Sablazo en la fórmula \"Rebalance - 21/12/2022 - (kRO)\": el bono de Maestría de Espada y de Lanza se pagaba por nivel de la habilidad con el valor que la tabla del cliente trae solo en la fila del Nv 10, lo que inflaba la habilidad."
+    ],
+    "logs_en": [
+      "A piece's Random Options now show among its Calculated bonuses, under Item Descriptions, marked as Random option on this piece — the panel used to list only what came from the item's own script. Reported by Desordeirando/Fabrino/Fanficno.",
+      "The Custo de SP random option was the only one with a negative value and ended up discarded while being read, so it was worth nothing on any piece. It now applies normally.",
+      "Fixed Overslash damage on the \"Rebalance - 21/12/2022 - (kRO)\" formula: the Spear Sword Mastery bonus was paid per skill level using the figure the client's table only carries on its Lv 10 row, which inflated the skill."
+    ]
+  },
+  {
+    "v": "0.1.253-beta",
+    "date": "30-12-2026",
+    "logs": [
+      "IAs conectadas ao simulador (MCP): comparação de builds, teste de slot e tabela de dano agora usam o monstro e os efeitos salvos no link. Os golpes para matar só contam com crítico quando a taxa contra o monstro é de 100%. Refino, habilidade, nível ou campo que não existe é recusado ou avisado, em vez de gerar um número errado.",
+      "Também no MCP, o teste de slot experimenta todos os itens que a classe pode usar e pode preencher as cartas e os encantes das melhores peças. Duas ferramentas novas: uma lista o que cabe em cada item, e a outra confere se a build é possível e quantos pontos sobram. Monstros podem ser buscados por mapa, e cartas de MVP podem ficar de fora.",
+      "O cálculo da build ficou cerca de três vezes mais rápido, com os mesmos resultados."
+    ],
+    "logs_es": [
+      "IA conectadas al simulador (MCP): la comparación de builds, la prueba de slot y la tabla de daño ahora usan el monstruo y los efectos guardados en el enlace. Los golpes para matar solo cuentan con el crítico cuando la tasa contra el monstruo es del 100%. Una refinación, habilidad, nivel o campo que no existe se rechaza o se avisa, en vez de generar un número equivocado.",
+      "También en el MCP, la prueba de slot intenta todos los objetos que la clase puede usar y puede llenar las cartas y los encantamientos de las mejores piezas. Dos herramientas nuevas: una lista lo que cabe en cada objeto, y la otra verifica si la build es posible y cuántos puntos sobran. Los monstruos pueden buscarse por mapa, y las cartas de MVP pueden quedar fuera.",
+      "El cálculo de la build quedó cerca de tres veces más rápido, con los mismos resultados."
+    ],
+    "logs_en": [
+      "AIs connected to the simulator (MCP): build comparison, slot testing and the damage table now use the monster and effects saved in the link. Hits to kill only rely on criticals when the rate against the monster is 100%. A refine, skill, level or field that does not exist is refused or flagged instead of producing a wrong number.",
+      "Also in the MCP, slot testing tries every item the class can use and can fill the cards and enchants of the best pieces. Two new tools: one lists what fits in each item, and the other checks whether the build is possible and how many points are left. Monsters can be searched by map, and MVP cards can be left out.",
+      "Calculating a build is about three times faster, with the same results."
+    ]
+  },
+  {
+    "v": "0.1.252-beta",
+    "date": "24-12-2026",
+    "logs": [
+      "O Animista não tinha tabela de Vel.Atq própria e ficava com a de mãos vazias, então nem o Cajado nem o Escudo reduziam a velocidade de ataque. Agora valem as penalidades que a bROWiki lista para a classe: Cajado -20 e Escudo -7."
+    ],
+    "logs_es": [
+      "El Animista no tenía tabla de Vel.Ataque propia y se quedaba con la de manos vacías, así que ni el Báculo ni el Escudo reducían la velocidad de ataque. Ahora valen las penalizaciones que la bROWiki lista para la clase: Báculo -20 y Escudo -7."
+    ],
+    "logs_en": [
+      "The Spirit Handler had no attack-speed table of its own and fell back on the bare-handed one, so neither the Staff nor the Shield reduced its ASPD. The penalties bROWiki lists for the class now apply: Staff -20 and Shield -7."
+    ]
+  },
+  {
+    "v": "0.1.251-beta",
+    "date": "24-12-2026",
+    "logs": [
+      "A Cultivar Árvore Infernal entrou no campo Invocação do Cientista. Com a planta invocada, o Aroma Infernal que ela mantém dá Dano físico à distância +20% e Dano físico contra as raças Amorfo e Planta +50% — valores tirados da bROWiki, já que o cliente descreve o efeito sem publicar número nenhum.",
+      "Espinhos Furiosos, Impulsão Alada, Demolição Alada e Laser Triplo passam a aplicar metade do Dano Crítico de equipamento também nas fórmulas do Rebalance - 21/12/2022, como já faziam no balanceamento atual. O bônus vinha sendo contado inteiro e inflava o crítico dessas quatro habilidades."
+    ],
+    "logs_es": [
+      "La Crear Árbol del Infierno entró en el campo Invocação del Cientista. Con la planta invocada, el Aroma Infernal que ella mantiene da Daño físico a distancia +20% y Daño físico contra las razas Amorfo y Planta +50% — valores sacados de la bROWiki, ya que el cliente describe el efecto sin publicar ningún número.",
+      "Espinhos Furiosos, Impulso Alado, Demolición Alada y Laser Triplo pasan a aplicar la mitad del Daño Crítico de equipo también en las fórmulas del Rebalance - 21/12/2022, como ya hacían en el balance actual. La bonificación se contaba entera e inflaba el crítico de esas cuatro habilidades."
+    ],
+    "logs_en": [
+      "Create Hell Tree is now offered in the Cientista's Invocação field. While the plant is out, the Aroma Infernal it keeps up grants ranged physical damage +20% and physical damage against the Formless and Plant races +50% — figures taken from bROWiki, since the client describes the effect without publishing any number.",
+      "Mayhemic Thorns, Servant Weapon - Phantom, Servant Weapon - Demolition and Triple Laser now apply half of the equipment Critical Damage under the Rebalance - 21/12/2022 formulas too, as they already did on the current balance. The bonus was being counted in full and inflated those four skills' criticals."
+    ]
+  },
+  {
+    "v": "0.1.250-beta",
+    "date": "23-12-2026",
+    "logs": [
+      "As Coroas Invernais Guerreira, Mágica e Atiradora não dão mais POD, FEI e CON fixos: esses pontos só entram a partir do Grau B, como diz a descrição. Reportado por Lucilo.",
+      "O Manto Invernal e a Sobrepeliz Invernal só ofereciam Flor Invernal (Dano) no slot 2: agora o slot também aceita Flor Invernal (Total) e Flor Invernal (Espelho), as outras duas peças que a bROWiki lista para a coluna da capa. Reportado por YuukiiBr.",
+      "As armas Flush e Muqaddas, uma por classe de 4ª, entraram como Prévia: 19 Flush, 23 Muqaddas e os 8 encantos das Muqaddas. Ficaram de fora o Flush Grinder Axe e a Muqaddas Garz, exclusivas da classe Alitea, que o simulador ainda não tem. Reportado por YuukiiBr."
+    ],
+    "logs_es": [
+      "Las Coronas Invernales Guerrera, Mágica y Tiradora ya no dan POD, FEI y CON fijos: esos puntos solo entran a partir del Grado B, como dice la descripción. Reportado por Lucilo.",
+      "El Manto Invernal y la Sobrepeliz Invernal solo ofrecían Flor Invernal (Dano) en el slot 2: ahora el slot también acepta Flor Invernal (Total) y Flor Invernal (Espelho), las otras dos piezas que la bROWiki lista para la columna de la capa. Reportado por YuukiiBr.",
+      "Las armas Flush y Muqaddas, una por clase de 4ª, entraron como Vista previa: 19 Flush, 23 Muqaddas y los 8 encantos de las Muqaddas. Quedaron fuera el Flush Grinder Axe y la Muqaddas Garz, exclusivas de la clase Alitea, que el simulador todavía no tiene. Reportado por YuukiiBr."
+    ],
+    "logs_en": [
+      "The Warrior's, Magician's and Ranger's Winter Crowns no longer grant flat POW, SPL and CON: those points only apply from Grade B up, as their description states. Reported by Lucilo.",
+      "The Manto Invernal and the Sobrepeliz Invernal offered only Flor Invernal (Dano) in slot 2: the slot now also takes Flor Invernal (Total) and Flor Invernal (Espelho), the other two stones bROWiki lists for the garment column. Reported by YuukiiBr.",
+      "The Flush and Muqaddas weapons, one per 4th class, are now listed as Preview: 19 Flush, 23 Muqaddas and the 8 Muqaddas enchants. The Flush Grinder Axe and the Muqaddas Garz are left out, being exclusive to the Alitea class, which the simulator does not have yet. Reported by YuukiiBr."
+    ]
+  },
+  {
+    "v": "0.1.249-beta",
+    "date": "22-12-2026",
+    "logs": [
+      "O Refletor Mágico, o escudo de 45 Moedas Noturnas da Arena Noturna, não somava nada: agora dá a DEFM +10 que a descrição dele traz. A chance de refletir magia continua de fora, porque o simulador não modela dano refletido. Reportado por Arcus Magnus.",
+      "O conjunto [Enciclopédia] da Enciclopédia Revisada nunca disparava, e quando disparasse pagaria 1% fixo: agora dá Velocidade de ataque +1% a cada refino da Enciclopédia equipada, como diz a descrição. Reportado por Arcus Magnus.",
+      "Perícia com Maça só concede o CRIT com uma Maça equipada. O bônus vinha sendo somado com qualquer arma, Livros inclusive. Reportado por Waak."
+    ],
+    "logs_es": [
+      "El Reflector Mágico, el escudo de 45 Monedas Nocturnas de la Arena Nocturna, no sumaba nada: ahora da la DEFM +10 que trae su descripción. La probabilidad de reflejar magia sigue fuera, porque el simulador no modela daño reflejado. Reportado por Arcus Magnus.",
+      "El conjunto [Enciclopedia] de la Enciclopedia Revisada nunca se activaba, y al activarse pagaría 1% fijo: ahora da Velocidad de ataque +1% por cada refinamiento de la Enciclopedia equipada, como dice la descripción. Reportado por Arcus Magnus.",
+      "Maestría de Maza solo concede el CRÍT con una Maza equipada. La bonificación se sumaba con cualquier arma, incluidos los Libros. Reportado por Waak."
+    ],
+    "logs_en": [
+      "The Magic Reflector, the 45-coin shield from the Night Arena, was adding nothing: it now grants the MDEF +10 its description states. The magic reflect chance is still left out, because the simulator does not model reflected damage. Reported by Arcus Magnus.",
+      "The [Encyclopedia] set on the Revised Encyclopedia never fired, and would have paid a flat 1% if it had: it now grants attack speed +1% per refine of the equipped Encyclopedia, as the description says. Reported by Arcus Magnus.",
+      "Mace Mastery only grants its CRIT with a Mace equipped. The bonus was being added with any weapon, Books included. Reported by Waak."
+    ]
+  },
+  {
+    "v": "0.1.248-beta",
+    "date": "22-12-2026",
+    "logs": [
+      "Dados do cliente atualizados com o patch sequência 1652: nomes e descrições de itens revisados em português, espanhol e inglês, entre eles as Máscaras e os Cachecóis de Apoio, que antes se chamavam Dínamo.",
+      "Adicionados quatro itens novos do cliente: Coroa de Gemas, Casaco de Wolfchev, Luz Divina e Cauda de Tartaruga.",
+      "Os conjuntos Magistral dos Dragões e dos Inquisidores, as Coroas, Botas e Essências Ambivalentes de Executor, Falcão dos Ventos, Maestro e Diva, e as armas Estripador Infernal, Asa Celestial, Escopeta Infernal e Submetralhadora Celestial saíram da prévia: 24 itens agora aparecem com o nome e a descrição do cliente.",
+      "As nove Almas dos conjuntos Magistral dos Dragões e dos Inquisidores, como Alma Alada e Alma Inquisidora, passaram a aparecer nos encantamentos.",
+      "Coroa Ambivalente Executora: o conjunto com o Estripador Infernal dá dano físico corpo a corpo +10% a cada 3 refinos da arma, não +5%.",
+      "Coroa Ambivalente Falcoeira: o bônus a cada 4 refinos vale só para dano físico à distância, e o Grau B dá POD e FEI +2, não CON e FEI. O mesmo acerto de Grau B vale para a Coroa Ambivalente Harmônica.",
+      "Os conjuntos Magistral dos Dragões e dos Inquisidores passaram a contar o HP máx. +10 por refino de cada peça."
+    ],
+    "logs_es": [
+      "Datos del cliente actualizados con el parche secuencia 1652: nombres y descripciones de ítems revisados en portugués, español e inglés, entre ellos las Máscaras y las Bufandas de Apoyo, que antes se llamaban Evolutivas.",
+      "Agregados cuatro ítems nuevos del cliente: Corona de Gemas, Abrigo de Wolfchev, Luz Divina y Tortuga Colgante.",
+      "Los conjuntos Magistrales de Dragón y de Inquisidor, las Coronas, Botas y Esencias Ambivalentes de Ejecutor, Cazavientos, Maestro y Diva, y las armas Desgarrador Infernal, Ala Celestial, Escopeta Infernal y Subfusil Celestial salieron de la vista previa: 24 ítems ya aparecen con el nombre y la descripción del cliente.",
+      "Las nueve Almas de los conjuntos Magistrales de Dragón y de Inquisidor, como Alma Alada y Alma Inquisidora, ya aparecen en los encantamientos.",
+      "Corona Ambivalente Ejecutora: el conjunto con el Desgarrador Infernal da daño físico cuerpo a cuerpo +10% cada 3 refinos del arma, no +5%.",
+      "Corona Ambivalente Cazavientos: el bono cada 4 refinos vale solo para daño físico a distancia, y el Grado B da POD y HEC +2, no CON y HEC. La misma corrección del Grado B vale para la Corona Ambivalente Armónica.",
+      "Los conjuntos Magistrales de Dragón y de Inquisidor ahora cuentan el HP máx. +10 por refino de cada pieza."
+    ],
+    "logs_en": [
+      "Client data updated with patch sequence 1652: item names and descriptions revised in Portuguese, Spanish and English; the Booster Masks and Booster Scarves, for example, were renamed in Portuguese and Spanish.",
+      "Added four new client items: Gemstone Crown, Wolfchev Coat, Divine Light and Turtle Tail.",
+      "The Master Dragon Knight and Master Inquisitor shadow sets, the Shadow Cross, Windhawk and Maestro & Diva Crowns and Boots of Good and Evil with their Good and Evil Vigors, and the weapons The Ripper, Angel Wing Bow, Outlaw Cursed Shotgun and Lightning Splatter are out of preview: 24 items now show the client's name and description.",
+      "The nine Souls of the Master Dragon Knight and Master Inquisitor sets, such as Dragon Knight Soul (Servant Weapon) and Inquisitor Soul (Faith), now appear among the enchants.",
+      "Crown of Good and Evil (Shadow Cross): the set with The Ripper grants melee physical damage +10% every 3 weapon refines, not +5%.",
+      "Crown of Good and Evil (Windhawk): the bonus every 4 refines applies to ranged physical damage only, and Grade B grants POW and SPL +2, not CON and SPL. The same Grade B fix applies to Crown of Good and Evil (Maestro & Diva).",
+      "The Master Dragon Knight and Master Inquisitor shadow sets now count each piece's Max HP +10 per refine."
+    ]
+  },
+  {
+    "v": "0.1.247-beta",
+    "date": "17-12-2026",
+    "logs": [
+      "Ao clicar em Reportar, o link da build aberta agora vai junto com o relato, para facilitar o teste. Ele não aparece no quadro público.",
+      "Novo aviso de cookies: com o seu aceite, o simulador registra como é usado e os erros que acontecem, para que sejam corrigidos mais rápido. Dá para recusar, e para mudar de ideia em Privacidade e cookies, no rodapé."
+    ],
+    "logs_es": [
+      "Al hacer clic en Reportar, el enlace de la build abierta ahora va junto con el reporte, para facilitar la prueba. No aparece en el tablero público.",
+      "Nuevo aviso de cookies: si lo aceptas, el simulador registra cómo se usa y los errores que ocurren, para corregirlos más rápido. Se puede rechazar, y cambiar de idea en Privacidad y cookies, al pie de la página."
+    ],
+    "logs_en": [
+      "Clicking Report now sends the link of the open build along with the report, which makes it easier to test. It does not show on the public board.",
+      "New cookie notice: if you accept, the simulator records how it is used and the errors that happen, so they get fixed faster. You can decline, and change your mind in Privacy and cookies, at the bottom of the page."
+    ]
+  },
+  {
+    "v": "0.1.246-beta",
+    "date": "17-12-2026",
+    "logs": [
+      "A Pedra de Encantamento 1 passou a reduzir 3% da Conjuração variável, como diz a descrição do item. Reportado por Tio Pedrão.",
+      "Suffragium entrou na lista de buffs recebidos: reduz a Conjuração Variável em 10%, 15% ou 20% conforme o nível, e soma com o Poema de Bragi (-20% + -20% = -40%), multiplicando sobre as reduções de equipamento. A linha Sacerdote também passou a ter a habilidade na própria lista. Reportado por Kharuuldan.",
+      "Superestimular, da homúnculo Eira, entrou na lista do Geneticista e do Cientista: substitui a Vel.Atq do mestre por um valor fixo, de 182 no Nv 1 a 190 no Nv 5. Como substitui em vez de somar, ela pode até baixar a Vel.Atq de quem já está no teto. Reportado por Kharuuldan."
+    ],
+    "logs_es": [
+      "La Piedra de Encantamiento 1 ahora reduce un 3% de la Conjuración Variable, tal como dice la descripción del ítem. Reportado por Tio Pedrão.",
+      "Suffragium entró en la lista de buffs recibidos: reduce el Lanzamiento Variable en 10%, 15% o 20% según el nivel, y se suma al Poema de Bragi (-20% + -20% = -40%), multiplicando sobre las reducciones de equipo. La línea Sacerdote también pasó a tener la habilidad en su propia lista. Reportado por Kharuuldan.",
+      "Sobreimpulso, de la homúnculo Eira, entró en la lista del Geneticista y del Cientista: reemplaza la VELA del maestro por un valor fijo, de 182 en el Nv 1 a 190 en el Nv 5. Como la reemplaza en vez de sumarse, puede incluso bajar la VELA de quien ya está en el tope. Reportado por Kharuuldan."
+    ],
+    "logs_en": [
+      "The Spell 1 enchant stone now reduces variable cast time by 3%, as its own item description states. Reported by Tio Pedrão.",
+      "Suffragium was added to the received-buff list: it cuts variable casting time by 10%, 15% or 20% depending on the level, and adds to Magic Strings (-20% + -20% = -40%), multiplying over equipment reductions. The Sacerdote line also gained the skill in its own list. Reported by Kharuuldan.",
+      "Over Boost, from the Eira homunculus, was added to the Geneticista and Cientista lists: it replaces the master's attack speed with a fixed value, 182 at Lv 1 up to 190 at Lv 5. Because it replaces instead of adding, it can even lower the attack speed of a build already at the cap. Reported by Kharuuldan."
+    ]
+  },
+  {
+    "v": "0.1.245-beta",
+    "date": "16-12-2026",
+    "logs": [
+      "No Resumo de Batalha, ao comparar itens, o \"Morre em\" passou a mostrar também o tempo e os usos da comparação, e o \"Hab./s\" mostra o valor da comparação mesmo quando ele não muda. Reportado por cctavio.",
+      "Elementalista: Implosão Tóxica, Lanças de Fogo, Relâmpago e Coluna de Pedra entraram em \"Aprenda para ganhar bônus\". A autoconjuração do Modo Passivo usa o maior nível aprendido da magia do elemental, mas só Lanças de Gelo podia ser aprendida, então Serpens, Ardor, Procella e Terremotus conjuravam sempre no nível 1.",
+      "O bônus \"EXP ao derrotar monstros\" da busca de itens passou a listar os equipamentos que concedem EXP: de 9 para 113 itens, entre eles os balões Poring, as Mochilas de Amistr, os equipamentos Esmeralda, os conjuntos sombrios de EXP e os conjuntos do Éden. Cada valor segue a descrição do item no jogo, com refino, nível de base e conjunto. Reportado por Mentha.",
+      "Mascotes que faltavam na lista de Pet foram adicionados, com os bônus por lealdade da descrição do cliente: Ovo de Angelgolt, Ovo de Marionete Demoníaca, Ovo de Poltergeist Sangrento, Ovo de Relógio e Ovo de Celine Kimi.",
+      "O Bônus Aleatório de CRÍT fixo (como o CRÍT +1~10 dos equipamentos sombrios) agora aparece como \"CRÍT +N\", o nome do jogo, em vez de \"Taxa Crít. +N %\", que fazia parecer que ele não existia. Reportado por Rabbit."
+    ],
+    "logs_es": [
+      "En el Resumen de Batalla, al comparar ítems, «Muere en» ahora muestra también el tiempo y los usos de la comparación, y «Hab./s» muestra el valor de la comparación aunque no cambie. Reportado por cctavio.",
+      "Elementalista: Ráfaga Venenosa, Lanzas de Fuego, Relámpago y Pico de Tierra entraron en \"Aprende para ganar bonificaciones\". El autolanzamiento del Modo Pasivo usa el mayor nivel aprendido del hechizo del elemental, pero solo Lanzas de Hielo podía aprenderse, así que Serpens, Ardor, Procella y Terremotus lanzaban siempre en el nivel 1.",
+      "El bono \"EXP al derrotar monstruos\" de la búsqueda de ítems ahora lista los equipos que otorgan EXP: de 9 a 113 ítems, entre ellos los globos Poring, las Mochilas de Amistr, los equipos Esmeralda, los conjuntos sombríos de EXP y los conjuntos del Éden. Cada valor sigue la descripción del ítem en el juego, con refinamiento, nivel base y conjunto. Reportado por Mentha.",
+      "Se agregaron a la lista de Mascota los huevos que faltaban, con los bonos por lealtad de la descripción del cliente: Huevo de Angelgolt, Huevo de Marioneta Bailarina, Huevo de Bebé Fantasma Malicioso, Huevo de Reloj y Huevo de Celine Kimi.",
+      "La Bonificación Aleatoria de CRÍT fijo (como el CRÍT +1~10 de los equipos sombríos) ahora aparece como \"CRÍT +N\", el nombre del juego, en lugar de \"Taxa Crít. +N %\", que hacía parecer que no existía. Reportado por Rabbit."
+    ],
+    "logs_en": [
+      "In the Battle Summary, when comparing items, \"Dies in\" now also shows the comparison's time and uses, and \"Skills/s\" shows the comparison value even when it does not change. Reported by cctavio.",
+      "Elemental Master: Poison Burst, Fire Bolt, Lightning Bolt and Earth Spike were added to \"Learn to get bonuses\". The Passive Mode autocast uses the highest learned level of the elemental's spell, but only Cold Bolt could be learned, so Serpens, Ardor, Procella and Terremotus always cast at level 1.",
+      "The item search's \"EXP from defeating monsters\" bonus now lists the equipment that grants EXP: from 9 to 113 items, including the Poring balloons, the Mochilas de Amistr, the Esmeralda gear, the shadow EXP sets and the Éden sets. Each value follows the item's in-game description, with refine, base level and set conditions. Reported by Mentha.",
+      "Pets missing from the Pet list were added, with the loyalty bonuses from the client description: Angelgolt Egg, Dancing Marionette Egg, Malicious Baby Ghost Egg, Clock Egg and Celine Kimi Egg.",
+      "The flat CRIT random bonus (such as the CRIT +1~10 on shadow gear) now shows as \"CRÍT +N\", the in-game name, instead of \"Taxa Crít. +N %\", which made it look missing. Reported by Rabbit."
+    ]
+  },
+  {
+    "v": "0.1.244-beta",
+    "date": "13-12-2026",
+    "logs": [
+      "Armas de Apoio: as 39 armas do Evento de Evolução passaram a oferecer os encantamentos da Lenore — no 4º slot Pedra de Crítico 5, Pedra da Precisão 5, Anti-Atraso 5 ou Pedra da Variação 5, e no 3º slot Pedra do Guerreiro 5, Mira Apurada 5 ou Pedra do Mágico 5."
+    ],
+    "logs_es": [
+      "Armas de Apoyo: las 39 armas del Evento de Evolución ahora ofrecen los encantamientos de Lenore — en el 4.º slot Filoso 5, Piedra de la Precisión 5, Retraso tras ataque Nv. 5 o Piedra de la Variación 5, y en el 3.er slot Piedra del Guerrero 5, Arquero Experto 5 o Piedra del Mago 5."
+    ],
+    "logs_en": [
+      "Booster weapons: the 39 weapons of the Evolution Event now offer Lenore's enchants — in the 4th slot Sharp 5, Accuracy Stone 5, Attack Delay Lv. 5 or Variable Cast Stone 5, and in the 3rd slot Warrior Stone 5, Expert Archer 5 or Mage Stone 5."
+    ]
+  },
+  {
+    "v": "0.1.243-beta",
+    "date": "10-12-2026",
+    "logs": [
+      "Dados do cliente atualizados com o patch de 10/12/2026 (sequência 1644): as quatro Pedras de Poder Mágico — Topo, Meio, Baixo e Dual — entraram nos encantamentos de Visual, com o bônus de dano mágico de todas as propriedades e os conjuntos entre elas."
+    ],
+    "logs_es": [
+      "Datos del cliente actualizados con el parche del 10/12/2026 (secuencia 1644): las cuatro Piedras de Poder Mágico — Superior, Centro, Inferior y Dual — entraron en los encantamientos de Disfraz, con el bono de daño mágico de todas las propiedades y los conjuntos entre ellas."
+    ],
+    "logs_en": [
+      "Client data updated with the 10/12/2026 patch (sequence 1644): the four Magic Power Stones — Upper, Middle, Lower and Dual — joined the Costume enchant slots, with their all-element magic damage bonus and the sets between them."
+    ]
+  },
+  {
+    "v": "0.1.242-beta",
+    "date": "10-12-2026",
+    "logs": [
+      "Báculo de Apoio Mágico: o bônus de dano de [Impacto Espiritual] e o de dano mágico de propriedade Fantasma passaram a ser aplicados. Reportado por Pazzolino.",
+      "Bônus das 39 armas de Apoio conferidos com a descrição do jogo e corrigidos em outras treze: Cetro de Apoio Elemental, Maça de Apoio Mecânico, Espada de Apoio Crítico, Lança de Apoio Hoplita, Soqueira de Apoio Espiritual, Punho de Apoio Corporal, Adaga de Apoio Versátil, Huuma de Apoio Ninpou, Arco de Apoio Triplo, Gatling de Apoio, Cauda de Gato de Apoio Florestal, Espadim de Apoio e Varinha de Apoio.",
+      "Superaprendiz: [Ofensiva Fatal] e [Onda Psíquica] passaram a exigir um equipamento que as habilite, no nível concedido por ele, incluindo o conjunto do Espadim de Apoio e o da Varinha de Apoio.",
+      "Kagerou, Oboro, Shinkiro e Shiranui agora contam com as passivas Perícia com a Mão Direita e Perícia com a Mão Esquerda, e o ataque básico com duas armas passou a golpear com as duas mãos: a mão esquerda tem sua própria linha no resumo de dano, com o ATQ e o refino da sua própria arma, e entra no DPS. Reportado por Kyume.",
+      "Algoz, Sicário e Executor ganharam a Perícia com Mão Direita que faltava, par da Perícia com Mão Esquerda que já era listada e não alterava nenhum número.",
+      "A arma da mão esquerda também passou a somar P.ATQ e S.ATQM pelo próprio refino — 2 pontos por refino, nas armas de nível de arma 5 —, o que conta para todas as habilidades, e não só para o ataque básico."
+    ],
+    "logs_es": [
+      "Báculo de Apoyo Mágico: ahora se aplican la bonificación de daño de [Impacto Espiritual] y la de daño mágico de propiedad Fantasma. Reportado por Pazzolino.",
+      "Bonificaciones de las 39 armas de Apoyo revisadas con la descripción del juego y corregidas en otras trece: Cetro de Apoyo Elemental, Maza de Apoyo Mecánica, Espada de Apoyo Crítico, Lanza de Apoyo Hoplita, Puño de Apoyo Espiritual, Puño de Apoyo Corporal, Daga de Apoyo Versátil, Huuma de Apoyo Ninpou, Arco de Apoyo Triple, Gatling de Apoyo, Cola de Gato de Apoyo Forestal, Espada de Apoyo y Varita de Apoyo.",
+      "Superprincipiante: [Amenaza Mortal] y [Onda Psíquica] ahora exigen un equipo que las habilite, en el nivel concedido por él, incluido el conjunto de la Espada de Apoyo y el de la Varita de Apoyo.",
+      "Kagerou, Oboro, Shinkiro y Shiranui ahora cuentan con las pasivas Maestría de Mano Derecha y Maestría de Mano Izquierda, y el ataque básico con dos armas pasó a golpear con ambas manos: la mano izquierda tiene su propia línea en el resumen de daño, con el ATQ y el refinamiento de su propia arma, y entra en el DPS. Reportado por Kyume.",
+      "Algoz, Sicário y Executor recibieron la Maestría de la Mano Derecha que faltaba, par de la Maestría de la Mano Izquierda que ya era listada y no alteraba ningún número.",
+      "El arma de la mano izquierda también pasó a sumar P.ATQ y S.ATQM por su propio refinamiento —2 puntos por refinamiento, en las armas de nivel de arma 5—, lo que cuenta para todas las habilidades, y no solo para el ataque básico."
+    ],
+    "logs_en": [
+      "Chain Jack Booster Staff: the [Soul Expansion] damage bonus and the Ghost property magical damage bonus are now applied. Reported by Pazzolino.",
+      "Bonuses of the 39 Booster weapons checked against the in-game description and corrected on thirteen others: Elemental Spell Booster Stick, Arm Knuckle Booster Mace, Ignition Wave Booster Two-handed Sword, Vanishing Cannon Booster Spear, Rampage Arrow Booster Knuckle, Sky Cannon Booster Knuckle, Magic Fatal Booster Dagger, Ninpou Booster Huuma, Triangle Bomb Booster Bow, Booster Gatling, Catnip Booster Foxtail Model, Support Sword and Booster Wand.",
+      "Super Novice: [Fatal Menace] and [Psychic Wave] now require a piece of equipment that enables them, at the level it grants, including the Support Sword set and the Booster Wand set.",
+      "Kagerou, Oboro, Shinkiro and Shiranui now have the Right Hand Mastery and Lefthand Mastery passives, and a basic attack with two weapons now strikes with both hands: the off hand has its own line in the damage summary, with its own weapon's ATK and refine, and counts towards the DPS. Reported by Kyume.",
+      "Algoz, Sicário and Executor gained the missing Right Hand Mastery, counterpart to the Left Hand Mastery that was already listed and changed no number.",
+      "The off-hand weapon now also adds PATK and S.MATK from its own refine — 2 points per refine, on weapon level 5 — which counts for every skill, not only the basic attack."
+    ]
+  },
+  {
+    "v": "0.1.241-beta",
+    "date": "10-12-2026",
+    "logs": [
+      "Dados do cliente atualizados com os patches de 10/12/2026 (sequência 1632 e 1635): oito visuais que o cliente passou a nomear entraram nas listas de equipamento — Capa Angelical, Brincos de Poring Azul, Cachecol do Eremes (Azul), Máscara de Zumbi, Gravata-Paletó, Peruca de Miyabi (Rosa), Peruca Duas Cores e Asas Esvoaçantes das Trevas.",
+      "Corrigida a posição da Capa Angelical: o visual é equipado na parte de baixo da cabeça, não no topo.",
+      "O visual Laçarote Gigantesco foi renomeado para Laçarote Vermelho, acompanhando o cliente."
+    ],
+    "logs_es": [
+      "Datos del cliente actualizados con los parches del 10/12/2026 (secuencia 1632 y 1635): ocho disfraces que el cliente empezó a nombrar entraron en las listas de equipo — Capa Angelical Suave, Aretes de Poring Azul, Bufanda de Eremes (Azul), Máscara de Zombi, Traje con Corbata, Peluca Larga de Miyabi (Rosa), Peluca de Dos Tonos y Alas del Ángel Caído.",
+      "Corregida la posición de la Capa Angelical Suave: el disfraz se equipa en la parte baja de la cabeza, no en la superior.",
+      "El disfraz Moño Largo pasó a llamarse Lazo Rojo, siguiendo al cliente."
+    ],
+    "logs_en": [
+      "Client data updated with the 10/12/2026 patches (sequence 1632 and 1635): eight costumes the client has started naming joined the equipment lists — Fluffy Angel Cape, Marin Earrings, Eremes Scarf (Blue), Zombie Mask, Suit Lapel, Miyabi Long Wig (Pink), Twinkle Twin (Blue) and Wings of the Fallen Angel.",
+      "Fixed the Fluffy Angel Cape's position: the costume is worn on the lower head slot, not the upper one.",
+      "The Giant Necklace costume was renamed Long Ribbon, following the client."
+    ]
+  },
+  {
+    "v": "0.1.240-beta",
+    "date": "10-12-2026",
+    "logs": [
+      "Dados do cliente atualizados com o patch de 10/12/2026: 81 nomes de itens acertados conforme o cliente (entre eles as Pedras de Shura, Mecânico, Sicário, Mestre Estelar e Insurgente) e 45 novos visuais desenhados no boneco.",
+      "Os conjuntos Magistral dos Guardiões e dos Ascetas, os Cristais de Varmunt, os equipamentos Rúnicos, as Coroas e Botas Ambivalentes e as armas Celestiais e Infernais saíram da prévia: 56 itens agora aparecem com o nome e a descrição em português.",
+      "Corrigida a Flor Invernal (Variável): a redução de conjuração variável é de 8%, não de 10%.",
+      "Adicionados 44 itens novos do cliente: o conjunto Automatron de Apoio completo, o Traje Natalino, o Manto de Kades, a Coroa dos Elementos, as Presilhas-Relógio Mágica e Física, a Manopla Sombria de Apoio Aprendiz e 28 visuais."
+    ],
+    "logs_es": [
+      "Datos del cliente actualizados con el parche del 10/12/2026: 134 nombres de ítems ajustados según el cliente (entre ellos las Piedras de Sura, Mecánico, Cortador de Cruces, Emperador Estelar y Rebelde) y 45 nuevos visuales dibujados en el muñeco.",
+      "Los conjuntos Magistrales de los Guardianes y de los Ascetas, los Cristales de Varmundt, los equipos Rúnicos, las Coronas y Botas del Bien y del Mal y las armas Celestiales e Infernales salieron de la vista previa: 56 ítems ya aparecen con su nombre y descripción en español.",
+      "Corregida la Flor Invernal (Variable): la reducción de conjuración variable es del 8%, no del 10%.",
+      "Agregados 44 ítems nuevos del cliente: el conjunto Automatron de Apoyo completo, el Traje Navideño, el Manto de Kades, la Corona de los Elementos, las Horquillas-Reloj Mágica y Física, el Guantelete Sombrío de Apoyo Aprendiz y 28 visuales."
+    ],
+    "logs_en": [
+      "Client data updated with the 10/12/2026 patch: 71 item names corrected to match the client (among them the Sura, Mechanic, Guillotine Cross, Star Emperor and Rebellion Stones) and 45 new costumes drawn on the paper doll.",
+      "The M. Imperial Guard and M. Soul Ascetic shadow sets, Varmundt's Crystals, the Rune gear, the Crowns and Boots of Good and Evil and the Justice/Crime weapons are out of preview: 56 items now show their released name and description.",
+      "Fixed Ice Flower Spell (Caster): the variable cast time reduction is 8%, not 10%.",
+      "Added 44 new client items: the full Automatron Booster set, the Christmas Outfit, Kades' Cloak, the Crown of Elements, the Magic and Physical Clock Hairpins, the Novice Booster Shadow Knuckle and 28 costumes."
+    ]
+  },
+  {
+    "v": "0.1.239-beta",
+    "date": "05-12-2026",
+    "logs": [
+      "O link de compartilhamento passou a levar o alvo, o nível de Aliviar, o HP do Betelgeuse e os efeitos marcados (nos dois lados, quando há comparação): quem abre o link vê o mesmo cálculo de quem o gerou, em vez do alvo salvo no próprio navegador. Reportado por Ted.",
+      "Links de builds muito grandes voltaram a abrir: acima de 4.096 caracteres o link era ignorado em silêncio e a página abria na build de quem clicou. Os links ficaram mais curtos e o limite subiu para 8.192 caracteres.",
+      "Lex Aeterna adicionada aos Debuffs no monstro: o alvo recebe o dobro de dano no próximo ataque, físico ou mágico, inclusive em monstros do tipo Chefe.",
+      "[Evento] Pó Místico adicionado aos Consumíveis (SOR +10 e Esquiva +20). A SOR soma inteira com Bolinho Divino e com as comidas de atributo."
+    ],
+    "logs_es": [
+      "El enlace para compartir ahora lleva el objetivo, el nivel de Alivio, el HP de Betelgeuse y los efectos marcados (en ambos lados, cuando hay comparación): quien abre el enlace ve el mismo cálculo de quien lo generó, en lugar del objetivo guardado en su propio navegador. Reportado por Ted.",
+      "Los enlaces de builds muy grandes vuelven a abrirse: por encima de 4.096 caracteres el enlace se ignoraba en silencio y la página se abría con la build de quien hacía clic. Los enlaces quedaron más cortos y el límite subió a 8.192 caracteres.",
+      "Lex Aeterna añadida a los Debuffs en el monstruo: el objetivo recibe el doble de daño en el siguiente ataque, físico o mágico, incluso en monstruos de tipo Jefe.",
+      "[Evento] Polvo Místico añadido a los Consumibles (SUE +10 y Evasión +20). La SUE se suma entera con Todopoderoso y con las comidas de atributo."
+    ],
+    "logs_en": [
+      "The share link now carries the target, the Relieve level, Betelgeuse's HP and the ticked effects (on both sides, when comparing): whoever opens the link sees the same calculation as whoever made it, instead of the target saved in their own browser. Reported by Ted.",
+      "Links of very large builds open again: above 4,096 characters the link was silently ignored and the page opened on the build of whoever clicked. Links are now shorter and the limit went up to 8,192 characters.",
+      "Lex Aeterna added to the Debuffs on the monster: the target takes double damage from the next attack, physical or magical, Boss monsters included.",
+      "[Event] Mystic Powder added to the Consumables (LUK +10 and Flee +20). The LUK adds in full to Almighty and to the stat foods."
+    ]
+  },
+  {
+    "v": "0.1.238-beta",
+    "date": "03-12-2026",
+    "logs": [
+      "As reedições [Apoio] do conjunto Ilusión passaram a oferecer seus encantos: [Apoio] Colete Ilusión B, [Apoio] Motor Ilusión A, [Apoio] Perna Ilusión B, [Apoio] Soquete Ilusión A e [Apoio] Soquete Ilusión B não abriam nenhum dos três soquetes. Cada uma usa agora a mesma lista da peça correspondente do conjunto.",
+      "Brandir Machado não fica mais presa ao nível 1 no Mecânico: a rotação passa a oferecer os dez níveis, com as razões de 400% a 1.300% da descrição do cliente, e a pós-conjuração cai de 1 para 0,5 segundo a partir do nível 6, o que altera o dano por segundo. Reportado por usuário anônimo.",
+      "Chakra do Vigor passou a aumentar em 30% o dano de Garra de Tigre e de Portões do Inferno, como descreve a habilidade — antes o buff entregava apenas o HP máximo e a DEF. Reportado por Ametsuky.",
+      "Os dois Conjuntos de Shuriken Huuma do Colar Consagrado: Amor estavam trocados entre si: a Huuma Vivatus Fides agora autoconjura Huuma Aderente ao usar Turbilhão de Pétalas e a Shuriken Vivatus Fides autoconjura Kunai Rotatória ao usar Infiltrar, cada uma com os demais bônus do seu próprio Conjunto. Reportado por usuário anônimo.",
+      "Garra de Tigre e Portões do Inferno usadas após Ruína não têm mais Conj. Variável: nessa sequência o golpe sai na hora, então só Vel.Atq e recarga mudam o dano por segundo, e itens de redução de Conj. Variável não inflam mais o DPS dessas variantes. Reportado por Ametsuky."
+    ],
+    "logs_es": [
+      "Las reediciones [Apoyo] del conjunto Ilusión ahora ofrecen sus encantos: [Apoyo] Armadura Ilusión B, [Apoyo] Motor Ilusión A, [Apoyo] Pierna Ilusión B, [Apoyo] Ficha de Batalla Ilusión A y [Apoyo] Ficha de Batalla Ilusión B no abrían ninguna de las tres ranuras. Cada una usa ahora la misma lista de la pieza correspondiente del conjunto.",
+      "Balanceo de Poder ya no queda fijado en el nivel 1 en el Mecánico: la rotación pasa a ofrecer los diez niveles, con las razones de 400% a 1.300% de la descripción del cliente, y la posconjuración baja de 1 a 0,5 segundo a partir del nivel 6, lo que altera el daño por segundo. Reportado por usuario anónimo.",
+      "Toque Suave: Revitalizar ahora aumenta en un 30% el daño de Cañón de Tigre y de Puertas del Infierno, como describe la habilidad — antes el buff solo entregaba el HP máximo y la DEF. Reportado por Ametsuky.",
+      "Los dos Conjuntos de Shuriken Huuma del Collar Consagrado: Amor estaban intercambiados entre sí: la Huuma Vivatus Fides ahora autoconjura Huuma Shuriken: Suelo al usar Pétalo Arremolinado y la Shuriken Vivatus Fides autoconjura Kunai: Rotación al usar Infiltrarse, cada una con los demás bonos de su propio Conjunto. Reportado por usuario anónimo.",
+      "Cañón de Tigre y Puertas del Infierno usadas después de Imperio Caído ya no tienen Conj. Variable: en esa secuencia el golpe sale al instante, así que solo la Vel.Ataque y la recarga cambian el daño por segundo, y los ítems que reducen la Conj. Variable ya no inflan el DPS de esas variantes. Reportado por Ametsuky."
+    ],
+    "logs_en": [
+      "The [Booster] re-issues of the Illusion set now offer their enchants: [Booster] Illusion Armor B, [Booster] Illusion Engine A, [Booster] Illusion Leg B, [Booster] Illusion Booster A and [Booster] Illusion Booster B opened none of their three sockets. Each now uses the same list as the matching piece of the set.",
+      "Power Swing is no longer pinned to level 1 on the Mechanic: the rotation now offers all ten levels, with the 400% to 1,300% ratios from the client description, and the after-cast delay drops from 1 to 0.5 second from level 6 on, which changes the damage per second. Reported by an anonymous user.",
+      "Gentle Touch-Revitalize now raises the damage of Tiger Cannon and Gates of Hell by 30%, as the skill describes — before, the buff only delivered maximum HP and DEF. Reported by Ametsuky.",
+      "The two Huuma Shuriken Sets on the Consecrated Necklace: Love were swapped with each other: the Vivatus Fides Huuma Shuriken now autocasts Huuma Shuriken - Grasp when using Swirling Petal and the Vivatus Fides Cross Shuriken autocasts Kunai - Rotation when using Infiltrate, each with the remaining bonuses of its own Set. Reported by an anonymous user.",
+      "Tiger Cannon and Gates of Hell used after Fallen Empire no longer carry a variable cast: in that sequence the hit goes out at once, so only ASPD and cooldown change the damage per second, and variable-cast reduction items no longer inflate those variants' DPS. Reported by Ametsuky."
+    ]
+  },
+  {
     "v": "0.1.237-beta",
     "date": "29-11-2026",
     "logs": [

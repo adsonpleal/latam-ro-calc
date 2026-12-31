@@ -72,6 +72,46 @@ describe('item search state', () => {
     expect(vm.filteredItems.map(item => item.id)).toEqual([2]);
     vm.ngOnDestroy();
   });
+  // https://issues.latam-tools.com.br/t/V12z2dYz0UVFWt3TbmWL — the matching itself is
+  // covered by item-search.spec.ts; what this pins is that the picked levels reach it.
+  it('carries the selected item levels into the search, and clearing them back out', () => {
+    const { vm } = setup();
+    vm.items = {
+      1: { id: 1, name: 'Espada Decadente', script: {}, itemTypeId: 1, itemLevel: 5 } as ItemModel,
+      2: { id: 2, name: 'Carta Poring', script: {}, itemTypeId: 6 } as ItemModel,
+    };
+    vm.equipableItems = [1, 2].map(id => ({ id, value: id, label: 'Item', position: 'headUpperList' }));
+    vm.selectedItemLevels = ['weapon:5'];
+    vm.onItemSearchFilterChange();
+    expect(vm.filteredItems.map(item => item.id)).toEqual([1]);
+    vm.selectedItemLevels = [];
+    vm.onItemSearchFilterChange();
+    expect(vm.filteredItems.map(item => item.id)).toEqual([1, 2]);
+    vm.ngOnDestroy();
+  });
+  it('offers the levels of the selected type alone, and drops one the type cannot carry', () => {
+    const { vm } = setup();
+    vm.items = {
+      1: { id: 1, name: 'Espada Decadente', script: {}, itemTypeId: 1, itemLevel: 5 } as ItemModel,
+      2: { id: 2, name: 'Carta Poring', script: {}, itemTypeId: 6 } as ItemModel,
+    };
+    vm.equipableItems = [{ id: 1, value: 1, label: 'Espada', position: 'weaponList' },
+      { id: 2, value: 2, label: 'Carta', position: 'weaponCardList' }];
+    vm.selectedItemPositions = ['weaponList'];
+    expect(vm.itemLevels.map(option => option.value)).toEqual(['weapon:1', 'weapon:2', 'weapon:3', 'weapon:4', 'weapon:5']);
+    vm.selectedItemLevels = ['weapon:5'];
+    vm.onItemSearchFilterChange();
+    expect(vm.filteredItems.map(item => item.id)).toEqual([1]);
+    // A card has no level of its own, so the field goes away — and the level it was
+    // holding with it, or the search would come back narrowed with nothing on screen
+    // left to say why.
+    vm.selectedItemPositions = ['weaponCardList'];
+    expect(vm.itemLevels).toEqual([]);
+    vm.onItemSearchFilterChange();
+    expect(vm.selectedItemLevels).toEqual([]);
+    expect(vm.filteredItems.map(item => item.id)).toEqual([2]);
+    vm.ngOnDestroy();
+  });
   it('reads descriptions loaded after selection, and never keeps another item’s preview', () => {
     const { vm, descriptions } = setup();
     vm.onItemSearchFilterChange();

@@ -9,13 +9,14 @@ import {
   ItemTypeEnum,
   MainItemTypeSet,
   MainItemWithRelations,
+  parseWeaponGatedBonusKey,
   WeaponAmmoMapper,
 } from 'src/app/constants';
 import { SKILL_NAME } from 'src/app/constants/skill-name';
 import { Monster, Weapon } from 'src/app/domain';
 import { AtkSkillModel, CharacterBase, Doram } from 'src/app/jobs';
 import { resolveSkillById, SKILL_ID_BY_NAME } from 'src/app/skills';
-import { DEFAULT_PVP_CONTEXT, pickDefenderBonus, PlayerTargetProfile, PvpContext, PvpMode, woeFleeMultiplier } from './pvp';
+import { DEFAULT_PVP_CONTEXT, pickDefenderBonus, PlayerTargetProfile, PvpContext, PvpMode, TARGET_PROFILE_VERSION, woeFleeMultiplier } from './pvp';
 import { bonusKeyLabel } from 'src/app/core/bonus-key-label';
 import { createRawTotalBonus, floor, HEAD_SLOTS, isNumber, round } from 'src/app/utils';
 import { ChanceModel } from 'src/app/models/chance-model';
@@ -63,6 +64,20 @@ const REFINE_DEF_BY_LEVEL = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 
 /** Cumulative refine DEF, clamped at both ends (a refine can be undefined or over the table). */
 const defByRefine = (refine: number): number =>
   REFINE_DEF_BY_LEVEL[Math.min(Math.max(Number(refine) || 0, 0), REFINE_DEF_BY_LEVEL.length - 1)];
+
+/**
+ * Copy a skill-bonus record one level deep, for the calculator's own use.
+ *
+ * Not just the outer record: the values handed in are the *skill catalog's own* dropdown
+ * `bonus` objects (see _character-base.abstract.ts getSkillBonusAndName ->
+ * `equipAtks[skill.name] = bonus`, whose source is a const like no-limit-fn.ts's
+ * `{ range: 350 }`). A shallow spread would leave those shared, so anything writing to
+ * this map — CharacterBase.clearSupersededBonusSource zeroing a superseded bonus, or
+ * prepareAllItemBonus rewriting a weapon-gated key — would permanently edit the catalog
+ * for the whole session, silently changing that skill's bonus in every later calculation.
+ */
+const copySkillBonusMaps = (skillBonus: Record<string, any>): Record<string, Record<string, any>> =>
+  Object.fromEntries(Object.entries(skillBonus).map(([skillName, bonus]) => [skillName, { ...bonus }]));
 
 const mainStatuses: (keyof EquipmentSummaryModel)[] = ['str', 'dex', 'int', 'agi', 'luk', 'vit'];
 const traitStatuses: (keyof EquipmentSummaryModel)[] = ['pow', 'sta', 'wis', 'spl', 'con', 'crt'];
@@ -229,67 +244,7 @@ export class Calculator {
   private allStatus = createRawTotalBonus();
   private totalEquipStatus = createRawTotalBonus();
   private pvpContext: PvpContext = { ...DEFAULT_PVP_CONTEXT };
-  private equipStatus: Partial<Record<ItemTypeEnum, EquipmentSummaryModel>> = {
-    weapon: { ...this.allStatus },
-    weaponCard1: { ...this.allStatus },
-    weaponCard2: { ...this.allStatus },
-    weaponCard3: { ...this.allStatus },
-    weaponCard4: { ...this.allStatus },
-    weaponEnchant1: { ...this.allStatus },
-    weaponEnchant2: { ...this.allStatus },
-    weaponEnchant3: { ...this.allStatus },
-    ammo: { ...this.allStatus },
-    headUpper: { ...this.allStatus },
-    headUpperRefine: { ...this.allStatus },
-    headUpperCard: { ...this.allStatus },
-    headUpperEnchant1: { ...this.allStatus },
-    headUpperEnchant2: { ...this.allStatus },
-    headUpperEnchant3: { ...this.allStatus },
-    headMiddle: { ...this.allStatus },
-    headMiddleCard: { ...this.allStatus },
-    headMiddleEnchant1: { ...this.allStatus },
-    headMiddleEnchant2: { ...this.allStatus },
-    headMiddleEnchant3: { ...this.allStatus },
-    headLower: { ...this.allStatus },
-    headLowerCard: { ...this.allStatus },
-    headLowerEnchant1: { ...this.allStatus },
-    headLowerEnchant2: { ...this.allStatus },
-    headLowerEnchant3: { ...this.allStatus },
-    armor: { ...this.allStatus },
-    armorRefine: { ...this.allStatus },
-    armorCard: { ...this.allStatus },
-    armorEnchant1: { ...this.allStatus },
-    armorEnchant2: { ...this.allStatus },
-    armorEnchant3: { ...this.allStatus },
-    shield: { ...this.allStatus },
-    shieldRefine: { ...this.allStatus },
-    shieldCard: { ...this.allStatus },
-    shieldEnchant1: { ...this.allStatus },
-    shieldEnchant2: { ...this.allStatus },
-    shieldEnchant3: { ...this.allStatus },
-    garment: { ...this.allStatus },
-    garmentRefine: { ...this.allStatus },
-    garmentCard: { ...this.allStatus },
-    garmentEnchant1: { ...this.allStatus },
-    garmentEnchant2: { ...this.allStatus },
-    garmentEnchant3: { ...this.allStatus },
-    boot: { ...this.allStatus },
-    bootRefine: { ...this.allStatus },
-    bootCard: { ...this.allStatus },
-    bootEnchant1: { ...this.allStatus },
-    bootEnchant2: { ...this.allStatus },
-    bootEnchant3: { ...this.allStatus },
-    accLeft: { ...this.allStatus },
-    accLeftCard: { ...this.allStatus },
-    accLeftEnchant1: { ...this.allStatus },
-    accLeftEnchant2: { ...this.allStatus },
-    accLeftEnchant3: { ...this.allStatus },
-    accRight: { ...this.allStatus },
-    accRightCard: { ...this.allStatus },
-    accRightEnchant1: { ...this.allStatus },
-    accRightEnchant2: { ...this.allStatus },
-    accRightEnchant3: { ...this.allStatus },
-  };
+  private equipStatus: Partial<Record<ItemTypeEnum, EquipmentSummaryModel>> = {};
   private extraOptions: Record<string, number>[] = [];
   private weaponData = new Weapon();
   private leftWeaponData = new Weapon();
@@ -608,14 +563,7 @@ export class Calculator {
   }
 
   setEquipAtkSkillAtk(equipSkillBonus: Record<string, any>) {
-    // Copy each skill's bonus map, not just the outer record: the values handed in are
-    // the *skill catalog's own* dropdown `bonus` objects (see _character-base.abstract.ts
-    // getSkillBonusAndName -> `equipAtks[skill.name] = bonus`, whose source is a const
-    // like no-limit-fn.ts's `{ range: 350 }`). A shallow spread would leave those shared,
-    // so anything writing to this map — e.g. CharacterBase.clearSupersededBonusSource
-    // zeroing a superseded bonus — would permanently edit the catalog for the whole
-    // session, silently deleting that skill's bonus from every later calculation.
-    this.equipAtkSkillBonus = Object.fromEntries(Object.entries(equipSkillBonus).map(([skillName, bonus]) => [skillName, { ...bonus }]));
+    this.equipAtkSkillBonus = copySkillBonusMaps(equipSkillBonus);
 
     return this;
   }
@@ -629,7 +577,7 @@ export class Calculator {
   }
 
   setMasterySkillAtk(masterySkillBonus: Record<string, any>) {
-    this.masteryAtkSkillBonus = { ...masterySkillBonus };
+    this.masteryAtkSkillBonus = copySkillBonusMaps(masterySkillBonus);
 
     return this;
   }
@@ -665,6 +613,9 @@ export class Calculator {
   loadItemFromModel(model: any) {
     if (!this.items) throw new Error('Chame setMasterItems antes de loadItemFromModel.');
     this.model = { ...model };
+    // The class carries the rule set the skills are read under, and the same instance serves
+    // the pickers: pairing them here means no caller can solve a ROS build as a normal one.
+    this._class?.setRosMode(!!model.rosMode);
     this.weaponData.set({ itemData: {} as any, refineLevel: 0, grade: '' });
     this.leftWeaponData.set({ itemData: {} as any, refineLevel: 0, grade: '' });
     this.equipItem.clear();
@@ -1485,6 +1436,53 @@ export class Calculator {
     return floor(base * (Number(boostPercent) / 100));
   }
 
+  /**
+   * Resolve a skill's weapon-gated bonus keys against the equipped weapon, in place.
+   *
+   * A passive whose client text reads "ao usar Maças" gates EVERY bonus it lists, not
+   * only the ATK one. The tree already had a key convention for that — `mace_cri`,
+   * `axe_hit`, `book_aspdPercent` — but the walk that applies it was copy-pasted into
+   * five classes and simply absent from the rest, so Perícia com Maça's CRIT, declared
+   * as a plain `cri`, was handed out with a Book in hand (tracker jPHCpKRll62pPKrnkImY).
+   * Resolving here instead gives every class the same gate, because this is the one
+   * place each skill's bonus map passes through on its way into `totalEquipStatus`.
+   *
+   * A matching weapon leaves the plain key behind (`mace_cri` -> `cri`), so the
+   * bonus-breakdown modal — which reads these very maps — can still name the skill as a
+   * source; a different weapon drops the key, so the modal stops naming it at all.
+   *
+   * `<weaponType>_atk` / `_matk` are left exactly as they are: the mastery ATK of a
+   * weapon-gated passive is read straight from the catalog by `getMasteryAtk` /
+   * `calcHiddenMasteryAtk`, which apply the same gate themselves. Summing it here too
+   * would pay it twice (and the loops below drop a bare `atk` for that very reason).
+   *
+   * Safe to run again on an already-resolved map: a plain key is not gated, so a second
+   * pass leaves it alone.
+   */
+  private resolveWeaponGatedBonus(bonus: Record<string, any>): void {
+    const weaponType = this.weaponData?.data?.typeName;
+
+    for (const [key, value] of Object.entries(bonus)) {
+      const gate = parseWeaponGatedBonusKey(key);
+      if (!gate || gate.attr === 'atk' || gate.attr === 'matk') continue;
+
+      delete bonus[key];
+      if (gate.weaponType !== weaponType) continue;
+
+      bonus[gate.attr] = (Number(bonus[gate.attr]) || 0) + Number(value);
+    }
+  }
+
+  /**
+   * A bonus map that reads 0 for every known key. The zeros live in the shared prototype:
+   * a solve makes one map per piece, card, enchant and buff, and copying every key into
+   * each was close to half of its time. Reads are the same, and listing the map gives only
+   * what the piece brings, which is what `getObjSummary` filtered it down to anyway.
+   */
+  private emptyBonus(): EquipmentSummaryModel {
+    return Object.create(this.allStatus);
+  }
+
   prepareAllItemBonus() {
     const weapon = this.equipItem.get(ItemTypeEnum.weapon);
     const baseMatk = isCustomItem(weapon) ? 0 : Number(weapon?.script?.['matk']?.[0]) || 0;
@@ -1505,7 +1503,9 @@ export class Calculator {
     // `enable_skill__<id>`, whose value is the level an item GRANTS a skill at ("Habilita
     // [Meteoro Escarlate] nv.5"). Two items granting the same skill do not stack into a
     // higher level — the best grant wins.
-    const isMaxSemantics = (attr: string) => attr === 'fctPercent' || attr.startsWith('enable_skill__');
+    // `aspdFixed` is a Vel.Atq the skill REPLACES the computed one with, so two sources
+    // must not sum into a number neither of them grants (see EquipmentSummaryModel).
+    const isMaxSemantics = (attr: string) => attr === 'fctPercent' || attr === 'aspdFixed' || attr.startsWith('enable_skill__');
 
     const updateTotalStatus = (attr: keyof EquipmentSummaryModel, value: number) => {
       // A clause the parser cannot turn into a number arrives here as NaN, and NaN is
@@ -1527,7 +1527,7 @@ export class Calculator {
       }
     };
 
-    this.equipStatus['extra'] = { ...this.allStatus };
+    this.equipStatus['extra'] = this.emptyBonus();
     for (const scripts of this.extraOptions) {
       for (const [attr, value] of Object.entries(scripts)) {
         if (this.equipStatus['extra'][attr]) {
@@ -1543,7 +1543,7 @@ export class Calculator {
     this.baseEquipmentStat = {};
     this.finalMultipliers = [];
     for (const [itemType, itemData] of this.equipItem) {
-      this.equipStatus[itemType] = { ...this.allStatus };
+      this.equipStatus[itemType] = this.emptyBonus();
       if (!itemData) {
         continue;
       }
@@ -1589,6 +1589,7 @@ export class Calculator {
     }
 
     for (const [skillName, scripts] of Object.entries(this.equipAtkSkillBonus)) {
+      this.resolveWeaponGatedBonus(scripts);
       for (const [attr, value] of Object.entries(scripts)) {
         if (attr === 'propertyAtk') {
           this.propertyWindmind = value as any;
@@ -1602,7 +1603,7 @@ export class Calculator {
           continue;
         }
 
-        this.equipStatus[skillName] = { ...this.allStatus, [attr]: val };
+        this.equipStatus[skillName] = Object.assign(this.emptyBonus(), { [attr]: val });
 
         updateTotalStatus(attr as any, val);
 
@@ -1610,6 +1611,7 @@ export class Calculator {
       }
     }
     for (const [skillName, scripts] of Object.entries(this.masteryAtkSkillBonus)) {
+      this.resolveWeaponGatedBonus(scripts);
       for (const [attr, value] of Object.entries(scripts)) {
         if (attr === 'propertyAtk') {
           this.propertyWindmind = value as any;
@@ -1620,7 +1622,7 @@ export class Calculator {
         if (attr === 'atk') continue;
         if (attr === 'matk') continue;
 
-        this.equipStatus[skillName] = { ...this.allStatus, [attr]: val };
+        this.equipStatus[skillName] = Object.assign(this.emptyBonus(), { [attr]: val });
 
         updateTotalStatus(attr as any, val);
 
@@ -1637,7 +1639,7 @@ export class Calculator {
         const val = Number(value);
         // if (attr === 'atk' || attr === 'matk') val = 0;
 
-        this.equipStatus[buffName] = { ...this.allStatus, [attr]: val };
+        this.equipStatus[buffName] = Object.assign(this.emptyBonus(), { [attr]: val });
 
         updateTotalStatus(attr as any, value);
       }
@@ -1647,7 +1649,7 @@ export class Calculator {
         const val = Number(value);
         if (attr === 'atk' || attr === 'matk') continue;
 
-        this.equipStatus[buffName] = { ...this.allStatus, [attr]: val };
+        this.equipStatus[buffName] = Object.assign(this.emptyBonus(), { [attr]: val });
 
         updateTotalStatus(attr as any, value);
       }
@@ -1660,14 +1662,24 @@ export class Calculator {
     // Palitos de FOR at the same time. Everything else stays in the main bucket, so a
     // stick's non-stat lines still merge with the rest.
     const cashStatBonus: Record<string, number> = {};
+    // A third kind is no food at all: Pó Místico's SOR runs on SC_MYSTICPOWDER. It competes
+    // with neither group and the all-stat consumable does not eat into it — recording
+    // se-betelgeuse-firmamento-240 holds Bolinho Divino, Palitos de SOR and Pó Místico at
+    // once and the game reports all of the powder's +10.
+    const ownStatusBonus: Record<string, number> = {};
     for (const cons of this.consumableBonuses) {
       const cashStatFood = cons?.__cashStatFood;
+      const ownStatusStat = cons?.__ownStatusStat;
       const effective = cons?.__customItem
         ? this.calcItemStatus({ itemType: 'consumable' as ItemTypeEnum, itemRefine: 0, item: cons.__customItem })
-        : cashStatFood ?? cons;
+        : cashStatFood ?? ownStatusStat ?? cons;
       for (const [attr, value] of Object.entries(effective ?? {})) {
         const valNum = Number(value);
         const isMain = mainStatuses.includes(attr as any);
+        if (ownStatusStat && isMain) {
+          ownStatusBonus[attr] = (ownStatusBonus[attr] || 0) + valNum;
+          continue;
+        }
         const bucket = cashStatFood && isMain ? cashStatBonus : consumableBonus;
         if (isMain && bucket[attr]) {
           bucket[attr] = Math.max(bucket[attr], valNum);
@@ -1693,6 +1705,7 @@ export class Calculator {
         updateTotalStatus(attr as any, newVal);
       }
     }
+    for (const [attr, value] of Object.entries(ownStatusBonus)) updateTotalStatus(attr as any, value);
 
     const allStatus = this.totalEquipStatus.allStatus ?? 0;
     for (const status of mainStatuses) {
@@ -2027,7 +2040,14 @@ export class Calculator {
       luk: s.totalLuk,
       isDoram: this._class instanceof Doram,
       defenderBonus: pickDefenderBonus(this.totalEquipStatus as unknown as Record<string, number>),
+      armorElement: this.armorElement,
+      version: TARGET_PROFILE_VERSION,
     };
+  }
+
+  /** Property of the armour being worn: the card's (Carta Angeling), or the piece's own. */
+  private get armorElement(): ElementType {
+    return this.getItem(this.model.armorCard)?.armorElement ?? this.getItem(this.model.armor)?.armorElement ?? ElementType.Neutral;
   }
 
   /** The current build's own defender-side reductions (subrace_/subele_/…), for the
@@ -2076,7 +2096,7 @@ export class Calculator {
           hp: sheet.maxHp,
           ...sheet.defenses,
           bonus: pickDefenderBonus(sheet.totalBonus as unknown as Record<string, number>),
-          armorElement: this.getItem(this.model.armorCard)?.armorElement ?? this.getItem(this.model.armor)?.armorElement ?? ElementType.Neutral,
+          armorElement: this.armorElement,
         },
       } : null,
       weapon: this.weaponData.data,
@@ -2167,12 +2187,17 @@ export class Calculator {
     };
   }
 
+  /** The map with its keys in the order the breakdown lists them, not the order they were added. */
+  private inBonusOrder(bonus: EquipmentSummaryModel): EquipmentSummaryModel {
+    return { ...this.allStatus, ...bonus };
+  }
+
   getItemSummary() {
     const obj = {};
     for (const [itemType, itemData] of this.equipItem) {
       if (!itemData || !itemType) continue;
 
-      obj[itemType] = this.getObjSummary(this.equipStatus[itemType], true);
+      obj[itemType] = this.getObjSummary(this.inBonusOrder(this.equipStatus[itemType]), true);
     }
 
     return {
@@ -2185,7 +2210,7 @@ export class Calculator {
       // bonus-breakdown modal can attribute their contribution like any other source
       ...this.buffEquipAtkBonus,
       ...this.buffMasteryAtkBonus,
-      ...{ extra: this.getObjSummary(this.equipStatus['extra']) },
+      ...{ extra: this.getObjSummary(this.inBonusOrder(this.equipStatus['extra'])) },
       consumableBonuses: this.consumableBonuses,
     };
   }

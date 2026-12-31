@@ -135,6 +135,12 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+:is(app-item-picker-overlay, .ui-scope-app-item-picker-overlay) .picker__price{
+  flex: 0 0 auto;
+  color: var(--yellow-300);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
 :is(app-item-picker-overlay, .ui-scope-app-item-picker-overlay) .picker__label--tag{
   flex: 0 1 auto;
   padding: 0.15rem 0.4rem;

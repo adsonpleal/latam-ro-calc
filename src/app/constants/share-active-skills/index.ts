@@ -9,3 +9,4 @@ export * from './swing-dance-fn';
 export * from './intensification';
 export * from './improve-concentration-fn';
 export * from './gloria-fn';
+export * from './suffragium-fn';

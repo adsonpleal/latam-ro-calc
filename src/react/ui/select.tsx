@@ -19,6 +19,8 @@ export interface SelectProps {
   filter?: boolean; filterBy?: string; filterPlaceholder?: string;
   optionFilter?: (option: any) => boolean;
   placeholder?: string; defaultLabel?: string; selectedItemsLabel?: string;
+  /** A multi-select that only adds to a list drawn elsewhere: the field keeps saying what it is for. */
+  hideSelected?: boolean;
   showClear?: boolean; showToggleAll?: boolean; resetFilterOnHide?: boolean;
   autoDisplayFirst?: boolean; autofocus?: boolean; scrollHeight?: string;
   className?: string; panelClassName?: string; emptyFilterMessage?: string;
@@ -31,7 +33,7 @@ export interface SelectProps {
 interface Row { option: any; group?: boolean; }
 export function Select({ options, value, onChange, kind = 'dropdown', optionLabel: labelKey = '', optionValue: valueKey = '',
   group = false, disabled = false, inputId, ariaLabel, ariaLabelledBy, filter = false, filterBy = 'label', filterPlaceholder = '',
-  placeholder = '', defaultLabel = '', selectedItemsLabel, showClear = false, showToggleAll = true,
+  placeholder = '', defaultLabel = '', selectedItemsLabel, hideSelected = false, showClear = false, showToggleAll = true,
   resetFilterOnHide = false, autoDisplayFirst = true, autofocus = false, scrollHeight = '200px', className = '', panelClassName = '',
   emptyFilterMessage, virtualScroll = false, virtualScrollItemSize = 38,
   optionGroupLabel = 'label', optionGroupChildren = ['items'], renderItem, renderSelected, renderGroup, renderFilterIcon,
@@ -67,7 +69,7 @@ export function Select({ options, value, onChange, kind = 'dropdown', optionLabe
     setActive(rows.findIndex(row => !row.group && !row.option?.disabled));
   }, [query, rows]);
   const selectedLeaves = multi ? leaves.filter(selected) : [];
-  const label = multi ? selectedLeaves.length > 3 ? fill(selectedItemsLabel ?? t('ui.select.selectedCount'), { 0: selectedLeaves.length }) : selectedLeaves.length ? selectedLeaves.map(labelOf).join(', ') : placeholder || defaultLabel || '\u00a0'
+  const label = multi ? hideSelected ? placeholder : selectedLeaves.length > 3 ? fill(selectedItemsLabel ?? t('ui.select.selectedCount'), { 0: selectedLeaves.length }) : selectedLeaves.length ? selectedLeaves.map(labelOf).join(', ') : placeholder || defaultLabel || '\u00a0'
     : selectedOption != null ? labelOf(selectedOption) : placeholder || '\u00a0';
   const hasValue = multi ? !!value?.length : value != null;
   const hide = (restore = false) => {
@@ -95,11 +97,17 @@ export function Select({ options, value, onChange, kind = 'dropdown', optionLabe
     if (event.key === 'Escape' && open) { event.preventDefault(); event.stopPropagation(); hide(true); return; }
     if (event.key === 'Tab') { hide(true); return; }
     const editing = (event.target as HTMLElement).tagName === 'INPUT';
-    if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter'].includes(event.key) || (!editing && event.key === ' ')) {
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter'].includes(event.key) || (event.key === ' ' && (!editing || (multi && open && keyboardActive)))) {
       event.preventDefault(); event.stopPropagation();
       if (!open) { show(); return; }
       if (cascade) { panel.current?.querySelector<HTMLButtonElement>('.ui-cascadeselect-item-content')?.focus(); return; }
-      if (event.key === 'Enter' || event.key === ' ') { const row = rows[active]; if (row && !row.group) choose(row.option, event); return; }
+      if (event.key === 'Enter' || event.key === ' ') {
+        const row = rows[active];
+        if (row && !row.group) choose(row.option, event);
+        // The next word typed starts another search, and the arrows go on from here.
+        if (multi && editing) (event.target as HTMLInputElement).select();
+        return;
+      }
       const enabled = rows.map((row, index) => !row.group && !row.option?.disabled ? index : -1).filter(index => index >= 0);
       const at = enabled.indexOf(active);
       setKeyboardActive(true);
@@ -173,6 +181,8 @@ export function Select({ options, value, onChange, kind = 'dropdown', optionLabe
     : <li className={`ui-select-item ui-${kind}-item ${selected(row.option) ? 'ui-highlight' : ''} ${keyboardActive && active === index ? 'ui-focus' : ''} ${row.option?.disabled ? 'ui-disabled' : ''}`}
       style={virtualScroll ? { height: virtualScrollItemSize } : undefined} id={`${id}-option-${index}`} role="option" tabIndex={-1}
       aria-selected={selected(row.option)} aria-disabled={!!row.option?.disabled} onClick={event => choose(row.option, event)}
+      // Picking several by mouse leaves the cursor in the search field, ready for the next one.
+      onMouseDown={multi ? event => event.preventDefault() : undefined}
       onKeyDown={event => { if (event.key === 'Enter') choose(row.option, event); }}>
       {multi && <span className={`ui-checkbox-box ${selected(row.option) ? 'ui-highlight' : ''}`}>{selected(row.option) && <Icon name="check" />}</span>}
       {renderItem ? <InsideOption.Provider value>{renderItem(row.option)}</InsideOption.Provider> : labelOf(row.option)}
@@ -180,7 +190,7 @@ export function Select({ options, value, onChange, kind = 'dropdown', optionLabe
   const control = <>
     <div className={`ui-component ui-${kind} ${className} ${disabled ? 'ui-disabled' : ''} ${open ? 'ui-focus' : ''}`}
       onClick={event => { if (!disabled && event.target === event.currentTarget) { trigger.current?.focus(); open ? hide() : show(); } }}>
-      <button ref={trigger} type="button" className={`ui-inputtext ui-select-trigger ui-${kind}-label ${(multi ? !hasValue : selectedOption == null) ? 'ui-placeholder' : ''}`}
+      <button ref={trigger} type="button" className={`ui-inputtext ui-select-trigger ui-${kind}-label ${(multi ? !hasValue || hideSelected : selectedOption == null) ? 'ui-placeholder' : ''}`}
         role="combobox" id={inputId || id} disabled={disabled} aria-label={ariaLabel || placeholder || defaultLabel || undefined}
         aria-labelledby={ariaLabelledBy} aria-expanded={open} aria-controls={open ? `${id}-list` : undefined}
         aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined} aria-haspopup="listbox"

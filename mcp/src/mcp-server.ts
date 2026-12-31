@@ -44,6 +44,9 @@ export function createMcpServer(dataset: Dataset, shortener?: Shortener): McpSer
         'Simulador de dano de Ragnarok Online LATAM. Fluxo típico: list_classes → list_skills → search_items → calculate. ' +
         'Toda ferramenta que recebe uma build aceita um link do simulador em `build.share`, com overrides esparsos por cima — ' +
         'então, se a pessoa colar um link, use-o direto em vez de remontar a build. ' +
+        'Antes de montar uma peça, item_options diz os encaixes, encantes e limites dela; validate_build confere a build pronta e conta os pontos que sobram. ' +
+        'Modo ROS (torneio RO Stars, PvP): use `ros: true` na build e em search_items, item_options e list_skills. É nível 170/60, só itens da loja do torneio até 20.000.000 z, ' +
+        'e 177 pontos na árvore de habilidades (`skillTree`; ids em list_skills com `kind: "tree"`). O alvo é outro jogador: `target.player` recebe o link da build dele. ' +
         'Devolva sempre o `share` do resultado para que ela possa abrir e conferir no simulador.',
     },
   );

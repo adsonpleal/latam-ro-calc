@@ -18,6 +18,7 @@ import { ensureCustomAttachment } from 'src/app/core/custom-attachments';
 import { costumeSlotDescriptor } from 'src/app/core/costume-slot-descriptor';
 import { OFF_HAND_RIVAL, OffHandSlot } from 'src/app/core/off-hand-slots';
 import { SLOT_COLOR_BY_ID, SlotColor } from 'src/app/core/slot-colors';
+import { ROS_CLOSED_SLOT_KEYS } from 'src/app/ros/ros-rules';
 import { ItemModel } from 'src/app/models/item.model';
 import { CalculatorLayout, SlotColorPreferences } from '../services/calculator-services';
 import { ChipPick } from './equipment-slot-card';
@@ -95,6 +96,8 @@ export class EquipmentGridComponent extends ViewState {
    isCompareShieldShown = false;
   /** The shield row stays on screen to explain itself: a two-handed weapon holds the hand. */
    isShieldBlockedByWeapon = false;
+  /** Set in RO Stars mode alone; see `DeriveSlotInput.rosRefineCap`. */
+   rosRefineCap: ((item: ItemModel) => number) | null = null;
   /**
    * Bumped by the host at the end of each debounced pass. The models are mutated in place,
    * so nothing else tells the cards that a preset, a replay import or a share link landed.
@@ -634,7 +637,8 @@ private readonly colorPicker: SlotColorPreferences,
     this.compareDerivations = compareDerivations;
     const visible = this.visibleSlots();
     this.firstMarkableSlot = visible.find((slot) => !this.occupiedBy(slot) && this.model?.[slot.key] != null)?.key ?? null;
-    this.columns = buildColumns(visible);
+    // A mode that closes a whole column's slots closes the column.
+    this.columns = buildColumns(visible).filter((column) => column.length || !this.rosRefineCap);
     if (this.layoutService && this.model && this.model2 && this.lists && this.items) {
       const targets = visible.filter(slot => !this.occupiedBy(slot));
       this.layoutService.itemSearchTargets.set([
@@ -672,6 +676,7 @@ private readonly colorPicker: SlotColorPreferences,
       mapEnchant: this.mapEnchant ?? new Map(),
       refineList: this.lists?.refineList ?? [],
       shadowRefineList: this.lists?.shadowRefineList ?? [],
+      rosRefineCap: this.rosRefineCap,
     });
 
     const { lists, clear } = reconcileEnchants({
@@ -708,12 +713,17 @@ private readonly colorPicker: SlotColorPreferences,
     if (slot.refine === 'accessory' && !derivation.refineList.length && model?.[refineField] > 0) {
       model[refineField] = 0;
     }
+    // Nor a tournament piece one its own level does not reach.
+    if (this.rosRefineCap && this.items?.[itemId] && model[refineField] > this.rosRefineCap(this.items[itemId])) {
+      model[refineField] = this.rosRefineCap(this.items[itemId]);
+    }
 
     return derivation;
   }
 
   private visibleSlots(): EquipmentSlotDescriptor[] {
     return EQUIPMENT_SLOTS.filter((slot) => {
+      if (this.rosRefineCap && ROS_CLOSED_SLOT_KEYS.has(slot.key)) return false;
       switch (slot.visibility) {
         case 'leftWeapon':
           return this.isLeftWeaponShown || this.isCompareLeftWeaponShown;
