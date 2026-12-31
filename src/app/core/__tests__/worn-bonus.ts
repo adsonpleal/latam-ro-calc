@@ -76,6 +76,8 @@ export interface Worn {
   petLoyalty?: PetLoyalty;
   /** Base level, for the cards gated on it ("Nv. base 100 ou maior:"). Defaults to 200. */
   level?: number;
+  /** Class level, for the pieces gated on it. */
+  jobLevel?: number;
   /** The character wearing all this, for the cards gated on a class lineage. */
   cls?: CharacterBase;
 }
@@ -85,6 +87,7 @@ export function wornBonus(worn: Worn): Record<string, number> {
   const items: Record<number, any> = {};
   const model: any = createMainModel();
   model.level = worn.level ?? 200;
+  if (worn.jobLevel) model.jobLevel = worn.jobLevel;
   Object.assign(model, worn.stats ?? {});
 
   if (worn.weapon) {

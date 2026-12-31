@@ -423,6 +423,8 @@
 }
 :is(app-rotation-list, .ui-scope-app-rotation-list) .rot-line2{
   display: flex;
+  /* A blocked hit adds one more figure, which would run into the damage beside it. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   margin-top: 2px;

@@ -39,6 +39,9 @@ export function registerJsonTool<A>(
   }) as any);
 }
 
+/** The argument that asks for the tournament's rules, wherever a tool can answer under both. */
+export const rosFlag = z.boolean().optional().describe('true = regras do modo ROS (RO Stars): só o que a loja do torneio vende, com preço e limite de compra.');
+
 /** The paginated envelope every search tool returns, including the "there's more" hint. */
 export const paged = <T, R>(key: string, total: number, rows: T[], offset: number, map: (row: T) => R) => {
   const shown = rows.length;

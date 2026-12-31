@@ -149,11 +149,13 @@ export class BattleDamagePopoversComponent extends ViewState {
       criDmg: dmg.criMinDamage || dmg.criMaxDamage || 0,
       hitsPerSec,
       accRate: dmg.accuracy || 0,
+      blockChance: dmg.blockChance,
     });
     return {
       avgBasicDamage: detailed.avgBasicDamage,
       criRate: detailed.limitedCriRate,
       accuracy: detailed.limitedAccuracy,
+      blockChance: detailed.blockChance,
       criDmg: dmg.criMinDamage || dmg.criMaxDamage || 0,
       criPart: detailed.criHit / 100,
       noCriPart: detailed.nonCriHit / 100,

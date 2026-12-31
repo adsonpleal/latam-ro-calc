@@ -382,19 +382,17 @@ describe('Hyper Novice — geared status window vs ZC_PAR_CHANGE', () => {
   });
 
   /**
-   * One line still disagrees, by an amount that is fully explained and does not touch
-   * outgoing damage:
+   * Two lines that used to disagree, neither touching outgoing damage:
    *
-   * - **equip MDEF is 13 short**, which is exactly the base MDEF the client prints on the
-   *   two pieces that have any (Tiara Carnavalesca "DEFM: 3" and Manto Branco Mágico
-   *   "DEFM: 10"). item.json has a `defense` column but no MDEF one, so no item in the
-   *   database can carry base MDEF — a schema gap, not a Hyper Novice one.
+   * - **equip MDEF was 13 short** until 31/12/2026: exactly the base MDEF the client prints
+   *   on the two pieces that have any (Tiara Carnavalesca "DEFM: 3" and Manto Branco Mágico
+   *   "DEFM: 10"), which their records did not carry in `script.mdef`.
    * - **RES was 16 over** until the trait table was rebuilt: `res = STA + floor(STA/3) x 5`
    *   needs STA 33 for the recorded 88, where the old table gave 39. irowiki's grid put the
    *   whole STA column at +4 by job 50, not +10, which is what the recording had measured.
    */
-  it('equip MDEF is short by the base MDEF the schema cannot store', () => {
-    expect(geared().mdef).toBe(62 - 13);
+  it('equip MDEF reads the recorded 62, the base MDEF of the pieces included', () => {
+    expect(geared().mdef).toBe(62);
   });
 
   it('RES reads 88 once the STA trait bonus is 4 at job 50', () => {

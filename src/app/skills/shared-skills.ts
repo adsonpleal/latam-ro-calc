@@ -101,6 +101,7 @@ export const WUG_STRIKE: AtkSkillModel = {
   fct: 0,
   vct: 0,
   cd: 0,
+  rateUnconfirmed: true,
   element: ElementType.Neutral,
   formula: ({ skillLevel, totalBonus }) => skillLevel * 200 + (totalBonus?.wugSkillRatio ?? 0),
 };

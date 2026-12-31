@@ -78,13 +78,15 @@ O arquivo é um objeto cuja **chave é o id do item**. Exemplo mínimo:
 | `itemSubTypeId`  | número          | Subtipo — define onde o item entra nos dropdowns (ver abaixo). |
 | `itemLevel`      | número \| null  | Nível do item (usado pela condição `ITEM_LV`). |
 | `attack`         | número \| null  | ATQ base (armas). |
-| `defense`        | número          | DEF base. |
+| `defense`        | número          | DEF base, a do "DEF: N" do texto. A DEFM base ("DEFM: N") não tem campo: é um valor fixo em `script.mdef`. `item-client-text.spec.ts` compara as duas com o texto. |
 | `weight`         | número          | Peso. |
 | `requiredLevel`  | número          | Nível mínimo para usar. |
 | `location`       | string \| null  | Posição para itens de topo/meio/base (ex.: `Upper`, `Lower`). |
 | `locations`      | string[] \| —   | **Só para equipamentos de cabeça que ocupam mais de uma posição.** Ver abaixo. |
 | `compositionPos` | string \| null  | Posições combináveis (chapéus multi-slot). |
 | `usableClass`    | string[]        | Classes que podem equipar (nomes internos, ex.: `Swordman`). |
+| `armorElement`   | string \| —     | Propriedade da armadura (ou a que a carta dá a ela), ex.: `Holy`. |
+| `armorElementSet` | objeto \| —    | Propriedade que a armadura só tem com um conjunto: `{ "condition": "EQUIP_ID[2519]", "element": "Ghost" }`. Fica na peça que descreve o conjunto (armadura, carta ou outra) e `condition` usa as condições da seção 5. Uma carta de propriedade tem prioridade. |
 | `script`         | objeto          | Os bônus do item — o coração deste documento (seções 2–5). |
 | `preRelease`     | `true` \| —     | **Temporário.** Item que ainda não saiu no LATAM, exibido mesmo assim com o texto em inglês do iRO (ou do kRO, quando o iRO não tem). Ver abaixo. |
 

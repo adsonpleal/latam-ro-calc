@@ -342,12 +342,11 @@ describe('Hyper Novice — status window vs ZC_PAR_CHANGE', () => {
   });
 
   /**
-   * Equip MDEF is 13 under: the base MDEF the client prints on Tiara Carnavalesca (3) and
-   * Manto Branco Mágico (10). item.json has a `defense` column and no MDEF one, so no item
-   * in the database can carry base MDEF — a schema gap, not a Hyper Novice one.
+   * Equip MDEF, with the base MDEF the client prints on Tiara Carnavalesca (3) and Manto
+   * Branco Mágico (10), which their records lacked until 31/12/2026.
    */
-  it('SP_MDEF2 is short by the base MDEF the schema cannot store', () => {
-    expect(read('full').mdef).toBe(62 - 13);
+  it('SP_MDEF2 matches the client', () => {
+    expect(read('full').mdef).toBe(62);
   });
 
   /** Status ATK is the same single point short as in hn-magic-lv1.rrf; see that file. */

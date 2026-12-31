@@ -1,5 +1,177 @@
 [
   {
+    "v": "0.1.261-beta",
+    "date": "31-12-2026",
+    "logs": [
+      "No **Modo ROS**, a barra de rolagem do carrinho e da árvore de habilidades fica encostada na borda da janela e não cobre mais o conteúdo.",
+      "No carrinho do **Modo ROS**, a descrição do item aparece ao passar o mouse sobre a linha inteira, e não só sobre o nome."
+    ],
+    "logs_es": [
+      "En el **Modo ROS**, la barra de desplazamiento del carrito y del árbol de habilidades queda pegada al borde de la ventana y ya no cubre el contenido.",
+      "En el carrito del **Modo ROS**, la descripción del objeto aparece al pasar el mouse sobre toda la línea, y no solo sobre el nombre."
+    ],
+    "logs_en": [
+      "In **ROS mode**, the scrollbar of the cart and of the skill tree sits against the edge of the window and no longer covers the content.",
+      "In the **ROS mode** cart, the item description shows when hovering the whole row, not only the name."
+    ]
+  },
+  {
+    "v": "0.1.260-beta",
+    "date": "31-12-2026",
+    "logs": [
+      "No **Modo ROS**, a busca de builds por IA (skill `optimize-build`) passa a testar cada flecha também sem conversor, tanto para o atacante quanto para a build de ataque. Antes, uma build de defesa podia parecer mais resistente do que é."
+    ],
+    "logs_es": [
+      "En el **Modo ROS**, la búsqueda de builds por IA (skill `optimize-build`) ahora prueba cada flecha también sin convertidor, tanto para el atacante como para la build de ataque. Antes, una build de defensa podía parecer más resistente de lo que es."
+    ],
+    "logs_en": [
+      "In **ROS mode**, the AI build search (`optimize-build` skill) now also tries every arrow without a converter, both for the attacker and for the attack build. Before, a defense build could look tougher than it is."
+    ]
+  },
+  {
+    "v": "0.1.259-beta",
+    "date": "31-12-2026",
+    "logs": [
+      "Passa a contar a DEFM própria de 203 equipamentos, como **Elmo das Valquírias**, **Jaqueta Brilhante**, **Rosário**, **Proteção Arcangelical** e **Manto Branco Mágico**.",
+      "Passa a contar a DEF própria de 186 equipamentos para a cabeça, como **Elmo das Valquírias**, **Diadema** e **Coroa do Líder**, e a do **Anel do Artista**.",
+      "A DEFM 5 das **Botas Temporais** e **Botas Modificadas** de INT e SOR não depende mais de ter 120 no atributo.",
+      "Corrigida a DEF de **Manto dos Esquecidos** (20), **Broche de Pinguicula Runificado** (0) e **Diadema Atemporal** (0, e sem DEFM).",
+      "Corrigidos conjuntos que não davam bônus: os de **Adaga Negra**, **Snorkel**, **Esfíngico Ilusional**, **Katar Real**, **Colar Sombrio de Heimdall** e **Manopla Sombria da Erva**; **Armadura Temporal** FOR, VIT, AGI e DES com as **Botas Modificadas**; **Chapéu Símbolo da Força** com **Quatrilho**; **Chapéu Símbolo do Poder** com **Katar de Cinzas**; e **Cordão do Guerrilheiro** com **Rifle Primordial-LT**.",
+      "A armadura passa a ter a propriedade dada pelo conjunto de **Carta Archdam** (Sagrado, para Templários e evoluções) e de **[Aluguel] Snorkel** (Água)."
+    ],
+    "logs_es": [
+      "Ahora cuenta la DEFM propia de 203 equipos, como **Yelmo de Valkiria**, **Chaqueta Brillante**, **Rosario**, **Protección angelical avanzada** y **Manto Blanco Mágico**.",
+      "Ahora cuenta la DEF propia de 186 equipos para la cabeza, como **Yelmo de Valkiria**, **Tiara** y **Corona del Líder**, y la del **Anillo de los Artistas**.",
+      "La DEFM 5 de las **Botas Temporales** y **Botas Modificadas** de INT y SUE ya no depende de tener 120 en el atributo.",
+      "Corregida la DEF de **Manto de los Olvidados** (20), **Ramillete de Pinguicula Grabado** (0) y **Diadema Atemporal** (0, y sin DEFM).",
+      "Corregidos conjuntos que no daban bonificación: los de **Ala Negra**, **Snorkel**, **Báculo de Hechicería Ilusorio**, **Katar Real**, **Collar Sombrío de Heimdall** y **Guantelete Sombrío de la Hierba**; **Armadura Temporal** FUE, VIT, AGI y DES con las **Botas Modificadas**; **Sombrero Símbolo de la Fuerza** con **Cuadrilla**; **Sombrero Símbolo del Poder** con **Katar Gris**; y **Collar del Guerrillero** con **Rifle Primordial-LT**.",
+      "La armadura ahora tiene la propiedad que da el conjunto de **Carta Archdam** (Sagrado, para Templarios y evoluciones) y de **[Alquiler] Snorkel** (Agua)."
+    ],
+    "logs_en": [
+      "The MDEF of the piece itself now counts for 203 pieces of equipment, such as **Valkyrie Helm**, **Glittering Jacket**, **Rosary**, **Advanced Angelic Protection** and **White Knight's Magical Mantle**.",
+      "The DEF of the piece itself now counts for 186 headgears, such as **Valkyrie Helm**, **Tiara** and **Grand Circlet**, and for **Artist Ring**.",
+      "The MDEF 5 of the INT and LUK **Temporal Boots** and **Modified Boots** no longer depends on having 120 in the stat.",
+      "Fixed the DEF of **Cloak of the Forgotten** (20), **Engraved Pinguicula Corsage** (0) and **Galaxy Circlet** (0, with no MDEF).",
+      "Fixed sets that gave no bonus: those of **Black Wing**, **Snorkel**, **Illusion Wizardry Staff**, **Royal Katar**, **Heimdall's Shadow Necklace** and **Crazy Shadow Weapon**; **Temporal Armor** STR, VIT, AGI and DEX with the **Modified Boots**; **General Helm** with **Quadrille**; **Dog Officer** with **Thanos Katar**; and **Guerrilla's Pendant** with **Awakened Master Soul Rifle-LT**.",
+      "The armor now has the property given by the set of **Archdam Card** (Holy, for Crusaders and their evolutions) and of **[Rental] Snorkel** (Water)."
+    ]
+  },
+  {
+    "v": "0.1.258-beta",
+    "date": "31-12-2026",
+    "logs": [
+      "No **Modo ROS**, **Diadema Arco-íris** passa a dar DEF 5 e **Tiara de Kafra Gatinha**, DEF 1 e DEFM +5.",
+      "Passam a contar a DEFM própria de **Boina Alada**, **Grimório**, **Armadura de Diabolus**, **Manto de Mithril**, **Pele de Ventus**, **Capa do Sobrevivente**, **Travessa de Orleans**, **Escudo Farpado**, **Sandálias Elegantes**, **Bota Temporal INT**, **Bota Temporal SOR** e das peças **de Cerco**, e a DEF 1 da **Máscara de Gás**.",
+      "Corrigidos conjuntos que não davam bônus ou davam menos: os de **Vestimenta Arrogante**, **Vestimenta Exuberante**, **Vestimenta Atraente**, **Vestimenta Consulente** e **Anel de Diabolus**; **Capa do Sobrevivente** com **Bastão do Sobrevivente**; **Travessa de Orleans** com **Luvas de Orleans**; **Escudo Farpado** com **Chifres de Bisão**; **Sapatos da Maré** com **Cachecol de Lã**; e **Bola de Ferro Ensanguentada** com **Grilhões**.",
+      "Adicionados efeitos que faltavam em **Infiltrador**, **Gungnir**, **Enciclopédia**, **Death Note**, **Cajado do Feiticeiro**, **Cajado da Cruz**, **Cajado Perfurador**, **Luva de Combo**, **Bolsa Quadrada Vermelha**, **Broca**, **Lança de Caça**, **Lança Gigante**, **Luva de Shura**, **Carta Angeling** e **Carta Cendrawasih**.",
+      "Corrigidas as condições de **Chakram**, **Lança Imperial** e **Motor Excelion**, e o bônus de refino +7 da **Meuchler-OS**, que é de velocidade de ataque.",
+      "Os efeitos temporários de **Kronos**, **Lâmina Gêmea Azul**, **Lâmina Gêmea Vermelha**, **Terror Violeta**, **Tae Goo Lyeon**, **Carta Vanberk** e **Carta Isilla** agora podem ser ativados.",
+      "Um link aberto em uma aba que já está no simulador passa a carregar a build, no modo dela: o de uma build do **Modo ROS** abre no **Modo ROS**, e os demais abrem no modo normal.",
+      "**Importar** passa a trazer o alvo de um link do **Modo ROS** e os itens personalizados que a build do link usa.",
+      "Atualizar uma aba do modo normal não muda mais para o **Modo ROS** quando um link do torneio foi aberto em outra aba.",
+      "Corrigida a página em branco que podia aparecer ao voltar para o simulador pelo botão **Voltar** do navegador.",
+      "Adicionadas aos consumíveis as poções **Antifogo**, **Antiágua**, **Antiterra** e **Antivento**, com +20% de resistência a uma propriedade e -15% a outra. No **Modo ROS**, elas também contam quando usadas pelo alvo.",
+      "Todos os itens da loja do **Modo ROS** passam a ter descrição, incluindo **Diadema Arco-íris**, **Tiara de Kafra Gatinha** e os suprimentos.",
+      "IAs conectadas ao simulador (MCP) passam a comparar vários oponentes de uma vez no **Modo ROS** e a devolver, para uma build de defesa, um link já no atacante mais perigoso e outro com esse atacante contra ela."
+    ],
+    "logs_es": [
+      "En el **Modo ROS**, **Diadema Arco-íris** ahora da DEF 5 y **Tiara de Kafra Gatinha**, DEF 1 y DEFM +5.",
+      "Ahora cuentan la DEFM propia de **Boina de Plumas**, **Libro de recuerdos**, **Armadura diabólica**, **Capa mágica de mithril**, **Piel de Ventus**, **Manto del Sobreviviente**, **Fuente de Orleans**, **Broquel espinoso**, **Sandalias de alta costura**, **Botas Temporales de INT**, **Botas Temporales de SUE** y de las piezas **WoE** y **de la GdI**, y la DEF 1 de la **Máscara de gas**.",
+      "Corregidos conjuntos que no daban bonificación o daban menos: los de **Vestimenta Arrogante**, **Vestimenta Exuberante**, **Túnica Agenda**, **Túnica de Consulta** y **Anillo diabólico**; **Manto del Sobreviviente** con **Báculo del Sobreviviente**; **Fuente de Orleans** con **Guantes de Orleans**; **Broquel espinoso** con **Cuerno de bisonte**; **Zapatos de marea** con **Bufanda de lana**; y **Bola de Hierro Sangrienta** con **Grilletes**.",
+      "Agregados efectos que faltaban en **Infiltrador**, **Gungnir**, **Enciclopedia**, **Libro de Muerte**, **Varita de hueso de Lich**, **Báculo de cruz**, **Báculo perforante**, **Guante de Combo**, **Bolso rojo cuadrado**, **Brocca**, **Lanza de Cacería**, **Lanza Gigante**, **Guante de Shura**, **Carta Angeling** y **Carta Ave del paraíso**.",
+      "Corregidas las condiciones de **Chakram**, **Lanza Imperial** y **Motor Excelion**, y la bonificación de refinamiento +7 de **Meuchler-OS**, que es de velocidad de ataque.",
+      "Los efectos temporales de **Kronos**, los dos **Filo gemelo de Naght Sieger**, **Terror violeta**, **Tae Goo Lyeon**, **Carta Vanberk** y **Carta Isilla** ahora se pueden activar.",
+      "Un enlace abierto en una pestaña que ya está en el simulador ahora carga la build, en su propio modo: el de una build del **Modo ROS** abre en el **Modo ROS**, y los demás abren en el modo normal.",
+      "**Importar** ahora trae el objetivo de un enlace del **Modo ROS** y los objetos personalizados que usa la build del enlace.",
+      "Actualizar una pestaña del modo normal ya no cambia al **Modo ROS** cuando se abrió un enlace del torneo en otra pestaña.",
+      "Corregida la página en blanco que podía aparecer al volver al simulador con el botón **Atrás** del navegador.",
+      "Agregadas a los consumibles la **Poción de Fuego**, la **Poción de Agua**, la **Poción de Tierra** y la **Poción de Viento**, con +20% de resistencia a una propiedad y -15% a otra. En el **Modo ROS**, también cuentan cuando las usa el objetivo.",
+      "Todos los objetos de la tienda del **Modo ROS** ahora tienen descripción, incluidos **Diadema Arco-íris**, **Tiara de Kafra Gatinha** y los suministros.",
+      "Las IA conectadas al simulador (MCP) ahora comparan varios oponentes a la vez en el **Modo ROS** y devuelven, para una build de defensa, un enlace ya en el atacante más peligroso y otro con ese atacante contra ella."
+    ],
+    "logs_en": [
+      "In **ROS mode**, **Diadema Arco-íris** now gives DEF 5 and **Tiara de Kafra Gatinha** gives DEF 1 and MDEF +5.",
+      "The MDEF of the piece itself now counts for **Feather Beret**, **Memory Book**, **Diabolus Armor**, **Mithril Magic Cape**, **Skin of Ventus**, **Survivor's Manteau**, **Orleans's Server**, **Thorny Buckler**, **High Fashion Sandals**, **Temporal Int Boots**, **Temporal Luk Boots** and the **WoE** pieces, as does the DEF 1 of **Gas Mask**.",
+      "Fixed sets that gave no bonus or gave less than they should: those of **Flattery Robe**, **Abusive Robe**, **Agenda Robe**, **Consultation Robe** and **Diabolus Ring**; **Survivor's Manteau** with **Survivor's Rod**; **Orleans's Server** with **Orleans's Glove**; **Thorny Buckler** with **Bison horns**; **Tidal Shoes** with **Wool Scarf**; and **Bloodied Shackle Ball** with **Shackles**.",
+      "Added missing effects to **Infiltrator**, **Gungnir**, **Encyclopedia**, **Ledger of Death**, **Lich's Bone Wand**, **Croce Staff**, **Piercing Staff**, **Combo Battle Glove**, **Red Square Bag**, **Brocca**, **Hunting Spear**, **Giant Lance**, **Glove of Shura**, **Angeling Card** and **Cendrawasih Card**.",
+      "Fixed the conditions of **Chakram**, **Imperial Spear** and **Excelion Wing**, and the +7 refine bonus of **Meuchler-OS**, which is attack speed.",
+      "The temporary effects of **Kronos**, both **Twin Edge of Naght Sieger**, **Violet Fear**, **Tae Goo Lyeon**, **Vanberk Card** and **Isilla Card** can now be turned on.",
+      "A link opened in a tab that is already on the simulator now loads the build, in the build's own mode: one of a **ROS mode** build opens in **ROS mode**, and the others open in normal mode.",
+      "**Import** now brings the target of a **ROS mode** link and the custom items the link's build uses.",
+      "Refreshing a tab in normal mode no longer switches it to **ROS mode** when a tournament link was opened in another tab.",
+      "Fixed the blank page that could appear when returning to the simulator with the browser's **Back** button.",
+      "Added **Anti-Fire Potion**, **Anti-Water Potion**, **Anti-Earth Potion** and **Anti-wind potion** to the consumables, with +20% resistance to one property and -15% to another. In **ROS mode** they also count when the target uses them.",
+      "Every item of the **ROS mode** store now has a description, including **Diadema Arco-íris**, **Tiara de Kafra Gatinha** and the supplies.",
+      "AIs connected to the simulator (MCP) can now compare several opponents at once in **ROS mode** and return, for a defensive build, one link already on the most dangerous attacker and another with that attacker aimed at it."
+    ]
+  },
+  {
+    "v": "0.1.257-beta",
+    "date": "31-12-2026",
+    "logs": [
+      "O link de uma build do **Modo ROS** passa a levar também o alvo escolhido em **PVP ROS**, com a build inteira. Quem abre o link já encontra o alvo selecionado, sem que ele entre nas simulações salvas.",
+      "Adicionado um **lápis** ao lado do nome do alvo em **PVP ROS**: ele abre a build do alvo em outra aba, para alterar e salvar. A versão salva aparece na lista de alvos da primeira aba sem recarregar a página.",
+      "As defesas próprias de um jogador passam a contar no PVP, na WOE e no PVP ROS: **Aura Sagrada**, **Bloqueio**, **Prestígio Divino**, **Fé**, **Vigor** e a propriedade da armadura do alvo. A chance de bloqueio aparece ao lado da habilidade e entra apenas no DPS.",
+      "Corrigidos os bônus de atributo da **Placa de Cerco**, da **Túnica de Cerco** e do **Manto de Cerco** com suas peças de conjunto, e a DEF das raças Humano e Humanoide ignorada por **Faca de Combate**, **Executora** e **Lança de Assalto de Duas Mãos**.",
+      "**Bomba Relógio** e **Investida de Worg** passam a avisar que o DPS é apenas um teto: o jogo não informa a conjuração, a pós-conjuração nem a recarga dessas habilidades.",
+      "IAs conectadas ao simulador (MCP) passam a informar, no **Modo ROS**, quantos usos e segundos são necessários para derrotar o oponente, o efeito de cada redução dele, quanto a build aguenta de cada atacante e quanto um buff de curta duração pesa no DPS."
+    ],
+    "logs_es": [
+      "El enlace de una build del **Modo ROS** ahora también lleva el objetivo elegido en **PVP ROS**, con la build completa. Quien abre el enlace ya encuentra el objetivo seleccionado, sin que este entre en sus simulaciones guardadas.",
+      "Se agregó un **lápiz** junto al nombre del objetivo en **PVP ROS**: abre la build del objetivo en otra pestaña, para modificarla y guardarla. La versión guardada aparece en la lista de objetivos de la primera pestaña sin recargar la página.",
+      "Las defensas propias de un jugador ahora cuentan en PVP, en WOE y en PVP ROS: **Defensor**, **Guardia**, **Prestigio**, **Fe**, **Aguante** y la propiedad de la armadura del objetivo. La probabilidad de bloqueo aparece junto a la habilidad y solo entra en el DPS.",
+      "Corregidos los bonos de atributo de la **Placa WoE**, los **Trajes WoE** y la **Bata WoE** con sus piezas de conjunto, y la DEF de las razas Humana y Humanoide ignorada por **Cuchillo de combate**, **Verdugo** y **Lanza valerosa**.",
+      "**Bomba de Tiempo** y **Golpe de Worg** ahora avisan que el DPS es solo un máximo: el juego no informa la conjuración, la posconjuración ni la recarga de estas habilidades.",
+      "Las IA conectadas al simulador (MCP) ahora informan, en el **Modo ROS**, cuántos usos y segundos hacen falta para derrotar al oponente, el efecto de cada una de sus reducciones, cuánto aguanta la build ante cada atacante y cuánto pesa en el DPS un buff de corta duración."
+    ],
+    "logs_en": [
+      "The link of a **ROS mode** build now also carries the target picked in **PVP ROS**, with its whole build. Whoever opens the link finds the target already selected, without it joining their saved simulations.",
+      "Added a **pencil** next to the target's name in **PVP ROS**: it opens the target's build in another tab, to change and save. The saved version shows up in the first tab's list of targets without reloading the page.",
+      "A player's own defences now count in PVP, WOE and PVP ROS: **Defender**, **Auto Guard**, **Prestige**, **Faith**, **Endure** and the property of the target's armor. The block chance is shown next to the skill and counts only towards the DPS.",
+      "Fixed the stat bonuses of **WoE Plate**, **WoE Suits** and **WoE Robe** with their set pieces, and the DEF of the Human and Humanoid races ignored by **Combat Knife**, **Executioner** and **Valorous Lance**.",
+      "**Cluster Bomb** and **Worg Strike** now warn that their DPS is only an upper limit: the game does not state the cast time, after-cast delay or cooldown of these skills.",
+      "AIs connected to the simulator (MCP) now report, in **ROS mode**, how many uses and seconds it takes to defeat the opponent, what each of its reductions does, how long the build lasts against each attacker and how much a short buff weighs on the DPS."
+    ]
+  },
+  {
+    "v": "0.1.256-beta",
+    "date": "30-12-2026",
+    "logs": [
+      "A busca de itens ganhou o filtro Nível do item: dá para pedir só armas de um nível (de 1 a 5) ou só equipamentos de um nível (1 ou 2), e marcar vários de uma vez. Os níveis oferecidos acompanham o tipo escolhido, e o filtro nem aparece nos tipos que não têm nível, como cartas e pets. Enquanto nenhum nível estiver marcado a lista continua inteira. Reportado por Pazzolino.",
+      "O Escudo Sombrio de Renegado não dava nada ao marcar [Desejo das Sombras]: o efeito de 50 segundos que o item descreve não estava no simulador. Agora vale o que está escrito, somando com o refino: Velocidade de ataque +1% a cada refino, +1 no refino +7 ou mais e mais +1 no refino +9 ou mais. Reportado por BatiCastei."
+    ],
+    "logs_es": [
+      "La búsqueda de objetos ganó el filtro Nivel del ítem: se puede pedir solo armas de un nivel (de 1 a 5) o solo equipos de un nivel (1 o 2), y marcar varios a la vez. Los niveles ofrecidos acompañan al tipo elegido, y el filtro ni aparece en los tipos que no tienen nivel, como cartas y mascotas. Mientras no haya ningún nivel marcado la lista sigue entera. Reportado por Pazzolino.",
+      "El Escudo Sombrío del Perseguidor de Sombras no daba nada al marcar [Shadow Wish]: el efecto de 50 segundos que describe el ítem no estaba en el simulador. Ahora vale lo que está escrito, sumando con el refino: Velocidad de ataque +1% por cada refino, +1 en el refino +7 o más y +1 adicional en el refino +9 o más. Reportado por BatiCastei."
+    ],
+    "logs_en": [
+      "Item search gained an Item level filter: you can ask for weapons of one level (1 to 5) or equipment of one level (1 or 2), and tick several at once. The levels on offer follow the chosen type, and the filter is not even there for types that carry no level, such as cards and pets. While no level is ticked the list stays whole. Reported by Pazzolino.",
+      "The Shadow Chaser Shadow Shield gave nothing when [Shadow Spell] was ticked: the 50-second effect the item describes was missing from the simulator. It now pays what it says, adding up with the refine: attack speed +1% per refine, +1 at refine +7 or higher and +1 more at refine +9 or higher. Reported by BatiCastei."
+    ]
+  },
+  {
+    "v": "0.1.255-beta",
+    "date": "30-12-2026",
+    "logs": [
+      "**Modo ROS** adicionado: montagem de builds do RO Stars com as 13 classes no nível 170/60, apenas os itens da loja do torneio, o refino permitido e as habilidades bloqueadas e alteradas. A build normal fica guardada à parte e volta ao desligar o modo.",
+      "**Carrinho do RO Stars** adicionado: total de equipamentos, cartas, minérios de refino e consumíveis sempre visível, com o que resta dos 20.000.000 de zeny e os limites de compra por item.",
+      "**Árvore de habilidades** adicionada ao modo ROS, no formato do jogo, com os 177 pontos, os pré-requisitos e a trava de cada classe. A seção **PVP ROS** calcula o dano contra outras builds de RO Stars salvas.",
+      "IAs conectadas ao simulador (MCP) também montam builds do **Modo ROS**: itens e preços da loja, árvore de habilidades, conferência do orçamento e dano contra a build de um oponente, informada por link."
+    ],
+    "logs_es": [
+      "Se agregó el **Modo ROS**: armado de builds de RO Stars con las 13 clases en el nivel 170/60, solo los objetos de la tienda del torneo, el refinamiento permitido y las habilidades bloqueadas y modificadas. La build normal se guarda aparte y vuelve al apagar el modo.",
+      "Se agregó el **Carrito del RO Stars**: total de equipos, cartas, minerales de refinamiento y consumibles siempre visible, con lo que queda de los 20.000.000 de zeny y los límites de compra por objeto.",
+      "Se agregó el **Árbol de habilidades** al modo ROS, con el formato del juego, los 177 puntos, los requisitos previos y el bloqueo de cada clase. La sección **PVP ROS** calcula el daño contra otras builds de RO Stars guardadas.",
+      "Las IA conectadas al simulador (MCP) también arman builds del **Modo ROS**: objetos y precios de la tienda, árbol de habilidades, verificación del presupuesto y daño contra la build de un oponente, indicada por enlace."
+    ],
+    "logs_en": [
+      "**ROS mode** added: RO Stars builds with the 13 classes at level 170/60, only the items of the tournament store, the refine it allows and its blocked and changed skills. The normal build is kept apart and comes back when the mode is turned off.",
+      "**RO Stars cart** added: the total of gear, cards, refine ores and consumables is always in sight, with what is left of the 20,000,000 zeny and the purchase limit of each item.",
+      "**Skill tree** added to ROS mode, laid out as in the game, with its 177 points, prerequisites and the lock of each class. The **PVP ROS** section works out damage against other saved RO Stars builds.",
+      "AIs connected to the simulator (MCP) can also put together **ROS mode** builds: store items and prices, skill tree, budget check and damage against an opponent's build, given as a link."
+    ]
+  },
+  {
     "v": "0.1.254-beta",
     "date": "30-12-2026",
     "logs": [

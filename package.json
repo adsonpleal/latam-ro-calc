@@ -1,6 +1,6 @@
 {
   "name": "ro-calculator",
-  "version": "0.1.254-beta",
+  "version": "0.1.261-beta",
   "license": "MIT",
   "scripts": {
     "prepare": "node scripts/setup-hooks.mjs",
@@ -10,7 +10,7 @@
     "data:build": "node tools/build-web-data.mjs --hash --report",
     "data:dev": "node tools/build-web-data.mjs",
     "build:worker": "node tools/build-worker.mjs",
-    "typecheck": "node tools/build-web.mjs --check && tsc -p worker/tsconfig.json && tsc -p tsconfig.backend-tests.json && tsc -p tsconfig.react.json",
+    "typecheck": "node tools/build-web.mjs --check && tsc -p worker/tsconfig.json && tsc -p tsconfig.backend-tests.json && tsc -p tsconfig.react.json && tsc -p .agents/skills/optimize-build/tsconfig.json",
     "typecheck:react": "tsc -p tsconfig.react.json",
     "typecheck:worker": "tsc -p worker/tsconfig.json",
     "dev:worker": "node tools/build-worker.mjs && pnpm --dir tooling/cloudflare dev",

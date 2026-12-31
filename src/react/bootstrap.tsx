@@ -12,5 +12,6 @@ export async function mountApplication(): Promise<void> {
   await services.locale.ready;
   const root = createRoot(document.querySelector('app-root')!);
   root.render(<Application services={services} session={session} />);
-  window.addEventListener('pagehide', () => { root.unmount(); services.dispose(); }, { once: true });
+  // A page the browser keeps for its back button comes back as it was left, so it has to be whole.
+  window.addEventListener('pagehide', (event) => { if (!event.persisted) { root.unmount(); services.dispose(); } });
 }

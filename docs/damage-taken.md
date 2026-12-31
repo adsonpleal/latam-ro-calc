@@ -39,7 +39,7 @@ Para magia Renewal, as reduções de equipamento incidem no ATQM antes do multip
 
 A categoria racial é a do atacante (Dragão), o tamanho é Grande, a classe é Chefe e a propriedade ofensiva vem da habilidade. Resistência a Sombrio não substitui resistência a Neutro por o monstro ter propriedade Sombrio.
 
-O elemento automático vem de `ItemModel.armorElement`: carta na armadura tem prioridade sobre a propriedade da armadura. Os dados são explícitos no banco; não dependem de carregar descrições na interface. É possível simular outra propriedade no seletor. Para as habilidades que usam propriedade, a armadura tem nível elemental 1 e usa a tabela `ElementMapper` existente. O ataque básico ignora essa tabela e qualquer propriedade simulada, mantendo as reduções físicas e de equipamento a Neutro. Essa tabela usa ×0,9 para Neutro contra Fantasma 1; o artigo de Terremoto do iROWiki cita ×0,7. Conservamos a tabela regional do projeto; essa diferença precisa de replay LATAM para validação.
+O elemento automático vem de `ItemModel.armorElement`: carta na armadura tem prioridade sobre a propriedade da armadura. `armorElementSet` guarda a propriedade que a armadura só tem com um conjunto (Vestimenta Consulente com Manteau de Morrigane: Fantasma; Carta Archdam com as três cartas do conjunto, em Templários e evoluções: Sagrado; Snorkel de aluguel com a roupa e o cilindro de aluguel: Água); a ordem entre ela e a carta não está no texto do cliente. Os dados são explícitos no banco; não dependem de carregar descrições na interface. É possível simular outra propriedade no seletor. Para as habilidades que usam propriedade, a armadura tem nível elemental 1 e usa a tabela `ElementMapper` existente. O ataque básico ignora essa tabela e qualquer propriedade simulada, mantendo as reduções físicas e de equipamento a Neutro. Essa tabela usa ×0,9 para Neutro contra Fantasma 1; o artigo de Terremoto do iROWiki cita ×0,7. Conservamos a tabela regional do projeto; essa diferença precisa de replay LATAM para validação.
 
 Hipóteses que ainda exigem confirmação por replay LATAM:
 
@@ -47,7 +47,7 @@ Hipóteses que ainda exigem confirmação por replay LATAM:
 - Terremoto ignora TEN/TENM junto das defesas ordinárias e permite a categoria geral `dmg_taken_magical`/`dmg_taken_all`. O bypass das resistências ordinárias está nas wikis; a aplicação da redução geral é uma inferência. A UI informa a regra aplicada.
 - O mesmo número de alvos permanece vivo nas três ondas de Terremoto. Quem morrer durante o ataque deixa de dividir as ondas seguintes no jogo.
 
-O resultado supõe todos os golpes conectando e não modela esquiva, bloqueios, habilidades defensivas, debuffs impostos pelo monstro, quebra/remoção de equipamento, dano periódico secundário ou distribuição probabilística dos meteoros. Efeitos já selecionados que alteram a ficha ou os bônus defensivos são considerados.
+O resultado supõe todos os golpes conectando e não modela esquiva nem bloqueios; das habilidades defensivas, entram as que alteram a ficha ou os bônus (Aura Sagrada, Fé, Vigor, Prestígio Divino, em [pvp.md §4.1](pvp.md)). Também não modela debuffs impostos pelo monstro, quebra/remoção de equipamento, dano periódico secundário ou distribuição probabilística dos meteoros. Efeitos já selecionados que alteram a ficha ou os bônus defensivos são considerados.
 
 ## Auditoria das descrições
 

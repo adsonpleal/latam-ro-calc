@@ -20,6 +20,8 @@ export interface BasicDamageSummaryModel extends Partial<OffHandDamage> {
   criRateBreakdown: CritRateBreakdown;
   totalPene: number;
   accuracy: number;
+  /** Chance (0-100) that the player target blocks a basic attack. Already in `basicDps`. */
+  blockChance: number;
   basicDps: number;
   pAtk: number;
   sMatk: number;
@@ -197,6 +199,9 @@ export interface SkillDamageSummaryModel {
   skillTotalHit: number;
   skillHit: number;
   skillAccuracy: number;
+  /** Chance (0-100) that the player target blocks this skill (Bloqueio, or Prestígio Divino
+   *  for magic). Already in `skillDps`; the min and max are of a hit that lands. */
+  skillBlockChance: number;
   skillDps: number;
   skillHitKill: number;
   skillCriRateToMonster: number;
@@ -281,6 +286,8 @@ export interface SkillDamageSummaryModel {
 
 export interface SkillAspdModel {
   timingUnknown?: boolean;
+  /** The rate is only VelAtq's, so the DPS is a ceiling (AtkSkillModel.rateUnconfirmed). */
+  rateUnconfirmed?: boolean;
   /** Mirrors `AtkSkillModel.ignoreAspdFloor`, so the rotation scheduler can read it from
    *  the solved summary without reaching back into the class catalog. */
   ignoreAspdFloor?: boolean;

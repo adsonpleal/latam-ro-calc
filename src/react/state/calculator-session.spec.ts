@@ -18,6 +18,8 @@ import { LocalePreferences } from '../services/locale';
 import { DEFAULT_CATALOG } from '../../app/i18n';
 import { decodeShared, encodeBuild } from '../../app/core/share-codec';
 import { readShareToken } from '../../app/core/share-path';
+import uriFixtures from '../../app/core/uri-compression.fixtures.json';
+import { CustomItemDefinition } from '../../app/core/custom-items';
 
 // `storedLocale` is seeded before the store is built, because that is when a returning
 // reader's choice is read — a test that set it afterwards would always boot Portuguese.
@@ -1435,6 +1437,226 @@ describe('RO Stars mode', () => {
     session.onRosTreeChange({ [passive.id]: 2 });
     session.closeRosTree();
     expect(learned().map(({ value }) => value)).toEqual([2]);
+    session.dispose();
+  });
+
+  it('opens a link on the opponent it was made against, without keeping either build of theirs', async () => {
+    const opponent = { class: 11, rosMode: 1, level: 170, jobLevel: 60, vit: 120, shield: 2153, passiveSkillMap: { 'Auto Guard': 10 } };
+    const link = `https://calc.test/s/${encodeBuild({ class: 2, rosMode: 1, level: 170, jobLevel: 60, dex: 120, weapon: 1719, ammo: 1750 }, null, undefined, { opponent })}/`;
+    const made = makeSession({ rosData: rosArtifact('rosData'), rosSkillTrees: rosArtifact('rosSkillTrees'), rosSkillText: rosArtifact('rosSkillText') });
+    const { session } = made;
+    vi.stubGlobal('window', { location: new URL(link), history: { state: null, replaceState: vi.fn() } });
+    session.start();
+    await vi.waitFor(async () => { await vi.advanceTimersByTimeAsync(50); expect(session.pvpSummary).toBeTruthy(); }, { timeout: 20_000 });
+
+    expect(session.pvpTargets.map(({ name }) => name)).toEqual([session.selectedPvpTarget!.name]);
+    expect(session.pvpSummary.dmg.skillBlockChance).toBe(30);
+    expect(session.savedSims).toEqual([]);
+
+    session.openShareDialog();
+    expect(decodeShared(readShareToken(session.shareUrl))?.battle?.opponent).toMatchObject({ class: 11, vit: 120 });
+    session.selectedPvpTargetId = null;
+    session.openShareDialog();
+    expect(decodeShared(readShareToken(session.shareUrl))?.battle?.opponent).toBeUndefined();
+    session.dispose();
+  });
+
+  const TARGET = { class: 11, rosMode: 1, level: 170, jobLevel: 60, vit: 120, shield: 2153, passiveSkillMap: { 'Auto Guard': 10 } };
+  const ATTACKER = { class: 11, rosMode: 1, level: 170, jobLevel: 60, str: 120, weapon: GUNGNIR };
+  /** A tab over `stored`, opened on `link` when given, with the events another tab would send it. */
+  async function openTab(stored: Record<string, string>, link?: string, ros = true) {
+    const made = makeSession({ rosData: rosArtifact('rosData'), rosSkillTrees: rosArtifact('rosSkillTrees'), rosSkillText: rosArtifact('rosSkillText') });
+    for (const [key, value] of Object.entries(stored)) made.storage.setItem(key, value);
+    const listeners = new Map<string, (event: any) => void>();
+    vi.stubGlobal('window', {
+      location: new URL(link ?? 'https://calc.test/#/'), history: { state: null, replaceState: vi.fn() },
+      addEventListener: (type: string, listener: () => void) => listeners.set(type, listener), removeEventListener: (type: string) => listeners.delete(type),
+    });
+    made.session.start();
+    await vi.waitFor(async () => { await vi.advanceTimersByTimeAsync(50); expect(made.session.totalSummary?.dmg).toBeTruthy(); expect(made.session.rosMode).toBe(ros); }, { timeout: 20_000 });
+    await vi.advanceTimersByTimeAsync(1500);
+    made.session.viewReady();
+    await vi.advanceTimersByTimeAsync(300);
+    return { ...made, listeners, dispatch: (type: string, event = {}) => listeners.get(type)!(event) };
+  }
+  const linkTo = (battle: Parameters<typeof encodeBuild>[3]) => `https://calc.test/s/${encodeBuild(ATTACKER, null, undefined, battle)}/`;
+  const ROS_KEYS = ['ro-mode', 'ro-set', 'ro-set-ros', 'ro-set-compare-ros', 'ro-ros-target', 'ro-saves'];
+  const storedIn = (storage: { getItem(key: string): string | null }) =>
+    Object.fromEntries(ROS_KEYS.flatMap((key) => storage.getItem(key) === null ? [] : [[key, storage.getItem(key)!]]));
+  const save = (id: string, preset: object, savedAt = 1) => ({ id, name: id, classId: 11, savedAt, preset });
+
+  it('sends the saved target along with the build, by name', async () => {
+    const { session } = await openTab({ 'ro-mode': 'ros', 'ro-set-ros': JSON.stringify(ATTACKER), 'ro-saves': JSON.stringify([save('Tanque', TARGET)]) });
+    session.openShareDialog();
+    expect(decodeShared(readShareToken(session.shareUrl))?.battle?.opponent).toBeUndefined();
+    session.onPvpTargetChange('Tanque');
+    session.openShareDialog();
+    const shared = decodeShared(readShareToken(session.shareUrl))!;
+    expect(shared.preset).toMatchObject({ str: 120, weapon: GUNGNIR });
+    expect(shared.battle).toMatchObject({ opponentName: 'Tanque', opponent: { class: 11, vit: 120, shield: 2153 } });
+    session.dispose();
+  });
+
+  it('keeps the target of a link across a refresh, until another link is opened', async () => {
+    const first = await openTab({}, linkTo({ opponent: TARGET, opponentName: 'Tanque' }));
+    expect(first.session.selectedPvpTarget!.name).toBe('Tanque (do link)');
+    expect(first.session.savedSims).toEqual([]);
+    const damage = JSON.stringify(first.session.pvpSummary.dmg);
+    first.session.dispose();
+
+    const refreshed = await openTab(storedIn(first.storage));
+    expect(refreshed.session.selectedPvpTarget!.name).toBe('Tanque (do link)');
+    expect(JSON.stringify(refreshed.session.pvpSummary.dmg)).toBe(damage);
+    // Passed on under the name it came with, not the one it is listed under.
+    refreshed.session.openShareDialog();
+    expect(decodeShared(readShareToken(refreshed.session.shareUrl))?.battle?.opponentName).toBe('Tanque');
+    refreshed.session.dispose();
+
+    const other = await openTab(storedIn(refreshed.storage), linkTo(null));
+    expect(other.session.pvpTargets).toEqual([]);
+    expect(other.session.selectedPvpTargetId).toBeNull();
+    expect(other.session.pvpSummary).toBeNull();
+    other.session.dispose();
+  });
+
+  it('opens the target for editing as a build of its own', async () => {
+    const { session } = await openTab({}, linkTo({ opponent: TARGET, opponentName: 'Tanque' }));
+    const edit = decodeShared(readShareToken(session.pvpTargetEditUrl))!;
+    expect(edit).toEqual({ preset: TARGET, compare: null, items: undefined, battle: null });
+    session.onPvpTargetChange(null);
+    expect(session.pvpTargetEditUrl).toBeNull();
+    session.dispose();
+  });
+
+  it('lists what another tab saves without changing the target, and recalculates one written over', async () => {
+    const { session, storage, dispatch } = await openTab({ 'ro-saves': JSON.stringify([save('Meu', TARGET)]) }, linkTo({ opponent: TARGET, opponentName: 'Tanque' }));
+    const picked = session.selectedPvpTargetId;
+    storage.setItem('ro-saves', JSON.stringify([save('Novo', { ...TARGET, vit: 1 }, 2), save('Meu', TARGET)]));
+    dispatch('storage', { key: 'ro-saves' });
+    expect(session.pvpTargets.map(({ name }) => name)).toEqual(['Tanque (do link)', 'Novo', 'Meu']);
+    expect(session.selectedPvpTargetId).toBe(picked);
+
+    session.onPvpTargetChange('Meu');
+    const hp = session.pvpSummary.monster.hp;
+    storage.setItem('ro-saves', JSON.stringify([save('Meu', { ...TARGET, vit: 1 }, 3)]));
+    dispatch('storage', { key: 'ro-saves' });
+    expect(session.selectedPvpTargetId).toBe('Meu');
+    expect(session.pvpSummary.monster.hp).toBeLessThan(hp);
+    storage.setItem('ro-saves', '[]');
+    dispatch('storage', { key: 'ro-saves' });
+    expect(session.pvpSummary).toBeNull();
+    session.dispose();
+  });
+
+  it('puts its own build back for a refresh after the target was edited in another tab', async () => {
+    const { session, storage, dispatch, listeners } = await openTab({}, linkTo({ opponent: TARGET, opponentName: 'Tanque' }));
+    const own = storedIn(storage);
+    dispatch('focus');
+    expect(storedIn(storage)).toEqual(own);
+
+    storage.setItem('ro-set-ros', JSON.stringify(TARGET));
+    storage.setItem('ro-ros-target', '{}');
+    dispatch('storage', { key: 'ro-set-ros' });
+    expect(storage.getItem('ro-set-ros')).toBe(JSON.stringify(TARGET));
+    dispatch('focus');
+    expect(JSON.parse(storage.getItem('ro-set-ros')!)).toMatchObject({ str: 120, weapon: GUNGNIR });
+    expect(storage.getItem('ro-ros-target')).toBe(own['ro-ros-target']);
+    session.dispose();
+    expect(listeners.size).toBe(0);
+  });
+
+  const NORMAL = { class: 11, level: 200, jobLevel: 50, str: 99, weapon: GUNGNIR };
+  const TARGET_LINK = linkTo({ opponent: TARGET, opponentName: 'Tanque' });
+  const NORMAL_LINK = `https://calc.test/s/${encodeBuild(NORMAL)}/`;
+  /** A browser with a build of each mode, last left in the one asked for. */
+  const browserIn = (mode: 'ros' | 'normal') => ({ 'ro-mode': mode, 'ro-set': JSON.stringify({ ...NORMAL, str: 55 }), 'ro-set-ros': JSON.stringify({ ...ATTACKER, str: 66 }) });
+  const kept = (storage: { getItem(key: string): string | null }) => ['ro-set', 'ro-set-ros'].map((key) => JSON.parse(storage.getItem(key)!).str);
+
+  async function importLink(session: Made['session'], link: string) {
+    session.importLinkText = link;
+    const done = session.importShareLink();
+    await vi.waitFor(() => expect(session.pendingImport).toBeTruthy());
+    session.pickImportMode('replace');
+    await done;
+    await vi.waitFor(async () => { await vi.advanceTimersByTimeAsync(50); expect(session.replayBusy).toBe(false); }, { timeout: 20_000 });
+    await vi.advanceTimersByTimeAsync(1500);
+  }
+
+  describe.each(['ros', 'normal'] as const)('in a browser last left in %s mode', (mode) => {
+    it.each([
+      { ros: true, link: TARGET_LINK, builds: [55, 120] },
+      { ros: false, link: NORMAL_LINK, builds: [99, 66] },
+    ])('opens a link in the mode of its build (ROS: $ros), and a refresh stays there', async ({ ros, link, builds }) => {
+      const { session, storage } = await openTab(browserIn(mode), link, ros);
+      expect(kept(storage)).toEqual(builds);
+      session.dispose();
+      const refreshed = await openTab(storedIn(storage), undefined, ros);
+      expect(refreshed.session.model.str).toBe(ros ? 120 : 99);
+      refreshed.session.dispose();
+    });
+
+    it.each([
+      { ros: true, link: TARGET_LINK, builds: [55, 120], target: 'Tanque (do link)' },
+      { ros: false, link: NORMAL_LINK, builds: [99, 66], target: undefined },
+    ])('imports a pasted link into the mode of its build (ROS: $ros)', async ({ ros, link, builds, target }) => {
+      const { session, storage } = await openTab(browserIn(mode), undefined, mode === 'ros');
+      await importLink(session, link);
+      expect(session.rosMode).toBe(ros);
+      expect(kept(storage)).toEqual(builds);
+      expect(session.selectedPvpTarget?.name).toBe(target);
+      session.dispose();
+    });
+  });
+
+  it('opens a saved simulation in the mode it was saved in', async () => {
+    const saves = [save('Torneio', ATTACKER), save('Normal', NORMAL)] as any[];
+    const { session, confirmations } = await openTab({ ...browserIn('normal'), 'ro-saves': JSON.stringify(saves) }, undefined, false);
+    for (const [sim, ros] of [[saves[0], true], [saves[1], false]] as const) {
+      const done = session.loadSavedSim(sim);
+      confirmations.resolve(true);
+      await done;
+      await vi.waitFor(async () => { await vi.advanceTimersByTimeAsync(50); expect(session.isInProcessingPreset).toBe(false); }, { timeout: 20_000 });
+      expect(session.rosMode).toBe(ros);
+      expect(session.model.str).toBe(sim.preset.str);
+    }
+    session.dispose();
+  });
+
+  it('imports a build with a custom item of its own over a tournament one', async () => {
+    const items = uriFixtures.customBundle.items as unknown as CustomItemDefinition[];
+    const { session } = await openTab(browserIn('ros'));
+    await importLink(session, `https://calc.test/s/${encodeBuild({ ...NORMAL, armor: items[0].id }, null, items)}/`);
+    expect(session.rosMode).toBe(false);
+    expect(session.model.armor).toBe(items[0].id);
+    expect(session.items[items[0].id].name).toBe(items[0].name);
+    // Passed on whole, as the next reader does not have it either.
+    session.openShareDialog();
+    expect(decodeShared(readShareToken(session.shareUrl))?.items?.map(({ id }) => id)).toEqual([items[0].id]);
+    session.dispose();
+  });
+
+  it('gives a normal tab its mode back after a tournament link was opened in another', async () => {
+    const { session, storage, dispatch } = await openTab(browserIn('normal'), undefined, false);
+    storage.setItem('ro-mode', 'ros');
+    dispatch('storage', { key: 'ro-mode' });
+    dispatch('focus');
+    expect(storage.getItem('ro-mode')).toBe('normal');
+    // Only the mode: what another normal tab autosaved is not written over.
+    storage.setItem('ro-set', JSON.stringify(NORMAL));
+    dispatch('storage', { key: 'ro-set' });
+    dispatch('focus');
+    expect(kept(storage)).toEqual([99, 66]);
+    session.dispose();
+  });
+
+  it('is still the build of its own mode after the back button returns from a link of the other', async () => {
+    const { session, storage, dispatch } = await openTab(browserIn('ros'));
+    storage.setItem('ro-mode', 'normal');
+    dispatch('pageshow', { persisted: false });
+    expect(storage.getItem('ro-mode')).toBe('normal');
+    dispatch('pageshow', { persisted: true });
+    expect(storage.getItem('ro-mode')).toBe('ros');
+    expect(kept(storage)).toEqual([55, 66]);
     session.dispose();
   });
 

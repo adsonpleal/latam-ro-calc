@@ -382,10 +382,10 @@
     ],
     "script": {
       "hit": [
-        "10"
+        "SKILL_ID[134==10]10"
       ],
       "406": [
-        "20"
+        "SKILL_ID[134==10]20"
       ]
     }
   },
@@ -758,6 +758,9 @@
     "script": {
       "hit": [
         "30"
+      ],
+      "perfectHit": [
+        "25"
       ]
     }
   },
@@ -797,7 +800,7 @@
         "EQUIP[Imperial Guard]10"
       ],
       "matk": [
-        "EQUIP[Imperial Guard]40"
+        "40"
       ]
     }
   },
@@ -2240,11 +2243,7 @@
     "requiredLevel": 100,
     "location": null,
     "compositionPos": null,
-    "script": {
-      "range": [
-        "EQUIP[Elven Bow]50"
-      ]
-    },
+    "script": {},
     "usableClass": [
       "all"
     ]
@@ -2267,11 +2266,7 @@
     "requiredLevel": null,
     "location": null,
     "compositionPos": null,
-    "script": {
-      "range": [
-        "EQUIP[Hunter Bow]50"
-      ]
-    },
+    "script": {},
     "usableClass": [
       "all"
     ]
@@ -2954,6 +2949,12 @@
       "int": [
         "3",
         "2---1"
+      ],
+      "chance__matkPercent": [
+        "12"
+      ],
+      "chance__spCostPercent": [
+        "-20"
       ]
     }
   },
@@ -3927,14 +3928,14 @@
       "acd": [
         "10"
       ],
-      "atkPercent": [
-        "EQUIP[Diabolus Ring]3"
-      ],
       "matkPercent": [
-        "EQUIP[Diabolus Ring]3"
+        "EQUIP_ID[2729]3"
       ],
       "healPower": [
         "6"
+      ],
+      "p_class_all": [
+        "EQUIP_ID[2729]3"
       ]
     }
   },
@@ -3970,11 +3971,14 @@
       "hp": [
         "150"
       ],
-      "atkPercent": [
-        "EQUIP[Diabolus Ring]3"
-      ],
       "matkPercent": [
-        "EQUIP[Diabolus Ring]3"
+        "EQUIP_ID[2729]3"
+      ],
+      "mdef": [
+        "5"
+      ],
+      "p_class_all": [
+        "EQUIP_ID[2729]3"
       ]
     }
   },
@@ -17413,7 +17417,7 @@
         "1---2"
       ],
       "matk": [
-        "EQUIP[Black Cat]5",
+        "EQUIP_ID[2747]5",
         "1===-2",
         "2===-2",
         "3===-2",
@@ -17423,7 +17427,7 @@
         "1---2"
       ],
       "hit": [
-        "EQUIP[Black Cat]5"
+        "EQUIP_ID[2747]5"
       ]
     }
   },
@@ -18388,7 +18392,11 @@
       "Merchant",
       "Thief"
     ],
-    "script": {}
+    "script": {
+      "chance__p_pene_class_normal": [
+        "100"
+      ]
+    }
   },
   "13413": {
     "id": 13413,
@@ -18413,7 +18421,11 @@
       "Merchant",
       "Thief"
     ],
-    "script": {}
+    "script": {
+      "chance__p_pene_class_normal": [
+        "100"
+      ]
+    }
   },
   "13414": {
     "id": 13414,
@@ -19410,20 +19422,20 @@
         "level:140===50"
       ],
       "spPercent": [
-        "EQUIP[Cape of Ancient Lord]10",
-        "EQUIP[Cape of Ancient Lord]1---1"
+        "EQUIP_ID[2507||2525]10",
+        "EQUIP_ID[2507||2525]1---1"
       ],
       "flee": [
-        "EQUIP[Cape of Ancient Lord]10",
-        "EQUIP[Cape of Ancient Lord]1---1"
+        "EQUIP_ID[2507||2525]10",
+        "EQUIP_ID[2507||2525]1---1"
       ],
       "hpPercent": [
-        "EQUIP[Survivor's Manteau]10",
-        "EQUIP[Survivor's Manteau]1---1"
+        "EQUIP_ID[2509]10",
+        "EQUIP_ID[2509]1---1"
       ],
       "matkPercent": [
-        "EQUIP[Survivor's Manteau]2",
-        "EQUIP[Survivor's Manteau]1---1"
+        "EQUIP_ID[2509]2",
+        "EQUIP_ID[2509]1---1"
       ]
     }
   },
@@ -19450,39 +19462,39 @@
     "script": {
       "p_pene_race_demihuman": [
         "1---4",
-        "EQUIP[Morrigane's Manteau]===15",
-        "EQUIP[Valkyrian Manteau]===15"
+        "EQUIP_ID[2519]===15",
+        "EQUIP_ID[2524]===15"
       ],
       "p_pene_race_player_human": [
         "1---4",
-        "EQUIP[Morrigane's Manteau]===15",
-        "EQUIP[Valkyrian Manteau]===15"
+        "EQUIP_ID[2519]===15",
+        "EQUIP_ID[2524]===15"
       ],
       "p_pene_race_demon": [
         "1---4",
-        "EQUIP[Morrigane's Manteau]===15",
-        "EQUIP[Valkyrian Manteau]===15"
+        "EQUIP_ID[2519]===15",
+        "EQUIP_ID[2524]===15"
       ],
       "p_pene_race_undead": [
         "1---4",
-        "EQUIP[Morrigane's Manteau]===15",
-        "EQUIP[Valkyrian Manteau]===15"
+        "EQUIP_ID[2519]===15",
+        "EQUIP_ID[2524]===15"
       ],
       "luk": [
-        "EQUIP[Morrigane's Manteau]3",
-        "EQUIP[Morrigane's Manteau]1---1"
+        "EQUIP_ID[2519]3",
+        "EQUIP_ID[2519]1---1"
       ],
       "cri": [
-        "EQUIP[Morrigane's Manteau]10",
-        "EQUIP[Morrigane's Manteau]1---1"
+        "EQUIP_ID[2519]10",
+        "EQUIP_ID[2519]1---1"
       ],
       "hpPercent": [
-        "EQUIP[Valkyrian Manteau]10",
-        "EQUIP[Valkyrian Manteau]REFINE[1]---1"
+        "EQUIP_ID[2524]10",
+        "EQUIP_ID[2524]1---1"
       ],
-      "atkPercent": [
-        "EQUIP[Valkyrian Manteau]2",
-        "EQUIP[Valkyrian Manteau]REFINE[1]---1"
+      "p_class_all": [
+        "EQUIP_ID[2524]2",
+        "EQUIP_ID[2524]1---1"
       ]
     }
   },
@@ -19662,15 +19674,15 @@
       ],
       "atkPercent": [
         "3---2",
-        "EQUIP[Temporal Str Boots||Modified Temporal Str Boots]10"
+        "EQUIP_ID[22006||22113]10"
       ],
       "p_pene_race_brute": [
         "7===30",
-        "EQUIP[Temporal Str Boots||Modified Temporal Str Boots]REFINE[armor,boot==21]20"
+        "EQUIP_ID[22006||22113]REFINE[armor,boot==21]20"
       ],
       "p_pene_race_demon": [
         "7===30",
-        "EQUIP[Temporal Str Boots||Modified Temporal Str Boots]REFINE[armor,boot==21]20"
+        "EQUIP_ID[22006||22113]REFINE[armor,boot==21]20"
       ],
       "p_race_brute": [
         "9===10"
@@ -19932,15 +19944,15 @@
       ],
       "hpPercent": [
         "3---2",
-        "EQUIP[Temporal Vit Boots||Modified Temporal Vit Boots]10"
+        "EQUIP_ID[22007||22116]10"
       ],
       "p_pene_race_brute": [
         "7===30",
-        "EQUIP[Temporal Vit Boots||Modified Temporal Vit Boots]REFINE[armor,boot==21]20"
+        "EQUIP_ID[22007||22116]REFINE[armor,boot==21]20"
       ],
       "p_pene_race_demon": [
         "7===30",
-        "EQUIP[Temporal Vit Boots||Modified Temporal Vit Boots]REFINE[armor,boot==21]20"
+        "EQUIP_ID[22007||22116]REFINE[armor,boot==21]20"
       ],
       "p_race_brute": [
         "9===10"
@@ -19984,15 +19996,15 @@
         "3---2"
       ],
       "aspd": [
-        "EQUIP[Temporal Agi Boots||Modified Temporal Agi Boots]1"
+        "EQUIP_ID[22010||22115]1"
       ],
       "p_pene_race_brute": [
         "7===30",
-        "EQUIP[Temporal Agi Boots||Modified Temporal Agi Boots]REFINE[armor,boot==21]20"
+        "EQUIP_ID[22010||22115]REFINE[armor,boot==21]20"
       ],
       "p_pene_race_demon": [
         "7===30",
-        "EQUIP[Temporal Agi Boots||Modified Temporal Agi Boots]REFINE[armor,boot==21]20"
+        "EQUIP_ID[22010||22115]REFINE[armor,boot==21]20"
       ],
       "p_race_brute": [
         "9===10"
@@ -20034,15 +20046,15 @@
       ],
       "range": [
         "3---2",
-        "EQUIP[Temporal Dex Boots||Modified Temporal Dex Boots]5"
+        "EQUIP_ID[22008||22117]5"
       ],
       "p_pene_race_brute": [
         "7===30",
-        "EQUIP[Temporal Dex Boots||Modified Temporal Dex Boots]REFINE[armor,boot==21]20"
+        "EQUIP_ID[22008||22117]REFINE[armor,boot==21]20"
       ],
       "p_pene_race_demon": [
         "7===30",
-        "EQUIP[Temporal Dex Boots||Modified Temporal Dex Boots]REFINE[armor,boot==21]20"
+        "EQUIP_ID[22008||22117]REFINE[armor,boot==21]20"
       ],
       "p_race_brute": [
         "9===10"
@@ -24195,7 +24207,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 1,
+    "defense": 0,
     "weight": 100,
     "requiredLevel": 50,
     "location": "Upper",
@@ -24204,9 +24216,6 @@
       "all"
     ],
     "script": {
-      "mdef": [
-        "5"
-      ],
       "hp": [
         "1---100"
       ],
@@ -25967,7 +25976,10 @@
         "5"
       ],
       "aspdPercent": [
-        "EQUIP[Surfer Swinsuit]===10"
+        "EQUIP_ID[15174&&20819]===10"
+      ],
+      "cri_race_fish": [
+        "EQUIP_ID[15174&&20819]===50"
       ]
     }
   },
@@ -27053,7 +27065,7 @@
     "script": {
       "atk": [
         "2---15",
-        "EQUIP[Zweihander]REFINE[weapon==2]---20"
+        "EQUIP_ID[1168||1171]REFINE[weapon==2]---20"
       ],
       "aspdPercent": [
         "7===10"
@@ -27068,10 +27080,10 @@
         "11===15"
       ],
       "2308": [
-        "EQUIP[Gungnir]REFINE[weapon==2]---7"
+        "EQUIP_ID[1413||1418]REFINE[weapon==2]---7"
       ],
       "2330": [
-        "EQUIP[Quadrille]REFINE[weapon==2]---7"
+        "EQUIP_ID[1527||16024]REFINE[weapon==2]---7"
       ],
       "fct": [
         "11===0.1",
@@ -27430,7 +27442,7 @@
       "atk": [
         "2---15",
         "7===30",
-        "EQUIP[Thanatos Katar]REFINE[weapon==2]---20"
+        "EQUIP_ID[28000]REFINE[weapon==2]---20"
       ],
       "atkPercent": [
         "9===5"
@@ -27445,10 +27457,10 @@
         "11===3"
       ],
       "2561": [
-        "EQUIP[Dark Rose]REFINE[weapon==2]---6"
+        "EQUIP_ID[13138]REFINE[weapon==2]---6"
       ],
       "2280": [
-        "EQUIP[Tornado Axe]REFINE[weapon==2]---15"
+        "EQUIP_ID[28101]REFINE[weapon==2]---15"
       ],
       "fct": [
         "11===0.1",
@@ -29110,7 +29122,7 @@
     "itemSubTypeId": 515,
     "itemLevel": null,
     "attack": null,
-    "defense": 30,
+    "defense": 20,
     "weight": 60,
     "requiredLevel": 170,
     "location": null,
@@ -29179,14 +29191,14 @@
       "perfectDodge": [
         "8",
         "SUM[level==130]===2",
-        "EQUIP[Excelion Suit]6"
+        "EQUIP_ID[15128]SUM[level==130]===6"
       ],
       "flee": [
         "1---2"
       ],
       "acd": [
-        "EQUIP[Excelion Suit]10",
-        "EQUIP[Excelion Suit]SUM[level==130]===10"
+        "EQUIP_ID[15128]10",
+        "EQUIP_ID[15128]SUM[level==130]===10"
       ]
     }
   },
@@ -29460,39 +29472,25 @@
         "15"
       ],
       "hp": [
-        "EQUIP[Survivor's Rod]===1000"
+        "EQUIP_ID[1618||1620]===1000"
       ],
       "matk": [
-        "EQUIP[Survivor's Rod]===-50",
-        "EQUIP[Survivor's Rod]REFINE[weapon==1]===20",
-        "EQUIP[Survivor's Rod]REFINE[weapon==2]===20",
-        "EQUIP[Survivor's Rod]REFINE[weapon==3]===20",
-        "EQUIP[Survivor's Rod]REFINE[weapon==4]===20",
-        "EQUIP[Survivor's Rod]REFINE[weapon==5]===20",
-        "EQUIP[Survivor's Rod]REFINE[weapon==6]===20",
-        "EQUIP[Survivor's Rod]REFINE[weapon==7]===20",
-        "EQUIP[Survivor's Rod]REFINE[weapon==8]===20",
-        "EQUIP[Survivor's Rod]REFINE[weapon==9]===20",
-        "EQUIP[Survivor's Rod]REFINE[weapon==10]===20"
+        "EQUIP_ID[1618||1620]===-50",
+        "EQUIP_ID[1618||1620]REFINE[weapon==1]===20",
+        "EQUIP_ID[1618||1620]REFINE[weapon==2]===20",
+        "EQUIP_ID[1618||1620]REFINE[weapon==3]===20",
+        "EQUIP_ID[1618||1620]REFINE[weapon==4]===20",
+        "EQUIP_ID[1618||1620]REFINE[weapon==5]===20",
+        "EQUIP_ID[1618||1620]REFINE[weapon==6]===20",
+        "EQUIP_ID[1618||1620]REFINE[weapon==7]===20",
+        "EQUIP_ID[1618||1620]REFINE[weapon==8]===20",
+        "EQUIP_ID[1618||1620]REFINE[weapon==9]===20",
+        "EQUIP_ID[1618||1620]REFINE[weapon==10]===20"
       ],
       "acd": [
-        "EQUIP[Survivor's Rod]3---3"
-      ],
-      "2211": [
-        "EQUIP[Illusion Wizardry Staff]10"
-      ],
-      "2212": [
-        "EQUIP[Illusion Wizardry Staff]REFINE[weapon==7]7===40"
-      ],
-      "m_my_element_wind": [
-        "EQUIP[Illusion Wizardry Staff]REFINE[weapon,garment==18]10"
-      ],
-      "m_my_element_dark": [
-        "EQUIP[Illusion Wizardry Staff]REFINE[weapon,garment==18]10"
-      ],
-      "m_my_element_fire": [
-        "EQUIP[Illusion Wizardry Staff]REFINE[weapon,garment==22]10"
+        "EQUIP_ID[1618||1620]3---3"
       ]
+
     }
   },
   "20859": {
@@ -31074,7 +31072,7 @@
         "int:120===60"
       ],
       "mdef": [
-        "int:120===5"
+        "5"
       ],
       "hpPercent": [
         "EQUIP_ID[20717]15"
@@ -31245,7 +31243,7 @@
         "luk:120===30"
       ],
       "mdef": [
-        "luk:120===5"
+        "5"
       ],
       "hpPercent": [
         "EQUIP_ID[20717]15"
@@ -31414,7 +31412,7 @@
         "int:120===60"
       ],
       "mdef": [
-        "int:120===5"
+        "5"
       ],
       "hpPercent": [
         "EQUIP_ID[20717]15"
@@ -31501,7 +31499,7 @@
         "luk:120===30"
       ],
       "mdef": [
-        "luk:120===5"
+        "5"
       ],
       "hpPercent": [
         "EQUIP_ID[20717]15"
@@ -31620,7 +31618,7 @@
         "int:120===60"
       ],
       "mdef": [
-        "int:120===5"
+        "5"
       ],
       "hpPercent": [
         "EQUIP_ID[20717]15"
@@ -31807,7 +31805,7 @@
         "luk:120===30"
       ],
       "mdef": [
-        "luk:120===5"
+        "5"
       ],
       "hpPercent": [
         "EQUIP_ID[20717]15"
@@ -31900,7 +31898,7 @@
         "int:120===60"
       ],
       "mdef": [
-        "int:120===5"
+        "5"
       ],
       "hpPercent": [
         "EQUIP_ID[20717]15"
@@ -32087,7 +32085,7 @@
         "luk:120===30"
       ],
       "mdef": [
-        "luk:120===5"
+        "5"
       ],
       "hpPercent": [
         "EQUIP_ID[20717]15"
@@ -37214,6 +37212,13 @@
       "2288": [
         "EQUIP[Shadow Chaser Weapon Shadow]20"
       ],
+      "aspdPercent": [
+        "ACTIVE_SKILL[Shadow Spell]1---1"
+      ],
+      "aspd": [
+        "ACTIVE_SKILL[Shadow Spell]7===1",
+        "ACTIVE_SKILL[Shadow Spell]9===1"
+      ],
       "atkPercent": [
         "EQUIP[Shadow Chaser Weapon Shadow]2"
       ],
@@ -37816,11 +37821,11 @@
       "hpPercent": [
         "1",
         "7===2",
-        "EQUIP[Bearer's Shadow Armor&&Bearer's Shadow Earring&&Bearer's Shadow Shield&&Bearer's Shadow Shoes&&Bearer's Shadow Weapon]REFINE[shadowArmor,shadowEarring,shadowShield,shadowBoot,shadowWeapon,shadowPendant==45]===-60",
-        "EQUIP[Bearer's Shadow Armor&&Bearer's Shadow Earring&&Bearer's Shadow Shield&&Bearer's Shadow Shoes&&Bearer's Shadow Weapon]REFINE[shadowArmor,shadowEarring,shadowShield,shadowBoot,shadowWeapon,shadowPendant==45]---1"
+        "EQUIP_ID[24180&&24184&&24182&&24181&&24183]REFINE[shadowArmor,shadowEarring,shadowShield,shadowBoot,shadowWeapon,shadowPendant==45]===-60",
+        "EQUIP_ID[24180&&24184&&24182&&24181&&24183]REFINE[shadowArmor,shadowEarring,shadowShield,shadowBoot,shadowWeapon,shadowPendant==45]REFINE[shadowArmor,shadowEarring,shadowShield,shadowBoot,shadowWeapon,shadowPendant==1]---1"
       ],
       "allStatus": [
-        "EQUIP[Bearer's Shadow Armor&&Bearer's Shadow Earring&&Bearer's Shadow Shield&&Bearer's Shadow Shoes&&Bearer's Shadow Weapon]===1"
+        "EQUIP_ID[24180&&24184&&24182&&24181&&24183]===1"
       ]
     }
   },
@@ -44426,11 +44431,11 @@
         "9===4"
       ],
       "2483": [
-        "EQUIP[Crazy Shadow Pendant&&Crazy Shadow Earring]REFINE[shadowWeapon,shadowPendant,shadowEarring==1]---1"
+        "EQUIP_ID[24570&&24571]REFINE[shadowWeapon,shadowPendant,shadowEarring==1]---1"
       ],
       "p_pene_race_all": [
-        "EQUIP[Geneticist Shadow Shield]40",
-        "EQUIP[Geneticist Shadow Shield]REFINE[shadowWeapon,shadowShield==1]---1"
+        "EQUIP_ID[24304]40",
+        "EQUIP_ID[24304]REFINE[shadowWeapon,shadowShield==1]---1"
       ],
       "atk": [
         "1---1"
@@ -60639,8 +60644,7 @@
     ],
     "script": {
       "atkPercent": [
-        "3",
-        "7===7"
+        "3"
       ],
       "2037": [
         "9===15"
@@ -60650,6 +60654,9 @@
       ],
       "p_size_m": [
         "11===20"
+      ],
+      "aspdPercent": [
+        "7===7"
       ]
     }
   },
@@ -60840,7 +60847,7 @@
       ],
       "atk": [
         "1---5",
-        "EQUIP[ing Schmidt's Suit&&King Schmidt's Manteau]30"
+        "EQUIP_ID[15388&&15389]30"
       ],
       "2036": [
         "9===20"
@@ -60855,13 +60862,13 @@
         "11===20"
       ],
       "p_element_holy": [
-        "EQUIP[King Schmidt's Suit&&King Schmidt's Manteau]REFINE[weapon,armor,garment==30]===20"
+        "EQUIP_ID[15388&&15389]REFINE[weapon,armor,garment==30]===20"
       ],
       "p_element_undead": [
-        "EQUIP[King Schmidt's Suit&&King Schmidt's Manteau]REFINE[weapon,armor,garment==30]===20"
+        "EQUIP_ID[15388&&15389]REFINE[weapon,armor,garment==30]===20"
       ],
       "chance__range": [
-        "EQUIP[King Schmidt's Suit&&King Schmidt's Manteau]===10"
+        "EQUIP_ID[15388&&15389]===10"
       ]
     }
   },
@@ -151128,6 +151135,9 @@
       ],
       "mres": [
         "GRADE[me==B]===20"
+      ],
+      "mdef": [
+        "9"
       ]
     }
   },
@@ -160194,6 +160204,9 @@
       ],
       "m_my_element_all": [
         "7"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -185602,7 +185615,7 @@
     "itemSubTypeId": 517,
     "itemLevel": 2,
     "attack": null,
-    "defense": 20,
+    "defense": 0,
     "weight": 0,
     "requiredLevel": 210,
     "location": null,
@@ -186453,63 +186466,60 @@
         "10"
       ],
       "p_size_all": [
-        "EQUIP[Crimson Rose-LT]===15",
-        "EQUIP[Demon Slayer Shot-LT]===15",
-        "EQUIP[The Black-LT]===15",
-        "EQUIP[Golden Lord Launcher-LT]===15",
-        "EQUIP[Master Soul Rifle-LT]===15"
-      ],
-      "m_size_all": [
-        "EQUIP[Master Soul Rifle-LT]===15"
+        "EQUIP_ID[800013]===15",
+        "EQUIP_ID[820007]===15",
+        "EQUIP_ID[830012]===15",
+        "EQUIP_ID[840008]===15",
+        "EQUIP_ID[810009]===15"
       ],
       "criDmg": [
-        "EQUIP[Crimson Rose-LT]REFINE[weapon==10]===10"
+        "EQUIP_ID[800013]REFINE[weapon==10]===10"
       ],
       "5408": [
-        "EQUIP[Crimson Rose-LT]REFINE[weapon==10]===10",
-        "EQUIP[Crimson Rose-LT]GRADE[weapon==C]===10"
+        "EQUIP_ID[800013]REFINE[weapon==10]===10",
+        "EQUIP_ID[800013]GRADE[weapon==C]===10"
       ],
       "pow": [
-        "EQUIP[Crimson Rose-LT]GRADE[weapon==C]===5",
-        "EQUIP[Master Soul Rifle-LT]GRADE[weapon==C]===5",
-        "EQUIP[Demon Slayer Shot-LT]GRADE[weapon==C]===5",
-        "EQUIP[The Black-LT]GRADE[weapon==C]===5",
-        "EQUIP[Golden Lord Launcher-LT]GRADE[weapon==C]===5"
+        "EQUIP_ID[800013]GRADE[weapon==C]===5",
+        "EQUIP_ID[810009]GRADE[weapon==C]===5",
+        "EQUIP_ID[820007]GRADE[weapon==C]===5",
+        "EQUIP_ID[830012]GRADE[weapon==C]===5",
+        "EQUIP_ID[840008]GRADE[weapon==C]===5"
       ],
       "pAtk": [
-        "EQUIP[Crimson Rose-LT]GRADE[weapon==C]===5",
-        "EQUIP[Master Soul Rifle-LT]GRADE[weapon==C]===5",
-        "EQUIP[Demon Slayer Shot-LT]GRADE[weapon==C]===5",
-        "EQUIP[The Black-LT]GRADE[weapon==C]===5",
-        "EQUIP[Golden Lord Launcher-LT]GRADE[weapon==C]===5"
+        "EQUIP_ID[800013]GRADE[weapon==C]===5",
+        "EQUIP_ID[810009]GRADE[weapon==C]===5",
+        "EQUIP_ID[820007]GRADE[weapon==C]===5",
+        "EQUIP_ID[830012]GRADE[weapon==C]===5",
+        "EQUIP_ID[840008]GRADE[weapon==C]===5"
       ],
       "aspdPercent": [
-        "EQUIP[Master Soul Rifle-LT]REFINE[weapon==10]===15"
+        "EQUIP_ID[810009]REFINE[weapon==10]===10"
       ],
       "5410": [
-        "EQUIP[Master Soul Rifle-LT]REFINE[weapon==10]===10",
-        "EQUIP[Master Soul Rifle-LT]GRADE[weapon==C]===10"
+        "EQUIP_ID[810009]REFINE[weapon==10]===10",
+        "EQUIP_ID[810009]GRADE[weapon==C]===10"
       ],
       "5411": [
-        "EQUIP[Master Soul Rifle-LT]REFINE[weapon==10]===10",
-        "EQUIP[Master Soul Rifle-LT]GRADE[weapon==C]===10"
+        "EQUIP_ID[810009]REFINE[weapon==10]===10",
+        "EQUIP_ID[810009]GRADE[weapon==C]===10"
       ],
       "range": [
-        "EQUIP[Demon Slayer Shot-LT]REFINE[weapon==10]===10",
-        "EQUIP[The Black-LT]REFINE[weapon==10]===10",
-        "EQUIP[Golden Lord Launcher-LT]REFINE[weapon==10]===10"
+        "EQUIP_ID[820007]REFINE[weapon==10]===10",
+        "EQUIP_ID[830012]REFINE[weapon==10]===10",
+        "EQUIP_ID[840008]REFINE[weapon==10]===10"
       ],
       "5409": [
-        "EQUIP[Demon Slayer Shot-LT]REFINE[weapon==10]===10",
-        "EQUIP[Demon Slayer Shot-LT]GRADE[weapon==C]===10"
+        "EQUIP_ID[820007]REFINE[weapon==10]===10",
+        "EQUIP_ID[820007]GRADE[weapon==C]===10"
       ],
       "5405": [
-        "EQUIP[The Black-LT]REFINE[weapon==10]===10",
-        "EQUIP[The Black-LT]GRADE[weapon==C]===10"
+        "EQUIP_ID[830012]REFINE[weapon==10]===10",
+        "EQUIP_ID[830012]GRADE[weapon==C]===10"
       ],
       "5407": [
-        "EQUIP[Golden Lord Launcher-LT]REFINE[weapon==10]===10",
-        "EQUIP[Golden Lord Launcher-LT]GRADE[weapon==C]===10"
+        "EQUIP_ID[840008]REFINE[weapon==10]===10",
+        "EQUIP_ID[840008]GRADE[weapon==C]===10"
       ]
     }
   },
@@ -190095,7 +190105,7 @@
     "itemSubTypeId": 510,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 7,
     "weight": 10,
     "requiredLevel": 100,
     "location": null,
@@ -230157,6 +230167,9 @@
       ],
       "spRestoreOnKill": [
         "level:100===10"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -234842,6 +234855,9 @@
       ],
       "vct__5028": [
         "EQUIP_ID[19492]===100"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -236025,6 +236041,9 @@
     "script": {
       "allStatus": [
         "1"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -236196,6 +236215,9 @@
     ],
     "script": {
       "healPower": [
+        "5"
+      ],
+      "mdef": [
         "5"
       ]
     }
@@ -236569,6 +236591,9 @@
       ],
       "acd": [
         "9===20"
+      ],
+      "chance__atk": [
+        "USED[RuneKnight||RoyalGuard]jobLevel:50===50"
       ]
     }
   },
@@ -237248,6 +237273,9 @@
     "script": {
       "vct": [
         "2"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -237271,7 +237299,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "2"
+      ]
+    }
   },
   "4791": {
     "id": 4791,
@@ -237583,7 +237615,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "10"
+      ]
+    }
   },
   "2122": {
     "id": 2122,
@@ -237614,6 +237650,9 @@
       ],
       "subsize_l": [
         "15"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -237958,6 +237997,9 @@
       ],
       "sp": [
         "50"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -238146,6 +238188,7 @@
     ],
     "script": {
       "mdef": [
+        "10",
         "3---1"
       ],
       "subele_holy": [
@@ -238257,6 +238300,9 @@
           "trigger": "physical-hit",
           "skillLevelMode": "highest-learned"
         }
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -245610,7 +245656,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245636,7 +245682,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245662,7 +245708,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 7,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245688,7 +245734,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 7,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245714,7 +245760,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245743,7 +245789,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245769,7 +245815,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 7,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245795,7 +245841,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245812,6 +245858,9 @@
       ],
       "subrace_demon": [
         "3"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -245827,7 +245876,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245841,6 +245890,9 @@
       ],
       "subrace_angel": [
         "3"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -245882,7 +245934,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245908,7 +245960,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245963,7 +246015,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 9,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -245979,6 +246031,9 @@
       ],
       "luk": [
         "1"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -245994,7 +246049,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246005,6 +246060,9 @@
     "script": {
       "luk": [
         "2"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -246020,7 +246078,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 7,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246037,6 +246095,9 @@
       ],
       "luk": [
         "1"
+      ],
+      "mdef": [
+        "4"
       ]
     }
   },
@@ -246052,7 +246113,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 8,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246078,7 +246139,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 11,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246104,7 +246165,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 8,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246133,7 +246194,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246159,7 +246220,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246188,7 +246249,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246217,7 +246278,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246243,7 +246304,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 7,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246254,6 +246315,9 @@
     "script": {
       "agi": [
         "1"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -246269,7 +246333,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 8,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246295,7 +246359,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 8,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246321,7 +246385,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -246389,7 +246453,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246473,7 +246537,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246503,7 +246567,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246567,7 +246631,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246578,6 +246642,9 @@
     "script": {
       "luk": [
         "3"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -246648,7 +246715,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -246662,6 +246729,9 @@
       ],
       "m_race_insect": [
         "12"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -246948,7 +247018,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -247060,7 +247130,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -247172,7 +247242,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 8,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -247216,7 +247286,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -247260,7 +247330,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -247304,7 +247374,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -247322,6 +247392,9 @@
       ],
       "healPower": [
         "7===5"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -247507,7 +247580,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -247524,6 +247597,9 @@
       ],
       "range": [
         "5"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -247539,7 +247615,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -247568,7 +247644,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -247597,7 +247673,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -247611,6 +247687,9 @@
       ],
       "sp": [
         "50"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -247655,7 +247734,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -247669,6 +247748,9 @@
       ],
       "hp": [
         "200"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -247684,7 +247766,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -247774,7 +247856,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -247806,7 +247888,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -247835,7 +247917,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -247987,7 +248069,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248021,7 +248103,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -248050,7 +248132,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248107,7 +248189,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248193,7 +248275,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -248222,7 +248304,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 15,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248454,7 +248536,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -248476,7 +248558,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -248498,7 +248580,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -248677,7 +248759,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248699,7 +248781,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -248726,7 +248808,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248770,11 +248852,14 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
-    "locations": ["Middle", "Lower"],
+    "locations": [
+      "Middle",
+      "Lower"
+    ],
     "compositionPos": null,
     "usableClass": [
       "all"
@@ -248793,7 +248878,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 15,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248820,7 +248905,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 9,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248849,7 +248934,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 8,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248871,7 +248956,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248901,7 +248986,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248923,7 +249008,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248931,7 +249016,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "15"
+      ]
+    }
   },
   "5084": {
     "id": 5084,
@@ -248945,7 +249034,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -248967,7 +249056,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -248990,7 +249079,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249012,7 +249101,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249034,7 +249123,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249111,7 +249200,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -249134,7 +249223,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -249171,6 +249260,9 @@
       ],
       "subrace_player_human": [
         "10"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -249200,6 +249292,9 @@
       ],
       "subrace_player_human": [
         "10"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -249244,7 +249339,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249270,7 +249365,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249304,7 +249399,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "1"
+      ]
+    }
   },
   "5176": {
     "id": 5176,
@@ -249318,7 +249417,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -249341,7 +249440,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -249470,7 +249569,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249517,7 +249616,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249543,7 +249642,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249624,7 +249723,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249656,7 +249755,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249691,7 +249790,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249723,7 +249822,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249755,7 +249854,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249787,7 +249886,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -249831,7 +249930,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -249843,6 +249942,9 @@
     "script": {
       "subrace_demon": [
         "10"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -249858,7 +249960,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250009,7 +250111,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -250049,6 +250151,9 @@
           ],
           "trigger": "physical-hit"
         }
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -250090,7 +250195,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250098,7 +250203,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "2"
+      ]
+    }
   },
   "5454": {
     "id": 5454,
@@ -250112,7 +250221,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250170,7 +250279,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250190,6 +250299,9 @@
       ],
       "fct": [
         "1---0.08"
+      ],
+      "mdef": [
+        "9"
       ]
     }
   },
@@ -250205,7 +250317,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 8,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -250223,6 +250335,9 @@
       ],
       "subclass_boss": [
         "10"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -250238,7 +250353,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250394,7 +250509,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250423,7 +250538,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -250452,7 +250567,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -250461,7 +250576,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "2"
+      ]
+    }
   },
   "5545": {
     "id": 5545,
@@ -250539,7 +250658,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250721,7 +250840,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250830,7 +250949,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250940,7 +251059,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -250957,6 +251076,9 @@
       ],
       "subele_water": [
         "7"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -251007,7 +251129,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251021,6 +251143,9 @@
       ],
       "int": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251036,7 +251161,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251053,6 +251178,9 @@
       ],
       "healPower": [
         "5"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251068,7 +251196,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -251083,6 +251211,9 @@
       ],
       "dex": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251098,7 +251229,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251112,6 +251243,9 @@
       ],
       "dex": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251127,7 +251261,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251141,6 +251275,9 @@
       ],
       "int": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251156,7 +251293,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251170,6 +251307,9 @@
       ],
       "dex": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251185,7 +251325,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251199,6 +251339,9 @@
       ],
       "int": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251214,7 +251357,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251228,6 +251371,9 @@
       ],
       "str": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251243,7 +251389,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -251255,6 +251401,9 @@
     "script": {
       "agi": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251270,7 +251419,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251287,6 +251436,9 @@
       ],
       "healPower": [
         "5"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251302,7 +251454,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 17,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -251317,6 +251469,9 @@
       ],
       "int": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251332,7 +251487,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 12,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251346,6 +251501,9 @@
       ],
       "dex": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -251361,7 +251519,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251421,7 +251579,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251499,7 +251657,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251528,7 +251686,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 7,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251587,7 +251745,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251604,6 +251762,9 @@
         "100"
       ],
       "spRestoreOnKill": [
+        "5"
+      ],
+      "mdef": [
         "5"
       ]
     }
@@ -251671,7 +251832,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251693,7 +251854,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251747,7 +251908,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251806,7 +251967,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -251838,6 +251999,9 @@
       ],
       "subrace_demihuman": [
         "7===2"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -251897,7 +252061,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252011,7 +252175,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252040,7 +252204,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252073,7 +252237,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252108,7 +252272,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252122,6 +252286,9 @@
       ],
       "criDmg": [
         "7===5"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -252137,7 +252304,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 15,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252169,7 +252336,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -252198,7 +252365,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -252224,7 +252391,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252253,7 +252420,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 35,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252459,7 +252626,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -252485,7 +252652,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252511,7 +252678,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252549,7 +252716,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252575,7 +252742,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252650,7 +252817,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252682,7 +252849,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252708,7 +252875,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252734,7 +252901,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -252782,7 +252949,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -252805,7 +252972,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -252827,7 +252994,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -252853,6 +253020,9 @@
           ],
           "trigger": "physical-hit"
         }
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -252868,7 +253038,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253252,7 +253422,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253284,7 +253454,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253316,7 +253486,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253388,7 +253558,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253436,7 +253606,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253496,7 +253666,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253534,7 +253704,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253563,7 +253733,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253884,7 +254054,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -253914,7 +254084,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253928,6 +254098,9 @@
       ],
       "luk": [
         "1"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -253943,7 +254116,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -253973,7 +254146,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -253984,6 +254157,9 @@
     "script": {
       "str": [
         "2"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -253999,7 +254175,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254025,7 +254201,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254047,7 +254223,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -254083,7 +254259,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 9,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254109,7 +254285,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254141,7 +254317,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254155,6 +254331,9 @@
       ],
       "sp": [
         "50"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -254170,7 +254349,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 3,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254196,7 +254375,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 8,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254225,7 +254404,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254248,6 +254427,9 @@
       ],
       "subele_earth": [
         "EQUIP_ID[2354&&2419&&2520]===10"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -254263,7 +254445,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254272,7 +254454,11 @@
       "Novice",
       "Only 3rd Cls"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "5442": {
     "id": 5442,
@@ -254286,7 +254472,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 6,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254324,7 +254510,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254359,7 +254545,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254391,7 +254577,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 5,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -254421,7 +254607,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254466,7 +254652,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -254506,7 +254692,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -254644,6 +254830,9 @@
         "19===1",
         "20===1",
         "EQUIP_ID[5040||18607]10"
+      ],
+      "mdef": [
+        "7"
       ]
     }
   },
@@ -254659,7 +254848,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254764,7 +254953,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254793,7 +254982,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 1,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Lower",
@@ -254803,6 +254992,9 @@
     ],
     "script": {
       "vit": [
+        "1"
+      ],
+      "mdef": [
         "1"
       ]
     }
@@ -254819,7 +255011,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254860,7 +255052,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254890,7 +255082,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 4,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254921,7 +255113,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -254971,6 +255163,10 @@
       "subrace_fish": [
         "5"
       ]
+    },
+    "armorElementSet": {
+      "condition": "EQUIP_ID[15210&&20855]",
+      "element": "Water"
     }
   },
   "19310": {
@@ -254985,7 +255181,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 10,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -255122,7 +255318,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 15,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -255187,7 +255383,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 15,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -255243,7 +255439,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 15,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -255308,7 +255504,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 15,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -255364,7 +255560,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 15,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -255429,7 +255625,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 15,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Upper",
@@ -255561,7 +255757,7 @@
     "itemSubTypeId": 512,
     "itemLevel": null,
     "attack": null,
-    "defense": 0,
+    "defense": 2,
     "weight": 0,
     "requiredLevel": 1,
     "location": "Middle",
@@ -256367,6 +256563,12 @@
       ],
       "subrace_demihuman": [
         "-10"
+      ],
+      "p_pene_race_player_human": [
+        "100"
+      ],
+      "p_pene_race_demihuman": [
+        "100"
       ]
     }
   },
@@ -256510,6 +256712,12 @@
       ],
       "subrace_demihuman": [
         "-10"
+      ],
+      "p_pene_race_player_human": [
+        "100"
+      ],
+      "p_pene_race_demihuman": [
+        "100"
       ]
     }
   },
@@ -256671,6 +256879,15 @@
           ],
           "trigger": "physical-hit"
         }
+      ],
+      "chance__p_pene_class_normal": [
+        "100"
+      ],
+      "chance__p_pene_race_player_human": [
+        "100"
+      ],
+      "chance__p_pene_race_player_doram": [
+        "100"
       ]
     }
   },
@@ -257018,6 +257235,12 @@
       ],
       "subrace_demihuman": [
         "10"
+      ],
+      "p_pene_race_player_human": [
+        "100"
+      ],
+      "p_pene_race_demihuman": [
+        "100"
       ]
     }
   },
@@ -258560,7 +258783,14 @@
     "usableClass": [
       "Swordman"
     ],
-    "script": {}
+    "script": {
+      "p_pene_class_normal": [
+        "100"
+      ],
+      "p_element_neutral": [
+        "25"
+      ]
+    }
   },
   "1416": {
     "id": 1416,
@@ -258677,6 +258907,12 @@
           ],
           "trigger": "physical-attack"
         }
+      ],
+      "p_pene_race_brute": [
+        "100"
+      ],
+      "p_pene_race_player_doram": [
+        "100"
       ]
     }
   },
@@ -259367,6 +259603,12 @@
       ],
       "p_race_player_human": [
         "25"
+      ],
+      "p_pene_race_player_human": [
+        "100"
+      ],
+      "p_pene_race_demihuman": [
+        "100"
       ]
     }
   },
@@ -259509,7 +259751,17 @@
       "RuneKnight",
       "Knight"
     ],
-    "script": {}
+    "script": {
+      "aspd": [
+        "-10"
+      ],
+      "cd__397": [
+        "-20"
+      ],
+      "atk": [
+        "str:120===300"
+      ]
+    }
   },
   "1491": {
     "id": 1491,
@@ -259817,7 +260069,8 @@
     ],
     "script": {
       "cri": [
-        "20"
+        "20",
+        "luk:5---1"
       ],
       "int": [
         "3"
@@ -259876,6 +260129,9 @@
           ],
           "trigger": "physical-attack"
         }
+      ],
+      "luk": [
+        "-20"
       ]
     }
   },
@@ -260699,7 +260955,8 @@
       "matk": [
         "170"
       ]
-    }
+    },
+    "propertyAtk": "Undead"
   },
   "1625": {
     "id": 1625,
@@ -260757,6 +261014,10 @@
       ],
       "matk": [
         "145"
+      ],
+      "m_pene_class_all": [
+        "10",
+        "1---1"
       ]
     }
   },
@@ -261154,7 +261415,8 @@
       "matk": [
         "175"
       ]
-    }
+    },
+    "propertyAtk": "Holy"
   },
   "1648": {
     "id": 1648,
@@ -269042,6 +269304,15 @@
       ],
       "2212": [
         "EQUIP_ID[20847]XREFINEX[weapon==7]XREFINEX[garment==7]40"
+      ],
+      "m_my_element_wind": [
+        "EQUIP_ID[20847]REFINE[weapon,garment==18]===10"
+      ],
+      "m_my_element_dark": [
+        "EQUIP_ID[20847]REFINE[weapon,garment==18]===10"
+      ],
+      "m_my_element_fire": [
+        "EQUIP_ID[20847]REFINE[weapon,garment==22]===10"
       ]
     }
   },
@@ -270098,6 +270369,9 @@
     "script": {
       "luk": [
         "1"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -270140,6 +270414,9 @@
       ],
       "healPower": [
         "6"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -270414,6 +270691,9 @@
       ],
       "str": [
         "1"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -270437,7 +270717,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "atk": [
+        "EQUIP_ID[2408]50"
+      ]
+    }
   },
   "2656": {
     "id": 2656,
@@ -270519,6 +270803,9 @@
       ],
       "spPercent": [
         "5"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -270548,6 +270835,9 @@
       ],
       "atk": [
         "10"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -270577,6 +270867,9 @@
       ],
       "flee": [
         "5"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -270606,6 +270899,9 @@
       ],
       "hit": [
         "5"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -270838,6 +271134,9 @@
           ],
           "trigger": "physical-attack"
         }
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -271198,6 +271497,9 @@
       ],
       "p_class_boss": [
         "5"
+      ],
+      "mdef": [
+        "6"
       ]
     }
   },
@@ -271234,6 +271536,9 @@
       ],
       "p_class_boss": [
         "5"
+      ],
+      "mdef": [
+        "6"
       ]
     }
   },
@@ -271612,6 +271917,9 @@
     "script": {
       "sp": [
         "25"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -271690,6 +271998,9 @@
     "script": {
       "dex": [
         "2"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -271718,6 +272029,9 @@
         "2"
       ],
       "dex": [
+        "1"
+      ],
+      "mdef": [
         "1"
       ]
     }
@@ -271934,6 +272248,9 @@
       ],
       "subele_water": [
         "5"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -272567,6 +272884,9 @@
       ],
       "sp": [
         "30"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -272611,6 +272931,9 @@
           ],
           "trigger": "physical-hit"
         }
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -272662,6 +272985,9 @@
       ],
       "subele_wind": [
         "15"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -272691,6 +273017,9 @@
       ],
       "subele_water": [
         "15"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -272720,6 +273049,9 @@
       ],
       "subele_fire": [
         "15"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -272749,6 +273081,9 @@
       ],
       "subele_earth": [
         "15"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -272918,6 +273253,12 @@
       ],
       "spPercent": [
         "6"
+      ],
+      "hpPercent": [
+        "-6"
+      ],
+      "atk": [
+        "str:120===30"
       ]
     }
   },
@@ -273522,6 +273863,9 @@
     "script": {
       "allStatus": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -273639,6 +273983,9 @@
           ],
           "trigger": "physical-attack"
         }
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -274172,7 +274519,11 @@
     "usableClass": [
       "Doram"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "28413": {
     "id": 28413,
@@ -276362,6 +276713,9 @@
     "script": {
       "int": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -276385,7 +276739,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2327": {
     "id": 2327,
@@ -276413,6 +276771,9 @@
       ],
       "subele_dark": [
         "10"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -276488,7 +276849,11 @@
     "usableClass": [
       "Mage"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2335": {
     "id": 2335,
@@ -276566,6 +276931,9 @@
     "script": {
       "agi": [
         "1"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -276593,6 +276961,9 @@
     "script": {
       "vct": [
         "3"
+      ],
+      "mdef": [
+        "4"
       ]
     }
   },
@@ -276667,7 +277038,11 @@
     "usableClass": [
       "Novice"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "20"
+      ]
+    }
   },
   "2356": {
     "id": 2356,
@@ -276689,7 +277064,11 @@
     "usableClass": [
       "Priest"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2357": {
     "id": 2357,
@@ -276767,6 +277146,9 @@
     "script": {
       "agi": [
         "1"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -276794,6 +277176,9 @@
     "script": {
       "vct": [
         "3"
+      ],
+      "mdef": [
+        "4"
       ]
     }
   },
@@ -276887,6 +277272,9 @@
     "script": {
       "int": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -276916,6 +277304,9 @@
       ],
       "subele_dark": [
         "10"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -276983,6 +277374,9 @@
       ],
       "subrace_player_doram": [
         "EQUIP_ID[2435&&2538]===-200"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -277057,6 +277451,9 @@
       ],
       "healPower": [
         "EQUIP_ID[2435&&2538]10"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -277120,6 +277517,9 @@
       ],
       "subrace_player_doram": [
         "EQUIP_ID[2435&&2538]===-200"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -277183,6 +277583,9 @@
       ],
       "subrace_player_doram": [
         "EQUIP_ID[2437&&2539]===-200"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -277271,6 +277674,9 @@
       "healPower": [
         "EQUIP_ID[2436&&2539]6",
         "EQUIP_ID[2437&&2539]6"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -277359,6 +277765,9 @@
       "subrace_player_doram": [
         "EQUIP_ID[2436&&2539]-200",
         "EQUIP_ID[2437&&2539]-200"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -277433,6 +277842,9 @@
       ],
       "subrace_player_doram": [
         "EQUIP_ID[2437&&2540]-200"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -277464,6 +277876,9 @@
         "10"
       ],
       "p_class_boss": [
+        "10"
+      ],
+      "mdef": [
         "10"
       ]
     }
@@ -277519,6 +277934,9 @@
       ],
       "hpRecovRate": [
         "5"
+      ],
+      "mdef": [
+        "20"
       ]
     }
   },
@@ -277574,7 +277992,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "2"
+      ]
+    }
   },
   "2390": {
     "id": 2390,
@@ -277599,6 +278021,9 @@
     "script": {
       "perfectDodge": [
         "3"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -277628,6 +278053,9 @@
       ],
       "hpRecovRate": [
         "50"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -277763,7 +278191,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "15000": {
     "id": 15000,
@@ -277790,6 +278222,9 @@
     "script": {
       "str": [
         "1"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -277877,6 +278312,9 @@
       ],
       "sp": [
         "30"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -277982,6 +278420,9 @@
     "script": {
       "hpPercent": [
         "3"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -278121,6 +278562,9 @@
     "script": {
       "int": [
         "1"
+      ],
+      "mdef": [
+        "10"
       ]
     },
     "armorElement": "Wind"
@@ -278148,6 +278592,9 @@
     "script": {
       "int": [
         "1"
+      ],
+      "mdef": [
+        "10"
       ]
     },
     "armorElement": "Water"
@@ -278175,6 +278622,9 @@
     "script": {
       "int": [
         "1"
+      ],
+      "mdef": [
+        "10"
       ]
     },
     "armorElement": "Fire"
@@ -278202,6 +278652,9 @@
     "script": {
       "int": [
         "1"
+      ],
+      "mdef": [
+        "10"
       ]
     },
     "armorElement": "Earth"
@@ -278229,6 +278682,9 @@
     "script": {
       "int": [
         "1"
+      ],
+      "mdef": [
+        "10"
       ]
     },
     "armorElement": "Holy"
@@ -278256,6 +278712,9 @@
     "script": {
       "subele_all": [
         "5"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -278298,6 +278757,9 @@
       ],
       "subele_neutral": [
         "EQUIP_ID[2883&&2475&&2574]===10"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -278521,6 +278983,12 @@
       ],
       "healReceived": [
         "6===12"
+      ],
+      "vit": [
+        "EQUIP_ID[2483&&2586]===5"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -278562,6 +279030,12 @@
       ],
       "dmg_taken_range": [
         "6===20"
+      ],
+      "dex": [
+        "EQUIP_ID[2484&&2586]===5"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -278604,6 +279078,13 @@
       ],
       "dmg_taken_range": [
         "6===15"
+      ],
+      "int": [
+        "EQUIP_ID[2485&&2587]===5"
+      ],
+      "mdef": [
+        "EQUIP_ID[2485&&2587]===10",
+        "20"
       ]
     }
   },
@@ -278660,6 +279141,9 @@
       "agi": [
         "1",
         "3---1"
+      ],
+      "mdef": [
+        "70"
       ]
     }
   },
@@ -278712,6 +279196,9 @@
     "script": {
       "agi": [
         "1"
+      ],
+      "mdef": [
+        "60"
       ]
     }
   },
@@ -278788,7 +279275,11 @@
     "usableClass": [
       "Novice"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "30"
+      ]
+    }
   },
   "15088": {
     "id": 15088,
@@ -278884,6 +279375,9 @@
       ],
       "subele_neutral": [
         "EQUIP_ID[20721&&18820&&22033]===15"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -278963,6 +279457,9 @@
           ],
           "trigger": "physical-attack"
         }
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -279062,6 +279559,9 @@
       ],
       "matk": [
         "10"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -279219,6 +279719,9 @@
       ],
       "sp": [
         "100"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -279257,6 +279760,9 @@
       ],
       "allStatus": [
         "1"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -279280,7 +279786,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "10"
+      ]
+    }
   },
   "15126": {
     "id": 15126,
@@ -279662,7 +280172,12 @@
     ],
     "script": {
       "matkPercent": [
-        "5"
+        "5",
+        "level:120===4",
+        "level:140===5"
+      ],
+      "vct": [
+        "EQUIP_ID[2507||2525]1---2"
       ]
     }
   },
@@ -279688,7 +280203,9 @@
     ],
     "script": {
       "vit": [
-        "5"
+        "5",
+        "EQUIP_ID[2524]5",
+        "EQUIP_ID[2524]1---1"
       ],
       "subele_fire": [
         "1---3",
@@ -279701,7 +280218,20 @@
       "subele_neutral": [
         "EQUIP_ID[2524]===10",
         "EQUIP_ID[2524]XREFINEX[armor==10]===10"
+      ],
+      "luk": [
+        "EQUIP_ID[2524]1---1"
+      ],
+      "agi": [
+        "EQUIP_ID[2519]1---1"
+      ],
+      "flee": [
+        "EQUIP_ID[2519]1---2"
       ]
+    },
+    "armorElementSet": {
+      "condition": "EQUIP_ID[2519]",
+      "element": "Ghost"
     }
   },
   "15167": {
@@ -279735,6 +280265,9 @@
         "50"
       ],
       "perfectDodge": [
+        "3"
+      ],
+      "mdef": [
         "3"
       ]
     }
@@ -279916,6 +280449,9 @@
       ],
       "sp": [
         "100"
+      ],
+      "mdef": [
+        "7"
       ]
     }
   },
@@ -279948,6 +280484,9 @@
       ],
       "sp": [
         "120"
+      ],
+      "mdef": [
+        "11"
       ]
     }
   },
@@ -279980,6 +280519,9 @@
       ],
       "sp": [
         "120"
+      ],
+      "mdef": [
+        "11"
       ]
     }
   },
@@ -280012,6 +280554,9 @@
       ],
       "sp": [
         "150"
+      ],
+      "mdef": [
+        "15"
       ]
     }
   },
@@ -280074,6 +280619,9 @@
       ],
       "subele_undead": [
         "5"
+      ],
+      "mdef": [
+        "15"
       ]
     }
   },
@@ -280624,6 +281172,9 @@
     "script": {
       "luk": [
         "5"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -280659,6 +281210,9 @@
       ],
       "spRecovRate": [
         "15"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -280845,6 +281399,9 @@
       ],
       "spPercent": [
         "5"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -280955,6 +281512,9 @@
       ],
       "hpRecovRate": [
         "EQUIP_ID[2528]5"
+      ],
+      "hpPercent": [
+        "EQUIP_ID[2528]10"
       ]
     }
   },
@@ -281004,7 +281564,11 @@
     "usableClass": [
       "Novice"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "10"
+      ]
+    }
   },
   "2434": {
     "id": 2434,
@@ -281065,6 +281629,9 @@
       ],
       "subrace_demihuman": [
         "1"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -281100,6 +281667,9 @@
       ],
       "subrace_demihuman": [
         "1"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -281131,6 +281701,9 @@
         "1"
       ],
       "subrace_demihuman": [
+        "1"
+      ],
+      "mdef": [
         "1"
       ]
     }
@@ -281196,6 +281769,9 @@
       ],
       "hpRecovRate": [
         "5"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -281446,6 +282022,9 @@
       ],
       "subele_wind": [
         "15"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -281475,6 +282054,9 @@
       ],
       "subele_water": [
         "15"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -281504,6 +282086,9 @@
       ],
       "subele_fire": [
         "15"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -281533,6 +282118,9 @@
       ],
       "subele_earth": [
         "15"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -281771,6 +282359,9 @@
     "script": {
       "subrace_player_human": [
         "2"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -281802,6 +282393,9 @@
     "script": {
       "subrace_player_human": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -281831,6 +282425,9 @@
     "script": {
       "subrace_player_human": [
         "1"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -281854,7 +282451,11 @@
     "usableClass": [
       "Novice"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "10"
+      ]
+    }
   },
   "2491": {
     "id": 2491,
@@ -282247,6 +282848,9 @@
         "5",
         "EQUIP_ID[2165]===5",
         "EQUIP_ID[2165]REFINE[shield==1]---2"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -282277,6 +282881,9 @@
       "subrace_undead": [
         "EQUIP_ID[2158]===5",
         "EQUIP_ID[2158]REFINE[shield==1]---2"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -282309,6 +282916,9 @@
       ],
       "subele_fire": [
         "5"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -282335,6 +282945,9 @@
     "script": {
       "subele_water": [
         "5"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -282390,6 +283003,9 @@
     "script": {
       "subele_holy": [
         "5"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -282418,6 +283034,9 @@
         "5",
         "EQUIP_ID[2195]===5",
         "EQUIP_ID[2195]REFINE[shield==1]---1"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -282758,6 +283377,9 @@
       ],
       "spRecovRate": [
         "15"
+      ],
+      "mdef": [
+        "4"
       ]
     }
   },
@@ -283476,6 +284098,19 @@
     "script": {
       "vit": [
         "10"
+      ],
+      "mdef": [
+        "5"
+      ],
+      "hp": [
+        "EQUIP_ID[1617||1618||1619||1620]300"
+      ],
+      "matkPercent": [
+        "EQUIP_ID[1617||1618||1619||1620]-5",
+        "EQUIP_ID[1617||1618||1619||1620]REFINE[weapon==1(10)]---1"
+      ],
+      "subele_neutral": [
+        "EQUIP_ID[1617||1618||1619||1620]REFINE[garment==1(10)]---3"
       ]
     }
   },
@@ -283650,6 +284285,9 @@
     "script": {
       "spPercent": [
         "10"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -283708,6 +284346,9 @@
       ],
       "dmg_taken_range": [
         "10"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -283757,7 +284398,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "1"
+      ]
+    }
   },
   "2523": {
     "id": 2523,
@@ -283779,7 +284424,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "1"
+      ]
+    }
   },
   "2527": {
     "id": 2527,
@@ -283905,7 +284554,11 @@
       "Acolyte",
       "ArchMage"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2536": {
     "id": 2536,
@@ -283933,6 +284586,9 @@
       ],
       "flee": [
         "10"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -283969,6 +284625,9 @@
       ],
       "subrace_demihuman": [
         "1"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -284004,6 +284663,9 @@
       ],
       "subrace_demihuman": [
         "1"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -284036,6 +284698,9 @@
       ],
       "subrace_demihuman": [
         "1"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -284065,6 +284730,9 @@
       ],
       "subele_all_physical": [
         "30"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -284094,6 +284762,9 @@
       ],
       "matkPercent": [
         "1"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -284118,7 +284789,11 @@
       "HighPriest",
       "Priest"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2553": {
     "id": 2553,
@@ -284143,6 +284818,9 @@
     "script": {
       "agi": [
         "1"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -284388,6 +285066,9 @@
     "script": {
       "subrace_player_human": [
         "2"
+      ],
+      "mdef": [
+        "1"
       ]
     }
   },
@@ -284414,6 +285095,9 @@
     "script": {
       "subrace_player_human": [
         "1"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -285134,6 +285818,9 @@
       ],
       "subele_neutral": [
         "15"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -285999,6 +286686,9 @@
       "p_element_wind": [
         "7===5",
         "9===10"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -286302,6 +286992,9 @@
       "m_pene_class_normal": [
         "13===10",
         "USED[Dancer||Gypsy||Wanderer||Trouvere||Rogue||Stalker||ShadowChaser||AbyssChaser||Monk||Champion||Sura||Inquisitor||Assassin||AssassinCross||GuillotineCross||ShadowCross]13===10"
+      ],
+      "mdef": [
+        "15"
       ]
     }
   },
@@ -286448,6 +287141,9 @@
     "script": {
       "int": [
         "1"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -286476,6 +287172,9 @@
         "2"
       ],
       "vit": [
+        "3"
+      ],
+      "mdef": [
         "3"
       ]
     }
@@ -286602,6 +287301,9 @@
     "script": {
       "int": [
         "1"
+      ],
+      "mdef": [
+        "2"
       ]
     }
   },
@@ -286625,7 +287327,14 @@
     "usableClass": [
       "Novice"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "2"
+      ],
+      "vct": [
+        "EQUIP_ID[2701]10"
+      ]
+    }
   },
   "2124": {
     "id": 2124,
@@ -286647,7 +287356,14 @@
     "usableClass": [
       "Novice"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "2"
+      ],
+      "aspdPercent": [
+        "EQUIP_ID[2702]10"
+      ]
+    }
   },
   "2125": {
     "id": 2125,
@@ -286702,6 +287418,9 @@
         "2"
       ],
       "vit": [
+        "3"
+      ],
+      "mdef": [
         "3"
       ]
     }
@@ -286794,6 +287513,9 @@
     "script": {
       "int": [
         "2"
+      ],
+      "mdef": [
+        "3"
       ]
     }
   },
@@ -286846,7 +287568,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2135": {
     "id": 2135,
@@ -287309,6 +288035,9 @@
     "script": {
       "subrace_all": [
         "30"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -287338,6 +288067,9 @@
       ],
       "subrace_all": [
         "30"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -287536,6 +288268,9 @@
       ],
       "subele_neutral": [
         "15"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -319759,6 +320494,9 @@
       ],
       "m_element_undead": [
         "EQUIP_ID[300262]15"
+      ],
+      "mdef": [
+        "15"
       ]
     }
   },
@@ -332362,7 +333100,8 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {},
+    "armorElement": "Holy"
   },
   "4055": {
     "id": 4055,
@@ -337863,6 +338602,10 @@
       "spRecovRate": [
         "EQUIP_ID[4311&&4331&&4319]10"
       ]
+    },
+    "armorElementSet": {
+      "condition": "EQUIP_ID[4311&&4331&&4319]USED[Crusader]",
+      "element": "Holy"
     }
   },
   "4372": {
@@ -338498,6 +339241,9 @@
     "script": {
       "str": [
         "2"
+      ],
+      "chance__cri": [
+        "100"
       ]
     }
   },
@@ -338524,6 +339270,12 @@
     "script": {
       "int": [
         "2"
+      ],
+      "chance__flee": [
+        "30"
+      ],
+      "chance__vct": [
+        "50"
       ]
     }
   },
@@ -339779,7 +340531,8 @@
     ],
     "script": {
       "int": [
-        "2"
+        "2",
+        "USED[Mage]3---1"
       ]
     }
   },
@@ -345202,7 +345955,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2211": {
     "id": 2211,
@@ -345646,7 +346403,11 @@
       "Merchant",
       "Thief"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2231": {
     "id": 2231,
@@ -345670,7 +346431,11 @@
       "Merchant",
       "Thief"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2232": {
     "id": 2232,
@@ -345693,7 +346458,11 @@
       "Mage",
       "Acolyte"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2233": {
     "id": 2233,
@@ -345716,7 +346485,11 @@
       "Mage",
       "Acolyte"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2239": {
     "id": 2239,
@@ -345782,7 +346555,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2245": {
     "id": 2245,
@@ -346751,7 +347528,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "5010": {
     "id": 5010,
@@ -348080,7 +348861,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "10"
+      ]
+    }
   },
   "5085": {
     "id": 5085,
@@ -351266,6 +352051,9 @@
       ],
       "aspdPercent": [
         "9===5"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -354106,6 +354894,9 @@
       ],
       "p_race_player_human": [
         "50"
+      ],
+      "flee": [
+        "5"
       ]
     }
   },
@@ -357974,6 +358765,12 @@
     "script": {
       "273": [
         "20"
+      ],
+      "263": [
+        "15"
+      ],
+      "272": [
+        "15"
       ]
     }
   },
@@ -361207,6 +362004,9 @@
     "script": {
       "hp": [
         "200"
+      ],
+      "230": [
+        "20"
       ]
     }
   },
@@ -365609,6 +366409,9 @@
     "script": {
       "luk": [
         "2"
+      ],
+      "mdef": [
+        "5"
       ]
     }
   },
@@ -365742,7 +366545,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "3"
+      ]
+    }
   },
   "2627": {
     "id": 2627,
@@ -366880,7 +367687,11 @@
       "Merchant",
       "Acolyte"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "10"
+      ]
+    }
   },
   "2322": {
     "id": 2322,
@@ -366905,7 +367716,11 @@
       "Merchant",
       "Acolyte"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "10"
+      ]
+    }
   },
   "2323": {
     "id": 2323,
@@ -366972,7 +367787,11 @@
       "Acolyte",
       "Merchant"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2326": {
     "id": 2326,
@@ -366995,7 +367814,11 @@
       "Acolyte",
       "Merchant"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2328": {
     "id": 2328,
@@ -367107,7 +367930,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "15"
+      ]
+    }
   },
   "2339": {
     "id": 2339,
@@ -367649,7 +368476,11 @@
     "usableClass": [
       "Swordman"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "25"
+      ]
+    }
   },
   "15067": {
     "id": 15067,
@@ -367885,7 +368716,11 @@
     "usableClass": [
       "Swordman"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2108": {
     "id": 2108,
@@ -367907,7 +368742,11 @@
     "usableClass": [
       "Swordman"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2110": {
     "id": 2110,
@@ -367931,6 +368770,9 @@
     ],
     "script": {
       "vit": [
+        "2"
+      ],
+      "mdef": [
         "2"
       ]
     }
@@ -367999,7 +368841,11 @@
     "usableClass": [
       "Ninja"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2120": {
     "id": 2120,
@@ -368021,7 +368867,11 @@
     "usableClass": [
       "Ninja"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2140": {
     "id": 2140,
@@ -368135,7 +368985,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "15"
+      ]
+    }
   },
   "2179": {
     "id": 2179,
@@ -368158,7 +369012,11 @@
       "Swordman",
       "Merchant"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2180": {
     "id": 2180,
@@ -368183,7 +369041,11 @@
       "SoulLinker",
       "Acolyte"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "25"
+      ]
+    }
   },
   "2190": {
     "id": 2190,
@@ -368423,7 +369285,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2411": {
     "id": 2411,
@@ -368493,7 +369359,11 @@
       "Acolyte",
       "SoulLinker"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "10"
+      ]
+    }
   },
   "2429": {
     "id": 2429,
@@ -368562,7 +369432,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2444": {
     "id": 2444,
@@ -368671,7 +369545,11 @@
     "usableClass": [
       "all"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "2497": {
     "id": 2497,
@@ -368719,7 +369597,11 @@
       "SoulLinker",
       "Acolyte"
     ],
-    "script": {}
+    "script": {
+      "mdef": [
+        "5"
+      ]
+    }
   },
   "22012": {
     "id": 22012,
@@ -384744,6 +385626,9 @@
       ],
       "criDmg": [
         "EQUIP_ID[4674||4682]SUM[luk==10]---2"
+      ],
+      "mdef": [
+        "10"
       ]
     }
   },
@@ -384886,6 +385771,122 @@
         "7===4",
         "9===5",
         "11===5"
+      ]
+    }
+  },
+  "12118": {
+    "id": 12118,
+    "aegisName": "Resist_Fire",
+    "name": "Poção Antifogo",
+    "unidName": "Poção Antifogo",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 3,
+    "itemSubTypeId": 768,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 1,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subele_fire": [
+        "20"
+      ],
+      "subele_water": [
+        "-15"
+      ]
+    }
+  },
+  "12119": {
+    "id": 12119,
+    "aegisName": "Resist_Water",
+    "name": "Poção Antiágua",
+    "unidName": "Poção Antiágua",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 3,
+    "itemSubTypeId": 768,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 1,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subele_water": [
+        "20"
+      ],
+      "subele_wind": [
+        "-15"
+      ]
+    }
+  },
+  "12120": {
+    "id": 12120,
+    "aegisName": "Resist_Earth",
+    "name": "Poção Antiterra",
+    "unidName": "Poção Antiterra",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 3,
+    "itemSubTypeId": 768,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 1,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subele_earth": [
+        "20"
+      ],
+      "subele_fire": [
+        "-15"
+      ]
+    }
+  },
+  "12121": {
+    "id": 12121,
+    "aegisName": "Resist_Wind",
+    "name": "Poção Antivento",
+    "unidName": "Poção Antivento",
+    "resName": "",
+    "description": "",
+    "slots": 0,
+    "itemTypeId": 3,
+    "itemSubTypeId": 768,
+    "itemLevel": null,
+    "attack": null,
+    "defense": null,
+    "weight": 1,
+    "requiredLevel": null,
+    "location": null,
+    "compositionPos": null,
+    "usableClass": [
+      "all"
+    ],
+    "script": {
+      "subele_wind": [
+        "20"
+      ],
+      "subele_earth": [
+        "-15"
       ]
     }
   }

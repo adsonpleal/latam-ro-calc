@@ -95,12 +95,12 @@ export function rosPointsToOpen(tree: RosClassTree, levels: RosSkillLevels, tab:
 }
 
 /** First tab holding points it has no right to yet, or -1. */
-function closedTabInUse(tree: RosClassTree, levels: RosSkillLevels): number {
+export function closedTabInUse(tree: RosClassTree, levels: RosSkillLevels): number {
   const { tabs } = rosSpentPoints(tree, levels);
   return [1, 2].find((tab) => tabs[tab] > 0 && rosPointsToOpen(tree, levels, tab) > 0) ?? -1;
 }
 
-const meetsRequirements = (tree: RosClassTree, levels: RosSkillLevels, skill: RosTreeSkill): boolean =>
+export const meetsRequirements = (tree: RosClassTree, levels: RosSkillLevels, skill: RosTreeSkill): boolean =>
   skill.requires.every((required) => rosSkillLevel(tree, levels, required.id) >= required.level);
 
 export type RosTreeRefusal =

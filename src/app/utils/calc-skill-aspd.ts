@@ -30,7 +30,7 @@ const HIT_PER_SEC_PRECISION = 6;
  */
 export type SkillTimingModel = Pick<AtkSkillModel,
   'name' | 'acd' | 'fct' | 'vct' | 'cd' |
-  'hitEveryNSec' | 'isMatk' | 'element' | 'timingUnknown' | 'ignoreAspdFloor' | 'releasedCd'>;
+  'hitEveryNSec' | 'isMatk' | 'element' | 'timingUnknown' | 'rateUnconfirmed' | 'ignoreAspdFloor' | 'releasedCd'>;
 
 export const calcSkillAspd = (params: {
   skillData: SkillTimingModel;
@@ -105,6 +105,7 @@ export const calcSkillAspd = (params: {
 
   return {
     timingUnknown: skillData.timingUnknown,
+    rateUnconfirmed: skillData.rateUnconfirmed,
     ignoreAspdFloor: skillData.ignoreAspdFloor,
     cd: skillCd,
     reducedCd,

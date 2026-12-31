@@ -45,6 +45,15 @@ export function castDamage(dmg: any): { sure: number; crit: number; mayMissCrit:
 }
 
 /**
+ * The damage summary of the pass the caller asked for: `getTotalSummary()` alone is the one
+ * without procs, and after a re-target still the first target's (`retargeted`).
+ */
+export const solvedDamage = (calc: Calculator, rb: ResolvedBuild, effects: string[] = [], retargeted = false): any =>
+  effects.length || retargeted
+    ? calc.calcDmgWithExtraBonus({ skillValue: rb.model.selectedAtkSkill, isUseHpL: collectConsumables(rb.model, rb.items).usedHpL })
+    : calc.getTotalSummary().dmg ?? {};
+
+/**
  * The attack skill's numbers for the pass the caller asked for, procs included.
  *
  * `min`/`max` are one hit, and on a skill that can crit they are the critical one. What a
@@ -52,12 +61,12 @@ export function castDamage(dmg: any): { sure: number; crit: number; mayMissCrit:
  * `castsToKill` uses that until the critical rate reaches 100%.
  *
  * `monster` is for a caller that re-targeted `calc` after solving it.
+ *
+ * `duel`: the target is a player, whom nobody kills by counting the weakest hit. The duel has
+ * averages of its own, with accuracy, critical and blocking in them, and no second count beside it.
  */
-export function skillNumbers(calc: Calculator, rb: ResolvedBuild, effects: string[] = [], monster?: any) {
-  // A re-targeted calculator still holds the first target's summary, so that case solves too.
-  const dmg = (effects.length || monster
-    ? calc.calcDmgWithExtraBonus({ skillValue: rb.model.selectedAtkSkill, isUseHpL: collectConsumables(rb.model, rb.items).usedHpL })
-    : calc.getTotalSummary().dmg ?? {}) as any;
+export function skillNumbers(calc: Calculator, rb: ResolvedBuild, effects: string[] = [], monster?: any, duel = false) {
+  const dmg = solvedDamage(calc, rb, effects, !!monster);
   const hp = num(monster ? monster.stats?.health : (calc.getTotalSummary() as any).monster?.hp);
   const second = { min: num(dmg.skillMinDamage2) ?? 0, max: num(dmg.skillMaxDamage2) ?? 0 };
   const { sure, crit, mayMissCrit } = castDamage(dmg);
@@ -73,9 +82,13 @@ export function skillNumbers(calc: Calculator, rb: ResolvedBuild, effects: strin
     castsPerSec: num(dmg.skillDpsInputHitsPerSec) === undefined ? undefined : round(dmg.skillDpsInputHitsPerSec, 3),
     critRate: round2(dmg.skillCriRateToMonster),
     accuracy: round2(dmg.skillAccuracy),
-    castsToKill: casts(sure),
-    castsToKillAllCrit: mayMissCrit ? casts(crit) : undefined,
-    hpPctPerCast: hp && sure ? round((sure / hp) * 100, 2) : undefined,
+    // Only a player target blocks. Inside `dps`; every other figure is of a hit that lands.
+    blockChance: num(dmg.skillBlockChance) || undefined,
+    ...(duel ? {} : {
+      castsToKill: casts(sure),
+      castsToKillAllCrit: mayMissCrit ? casts(crit) : undefined,
+      hpPctPerCast: hp && sure ? round((sure / hp) * 100, 2) : undefined,
+    }),
     requires: dmg.requireTxt || undefined,
   });
 }
@@ -85,6 +98,8 @@ export interface ProjectOptions {
   share?: string;
   /** The prepared monster carries no id, so the caller supplies the one it targeted. */
   targetId?: number;
+  /** The target is a player: see `skillNumbers`. */
+  duel?: boolean;
   /** Proc effects the solve was asked to trigger. `stats` already reflects them (they
    *  are ordinary bonuses by then), but the damage summary keeps the triggered pass in
    *  its own `effected*` fields, so without this the reported damage would be the base
@@ -143,7 +158,7 @@ export function projectResult(calc: Calculator, rb: ResolvedBuild, opts: Project
 
     damage: compact({
       skill: compact({
-        ...skillNumbers(calc, rb, opts.effects),
+        ...skillNumbers(calc, rb, opts.effects, undefined, opts.duel),
         type: calcSkill.dmgType,
         element: calcSkill.propertySkill,
         baseRatio: num(calcSkill.baseSkillDamage),

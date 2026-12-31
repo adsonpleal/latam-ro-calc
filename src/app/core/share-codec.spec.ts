@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compressToEncodedURIComponent } from 'src/app/core/uri-compression';
 import { createMainModel } from 'src/app/utils';
-import { decodeBuild, decodeShared, dropDefaults, encodeBuild, sanitizeShareBattle } from './share-codec';
+import { decodeBuild, decodeShared, dropDefaults, encodeBuild, encodeBuildForLink, sanitizeShareBattle } from './share-codec';
 import { isShareToken } from './share-path';
 
 const preset = { class: 4261, level: 230, jobLevel: 50, weapon: 700016, weaponRefine: 11, str: 0, agi: 0 };
@@ -206,6 +206,29 @@ describe('the battle context in a share token', () => {
 
   it('carries the target, its Aliviar level, the Betelgeuse HP and the ticked Efeitos', () => {
     expect(decodeShared(encodeBuild(preset, null, undefined, battle))?.battle).toEqual(battle);
+  });
+
+  it('carries the opponent of a RO Stars duel, without the fields left at their default', () => {
+    const opponent = { class: 11, level: 170, rosMode: 1, vit: 130, str: 0, activeSkillMap: { Prestige: 5, Endure: 0 }, activeSkills: [0, 5] };
+    const out = decodeShared(encodeBuild(preset, null, undefined, { opponent }));
+    expect(out?.battle).toEqual({ opponent: { class: 11, level: 170, rosMode: 1, vit: 130, activeSkillMap: { Prestige: 5 } } });
+    expect(decodeShared(encodeBuild(preset, null, undefined, { opponent: { vit: 130 } }))?.battle ?? null).toBeNull();
+  });
+
+  it('names the opponent, and takes from it nothing but the build', () => {
+    const opponent = { class: 11, vit: 130, __sim: { p: { class: 2 } }, __cmp: { i: ['weapon'] }, __customItems: [] };
+    const out = decodeShared(encodeBuild(preset, null, undefined, { opponent, opponentName: '  Tanque ' }));
+    expect(out?.battle).toEqual({ opponent: { class: 11, vit: 130 }, opponentName: 'Tanque' });
+    expect(encodeBuild(preset, null, undefined, { opponentName: 'Tanque' })).toBe(encodeBuild(preset));
+  });
+
+  it('leaves out an opponent the link would not be read back with, and says so', () => {
+    let seed = 7;
+    const noise = Array.from({ length: 9000 }, () => String.fromCharCode(33 + (seed = (seed * 16807) % 2147483647) % 90)).join('');
+    const fits = encodeBuildForLink(preset, null, undefined, { opponent: { class: 11 }, effects: ['A'] });
+    const over = encodeBuildForLink(preset, null, undefined, { opponent: { class: 11, note: noise }, opponentName: 'Tanque', effects: ['A'] });
+    expect(fits).toEqual({ token: encodeBuild(preset, null, undefined, { opponent: { class: 11 }, effects: ['A'] }), opponentLeftOut: false });
+    expect(over).toEqual({ token: encodeBuild(preset, null, undefined, { effects: ['A'] }), opponentLeftOut: true });
   });
 
   it('carries the compared build’s own Efeitos apart from the main ones', () => {

@@ -2,18 +2,22 @@
  * Build optimizer: searches gear, cards, enchants, grades, random bonuses (BAs), shadow
  * gear, pet, costume stones and the stat/trait split for one attack skill at a time.
  *
+ * With `attackers` it turns around and searches the build that lasts longest against them.
+ *
  * It calls the MCP server's own `resolveBuild`/`solve`, so a number printed here is the
  * number `calculate` returns. The connector tries one slot per call; this searches whole
  * builds, and the connector then confirms the finalists. Run it through run.mjs, from the repo root. See SKILL.md.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { EQUIPMENT_SLOTS, EquipmentSlotDescriptor } from 'src/app/app-config/equipment-slots';
+import { aspdPotionsFor } from 'src/app/constants/aspd-potion-list';
 import { isEquipmentEnchant } from 'src/app/constants/enchant_item/equipment_enchants';
 import { collectConsumables } from 'src/app/core/calculator-controller';
 import { BaseStateCalculator } from 'src/app/core/base-state-calculator';
 import { deriveSlot } from 'src/app/core/equipment-slot-derivation';
 import { itemAllowsShield } from 'src/app/domain/weapon';
 import { ItemModel } from 'src/app/models/item.model';
+import { ItemTypeId } from 'src/app/constants/item.const';
 import { SKILL_ID_BY_NAME } from 'src/app/skills';
 import { getHeadGearSlots } from 'src/app/utils/head-gear-slots';
 import { loadDatasetFromDisk } from '../../../mcp/src/data/dataset.node';
@@ -22,12 +26,16 @@ import { config } from '../../../mcp/src/config';
 import { resolveBuild, ResolvedBuild } from '../../../mcp/src/engine/build-input';
 import { buildProblems, pointBudget } from '../../../mcp/src/engine/legality';
 import { castDamage } from '../../../mcp/src/engine/project';
+import { buffWindows, hasUnconfirmedRate, numberNotes } from '../../../mcp/src/engine/number-notes';
 import { buildShareUrl, parseShare, toPreset } from '../../../mcp/src/engine/share';
+import { cutsAgainst, defenseSheet, Duel, duel } from '../../../mcp/src/engine/survival';
 import { rosOpponent, rosSummary } from '../../../mcp/src/engine/ros-report';
 import { solve } from '../../../mcp/src/engine/solve';
 import { WeaponTypeName, WeaponTypeNameMapBySubTypeId } from 'src/app/constants/weapon-type-mapper';
+import { ShareBattle } from 'src/app/core/share-codec';
 import { PlayerTargetProfile } from 'src/app/core/pvp';
-import { computeRosCart, isRosFreeSkill, raiseRosSkill, rosCastableSkills, RosClassTree, RosSkillAccess, RosSkillLevels, rosSpentPoints } from 'src/app/ros/ros-runtime';
+import { findRotationSkill } from 'src/app/core/rotation';
+import { closedTabInUse, computeRosCart, isRosFreeSkill, legalRosTree, maximizeRosSkill, meetsRequirements, raiseRosSkill, ROS_CONVERTER_IDS, ROS_TOTAL_POINTS, rosCastableSkills, RosClassTree, rosPointsToOpen, RosSkillAccess, rosSkillLevel, RosSkillLevels, rosSpentPoints } from 'src/app/ros/ros-runtime';
 import { isRosClass, ROS_BUDGET, ROS_CLOSED_SLOT_KEYS, ROS_JOB_LEVEL, ROS_LEVEL, rosRefineCap } from 'src/app/ros/ros-rules';
 
 /** The engine logs rounding notes of its own through console.log; only ours should print. */
@@ -53,7 +61,44 @@ interface Piece {
 interface State {
   pieces: Record<string, Piece>;
   stats: Record<string, number>;
+  /** What is eaten, drunk and put on the weapon. Absent: what the profile says. */
+  supplies?: Supplies;
 }
+
+interface Supplies {
+  consumables: number[];
+  propertyAtk?: string;
+  aspdPotion?: number;
+}
+
+/** Somebody the build has to survive. */
+interface Attacker {
+  link: string;
+  /** `Name==Lv` of each attack to expect. Omitted: the one in the link. "all": every one its tree can cast. */
+  skills?: string[] | 'all';
+  /** Arrows they may load, by item id. Omitted or "all": every one the store sells for that weapon. */
+  ammo?: number[] | 'all';
+  /** Converters they may use ('Fire'…). Omitted or "all": the four in the store. The link's own and none at all always count. */
+  endow?: string[] | 'all';
+}
+
+/** One attack of one attacker, ready to be pointed at a defender. */
+interface Foe {
+  /** Its place in the profile's `attackers`, from 1: two links of one class are told apart by it. */
+  nth: number;
+  className: string;
+  /** Skill, arrow and converter. */
+  attack: string;
+  calc: any;
+  skill: string;
+  usedHpL: boolean;
+  rb: ResolvedBuild;
+  /** Its gear was summed against a player. No bonus tells one player from another, so once is enough. */
+  ready?: boolean;
+}
+
+/** The attacks of each list of attackers: a command opens many worlds on the same one. */
+const foesOf = new Map<string, Foe[]>();
 
 interface Profile {
   class: number;
@@ -75,6 +120,11 @@ interface Profile {
   consumables: number[];
   aspdPotion?: number;
   propertyAtk?: string | null;
+  /**
+   * Supplies the search picks from, together with the arrow. RO Stars fills in what the store sells for
+   * each of the three the profile does not set (`consumables`, `propertyAtk`, `aspdPotion`).
+   */
+  supplies?: { consumables?: number[]; endows?: string[]; aspdPotions?: number[] };
   /** Case-insensitive regexes tested against item, card and enchant names. */
   denyNames: string[];
   denyIds: number[];
@@ -87,8 +137,8 @@ interface Profile {
    * cards, enchants and rolls of the piece are still optimised. Wins over the deny lists.
    */
   only?: Record<string, number[]>;
-  /** Kinds of weapon the skill can be cast with (`bow`, `spear`…). The engine does not refuse the others. */
-  weaponTypes?: WeaponTypeName[];
+  /** Kinds of weapon the skill can be cast with (`bow`, `spear`…). The engine does not refuse the others. By skill name for a run over several. */
+  weaponTypes?: WeaponTypeName[] | Record<string, WeaponTypeName[]>;
   /** Items worn without any enchant. */
   plain?: number[];
   /** Refine cap of one slot, over `refineCap`/`shadowRefineCap`. */
@@ -130,6 +180,12 @@ interface Profile {
   ros?: boolean;
   /** Links of the opponents to beat, in place of `monster`. Several score as `monsters` does. */
   players?: string[];
+  /**
+   * Links of the builds to survive, in place of a target: the score is the seconds until the worst of
+   * their attacks, on average, takes the whole HP. A plain link stands for its own skill with any arrow
+   * and converter of the store.
+   */
+  attackers?: (string | Attacker)[];
   /** Skill id or pt-BR name → level. What they stand on is learned with them. */
   skillTree?: Record<string, number>;
   /** Supplies to buy besides what the build uses: item id → quantity. They cost money too. */
@@ -154,6 +210,7 @@ interface Target {
   casts: number;
   monster: any;
   player?: PlayerTargetProfile;
+  opponent?: Opponent;
 }
 
 const ONE_TARGET = '^(chance__)?[mp]_(race|element|size)_(?!all$)';
@@ -228,6 +285,8 @@ const CARD_TAG: Record<string, string> = {
   weapon: 'weaponCard', leftWeapon: 'weaponCard', shield: 'shieldCard', headUpper: 'headCard', headMiddle: 'headCard',
   headLower: 'headCard', armor: 'armorCard', garment: 'garmentCard', boot: 'bootCard', accRight: 'accCard', accLeft: 'accCard',
 };
+/** `itemTypeId` of the foods the project added by hand (slot-classifier.ts). */
+const CUSTOM_CONSUMABLE_TYPE = 3333;
 const GRADE_ORDER = ['', 'D', 'C', 'B', 'A'];
 const numberList = (to: number) => Array.from({ length: to + 1 }, (_, value) => ({ label: `${value}`, value }));
 const REFINE_LIST = numberList(18) as any[];
@@ -282,11 +341,32 @@ function setMode(ros: boolean) {
   playingRos = ros;
 }
 
-const opponents = new Map<string, PlayerTargetProfile>();
-function opponent(link: string): PlayerTargetProfile {
-  let profile = opponents.get(link);
-  if (!profile) opponents.set(link, (profile = rosOpponent(resolveBuild({ share: link }, ds), ds)));
-  return profile;
+/** An opponent as a target, and as the preset a share link carries. */
+interface Opponent {
+  link: string;
+  player: PlayerTargetProfile;
+  preset: Record<string, any>;
+}
+
+const opponents = new Map<string, Opponent>();
+function opponent(link: string): Opponent {
+  let known = opponents.get(link);
+  if (!known) {
+    const rb = resolveBuild({ share: link }, ds);
+    opponents.set(link, (known = { link, player: rosOpponent(rb, ds), preset: toPreset(rb.model, rb.char) }));
+  }
+  return known;
+}
+
+const foePreset = ({ rb }: Foe) => toPreset(rb.model, rb.char);
+
+/** Links that had to leave their opponent out. Said once, at the end: they open, but on nobody. */
+let cutLinks = 0;
+function openLink(preset: Record<string, any>, battle: ShareBattle, items?: ResolvedBuild['customItems']): string {
+  const warnings: string[] = [];
+  const url = buildShareUrl(preset, APP_URL, null, items, battle, warnings);
+  cutLinks += warnings.length;
+  return url;
 }
 
 class World {
@@ -304,16 +384,16 @@ class World {
 
   constructor(readonly profile: Profile, readonly atkSkill: string) {
     setMode(!!profile.ros);
-    this.rb = resolveBuild(
+    this.rb = resolved(
       {
         class: profile.class, level: profile.level, jobLevel: profile.jobLevel, atkSkill, skills: profile.skills,
         consumables: profile.consumables, aspdPotion: profile.aspdPotion, propertyAtk: profile.propertyAtk ?? undefined,
         ...(profile.ros ? { ros: true, skillTree: profile.skillTree, cart: profile.cart } : {}),
-      } as any,
-      ds,
+      },
+      (message) => (message.includes(atkSkill) ? whyNotCast(profile, atkSkill) : message),
     );
     // resolveAtkSkill falls back to the class default in silence, which would optimise the wrong skill.
-    if ((this.rb.model as any).selectedAtkSkill !== atkSkill) throw new Error(`Unknown attack skill "${atkSkill}" for class ${profile.class}`);
+    if ((this.rb.model as any).selectedAtkSkill !== atkSkill) fail(whyNotCast(profile, atkSkill));
     const aims = profile.goal ?? (profile.players?.length
       ? profile.players.map((player) => ({ player, casts: 0 }))
       : (profile.monsters ?? [profile.monster]).map((id) => ({ id, casts: 0 }))) as NonNullable<Profile['goal']>;
@@ -321,7 +401,7 @@ class World {
       if (!player) return monsterTarget(ds.monsters[id!] ?? fail(`Unknown monster ${id}`), casts);
       if (!profile.ros) fail('a player as the target needs "ros": true');
       const foe = opponent(player);
-      return { name: foe.name, hp: foe.hp, casts, monster: Object.values(ds.monsters)[0], player: foe };
+      return { name: foe.player.name, hp: foe.player.hp, casts, monster: Object.values(ds.monsters)[0], player: foe.player, opponent: foe };
     });
     dropIgnoredKeys([...(profile.ignoreKeys ?? []), ...(profile.generic ? [ONE_TARGET] : [])]);
     this.deny = profile.denyNames.map((r) => new RegExp(r, 'i'));
@@ -340,14 +420,15 @@ class World {
     }
     if (profile.weaponTypes) {
       const kinds: Record<number, WeaponTypeName> = WeaponTypeNameMapBySubTypeId;
-      const wrong = profile.weaponTypes.find((kind) => !Object.values(kinds).includes(kind));
-      if (wrong) throw new Error(`profile.weaponTypes: no "${wrong}". Known: ${[...new Set(Object.values(kinds))].join(', ')}`);
-      this.candidates.weapon = this.candidates.weapon.filter((id) => profile.weaponTypes!.includes(kinds[ds.items[id].itemSubTypeId]));
-      if (!this.candidates.weapon.length) throw new Error(`profile.weaponTypes: this class wears no ${profile.weaponTypes.join(' or ')} under this profile`);
+      const wanted = Array.isArray(profile.weaponTypes) ? profile.weaponTypes : profile.weaponTypes[atkSkill.split('==')[0]];
+      const wrong = wanted?.find((kind) => !Object.values(kinds).includes(kind));
+      if (wrong) fail(`profile.weaponTypes: no "${wrong}". Known: ${[...new Set(Object.values(kinds))].join(', ')}`);
+      if (wanted) this.candidates.weapon = this.candidates.weapon.filter((id) => wanted.includes(kinds[ds.items[id].itemSubTypeId]));
+      if (!this.candidates.weapon.length) fail(`profile.weaponTypes: this class wears no ${wanted?.join(' or ')} under this profile`);
     }
     for (const [slot, ids] of Object.entries(profile.only ?? {})) {
       const kept = (this.candidates[slot] ?? []).filter((id) => ids.includes(id));
-      if (!kept.length) throw new Error(`profile.only.${slot}: none of ${ids.join(', ')} can be worn under this profile`);
+      if (!kept.length) fail(`profile.only.${slot}: none of ${ids.join(', ')} can be worn under this profile`);
       this.candidates[slot] = kept;
     }
     for (const slot of profile.empty ?? []) this.candidates[slot] = [];
@@ -373,13 +454,19 @@ class World {
     if (!weapon || !this.slots.includes('ammo')) return this.candidates.ammo ?? [];
     let list = this.ammo.get(weapon);
     if (!list) {
-      const calc: any = this.solve({ stats: state.stats, pieces: { weapon: { id: weapon } } });
+      const calc: any = this.solve({ ...state, pieces: { weapon: { id: weapon } } });
       const kind = calc.isAllowAmmo() ? calc.getAmmoSubTypeId() : undefined;
       this.ammo.set(weapon, (list = kind === undefined ? [] : this.candidates.ammo.filter((id) => ds.items[id].itemSubTypeId === kind)));
     }
     return list;
   }
   private readonly ammo = new Map<number, number[]>();
+
+  /** What this build consumes: its own pick, or the profile's. */
+  suppliesOf(state: State): Supplies {
+    const { consumables, propertyAtk, aspdPotion } = this.profile;
+    return state.supplies ?? { consumables, propertyAtk: propertyAtk || undefined, aspdPotion };
+  }
 
   /** What the slot can hold beside the rest of this build. */
   wearable = (state: State, slot: string): number[] => (slot === 'ammo' && this.profile.ros ? this.ammoFor(state) : this.candidates[slot] ?? []);
@@ -476,7 +563,7 @@ class World {
     if (!pins && !empty.length) return state;
     const pieces = { ...state.pieces };
     for (const slot of empty) delete pieces[slot];
-    if (!pins) return { stats: state.stats, pieces };
+    if (!pins) return { ...state, pieces };
     for (const [slot, pin] of Object.entries(pins)) {
       const piece = pieces[slot];
       if (!piece) continue;
@@ -494,13 +581,14 @@ class World {
       next.options = over(piece.options, pin.options) as string[] | undefined;
       pieces[slot] = next;
     }
-    return { stats: state.stats, pieces };
+    return { ...state, pieces };
   }
 
   model(state: State, extraOptions: string[] = []): any {
     state = this.pin(state);
     const model: any = { ...this.rb.model, rawOptionTxts: [...(this.rb.model as any).rawOptionTxts] };
     Object.assign(model, state.stats);
+    if (state.supplies) Object.assign(model, { propertyAtk: undefined, aspdPotion: undefined }, state.supplies);
     for (const [slot, piece] of Object.entries(state.pieces)) {
       const d = DESCRIPTOR.get(slot);
       model[slot] = piece.id;
@@ -527,7 +615,7 @@ class World {
   private summaries(state: State, extraOptions: string[], targets = this.targets): any[] {
     const { effects, relieveLevel } = this.profile;
     const calc = this.solve(state, extraOptions, targets[0]);
-    const { usedHpL } = collectConsumables(this.rb.model as any, ds.items as any);
+    const { usedHpL } = collectConsumables(this.model(state), ds.items as any);
     return targets.map(({ monster, player }, i) => {
       if (i) (player ? calc.setPlayerTarget(player, 'ros') : calc.setMonster(monster, relieveLevel)).prepareAllItemBonus();
       return i || effects.length ? calc.calcDmgWithExtraBonus({ skillValue: this.atkSkill, isUseHpL: usedHpL } as any) : calc.getTotalSummary().dmg;
@@ -545,7 +633,16 @@ class World {
     // slope the search never climbs that step. It stops short of 1, so it cannot pass for the goal.
     const climb = Math.min(0.99, (crit / hp) * (critRate / 100) * 0.9);
     const ratio = Math.max(sure / hp, climb);
-    return { ratio: accuracy < 100 ? Math.min(0.99, (ratio * accuracy) / 100) : ratio, critRate, accuracy, castsNeeded: sure > 0 ? Math.ceil(target.hp / sure) : Infinity };
+    // Bloqueio stops critical and plain hits alike, so against it no number of casts is certain.
+    const blockChance = Number(dmg.skillBlockChance) || 0;
+    const lands = (accuracy * (100 - blockChance)) / 100;
+    return { ratio: lands < 100 ? Math.min(0.99, (ratio * lands) / 100) : ratio, critRate, accuracy, blockChance, castsNeeded: sure > 0 ? Math.ceil(target.hp / sure) : Infinity };
+  }
+
+  /** The hit on each player aimed at. */
+  duels(state: State) {
+    const all = this.summaries(state, []);
+    return this.targets.flatMap(({ player }, i) => (player ? [{ player, dmg: all[i] }] : []));
   }
 
   /** The goal, target by target. */
@@ -555,16 +652,135 @@ class World {
   }
 
   measure(state: State, extraOptions: string[] = []): { dps: number; damage: number; score: number } {
-    const key = JSON.stringify([state.pieces, state.stats, extraOptions]);
+    const key = JSON.stringify([state.pieces, state.stats, state.supplies, extraOptions]);
     const hit = this.cache.get(key);
     if (hit) return hit;
-    const out = this.profile.goal ? this.measureGoal(state, extraOptions) : this.measureAll(state, extraOptions);
+    const out = this.profile.attackers ? this.measureSurvival(state, extraOptions) : this.profile.goal ? this.measureGoal(state, extraOptions) : this.measureAll(state, extraOptions);
     // Over the budget is worth less than anything inside it, and the nearer the better: the way back in is a slope.
     const cost = this.cost(state);
     if (cost > this.zeny) out.score *= (0.1 * this.zeny) / cost;
     if (this.cache.size > 60000) this.cache.clear();
     this.cache.set(key, out);
     return out;
+  }
+
+  /** The attacks worth asking about while searching: the others never beat them on a build seen so far. */
+  private readonly worstFoes = new Set<Foe>();
+  private readonly taken = new Map<string, number>();
+  /** Builds already checked against every attack. */
+  private readonly checked = new Set<string>();
+
+  /** Every attack of every attacker. */
+  foeList(): Foe[] {
+    const key = JSON.stringify(this.profile.attackers);
+    const known = foesOf.get(key);
+    if (known) return known;
+    const foes: Foe[] = [];
+    for (const [at, attacker] of (this.profile.attackers ?? []).entries()) {
+      const { link, skills, ammo, endow } = typeof attacker === 'string' ? { link: attacker } as Attacker : attacker;
+      const own = resolveBuild({ share: link } as any, ds);
+      const model = own.model as any;
+      if (!model.rosMode) fail('attackers: every link has to be of a RO Stars build');
+      const rows = rosCastableSkills(own.char, new RosSkillAccess(model.class, model.rosSkillTree, ds.ros().treeOf(model.class)));
+      const effects = own.battle?.effects ?? [];
+      const calc = solve(own, ds, Object.values(ds.monsters)[0], effects, 0) as any;
+      const arrows: number[] = !calc.isAllowAmmo() ? [] : Array.isArray(ammo) ? ammo : (ds.itemIndex.search({ slot: 'ammo', maxLevel: ROS_LEVEL, limit: 20000 } as any, own.char).rows as { id: number }[])
+        .map((r) => r.id).filter((id) => ds.items[id].itemSubTypeId === calc.getAmmoSubTypeId() && ds.ros().catalog.sells(id, model.class));
+      for (const skill of skills === 'all' ? rows.map((r) => r.value) : skills ?? [model.selectedAtkSkill]) {
+        const row: any = rows.find((r) => r.value === skill || r.name === skill.split('==')[0]);
+        // Nobody knows how often it can be used, so its DPS is a ceiling a tank should not be built around.
+        if (skills === 'all' && row?.rateUnconfirmed) continue;
+        // Without a converter the arrow keeps its own property, which no converter may offer (Flecha de Prata).
+        const endows = row?.isMatk ? [model.propertyAtk] : [...new Set([undefined, model.propertyAtk || undefined, ...(Array.isArray(endow) ? endow : Object.keys(ROS_CONVERTER_IDS))])];
+        for (const arrow of row?.isMatk || !arrows.length ? [model.ammo] : arrows) {
+          for (const propertyAtk of endows) {
+            const rb = resolveBuild({ share: link, atkSkill: skill, ...(arrow ? { gear: { ammo: arrow } } : {}) } as any, ds);
+            // Set here because an override can only replace the converter of a link, not take it off.
+            (rb.model as any).propertyAtk = propertyAtk;
+            const { usedHpL } = collectConsumables(rb.model as any, ds.items as any);
+            foes.push({ nth: at + 1, className: own.classInfo.name, attack: [skill, arrow ? nameOf(arrow) : '', propertyAtk ? `endow ${propertyAtk}` : ''].filter(Boolean).join(', '), calc: solve(rb, ds, Object.values(ds.monsters)[0], effects, 0), skill, usedHpL, rb });
+          }
+        }
+      }
+    }
+    if (!foes.length) fail('attackers: none of them has an attack to use');
+    foesOf.set(key, foes);
+    return foes;
+  }
+
+  /** The build as somebody else's target. */
+  defender(state: State, extraOptions: string[] = []): PlayerTargetProfile {
+    return (this.solve(state, extraOptions) as any).getAsPlayerTarget('defender');
+  }
+
+  /** One attack on this defender, from the numbers the engine gives. */
+  strike(foe: Foe, defender: PlayerTargetProfile): { duel: Duel; dmg: any } {
+    foe.calc.setPlayerTarget(defender, 'ros');
+    if (!foe.ready) foe.calc.prepareAllItemBonus();
+    foe.ready = true;
+    const dmg = foe.calc.calcDmgWithExtraBonus({ skillValue: foe.skill, isUseHpL: foe.usedHpL } as any);
+    return { duel: duel(dmg, defender.hp), dmg };
+  }
+
+  /** Every attack on this defender, the deadliest first. */
+  strikes(defender: PlayerTargetProfile): { foe: Foe; duel: Duel; dmg: any }[] {
+    return this.foeList().map((foe) => ({ foe, ...this.strike(foe, defender) })).sort((a, b) => b.duel.dps - a.duel.dps);
+  }
+
+  /**
+   * Checks a build against every attack and keeps the worst one in the list the search asks about,
+   * beginning with the worst of each skill: what stops one does nothing to another.
+   * True when that attack was not in it: every survival measured before was too kind.
+   */
+  learnWorst(state: State): boolean {
+    // The list only grows, so a build that passed once passes again.
+    const key = JSON.stringify([state.pieces, state.stats, state.supplies]);
+    if (this.checked.has(key)) return false;
+    this.checked.add(key);
+    const ranked = this.strikes(this.defender(state)).map(({ foe, duel: { dps } }) => ({ foe, dps }));
+    const worst = ranked[0].foe;
+    // An equal of a known attack (a converter that changes nothing) teaches nothing.
+    const known = Math.max(0, ...ranked.filter(({ foe }) => this.worstFoes.has(foe)).map(({ dps }) => dps));
+    if (!this.worstFoes.size) for (const skill of new Set(ranked.map(({ foe }) => foe.skill))) this.worstFoes.add(ranked.find(({ foe }) => foe.skill === skill)!.foe);
+    else if (ranked[0].dps <= known * 1.000001) return false;
+    this.worstFoes.add(worst);
+    this.taken.clear();
+    this.cache.clear();
+    return true;
+  }
+
+  /** The same for builds about to be compared. True when one of them taught an attack. */
+  learnAll(states: State[]): boolean {
+    return !!this.profile.attackers && states.filter((state) => this.learnWorst(state)).length > 0;
+  }
+
+  private readonly killers = new Map<string, Foe>();
+
+  /** The attack that takes this build down first. */
+  private killer(state: State): Foe {
+    const key = JSON.stringify([state.pieces, state.stats, state.supplies]);
+    if (!this.killers.has(key)) this.killers.set(key, this.strikes(this.defender(state))[0].foe);
+    return this.killers.get(key)!;
+  }
+
+  private worstDps(defender: PlayerTargetProfile): number {
+    const { hp: _hp, ...rest } = defender;
+    const key = JSON.stringify(rest);
+    let dps = this.taken.get(key);
+    if (dps === undefined) {
+      dps = Math.max(...[...this.worstFoes].map((foe) => this.strike(foe, defender).duel.dps));
+      if (this.taken.size > 40000) this.taken.clear();
+      this.taken.set(key, dps);
+    }
+    return dps;
+  }
+
+  private measureSurvival(state: State, extraOptions: string[]) {
+    if (!this.worstFoes.size) this.learnWorst(state);
+    const defender = this.defender(state, extraOptions);
+    const seconds = defender.hp / Math.max(1, this.worstDps(defender));
+    // DEFM only breaks ties: with no magic among the attackers, nothing else would tell two pieces apart.
+    return { dps: seconds, damage: defender.hp, score: seconds * (1 + (defender.mdef + defender.softMdef) * 1e-7) };
   }
 
   private measureGoal(state: State, extraOptions: string[]) {
@@ -588,12 +804,11 @@ class World {
   }
 
   private read(dmg: any): { dps: number; damage: number; score: number } {
-    const dps = Number(dmg.skillDps) || 0;
+    const { dps, perUse, usesPerSec } = duel(dmg, 0);
     // Per cast, every hit and every separate packet included: the summary's own min/max
     // is one hit of the first packet (Arbitrium lands two, Magnus Exorcismus ten).
-    const uses = Number(dmg.skillDpsInputHitsPerSec) || 0;
     const oneHit = (Number(dmg.skillMinDamage) + Number(dmg.skillMaxDamage)) / 2 || 0;
-    const damage = uses ? dps / uses : oneHit;
+    const damage = usesPerSec ? perUse : oneHit;
     // A hair of the other objective breaks ties, so a capped one still has a gradient.
     const score = this.profile.objective === 'damage' ? damage + dps * 1e-6 : dps + damage * 1e-6;
     return { dps, damage, score };
@@ -603,16 +818,39 @@ class World {
     return this.measure(state).score;
   }
 
-  share(state: State): string {
-    const { relieveLevel, effects } = this.profile;
-    const model = this.model(state);
-    return buildShareUrl(toPreset(model, this.rb.char), APP_URL, null, this.rb.customItems, { monster: this.targets.some((t) => t.player) ? undefined : this.profile.monster, relieveLevel, effects } as any);
+  /** The opponents of the profile, in its order. */
+  get rivals(): Opponent[] {
+    return this.targets.flatMap((target) => target.opponent ?? []);
+  }
+
+  /** The one a link opens on, and the connector is asked about: the first, or `--opponent <n>`. */
+  private get rival(): Opponent | undefined {
+    const { rivals } = this;
+    const nth = Number(flag('opponent', '1'));
+    if (rivals.length && !rivals[nth - 1]) fail(`--opponent ${flag('opponent')}: the profile has ${rivals.length}`);
+    return rivals[nth - 1];
+  }
+
+  /**
+   * The link opens on what the numbers were made against. A build made to survive has no target of its
+   * own, so it opens on the attacker that kills it first, and never on a dummy the tournament does not have.
+   */
+  share(state: State, preset = this.profile.attackers ? foePreset(this.killer(state)) : this.rival?.preset): string {
+    const { monster, relieveLevel, effects } = this.profile;
+    return openLink(toPreset(this.model(state), this.rb.char), preset ? { effects, opponent: preset } : { monster, relieveLevel, effects }, this.rb.customItems);
+  }
+
+  /** The same duel from the other side: the attacker, aimed at this build. There the site shows how long the build lasts. */
+  shareOfWorst(state: State): string {
+    const foe = this.killer(state);
+    return openLink(foePreset(foe), { effects: foe.rb.battle?.effects, opponent: toPreset(this.model(state), this.rb.char) });
   }
 
   /** The `build`/`target` arguments the connector's `calculate` takes. */
   mcpInput(state: State) {
     state = this.pin(state);
     const p = this.profile;
+    const { consumables, propertyAtk, aspdPotion } = this.suppliesOf(state);
     const gear: Record<string, any> = {};
     const options: Record<string, string> = {};
     for (const [slot, piece] of Object.entries(state.pieces)) {
@@ -628,10 +866,11 @@ class World {
     return {
       build: {
         class: p.class, ...(p.ros ? { ros: true, skillTree: p.skillTree, cart: p.cart } : { level: p.level, jobLevel: p.jobLevel, options }), stats: state.stats, gear, skills: p.skills,
-        consumables: p.consumables, ...(p.aspdPotion ? { aspdPotion: p.aspdPotion } : {}), ...(p.propertyAtk ? { propertyAtk: p.propertyAtk } : {}),
+        consumables, ...(aspdPotion ? { aspdPotion } : {}), ...(propertyAtk ? { propertyAtk } : {}),
         atkSkill: this.atkSkill,
       },
-      target: this.targets[0].player ? { player: p.goal?.find((g) => g.player)?.player ?? p.players![0] } : { monsterId: p.monster, relieveLevel: p.relieveLevel },
+      ...(p.attackers ? { attackers: p.attackers.map((a) => (typeof a === 'string' ? a : a.link)) } : {}),
+      target: this.rival ? { player: this.rival.link } : p.attackers ? undefined : { monsterId: p.monster, relieveLevel: p.relieveLevel },
       effects: p.effects,
     };
   }
@@ -661,6 +900,8 @@ class Search {
   private readonly bench: Record<string, Piece> = {};
   private readonly combos: ComboSet[];
   readonly random: () => number;
+  /** When to stop looking, for a run on the clock. */
+  deadline = Infinity;
 
   constructor(readonly w: World, seed: number) {
     this.random = rng(seed);
@@ -682,7 +923,7 @@ class Search {
 
   /** Put a piece in a slot, resolving two-handers and hats that span several positions. */
   equip(state: State, slot: string, piece: Piece): State {
-    const next: State = { stats: state.stats, pieces: { ...state.pieces } };
+    const next: State = { ...state, pieces: { ...state.pieces } };
     const drop = (s: string) => {
       if (this.w.profile.locked.includes(s)) return;
       if (next.pieces[s]) this.bench[s] = next.pieces[s];
@@ -761,7 +1002,7 @@ class Search {
       const bare: Piece = { ...(piece ?? { id: this.w.candidates[slot]?.[0] ?? 0 }), cards: piece?.cards?.slice() ?? [], enchants: piece?.enchants?.slice() ?? [] };
       const list: any[] = bare[field]!;
       for (let i = 0; i < 4; i += 1) list[i] = i === at ? Number(value) : null;
-      score = this.w.measure({ stats: base.stats, pieces: { ...base.pieces, [slot]: bare } }).score;
+      score = this.w.measure({ ...base, pieces: { ...base.pieces, [slot]: bare } }).score;
     }
     this.scores.set(key, score);
     return score;
@@ -824,7 +1065,7 @@ class Search {
     if (!piece()) return best;
     const offer = this.w.offer(slot, piece().id);
     const attempt = (next: Piece) => {
-      const s: State = { stats: best.stats, pieces: { ...best.pieces, [slot]: next } };
+      const s: State = { ...best, pieces: { ...best.pieces, [slot]: next } };
       const v = this.w.score(s);
       if (v > score) [best, score] = [s, v];
     };
@@ -963,7 +1204,7 @@ class Search {
           if (free === undefined) continue;
           const cards = [...(piece.cards ?? [])];
           cards[free] = id;
-          next = { stats: next.stats, pieces: { ...next.pieces, [slot]: { ...piece, cards } } };
+          next = { ...next, pieces: { ...next.pieces, [slot]: { ...piece, cards } } };
           placed = true;
         } else if (!isCard) {
           const i = offer.enchants.findIndex((l, n) => l.includes(id) && !ids.includes(piece.enchants?.[n] as number));
@@ -973,7 +1214,7 @@ class Search {
           // A socket already holding the same limited module is the one to give up.
           for (const j of this.w.excess(slot, piece.id, enchants)) if (j !== i) enchants[j] = null;
           if (this.w.excess(slot, piece.id, enchants).length) enchants[enchants.indexOf(id)] = null;
-          next = { stats: next.stats, pieces: { ...next.pieces, [slot]: { ...piece, enchants } } };
+          next = { ...next, pieces: { ...next.pieces, [slot]: { ...piece, enchants } } };
           placed = true;
         }
         if (placed) break;
@@ -1028,7 +1269,7 @@ class Search {
         }
         return out;
       };
-      best = { pieces: best.pieces, stats: start };
+      best = { ...best, stats: start };
       score = this.w.score(best);
       for (let pass = 0; pass < 12; pass += 1) {
         const before = score;
@@ -1044,7 +1285,7 @@ class Search {
             }
           }
           for (const stats of tries) {
-            const s = { pieces: best.pieces, stats };
+            const s = { ...best, stats };
             const v = this.w.score(s);
             if (v > score * 1.000001) [best, score] = [s, v];
           }
@@ -1089,8 +1330,45 @@ class Search {
     };
     const options = [fill(stats)];
     for (const k of BASE_STATS) for (const down of [1, 2]) if (stats[k] - down >= Math.max(1, profile.minStats[k] ?? 0)) options.push(fill({ ...stats, [k]: stats[k] - down }));
-    const ranked = options.filter((o, i) => i === 0 || this.w.score({ pieces: state.pieces, stats: o.stats }) >= floor).sort((a, b) => a.left - b.left);
-    return { pieces: state.pieces, stats: ranked[0].stats };
+    const ranked = options.filter((o, i) => i === 0 || this.w.score({ ...state, stats: o.stats }) >= floor).sort((a, b) => a.left - b.left);
+    return { ...state, stats: ranked[0].stats };
+  }
+
+  /**
+   * Food, potion, converter and arrow. The converter decides which arrow is best and the other way
+   * round, so those two are tried in pairs; the rest one at a time. What adds nothing is left in the store.
+   */
+  tuneSupplies(state: State): State {
+    const { w } = this;
+    const offered = w.profile.supplies;
+    if (!offered) return state;
+    let best: State = { ...state, supplies: w.suppliesOf(state) };
+    let score = w.score(best);
+    const attempt = (change: Partial<Supplies>, ammo = best.pieces.ammo, cheaper = false) => {
+      const next: State = { ...best, supplies: { ...best.supplies!, ...change }, pieces: ammo ? { ...best.pieces, ammo } : best.pieces };
+      const v = w.score(next);
+      if (v > score || (cheaper && v >= score)) [best, score] = [next, v];
+    };
+    for (const id of offered.consumables ?? []) {
+      const { consumables } = best.supplies!;
+      const isOn = consumables.includes(id);
+      attempt({ consumables: isOn ? consumables.filter((c) => c !== id) : [...consumables, id] }, undefined, isOn);
+    }
+    // A potion that gives one resistance and takes another opens a door to the attacker who changes converter:
+    // only the right set of them closes every one, so they are tried by sets.
+    const traded = w.profile.attackers ? (offered.consumables ?? []).filter((id) => Object.entries(ds.items[id]?.script ?? {}).some(([key, value]) => key.startsWith('subele_') && Number(value) < 0)) : [];
+    for (let set = 1; set < 2 ** traded.length; set += 1) {
+      attempt({ consumables: [...best.supplies!.consumables.filter((id) => !traded.includes(id)), ...traded.filter((_, i) => set & (1 << i))] });
+    }
+    if (offered.aspdPotions) attempt({ aspdPotion: undefined }, undefined, true);
+    for (const aspdPotion of offered.aspdPotions ?? []) attempt({ aspdPotion });
+    if (offered.endows) {
+      attempt({ propertyAtk: undefined }, undefined, true);
+      const arrows = w.slots.includes('ammo') && best.pieces.ammo ? w.ammoFor(best).map((id): Piece => ({ id })) : [undefined];
+      // With none the arrow counts for its own property, so every arrow is tried again without a converter.
+      for (const propertyAtk of [undefined, ...offered.endows]) for (const ammo of arrows) attempt({ propertyAtk }, ammo);
+    }
+    return best;
   }
 
   /** Local search until a whole pass over the slots, the sets and the stats gains nothing. */
@@ -1102,11 +1380,12 @@ class Search {
       // Ranked once per pass: the ranking only decides what polish() gets to try for real.
       this.prepare(best, full);
       for (const slot of this.shuffle(this.w.slots)) {
+        if (Date.now() > this.deadline) return this.tuneStats(best);
         if (opts.hold?.includes(slot)) best = this.polish(best, slot, opts.keep);
         else best = this.scan(best, slot, { full, top: full ? 5 : 2, keep: opts.keep });
       }
       if (!opts.hold) best = this.tradeDear(this.scanCombos(best, full));
-      best = this.tuneStats(best);
+      best = this.tuneStats(this.tuneSupplies(best));
       if (this.w.score(best) <= before * 1.0005) break;
     }
     return best;
@@ -1133,7 +1412,7 @@ class Search {
           changed.push(key);
           return [key, { ...piece, cards: piece.cards.map((id) => (dear(id) ? 0 : id)) }];
         }));
-        let next: State = { stats: best.stats, pieces };
+        let next: State = { ...best, pieces };
         for (const key of changed) next = this.polish(next, key, new Set([card]));
         if (w.score(next) > w.score(best)) best = next;
       }
@@ -1181,16 +1460,20 @@ class Search {
 
   starter(): State {
     const magic = this.w.char.atkSkills.find((a: any) => a.value === this.w.atkSkill || a.levelList?.some((l: any) => l.value === this.w.atkSkill))?.isMatk;
-    const stats: Record<string, number> = magic ? { int: 120, dex: 120, spl: 90, con: 30 } : { str: 100, dex: 110, luk: 60, pow: 90, con: 30 };
+    const stats: Record<string, number> = this.w.profile.attackers ? { vit: 120, agi: 60 } : magic ? { int: 120, dex: 120, spl: 90, con: 30 } : { str: 100, dex: 110, luk: 60, pow: 90, con: 30 };
     if (!this.w.budget.trait) for (const k of TRAITS) stats[k] = 0;
     for (const k of [...BASE_STATS, ...TRAITS]) stats[k] ??= BASE_STATS.includes(k) ? 1 : 0;
     // A weapon first: a skill that needs one deals nothing until it is there, and every
     // other slot would then score zero and be picked blind.
-    let state: State = { pieces: {}, stats };
+    // Everything on offer to begin with, so no piece is judged without it; tuneSupplies drops what does nothing.
+    const { consumables, propertyAtk, aspdPotion } = this.w.suppliesOf({ pieces: {}, stats });
+    const offered = this.w.profile.supplies;
+    const bare: State = offered ? { pieces: {}, stats, supplies: { consumables: offered.consumables ?? consumables, propertyAtk, aspdPotion: aspdPotion ?? offered.aspdPotions?.at(-1) } } : { pieces: {}, stats };
+    let state = bare;
     this.prepare(state);
     let top = 0;
     for (const id of this.w.candidates.weapon ?? []) {
-      const s = this.equip({ stats, pieces: {} }, 'weapon', { id, refine: this.w.offer('weapon', id).refine });
+      const s = this.equip(bare, 'weapon', { id, refine: this.w.offer('weapon', id).refine });
       const v = this.w.score(s);
       if (v > top) [top, state] = [v, s];
     }
@@ -1261,7 +1544,7 @@ const oddRolls = (w: World, state: State): string[] =>
     const owned = pin.options?.filter(Boolean) ?? [];
     if (!p || !owned.length) return [];
     const bare = new World({ ...w.profile, pin: undefined }, w.atkSkill);
-    const alone = { stats: state.stats, pieces: { [slot]: { id: p.id, options: pin.options as string[] } } };
+    const alone = { ...state, pieces: { [slot]: { id: p.id, options: pin.options as string[] } } };
     return violations(bare, alone).filter((v) => v.includes('rolls'));
   });
 
@@ -1281,7 +1564,7 @@ const unknownPools = (w: World, state: State): string[] =>
  * the lowest reachable one is where the next bonus belongs.
  */
 function marginals(w: World, state: State) {
-  const m = w.target.player ? { stats: { scaleName: 'medium', raceName: 'player_human', elementName: 'neutral', class: 0 } } as any : w.target.monster;
+  const m = w.target.player ? { stats: { scaleName: 'medium', raceName: 'player_human', elementName: w.target.player.armorElement ?? 'neutral', class: 0 } } as any : w.target.monster;
   const pick = (v: unknown, map: Record<string, string>) => map[String(v ?? '').toLowerCase()] ?? String(v ?? '').toLowerCase();
   const size = pick(m.stats?.scaleName ?? m.data?.scaleName, { small: 's', medium: 'm', large: 'l' });
   const race = pick(m.stats?.raceName ?? m.data?.raceName, { 'demi-human': 'demihuman' });
@@ -1295,23 +1578,30 @@ function marginals(w: World, state: State) {
   const id = skill?.name && (SKILL_ID_BY_NAME as Record<string, number>)[skill.name];
   const all = [...keys, ...(id ? [String(id)] : []), 'vct', 'fctPercent', 'acd', 'aspdPercent', ...BASE_STATS, ...(w.profile.ros ? [] : TRAITS)].filter((key) => !w.profile.ros || !['pAtk', 'sMatk', 'cRate', 'pene_res', 'pene_mres'].includes(key));
   const base = w.measure(state);
-  return all.map((key) => {
+  return (w.profile.attackers ? defenceKeys(w, state) : all).map((key) => {
     const now = w.measure(state, [`${key}:10`]);
     const [dmg, dps] = [now.damage / base.damage - 1, now.dps / base.dps - 1];
     return { key, damagePct: +(dmg * 100).toFixed(2), dpsPct: +(dps * 100).toFixed(2), bucket: dmg > 0.0005 ? Math.round(10 / dmg - 100) : null };
   }).sort((a, b) => b.dpsPct - a.dpsPct);
 }
 
+/** The bonuses that keep a build alive against the attacks it was measured on. */
+function defenceKeys(w: World, state: State): string[] {
+  const defender = w.defender(state);
+  const { dmg } = w.strikes(defender)[0];
+  const element = String(dmg.skillPropertyAtk || 'neutral').toLowerCase();
+  return ['hp', 'hpPercent', 'def', 'defPercent', 'softDef', 'mdef', 'softMdef', 'flee', 'subrace_player_human', 'subele_all', `subele_${element}`, 'subsize_all', 'subsize_m', 'subclass_normal', 'dmg_taken_range', 'dmg_taken_physical', 'dmg_taken_magical', 'dmg_taken_all', ...BASE_STATS];
+}
+
 /** Cost of taking each piece, card, enchant and roll off: what the build actually leans on. */
 function contributions(w: World, state: State) {
-  const base = w.score(state);
-  const rows: { what: string; lossPct: number }[] = [];
-  const lose = (what: string, s: State) => rows.push({ what, lossPct: +((1 - w.score(s) / base) * 100).toFixed(2) });
+  const without: { what: string; state: State }[] = [];
+  const lose = (what: string, s: State) => without.push({ what, state: s });
   const edit = (slot: string, p: Piece | undefined): State => {
     const pieces = { ...state.pieces };
     if (p) pieces[slot] = p;
     else delete pieces[slot];
-    return { stats: state.stats, pieces };
+    return { ...state, pieces };
   };
   for (const [slot, p] of Object.entries(state.pieces)) {
     lose(`${slot}: ${nameOf(p.id)} (whole piece)`, edit(slot, undefined));
@@ -1319,7 +1609,9 @@ function contributions(w: World, state: State) {
     p.enchants?.forEach((e, i) => e && lose(`${slot} enchant ${nameOf(e)}`, edit(slot, { ...p, enchants: p.enchants!.map((x, j) => (j === i ? null : x)) })));
     p.options?.forEach((o, i) => o && lose(`${slot} roll ${o}`, edit(slot, { ...p, options: p.options!.map((x, j) => (j === i ? '' : x)) })));
   }
-  return rows.sort((a, b) => b.lossPct - a.lossPct);
+  w.learnAll(without.map((row) => row.state));
+  const base = w.score(state);
+  return without.map((row) => ({ what: row.what, lossPct: +((1 - w.score(row.state) / base) * 100).toFixed(2) })).sort((a, b) => b.lossPct - a.lossPct);
 }
 
 /** One thing a player does to their build; two moves at the same place exclude each other. */
@@ -1327,7 +1619,7 @@ type Move = { at: string; what: string; apply: (state: State) => State | undefin
 
 const full = (v: number) => Math.round(v).toLocaleString('pt-BR');
 /** A score as the reader should see it: DPS, or how far along a goal is. */
-const shown = (w: World, dps: number) => (w.profile.goal ? `${dps.toFixed(1)}% of the goal` : full(dps));
+const shown = (w: World, dps: number) => (w.profile.attackers ? `${dps.toFixed(2)} s to die` : w.profile.goal ? `${dps.toFixed(1)}% of the goal` : full(dps));
 
 const describe = (state: State): string =>
   [
@@ -1340,16 +1632,18 @@ const describe = (state: State): string =>
       ].filter(Boolean);
       return `${slot}: ${p.refine ? `+${p.refine} ` : ''}${p.grade ? `[${p.grade}] ` : ''}${nameOf(p.id)} (${p.id})${extra.length ? ` — ${extra.join('; ')}` : ''}`;
     }),
+    ...(state.supplies ? [`supplies: ${[...state.supplies.consumables.map(nameOf), nameOf(state.supplies.aspdPotion), state.supplies.propertyAtk ? `endow ${state.supplies.propertyAtk}` : '—'].filter((x) => x !== '—').join(', ') || 'none'}`] : []),
   ].join('\n');
 
 // ─── Seeds and files ──────────────────────────────────────────────────────────
 
 /** A build someone else wrote — a share link, or the connector's `build` object — as a State. */
 function importBuild(w: World, input: any): State {
-  if (input.pieces) return { pieces: input.pieces, stats: { ...input.stats } };
+  if (input.pieces) return { ...input, stats: { ...input.stats } };
   const { model } = resolveBuild({ ...input, class: w.profile.class, ...(w.profile.ros ? { ros: true, skillTree: w.profile.skillTree } : { ros: false, jobLevel: w.profile.jobLevel, level: w.profile.level }) } as any, ds);
   const m: any = model;
   const state: State = { pieces: {}, stats: {} };
+  if (w.profile.supplies) state.supplies = { consumables: (m.consumables ?? []).filter(Boolean), propertyAtk: m.propertyAtk || undefined, aspdPotion: m.aspdPotion || undefined };
   for (const k of [...BASE_STATS, ...TRAITS]) state.stats[k] = m[k] ?? 0;
   for (const slot of [...DEFAULT_SLOTS, 'leftWeapon', 'ammo']) {
     const id = m[slot];
@@ -1371,7 +1665,7 @@ function importBuild(w: World, input: any): State {
 
 /** Bring an imported build inside the profile: drop what cannot be worn, cap the rest. */
 function legalize(w: World, s: Search, input: State): State {
-  let state: State = { stats: { ...input.stats }, pieces: {} };
+  let state: State = { ...input, stats: { ...input.stats }, pieces: {}, supplies: w.profile.supplies && w.suppliesOf(input) };
   for (const [slot, p] of Object.entries(input.pieces)) {
     if (!w.candidates[slot]?.includes(p.id)) {
       print(`  seed: dropped ${slot} ${nameOf(p.id)} (not wearable under this profile)`);
@@ -1390,7 +1684,7 @@ function legalize(w: World, s: Search, input: State): State {
     }
     state = s.equip(state, slot, piece);
   }
-  return s.tuneStats(state);
+  return s.tuneStats(s.tuneSupplies(state));
 }
 
 const slug = (s: string) => s.replace(/==/g, '-lv').replace(/[^\p{L}\p{N}-]+/gu, '_').replace(/^_+|_+$/g, '');
@@ -1406,22 +1700,31 @@ const has = (name: string) => args.includes(`--${name}`);
 function loadProfile(file: string): Profile {
   const raw = readJson(file);
   const info = ds.classes.list().find((c: any) => c.id === raw.class) as any;
-  if (!info) throw new Error(`Class ${raw.class} is not on LATAM`);
-  if (raw.ros && !isRosClass(raw.class)) throw new Error(`Class ${raw.class} does not play RO Stars`);
+  if (!info) fail(`Class ${raw.class} is not on LATAM`);
+  if (raw.attackers && !raw.ros) fail('"attackers" needs "ros": true');
+  if (raw.ros && !isRosClass(raw.class)) fail(`Class ${raw.class} does not play RO Stars`);
   const profile = { ...DEFAULT_PROFILE, level: info.maxLevel, jobLevel: info.maxJobLevel, ...raw, ...(raw.ros ? { level: ROS_LEVEL, jobLevel: ROS_JOB_LEVEL } : {}), skills: { ...DEFAULT_PROFILE.skills, ...raw.skills } } as Profile;
   const char = ds.classes.newInstance(profile.class).setRosMode(!!profile.ros);
   // applySkillMaps drops a misspelt name without a word; the search would then run unbuffed.
   for (const [kind, defs] of [['active', char.activeSkills], ['passive', char.passiveSkills]] as const) {
     for (const [name, lv] of Object.entries(profile.skills[kind])) {
       const def: any = (defs as any[]).find((d) => d.name === name);
-      if (!def?.dropdown.some((o: any) => o.value === lv)) throw new Error(`profile.skills.${kind}: "${name}" level ${lv} does not exist`);
+      if (!def?.dropdown.some((o: any) => o.value === lv)) fail(`profile.skills.${kind}: "${name}" level ${lv} does not exist`);
     }
   }
   if (profile.ros) {
     const tree = ds.ros().treeOf(profile.class)!;
     if (profile.skillTree) profile.skillTree = grownTree(tree, profile.skillTree);
     const access = new RosSkillAccess(profile.class, profile.skillTree ?? {}, tree);
-    if (!profile.atkSkills.length) profile.atkSkills = rosCastableSkills(char, access).map((a) => a.value);
+    if (!profile.atkSkills.length) profile.atkSkills = rosCastableSkills(char, access).map((a) => a.value).slice(0, profile.attackers ? 1 : undefined);
+    if (!profile.atkSkills.length) fail('profile.skillTree: no attack skill is learned, so there is nothing to measure');
+    const { catalog } = ds.ros();
+    const sold = (id: number) => catalog.sells(id, profile.class);
+    profile.supplies ??= {
+      ...(raw.consumables ? {} : { consumables: Object.values(ds.ros().items).filter((i: any) => sold(i.id) && doesSomething(i)).map((i: any) => i.id) }),
+      ...(raw.propertyAtk !== undefined ? {} : { endows: Object.keys(ROS_CONVERTER_IDS) }),
+      ...(raw.aspdPotion !== undefined ? {} : { aspdPotions: aspdPotionsFor(char.className).map((p) => p.value).filter(sold) }),
+    };
     // The gate lowers a buff the tree does not reach without stopping, and the search would run without it.
     const { model } = resolveBuild({ class: profile.class, ros: true, skillTree: profile.skillTree, skills: profile.skills } as any, ds);
     for (const [name, lv] of Object.entries(profile.skills.active)) if ((model as any).activeSkillMap[name] !== lv) fail(`profile.skills.active: "${name}" ${lv} is not in the skill tree`);
@@ -1430,6 +1733,10 @@ function loadProfile(file: string): Profile {
   if (!profile.atkSkills.length) profile.atkSkills = char.atkSkills.filter((a: any) => !/^_Preview/.test(a.name)).map((a: any) => a.value);
   return profile;
 }
+
+/** Food or drink the calculator counts. The big HP potion has no script: the HP step looks for it by id. */
+const doesSomething = (item: any): boolean =>
+  (item.itemTypeId === ItemTypeId.CONSUMABLE || item.itemTypeId === CUSTOM_CONSUMABLE_TYPE) && (Object.keys(item.script ?? {}).length > 0 || collectConsumables({ consumables: [item.id] } as any, ds.items as any).usedHpL);
 
 /** The skills a profile asks for, with everything they stand on. Refuses what 177 points or the tabs do not allow. */
 function grownTree(tree: RosClassTree, asked: Record<string, number>): RosSkillLevels {
@@ -1448,13 +1755,45 @@ function grownTree(tree: RosClassTree, asked: Record<string, number>): RosSkillL
       if ((levels[skill.id] ?? 0) >= level) return false;
       const change = raiseRosSkill(tree, levels, skill.id, level) as any;
       if (change.ok) levels = change.levels;
-      else refused.push(`${skill.label} ${level}: ${change.reason === 'gate' ? `${change.missing} more points needed in the tabs before it` : `${change.missing} points over the total`}`);
+      else refused.push(`${skill.label} ${level}, over ${spentText(tree, levels)}: ${change.reason === 'gate' ? `${change.missing} more points needed in the tabs before it` : `${change.missing} points over the total`}`);
       return !change.ok;
     });
     if (left.length === waiting.length) fail(`profile.skillTree cannot be learned:\n  ${refused.join('\n  ')}`);
     waiting = left;
   }
   return levels;
+}
+
+/** Points spent by tab, and what each closed tab still waits for. */
+function spentText(tree: RosClassTree, levels: RosSkillLevels): string {
+  const { tabs, total } = rosSpentPoints(tree, levels);
+  const closed = [1, 2].filter((tab) => rosPointsToOpen(tree, levels, tab) > 0).map((tab) => `tab ${tab + 1} opens with ${rosPointsToOpen(tree, levels, tab)} more`);
+  return `${tabs.join(' + ')} = ${total}/${ROS_TOTAL_POINTS} points${closed.length ? ` (${closed.join(', ')})` : ''}`;
+}
+
+/** The build, or a line saying what is wrong with it in place of a stack trace. */
+function resolved(input: any, explain: (message: string) => string): ResolvedBuild {
+  try {
+    return resolveBuild(input, ds);
+  } catch (error) {
+    return fail(explain((error as Error).message));
+  }
+}
+
+/** Why the class, the store's rules or the tree do not let this attack be cast, and what they do allow. */
+function whyNotCast(profile: Profile, atkSkill: string): string {
+  const [name, level] = atkSkill.split('==');
+  const char = ds.classes.newInstance(profile.class).setRosMode(!!profile.ros);
+  const skill: any = char.atkSkills.find((a: any) => a.name === name || a.value.split('==')[0] === name);
+  if (!skill) return `"${atkSkill}" is not an attack skill of this class. It has: ${char.atkSkills.map((a: any) => a.value).join(', ')}`;
+  if (profile.ros) {
+    const tree = ds.ros().treeOf(profile.class)!;
+    const learned = new RosSkillAccess(profile.class, profile.skillTree ?? {}, tree).castableLevel(skill.name);
+    const label = tree.byId.get(SKILL_ID_BY_NAME[skill.name])?.label ?? skill.label;
+    if (!learned) return `"${atkSkill}": ${label} is not in the profile's skillTree, or cannot be used in RO Stars`;
+    if (learned < Number(level)) return `"${atkSkill}": the profile's skillTree has ${label} at ${learned}. Raise it there, or ask for "${name}==${learned}"`;
+  }
+  return `"${atkSkill}" does not exist. Levels: ${(skill.levelList ?? [skill]).map((l: any) => l.value).join(', ')}`;
 }
 
 const dropped = new Set<string>();
@@ -1483,7 +1822,7 @@ function fail(message: string): never {
 /** `--skill`, or the only one the profile lists. */
 function wantedSkill(): string {
   const listed = has('profile') ? loadProfile(profileFile()).atkSkills : [];
-  return flag('skill') ?? (listed?.length === 1 ? listed[0] : fail(`--skill "<Name==Lv>" is required${listed?.length ? `: ${listed.join(', ')}` : ''}`));
+  return flag('skill') ?? (listed.length === 1 ? listed[0] : fail(`--skill "<Name==Lv>" is required${listed.length ? `: ${listed.join(', ')}` : ''}`));
 }
 
 function loadRun(): { run: Run; w: World } {
@@ -1518,14 +1857,18 @@ const commands: Record<string, () => void> = {
     const base = w.measure(run.best).dps;
     const rows: [string, number][] = [];
     const test = (label: string, change: (p: Profile) => void) => {
-      const p: Profile = JSON.parse(JSON.stringify(run.profile));
+      const p: Profile = JSON.parse(JSON.stringify(w.profile));
       change(p);
       rows.push([label, new World(p, run.atkSkill).measure(run.best).dps / base - 1]);
     };
     for (const kind of ['active', 'passive', 'buffs'] as const) {
-      for (const name of Object.keys(run.profile.skills[kind])) test(`without ${kind} ${name}`, (p) => delete p.skills[kind][name]);
+      for (const name of Object.keys(w.profile.skills[kind])) test(`without ${kind} ${name}`, (p) => delete p.skills[kind][name]);
     }
-    for (const id of run.profile.consumables) test(`without ${nameOf(id)}`, (p) => (p.consumables = p.consumables.filter((c) => c !== id)));
+    const supplies = w.suppliesOf(run.best);
+    const without = (label: string, change: Partial<Supplies>) => rows.push([`without ${label}`, w.measure({ ...run.best, supplies: { ...supplies, ...change } }).dps / base - 1]);
+    for (const id of supplies.consumables) without(nameOf(id), { consumables: supplies.consumables.filter((c) => c !== id) });
+    if (supplies.aspdPotion) without(nameOf(supplies.aspdPotion), { aspdPotion: undefined });
+    if (supplies.propertyAtk) without(`endow ${supplies.propertyAtk}`, { propertyAtk: undefined });
     for (const [label, gain] of rows.sort((a, b) => a[1] - b[1])) print(`${(gain * 100).toFixed(2).padStart(7)}%  ${label}`);
   },
 
@@ -1538,11 +1881,14 @@ const commands: Record<string, () => void> = {
     const maxRounds = Number(flag('max-rounds', '400'));
     const starts = Number(flag('starts', '3'));
     const seedNumber = Number(flag('rng', '1'));
+    const t0 = Date.now();
+    // On the clock the run stops where it is and says so: a first look at many skills, not an answer.
+    const deadline = t0 + Number(flag('max-seconds', 'Infinity')) * 1000;
     const w = new World(profile, atkSkill);
     const s = new Search(w, seedNumber);
+    s.deadline = deadline;
     const file = runFile(atkSkill);
     mkdirSync(runsDir(), { recursive: true });
-    const t0 = Date.now();
     const log = (text: string) => print(`[${Math.round((Date.now() - t0) / 1000)}s ${w.evals} evals] ${text}`);
     log(`${atkSkill}: ${w.slots.map((x) => `${x} ${w.candidates[x].length}`).join(', ')}; ${s.comboCount} sets`);
 
@@ -1552,6 +1898,11 @@ const commands: Record<string, () => void> = {
     run.profile = profile;
     const save = () => writeFileSync(file, JSON.stringify(run, null, 1));
     const round = (how: string, state: State) => {
+      // An attacker answers a new defence with another arrow, which makes every earlier score too kind.
+      if (profile.attackers && w.learnWorst(state)) {
+        if (Object.keys(run.best.pieces).length) Object.assign(run, { dps: w.measure(run.best).dps, anchor: w.measure(run.best).dps });
+        log('the attackers found a better attack on it: every build is measured against that one too');
+      }
       const bad = violations(w, state);
       if (bad.length) return log(`discarded an illegal build (${how}): ${bad.join('; ')}`);
       const now = w.measure(state);
@@ -1560,7 +1911,7 @@ const commands: Record<string, () => void> = {
       run.rounds += 1;
       run.stale = significant ? 0 : run.stale + 1;
       if (significant) run.anchor = run.dps;
-      run.history.push({ round: run.rounds, how, dps: Math.round(now.dps), significant });
+      run.history.push({ round: run.rounds, how, dps: +now.dps.toFixed(profile.attackers || profile.goal ? 2 : 0), significant });
       save();
       log(`round ${run.rounds} (stale ${run.stale}/${patience}) ${how}: ${shown(w, now.dps)} | best ${shown(w, run.dps)}`);
     };
@@ -1568,6 +1919,8 @@ const commands: Record<string, () => void> = {
     if (resumed) {
       // The data, the pools or the caps may have moved since: re-measure, never trust the file.
       const before = run.dps;
+      // Known before anything is tuned: points moved against one attack alone would lose to the rest.
+      if (profile.attackers) for (const { state } of [{ state: run.best }, ...(run.elites ?? [])]) w.learnWorst(state);
       run.best = legalize(w, s, run.best);
       Object.assign(run, { dps: w.measure(run.best).dps, damage: w.measure(run.best).damage, done: false });
       // New caps, buffs or enchant limits move the number by themselves: that is not progress, and the
@@ -1579,11 +1932,12 @@ const commands: Record<string, () => void> = {
       // One start finds one hilltop, and past runs of the same search ended up to 19% apart. Each
       // of these walks alone for a while; the main walk then goes on from the best and borrows from the rest.
       run.elites = [];
-      for (let n = 0; n < starts; n += 1) {
+      for (let n = 0; n < starts && Date.now() < deadline; n += 1) {
         const solo = n ? new Search(w, seedNumber + n * 101) : s;
+        solo.deadline = deadline;
         let here = solo.improve(solo.starter(), { full: true });
         round(`start ${n + 1}, full scan`, here);
-        for (let quiet = 0; starts > 1 && quiet < 4; ) {
+        for (let quiet = 0; starts > 1 && quiet < 4 && Date.now() < deadline; ) {
           const { state, how } = solo.kick(here);
           const next = solo.improve(state, { full: false });
           round(`start ${n + 1}, ${how}`, next);
@@ -1603,7 +1957,9 @@ const commands: Record<string, () => void> = {
       for (const [i, build] of [readJson(seed)].flat().entries()) {
         log(`seed ${build.label ?? `${seed}#${i + 1}`}`);
         // Keep the seed's own idea alive through one pass before the free search may undo it.
-        const start = legalize(w, s, importBuild(w, build.build ?? build));
+        const seeded = importBuild(w, build.build ?? build);
+        if (profile.attackers) w.learnWorst(seeded);
+        const start = legalize(w, s, seeded);
         const held = s.improve(start, { full: false, hold: Object.keys(start.pieces), passes: 1 });
         round(`seed ${build.label ?? i + 1}`, s.improve(held, { full: false }));
       }
@@ -1612,7 +1968,7 @@ const commands: Record<string, () => void> = {
     // The walk may stand a little below the best: two sets that only pay together are
     // reached through a build that is worse than either end.
     let at = run.best;
-    while (run.stale < patience && run.rounds < maxRounds) {
+    while (run.stale < patience && run.rounds < maxRounds && Date.now() < deadline) {
       if (run.stale > 0 && run.stale % 5 === 0) {
         at = s.improve(at, { full: true });
         round('full scan', at);
@@ -1628,7 +1984,7 @@ const commands: Record<string, () => void> = {
     run.best = s.spendAll(run.best);
     Object.assign(run, { dps: w.measure(run.best).dps, damage: w.measure(run.best).damage });
     save();
-    log(run.done ? `stopped: ${patience} rounds without +${minGain * 100}%` : 'stopped: --max-rounds reached, NOT converged');
+    log(run.done ? `stopped: ${patience} rounds without +${minGain * 100}%` : `stopped: ${Date.now() < deadline ? '--max-rounds' : '--max-seconds'} reached, NOT converged`);
     print(describe(w.pin(run.best)));
   },
 
@@ -1637,12 +1993,19 @@ const commands: Record<string, () => void> = {
     const { run, w } = loadRun();
     const slot = flag('slot') ?? fail('--slot is required');
     const s = new Search(w, 1);
-    const base = w.measure(run.best).dps;
+    const worn = run.best.pieces[slot]?.id;
+    const fitted = () => {
+      s.prepare(run.best, true);
+      return w.wearable(run.best, slot).map((id) => ({ id, next: s.polish(id === worn ? run.best : s.equip(run.best, slot, s.draft(slot, id)), slot) }));
+    };
+    // An attack that only one of them lets in changes the best cards of every piece, so they are all fitted
+    // again. Most of those attacks show before the fitting, on the pieces as drafted, which costs far less.
     s.prepare(run.best, true);
-    const rows = w.wearable(state, slot).map((id) => {
-      const next = s.polish(s.equip(run.best, slot, s.draft(slot, id)), slot);
-      return { id, dps: w.measure(next).dps, next };
-    }).sort((a, b) => b.dps - a.dps);
+    w.learnAll(w.wearable(run.best, slot).map((id) => s.equip(run.best, slot, s.draft(slot, id))));
+    let found = fitted();
+    while (w.learnAll(found.map(({ next }) => next))) found = fitted();
+    const base = w.measure(run.best).dps;
+    const rows = found.map((row) => ({ ...row, dps: w.measure(row.next).dps })).sort((a, b) => b.dps - a.dps);
     for (const r of rows.slice(0, Number(flag('top', '15')))) {
       print(`${((r.dps / base - 1) * 100).toFixed(2).padStart(7)}%  ${describe({ stats: {}, pieces: { [slot]: r.next.pieces[slot] } }).split('\n')[1] ?? nameOf(r.id)}`);
     }
@@ -1652,10 +2015,10 @@ const commands: Record<string, () => void> = {
   diagnose() {
     const { run, w } = loadRun();
     const m = w.measure(run.best);
-    print(w.profile.goal ? `${run.atkSkill}: ${shown(w, m.dps)}\n` : `${run.atkSkill}: ${Math.round(m.dps)} DPS, ${Math.round(m.damage)} damage, ${(m.dps / m.damage).toFixed(3)} uses/s\n`);
-    print('+10 of         damage%   dps%   implied bucket');
-    for (const r of marginals(w, run.best)) if (r.dpsPct || r.damagePct) print(`${r.key.padEnd(22)} ${String(r.damagePct).padStart(6)} ${String(r.dpsPct).padStart(6)}   ${r.bucket ?? '-'}`);
-    print('\nDPS lost without');
+    print(w.profile.goal || w.profile.attackers ? `${w.profile.attackers ? 'Survival' : run.atkSkill}: ${shown(w, m.dps)}\n` : `${run.atkSkill}: ${Math.round(m.dps)} DPS, ${Math.round(m.damage)} damage, ${(m.dps / m.damage).toFixed(3)} uses/s\n`);
+    print(w.profile.attackers ? '+10 of               HP%  time%' : '+10 of         damage%   dps%   implied bucket');
+    for (const r of marginals(w, run.best)) if (r.dpsPct || r.damagePct) print(`${r.key.padEnd(22)} ${String(r.damagePct).padStart(6)} ${String(r.dpsPct).padStart(6)}   ${w.profile.attackers ? '' : r.bucket ?? '-'}`);
+    print(`\n${w.profile.attackers ? 'Time' : 'DPS'} lost without`);
     for (const r of contributions(w, run.best)) print(`${String(r.lossPct).padStart(7)}%  ${r.what}`);
   },
 
@@ -1663,18 +2026,22 @@ const commands: Record<string, () => void> = {
   check() {
     const { run, w } = loadRun();
     const m = w.measure(run.best);
+    const rb = resolveBuild(w.mcpInput(run.best).build as any, ds);
     print(describe(w.pin(run.best)));
-    print(w.profile.goal ? `\n${shown(w, m.dps)}` : `\nDPS ${Math.round(m.dps)} | damage ${Math.round(m.damage)}`);
+    print(w.profile.goal || w.profile.attackers ? `\n${shown(w, m.dps)}` : `\nDPS ${Math.round(m.dps)} | damage per use ${Math.round(m.damage)}${hasUnconfirmedRate(rb) ? ' | the rate is a guess (VelAtq alone), the DPS a ceiling' : ''}`);
+    printBreakpoints(w, run.best);
+    if (w.profile.attackers) printSurvival(w, run.best);
+    else printDuels(w, run.best);
+    printUptime(w, run.best, rb);
     print(`${run.rounds} rounds, ${run.done ? 'converged' : 'NOT converged'}`);
     if (run.elites && run.elites.length > 1) print(`separate starts ended at ${run.elites.map((e) => shown(w, e.dps)).join(' | ')}: the wider apart, the likelier something better is still out there`);
-    if (w.profile.goal) for (const r of w.goalRows(run.best)) print(`  ${r.name}: ${r.castsNeeded} casts (wanted ${r.casts}), ${(r.ratio * 100).toFixed(1)}%, critical ${r.critRate}%, accuracy ${r.accuracy}%`);
+    if (w.profile.goal) for (const r of w.goalRows(run.best)) print(`  ${r.name}: ${r.castsNeeded} casts (wanted ${r.casts}), ${(r.ratio * 100).toFixed(1)}%, critical ${r.critRate}%, accuracy ${r.accuracy}%${r.blockChance ? `, blocked ${r.blockChance}% of the time, so never certain` : ''}`);
     const bad = violations(w, w.pin(run.best));
-    const rb = resolveBuild(w.mcpInput(run.best).build as any, ds);
     const { statPoints, traitPoints } = pointBudget(rb);
     print(`points left: ${statPoints.left} stat, ${traitPoints?.left ?? 0} trait`);
     if (w.profile.ros) printRos(rb);
     // The connector's own opinion, from the app's tables: a second reader of the same build.
-    const doubts = [...rb.warnings, ...buildProblems(rb, ds)];
+    const doubts = [...rb.warnings, ...buildProblems(rb, ds), ...numberNotes(rb)];
     if (doubts.length) print(`connector would warn: ${doubts.join(' | ')}`);
     for (const odd of oddRolls(w, run.best)) print(`owned roll outside the tables, kept as it is: ${odd}`);
     print('\nWith less than assumed');
@@ -1692,7 +2059,10 @@ const commands: Record<string, () => void> = {
     print(bad.length ? `ILLEGAL: ${bad.join('; ')}` : 'legal');
     const open = unknownPools(w, run.best);
     if (open.length) print(`no roll table (left empty): ${open.join(' | ')}`);
-    print(`\n${w.share(run.best)}\n\n${JSON.stringify(w.mcpInput(run.best))}`);
+    if (w.rivals.length > 1) print(`\none link per opponent:\n${w.rivals.map((rival, i) => `${named(w.rivals, i)}: ${w.share(run.best, rival.preset)}`).join('\n')}`);
+    else print(`\n${w.share(run.best)}`);
+    if (w.profile.attackers) print(`\nthe worst attacker aimed at this build, where the site shows how long it lasts:\n${w.shareOfWorst(run.best)}`);
+    print(`\n${JSON.stringify(w.mcpInput(run.best))}`);
     if (bad.length) process.exitCode = 1;
   },
 
@@ -1720,8 +2090,11 @@ const commands: Record<string, () => void> = {
       atkSkills: [m.selectedAtkSkill], minStats: {},
     };
     if (m.rosMode) {
+      // What they buy is what they want; "supplies" in the profile opens it to the search.
+      profile.supplies = {};
       // The tree gives the passives, and the store the limits.
-      Object.assign(profile, { ros: true, players: [], skillTree: m.rosSkillTree, cart: m.rosCart });
+      const rival = share.battle?.opponent;
+      Object.assign(profile, { ros: true, players: rival ? [openLink(rival, {})] : [], skillTree: m.rosSkillTree, cart: m.rosCart });
       profile.skills.passive = {};
     }
     const w = new World({ ...DEFAULT_PROFILE, ...profile }, m.selectedAtkSkill);
@@ -1739,7 +2112,7 @@ const commands: Record<string, () => void> = {
     writeFileSync(out.replace(/\.json$/, '-seed.json'), JSON.stringify([{ label: 'the player\'s build', build: state }], null, 1));
     const { statPoints, traitPoints } = pointBudget(rb);
     print(`${out}: ${rb.classInfo.name} ${m.level}/${m.jobLevel}, ${m.selectedAtkSkill}, target ${w.target.name}`);
-    if (profile.ros) print('RO Stars build: put the opponents\' links in "players", or it is optimised against that monster');
+    if (profile.ros) print(profile.players.length ? 'RO Stars build: the opponent of the link is in "players". For a build to survive, move it to "attackers"' : 'RO Stars build: put the opponents\' links in "players", or it is optimised against that monster');
     print(`points left: ${statPoints.left} stat, ${traitPoints?.left ?? 0} trait`);
     if (profile.ros) printRos(rb);
     else print(`limits read off their gear, edit them in the profile: ${Object.entries(reached(state)).map(([k, v]) => `${k} ${v || 'none'}`).join(', ') || 'none'}`);
@@ -1773,7 +2146,7 @@ const commands: Record<string, () => void> = {
       s.prepare(owned, true);
     }
 
-    const within = (state: State, slot: string, next: Partial<Piece>): State => ({ stats: state.stats, pieces: { ...state.pieces, [slot]: { ...state.pieces[slot], ...next } } });
+    const within = (state: State, slot: string, next: Partial<Piece>): State => ({ ...state, pieces: { ...state.pieces, [slot]: { ...state.pieces[slot], ...next } } });
     const put = <T,>(list: T[] | undefined, i: number, v: T, blank: T): T[] => {
       const out = [...(list ?? [])];
       for (let j = 0; j < i; j += 1) out[j] ??= blank;
@@ -1874,6 +2247,183 @@ const commands: Record<string, () => void> = {
     if (!done.length) process.exitCode = 1;
   },
 
+  /** The class's skill tree against a profile's: what was filled in, what it opens, what the points left could buy. */
+  tree() {
+    const file = profileFile();
+    const asked = readJson(file).skillTree ?? {};
+    const profile = loadProfile(file);
+    if (!profile.ros) fail('only RO Stars has a skill tree here');
+    const tree = ds.ros().treeOf(profile.class)!;
+    const levels = profile.skillTree ?? {};
+    const label = (id: number | string) => tree.byId.get(Number(id))?.label ?? `#${id}`;
+    const listed = (id: string) => Object.keys(asked).some((key) => key === id || key.toLowerCase() === label(id).toLowerCase());
+    const list = (rows: string[]) => rows.join(', ') || 'none';
+    print(spentText(tree, levels));
+    print(`added as prerequisites: ${list(Object.entries(levels).filter(([id]) => !listed(id)).map(([id, lv]) => `${label(id)} ${lv}`))}`);
+    print(`attacks it can cast: ${list(profile.atkSkills)}`);
+    const char = ds.classes.newInstance(profile.class).setRosMode(true);
+    const access = new RosSkillAccess(profile.class, levels, tree);
+    const top = (options: any[]) => options.filter((o) => o.isUse).sort((a, b) => b.value - a.value)[0];
+    print(`passives it gives: ${list(char.passiveSkills.flatMap((row) => { const best = top(access.passiveOptions(row)); return best ? [`${row.name} ${best.value}`] : []; }))}`);
+    const off = char.activeSkills.filter((row) => !profile.skills.active[row.name]).flatMap((row) => { const best = top(access.activeOptions(row)); return best ? [`"${row.name}": ${best.value} (${row.label})`] : []; });
+    print(`buffs it could switch on and the profile does not: ${list(off)}`);
+    if (!has('skill') && profile.atkSkills.length > 1) return print('\nwith --skill "<Name==Lv>", and a finished run, it also says what each skill is worth');
+    const runOf = flag('run') ?? runFile(wantedSkill());
+    if (!existsSync(runOf)) return;
+    const { run, w } = loadRun();
+    const base = w.measure(run.best).dps;
+    const spent = rosSpentPoints(tree, levels).total;
+    /**
+     * The tree with one skill given up, and with it what stands on it. The tabs after it still have to
+     * open, so the points go back into whatever else that tab offers: what such a trade really costs.
+     */
+    const without = (id: number): { levels: RosSkillLevels; gone: string[]; refill: string[] } => {
+      const gone = new Set([id]);
+      for (let grew = true; grew; ) {
+        grew = false;
+        for (const s of tree.byId.values()) if (!gone.has(s.id) && s.requires.some((r) => gone.has(r.id))) grew = !!gone.add(s.id);
+      }
+      let next: RosSkillLevels = Object.fromEntries(Object.entries(levels).filter(([key]) => !gone.has(Number(key))));
+      const before = next;
+      for (const s of [...tree.byId.values()].sort((a, b) => a.tab - b.tab)) {
+        const shut = closedTabInUse(tree, next);
+        if (shut < 0) break;
+        if (gone.has(s.id) || s.blocked || isRosFreeSkill(s) || !meetsRequirements(tree, next, s)) continue;
+        next = { ...next, [s.id]: Math.min(s.maxLevel, (next[s.id] ?? 0) + rosPointsToOpen(tree, next, shut)) };
+      }
+      const refill = Object.entries(next).filter(([key, lv]) => lv > (before[Number(key)] ?? 0)).map(([key, lv]) => `${label(key)} ${lv}`);
+      return { levels: legalRosTree(tree, next), gone: [...gone].filter((other) => other !== id && levels[other]).map(label), refill };
+    };
+    /** What the build is worth on another tree, or nothing when its attack cannot be cast there. */
+    const worth = (next: RosSkillLevels): number | undefined => {
+      const reach = new RosSkillAccess(profile.class, next, tree);
+      // Somebody building to survive measures no attack of their own: any will do.
+      const attack = reach.castableLevel(run.atkSkill.split('==')[0]) >= Number(run.atkSkill.split('==')[1]) ? run.atkSkill : profile.attackers && rosCastableSkills(char, reach)[0]?.value;
+      if (!attack) return undefined;
+      // A buff follows the level its skill has left.
+      const active = Object.fromEntries(char.activeSkills.filter((row) => profile.skills.active[row.name]).map((row) => {
+        const open = reach.activeOptions(row).map((o) => Number(o.value)).filter((lv) => lv <= profile.skills.active[row.name]);
+        return [row.name, Math.max(0, ...open)];
+      }).filter(([, lv]) => lv));
+      return new World({ ...profile, skillTree: next, skills: { ...profile.skills, active: active as Record<string, number> } }, attack).measure(run.best).dps / base - 1;
+    };
+    const rows: { kind: string; what: string; gain: number; points: number }[] = [];
+    const addRow = (kind: string, what: string, gain: number, next: RosSkillLevels) => rows.push({ kind, what, gain, points: rosSpentPoints(tree, next).total - spent });
+    const needed: string[] = [];
+    for (const id of Object.keys(levels).map(Number)) {
+      const { levels: next, gone, refill } = without(id);
+      const gain = worth(next);
+      if (gain === undefined) {
+        needed.push(label(id));
+        continue;
+      }
+      const along = gone.length > 3 ? `${gone.slice(0, 2).join(', ')} and ${gone.length - 2} more` : gone.join(', ');
+      // Which skills take the points only matters when the trade is one to make.
+      const into = gain > 0.00005 ? refill.join(', ') : '';
+      addRow('without', `${label(id)}${along && ` (with ${along})`}${into && `, for ${into}`}`, gain, next);
+    }
+    for (const skill of tree.byId.values()) {
+      const change = maximizeRosSkill(tree, levels, skill.id);
+      if (!change.ok || skill.blocked) continue;
+      addRow('raise', `${skill.label} ${levels[skill.id] ?? 0} → ${rosSkillLevel(tree, change.levels, skill.id)}`, worth(change.levels)!, change.levels);
+    }
+    print(`\nworth to ${shown(w, base)}, and the points it takes or gives back. What stands on a skill goes with it, and the points a tab needs to open the next go to other skills of it`);
+    // Trades of one kind worth the same for the same points are one choice.
+    const alike = grouped(rows.sort((a, b) => b.gain - a.gain), (a, b) => a.kind === b.kind && a.points === b.points && (a.gain * 100).toFixed(2) === (b.gain * 100).toFixed(2));
+    for (const group of alike) {
+      const [{ kind, gain, points }] = group;
+      print(`${(gain * 100).toFixed(2).padStart(8)}%  ${String(points > 0 ? `+${points}` : points).padStart(4)} pts  ${kind} ${group.length > 1 ? 'any one of: ' : ''}${group.map(({ what }) => what).join('; ')}`);
+    }
+    if (needed.length) print(`the attack cannot be cast without: ${needed.join(', ')}`);
+  },
+
+  /**
+   * The same build with something changed: `--variants` is a JSON array of { label, change }, each change
+   * merged over the `build` that check prints. null takes a key away.
+   */
+  compare() {
+    const { run, w } = loadRun();
+    const build = w.mcpInput(run.best).build as any;
+    const list = readJson(flag('variants') ?? fail('--variants <file.json> is required: [{ "label": "…", "change": { "gear": { … } } }]')) as { label: string; change: any }[];
+    const merge = (into: any, patch: any): any => {
+      if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return patch;
+      const out = { ...into };
+      for (const [key, value] of Object.entries(patch)) {
+        if (value === null) delete out[key];
+        else out[key] = merge(out[key], value);
+      }
+      return out;
+    };
+    const base = w.measure(run.best);
+    const survives = !!w.profile.attackers;
+    print(`| Build | ${survives ? 'Seconds to die | HP' : 'DPS | Per use'} | Change | Cost | Link |`);
+    print('|---|---|---|---|---|---|');
+    for (const { label, change } of [{ label: 'as it is', change: {} }, ...list]) {
+      const b = merge(build, change);
+      const profile: Profile = {
+        ...w.profile, skills: { ...DEFAULT_PROFILE.skills, ...b.skills }, consumables: b.consumables ?? [], propertyAtk: b.propertyAtk ?? null, aspdPotion: b.aspdPotion,
+        supplies: undefined, pin: undefined, cart: b.cart, minStats: {}, ...(w.profile.ros ? { skillTree: b.skillTree && grownTree(ds.ros().treeOf(w.profile.class)!, b.skillTree) } : { level: b.level, jobLevel: b.jobLevel }),
+      };
+      const vw = new World(profile, b.atkSkill);
+      const state = importBuild(vw, b);
+      const m = vw.measure(state);
+      const bad = violations(vw, state);
+      const [main, second] = survives ? [m.dps.toFixed(2), full(m.damage)] : [full(m.dps), full(m.damage)];
+      print(`| ${label}${bad.length ? ` (ILLEGAL: ${bad.join('; ')})` : ''} | ${main} | ${second} | ${((m.dps / base.dps - 1) * 100).toFixed(1)}% | ${w.profile.ros ? full(vw.cost(state)) : '-'} | [open](${vw.share(state)}) |`);
+    }
+  },
+
+  /** What each defence of a build is worth against each attacker: the time to die with it gone. */
+  sensitivity() {
+    const { run, w } = loadRun();
+    if (!w.profile.attackers) fail('the profile needs "attackers"');
+    const p = w.defender(run.best);
+    // No attacker here is a monster.
+    const gear = Object.entries(p.defenderBonus as Record<string, number>).filter(([key]) => key !== 'submonster');
+    const rows: [string, Partial<PlayerTargetProfile>][] = [
+      ['as it is', {}],
+      ['HP +10%', { hp: p.hp * 1.1 }],
+      [`DEF ${p.def} → 0`, { def: 0 }], ['DEF +100', { def: p.def + 100 }],
+      [`soft DEF ${p.softDef} → 0`, { softDef: 0 }], ['soft DEF +100', { softDef: p.softDef + 100 }],
+      [`DEFM ${p.mdef} + ${p.softMdef} → 0`, { mdef: 0, softMdef: 0 }],
+      [`flee ${p.flee} → 1`, { flee: 1 }], ['flee +100', { flee: p.flee + 100 }],
+      [`LUK ${p.luk} → 1`, { luk: 1 }], [`VIT ${p.vit} → 1`, { vit: 1 }],
+      ...(p.armorElement && p.armorElement !== 'Neutral' ? [[`armour ${p.armorElement} → Neutral`, { armorElement: 'Neutral' }] as [string, any]] : []),
+      ...gear.map(([key, v]): [string, any] => [`${key} ${v} → 0`, { defenderBonus: { ...p.defenderBonus, [key]: 0 } }]),
+    ];
+    // The worst attack of each attacker link on the build as it is. Two that agree on every row are one.
+    const worst = grouped(w.strikes(p).map(({ foe }) => foe), (a, b) => a.nth === b.nth && a.skill === b.skill).map(([foe]) => foe);
+    const secondsOf = new Map<Foe, number[]>();
+    const seconds = (foe: Foe): number[] => {
+      if (!secondsOf.has(foe)) secondsOf.set(foe, rows.map(([, change]) => w.strike(foe, { ...p, ...change }).duel.secondsToDie));
+      return secondsOf.get(foe)!;
+    };
+    const columns = grouped(worst, (a, b) => a.className === b.className && a.skill === b.skill && seconds(a).every((s, i) => s.toFixed(2) === seconds(b)[i].toFixed(2))).slice(0, 6);
+    columns.forEach((foes, i) => print(`[${i + 1}] ${foeText(foes, w)}`));
+    print(`\n${'seconds to die to'.padEnd(34)}${columns.map((_, i) => `[${i + 1}]`.padStart(16)).join('')}`);
+    rows.forEach(([name], row) => print(name.padEnd(34) + columns.map(([foe]) => {
+      const [base, now] = [seconds(foe)[0], seconds(foe)[row]];
+      return `${now.toFixed(2)} ${now === base ? '' : `(${now > base ? '+' : ''}${((now / base - 1) * 100).toFixed(0)}%)`}`.padStart(16);
+    }).join('')));
+  },
+
+  /** The attacks to search and the name each one's run is filed under, one JSON line: what `race` in run.mjs runs. */
+  attacks() {
+    const { atkSkills } = loadProfile(profileFile());
+    const only = flag('skill');
+    print(JSON.stringify((only ? [only] : atkSkills).map((skill) => [skill, slug(skill)])));
+  },
+
+  /** The best of several runs of the same search, kept as one with the others as its elites. */
+  gather() {
+    const [into, ...from] = args.slice(1);
+    const all = [into, ...from].filter((file) => existsSync(file)).map((file) => readJson(file) as Run).filter((run) => Object.keys(run.best.pieces).length);
+    if (!all.length) fail(`no run finished a round: ${from.join(', ')}`);
+    const scored = all.map((run) => ({ run, score: new World(run.profile, run.atkSkill).measure(run.best).score }));
+    const best = scored.sort((a, b) => b.score - a.score)[0].run;
+    writeFileSync(into, JSON.stringify({ ...best, elites: all.map((run) => ({ dps: run.dps, state: run.best })) }, null, 1));
+  },
+
   /** One row per finished skill, best DPS first, plus how much the assumptions carry. */
   table() {
     const files = readdirSync(runsDir()).filter((f) => f.endsWith('.json'));
@@ -1886,18 +2436,115 @@ const commands: Record<string, () => void> = {
         const lw = new World({ ...run.profile, ...change }, run.atkSkill);
         return lw.measure(legalizeCaps(lw, run.best)).dps;
       };
-      const skill: any = w.char.atkSkills.find((a: any) => a.value === run.atkSkill);
-      return { run, w, m, label: skill?.label ?? run.atkSkill, low: at({ gradeCap: '', baQuality: 0.5 }), lower: lowerRefines(w, run.best) };
-    }).sort((a, b) => b.m.dps - a.m.dps);
+      const skill: any = findRotationSkill(w.char.getAtkSkills(), run.atkSkill);
+      return { run, w, m, label: `${(skill?.label ?? run.atkSkill).replace(/\s*(?:[LN]v\.? ?|==)\d+$/, '')} Lv${run.atkSkill.split('==')[1] ?? 1}`, ceiling: !!skill?.rateUnconfirmed, low: run.profile.ros ? 0 : at({ gradeCap: '', baQuality: 0.5 }), lower: lowerRefines(w, run.best) };
+      // A rate nobody has confirmed ranks after the ones that are known.
+    }).sort((a, b) => Number(a.ceiling) - Number(b.ceiling) || b.m.dps - a.m.dps);
     const n = (v: number) => Math.round(v).toLocaleString('pt-BR');
-    print('| # | Skill | DPS | Damage | Uses/s | Weapon | No grade, average rolls | Refines 2 lower | Starts apart | Rounds | ' + against.map((m: any) => `DPS on ${m.name} | `).join('') + 'Link |');
+    if (rows.some((r) => r.w.profile.attackers)) {
+      print('| # | Build | Seconds to die | HP | Cost | Starts apart | Rounds | Link |');
+      print(`|${'---|'.repeat(8)}`);
+      return rows.forEach((r, i) => print(`| ${i + 1} | ${files[i]} | ${r.m.dps.toFixed(2)} | ${n(r.m.damage)} | ${n(r.w.cost(r.run.best))} | ${spread(r.run)} | ${r.run.rounds}${r.run.done ? '' : ' (not converged)'} | [open](${r.w.share(r.run.best)}) |`));
+    }
+    print('| # | Skill | DPS | Per use | Uses/s | Weapon | No grade, average rolls | Refines 2 lower | Starts apart | Rounds | ' + against.map((m: any) => `DPS on ${m.name} | `).join('') + 'Link |');
     print(`|${'---|'.repeat(11 + against.length)}`);
     rows.forEach((r, i) => {
       const bad = violations(r.w, r.run.best);
-      print(`| ${i + 1} | ${r.label} | ${n(r.m.dps)} | ${n(r.m.damage)} | ${(r.m.dps / r.m.damage).toFixed(2)} | ${nameOf(r.run.best.pieces.weapon?.id)} | ${n(r.low)} | ${n(r.lower)} | ${spread(r.run)} | ${r.run.rounds}${r.run.done ? '' : ' (not converged)'}${bad.length ? ' ILLEGAL' : ''} | ${r.w.against(r.run.best, against).map((dps) => `${n(dps)} | `).join('')}[open](${r.w.share(r.run.best)}) |`);
+      print(`| ${i + 1} | ${r.label} | ${r.ceiling ? '≤ ' : ''}${n(r.m.dps)} | ${n(r.m.damage)} | ${(r.m.dps / r.m.damage).toFixed(2)} | ${nameOf(r.run.best.pieces.weapon?.id)} | ${r.low ? n(r.low) : '-'} | ${n(r.lower)} | ${spread(r.run)} | ${r.run.rounds}${r.run.done ? '' : ' (not converged)'}${bad.length ? ' ILLEGAL' : ''} | ${r.w.against(r.run.best, against).map((dps) => `${n(dps)} | `).join('')}[open](${r.w.share(r.run.best)}) |`);
     });
+    if (rows.some((r) => r.ceiling)) print('\n≤: the client gives no cast, delay or recarga for the skill, so its rate is only VelAtq and the DPS a ceiling. Compare it per use.');
   },
 };
+
+/** Smallest whole number above `low` for which it holds, given that it holds at `high`. */
+function firstWhere(low: number, high: number, holds: (n: number) => boolean): number {
+  while (high - low > 1) {
+    const mid = (low + high) >> 1;
+    if (holds(mid)) high = mid;
+    else low = mid;
+  }
+  return high;
+}
+
+/** Where more of a bonus stops counting, and how much of it the build could do without. */
+function printBreakpoints(w: World, state: State) {
+  const dps = (key: string, n: number) => w.measure(state, n ? [`${key}:${n}`] : []).dps;
+  const now = dps('hit', 0);
+  const lines = ([['hit', 'accuracy (HIT)', 1000], ['cri', 'critical rate', 300], ['vct', 'variable cast %', 100], ['acd', 'pós-conjuração %', 100]] as const).flatMap(([key, label, top]) => {
+    if (w.profile.attackers) return [];
+    const most = dps(key, top);
+    if (most > now * 1.0001) return [`${label}: +${firstWhere(0, top, (n) => dps(key, n) >= most * 0.99999)} reaches its cap, +${((most / now - 1) * 100).toFixed(1)}% DPS`];
+    if (dps(key, -top) >= now * 0.9999) return [];
+    return [`${label}: at its cap, ${firstWhere(0, top, (n) => dps(key, -n) < now * 0.99999) - 1} to spare`];
+  });
+  if (lines.length) print(`breakpoints: ${lines.join('; ')}`);
+}
+
+/** The exchange with each player the build is aimed at. */
+function printDuels(w: World, state: State) {
+  for (const [i, { player, dmg }] of w.duels(state).entries()) {
+    const d = duel(dmg, player.hp);
+    print(`against ${named(w.rivals, i)} (${full(d.hp)} HP): ${duelText(d)}`);
+    print(`  cuts: ${cutsText(dmg, w.atkSkill, player)}`);
+  }
+}
+
+/** Rows that say the same thing, together. The first of each group speaks for it. */
+function grouped<T>(rows: T[], same: (a: T, b: T) => boolean): T[][] {
+  const groups: T[][] = [];
+  for (const row of rows) {
+    const group = groups.find(([first]) => same(first, row));
+    if (group) group.push(row);
+    else groups.push([row]);
+  }
+  return groups;
+}
+
+/** An opponent as the output calls it, numbered when there are several: a class says nothing about which. */
+const named = (rivals: Opponent[], at: number) => `${rivals.length > 1 ? `opponent ${at + 1}, ` : ''}${rivals[at].player.name}`;
+
+/** One attack, and everybody in the profile's `attackers` it is the same for. */
+function foeText(foes: Foe[], w: World): string {
+  const [{ className, attack }] = foes;
+  const nths = [...new Set(foes.map((foe) => foe.nth))].sort((a, b) => a - b);
+  return `${(w.profile.attackers?.length ?? 0) > 1 ? `attacker${nths.length > 1 ? 's' : ''} ${nths.join(' and ')}, ` : ''}${className}, ${attack}`;
+}
+
+const cutsText = (dmg: any, atkSkill: string, player: PlayerTargetProfile) => cutsAgainst(dmg, atkSkill, player).map((c) => `${c.label} ${c.percent}%`).join(', ');
+
+const duelText = (d: Duel) => `${full(d.dps)} DPS, ${full(d.perUse)} per use on average, ${d.usesToDie.toFixed(1)} uses and ${d.secondsToDie.toFixed(2)} s to die, accuracy ${d.accuracy}%${d.blockChance ? `, blocked ${d.blockChance}%` : ''}`;
+
+/** What a build brings to stay alive, and how long that lasts against each attacker. */
+function printSurvival(w: World, state: State) {
+  const defender = w.defender(state);
+  const { hp, def, softDef, mdef, softMdef, flee, armorElement, reductions } = defenseSheet(defender);
+  print(`HP ${full(hp)} | DEF ${def} + ${softDef} | DEFM ${mdef} + ${softMdef} | flee ${flee} | armour ${armorElement}`);
+  for (const [label, rows] of Object.entries(reductions)) print(`  ${label}: ${Object.entries(rows).map(([what, percent]) => `${what} ${percent}%`).join(', ')}`);
+  const all = w.strikes(defender);
+  print(`${all.length} attacks tried, the worst:`);
+  // A converter that changes nothing, or a second link of the same attacker, gives the same number: one row stands for them.
+  const rows = grouped(all, (a, b) => a.foe.className === b.foe.className && a.foe.skill === b.foe.skill && Math.abs(a.duel.dps - b.duel.dps) < 0.5);
+  for (const same of rows.slice(0, Number(flag('top', '5')))) {
+    const [{ foe, duel: d, dmg }] = same;
+    print(`  ${foeText(same.map((x) => x.foe), w)}: ${duelText(d)}${hasUnconfirmedRate(foe.rb) ? ' (its rate is a guess: a ceiling)' : ''}`);
+    print(`    cuts: ${cutsText(dmg, foe.skill, defender)}`);
+  }
+  const { foe } = all[0];
+  const at = (value: number) => w.strike(foe, { ...defender, flee: value }).duel.dps;
+  const [sure, least] = [at(1), at(5000)];
+  if (least >= sure) return;
+  print(`  flee against the worst: nothing below ${firstWhere(1, 5000, (v) => at(v) < sure)}, no more to gain above ${firstWhere(1, 5000, (v) => at(v) <= least)}`);
+}
+
+/** The buffs that run out before they can be used again: the number with, without and over a long fight. */
+function printUptime(w: World, state: State, rb: ResolvedBuild) {
+  const now = w.measure(state).dps;
+  for (const { name, label, level, duration, cooldown, share } of buffWindows(rb)) {
+    const { [name]: _off, ...active } = w.profile.skills.active;
+    const down = new World({ ...w.profile, skills: { ...w.profile.skills, active } }, w.atkSkill).measure(state).dps;
+    print(`${label} ${level} lasts ${duration} s of every ${cooldown} (${Math.round(share * 100)}%): ${shown(w, now)} with it, ${shown(w, down)} without${w.profile.attackers ? '' : `, ${shown(w, now * share + down * (1 - share))} over a long fight`}`);
+  }
+}
 
 /** What a RO Stars build costs and learned. */
 function printRos(rb: ResolvedBuild) {
@@ -1918,7 +2565,7 @@ function otherwiseUsed(w: World, state: State): Record<string, number> {
   const now = w.score(state);
   const held: Record<string, number> = {};
   for (const [group, floor, total] of [[BASE_STATS, 1, w.budget.base], [TRAITS, 0, w.budget.trait]] as const) {
-    const idle = group.filter((k) => (state.stats[k] ?? floor) > floor && w.score({ pieces: state.pieces, stats: { ...state.stats, [k]: floor } }) >= now * 0.99);
+    const idle = group.filter((k) => (state.stats[k] ?? floor) > floor && w.score({ ...state, stats: { ...state.stats, [k]: floor } }) >= now * 0.99);
     const spent = idle.reduce((n, k) => n + (floor ? COST[state.stats[k]] : state.stats[k]), 0);
     if (spent <= total) for (const k of idle) held[k] = state.stats[k];
   }
@@ -1970,3 +2617,4 @@ function legalizeCaps(w: World, state: State): State {
 
 if (!commands[command]) fail(`usage: node ${HERE}/run.mjs <${Object.keys(commands).join('|')}> [...]`);
 commands[command]();
+if (cutLinks) print(`\nwarning: the opponent did not fit in ${cutLinks === 1 ? 'a link, which opens' : `${cutLinks} links, which open`} without one. Send the opponent's own link beside it`);

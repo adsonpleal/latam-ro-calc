@@ -65,6 +65,8 @@ export interface ItemModel {
   propertyAtk?: any;
   /** Always-on armor property from the LATAM description; an armor card overrides it. */
   armorElement?: ElementType;
+  /** Armor property given only by a set ("Conjunto … Armadura de propriedade Fantasma"), on the piece that describes it. `condition` uses the script grammar. */
+  armorElementSet?: { condition: string; element: ElementType };
   defense: any;
   weight: number;
   location: any;

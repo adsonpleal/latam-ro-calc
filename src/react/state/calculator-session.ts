@@ -22,7 +22,7 @@ import { AllowedCompareItemTypes } from 'src/app/app-config';
 import {
   AllowLeftWeaponMapper,
   AspdPotionFixBonus,
-  AspdPotionList,
+  aspdPotionsFor,
   AspdPotionList2,
   ACC_SIDE_PREFIX,
   CardPosition,
@@ -48,7 +48,7 @@ import {
   getMonsterGroupName,
 } from 'src/app/constants';
 import { isEquipmentEnchant } from 'src/app/constants/enchant_item';
-import { ActiveSkillModel, AtkSkillModel, CharacterBase, ClassIdBySpriteJob, ClassName, PassiveSkillModel, SkillModel } from 'src/app/jobs';
+import { ActiveSkillModel, AtkSkillModel, CharacterBase, ClassIdBySpriteJob, PassiveSkillModel, SkillModel } from 'src/app/jobs';
 import {
   createBaseHPSPOptionList,
   createExtraOptionList,
@@ -85,7 +85,7 @@ import { Calculator } from 'src/app/core/calculator';
 import { OFF_HAND_NEEDS_WEAPON, OFF_HAND_RIVAL, OffHandSlot, resolveOffHandEviction } from 'src/app/core/off-hand-slots';
 import { applyGuaranaCandy, CalcChainInput, CalculatorController, collectAspdPotionSources, collectBuffBonuses, collectChanceSources, collectConsumables, matchingClassOption, supersededBuffNames, withoutWeaponlessTalismans } from 'src/app/core/calculator-controller';
 import { customOptionScripts, ensureCustomAttachment } from 'src/app/core/custom-attachments';
-import { CalcStorage } from 'src/app/core/calc-storage';
+import { CalcStorage, RosTarget } from 'src/app/core/calc-storage';
 import { ElementType } from 'src/app/constants/element-type.const';
 import { CompareState, STATS_COMPARE_KEYS, copyStatsFields } from 'src/app/core/compare-state';
 import { buildComparisonFromImport, buildComparisonFromSavedSim, canCompareSavedPreset } from 'src/app/core/import-comparison';
@@ -117,10 +117,10 @@ import {
   buildSkillMultiplierTable,
 } from 'src/app/core/summary-tables';
 import { SavedSimulation, SavedSimulationStore } from 'src/app/core/saved-simulations';
-import { isDefenderKey, PlayerTargetProfile, PvpMode } from 'src/app/core/pvp';
-import { buildReductionCategories, collectContributingKeys, ReductionCategory, ReductionRow, reductionRowClickable as reductionRowClickableFn, sourcesContributeAnyKey } from '../../app/layout/pages/ro-calculator/reduction-breakdown';
+import { isDefenderKey, PlayerTargetProfile, PvpMode, TARGET_PROFILE_VERSION } from 'src/app/core/pvp';
+import { buildReductionCategories, collectContributingKeys, ReductionCategory, ReductionRow, reductionRowClickable as reductionRowClickableFn, sourcesContributeAnyKey } from '../../app/core/reduction-breakdown';
 import { buildStatsSummary, statOriginFor, StatsSummaryView, SummaryHeadline, SummaryRow } from '../../app/layout/pages/ro-calculator/stats-summary';
-import { encodeBuild, decodeShared, ShareBattle } from 'src/app/core/share-codec';
+import { decodeShared, encodeBuild, encodeBuildForLink, ShareBattle, SharedBuild } from 'src/app/core/share-codec';
 import { shareEntryHref } from 'src/app/core/share-entry';
 import { buildSharePath, readShareToken, SHARE_PATH_PREFIX } from 'src/app/core/share-path';
 import { buildCharSpriteUrl, bareJobSprite } from 'src/app/domain/char-sprite-url';
@@ -147,8 +147,7 @@ type SavesMode = 'open' | 'replace';
 interface PendingImport {
   source: 'replay' | 'link';
   model: MainModel;
-  /** The link's sparse build, as loadItemSet takes it. */
-  preset?: Record<string, any> | null;
+  shared?: SharedBuild;
   summary?: ReplayImportSummary | null;
   learnedSkills?: Record<number, number> | null;
   activeStatuses?: number[] | null;
@@ -163,6 +162,8 @@ const Characters = getClassDropdownList();
 const ROS_DUMMY_ID = 21067;
 /** Position of the PVP tab in the right-hand accordion, the one ROS opens on. */
 const ROS_PVP_TAB = 2;
+/** The one target that is no saved simulation: the build a share link was made against. */
+const SHARED_OPPONENT_ID = 'shared-opponent';
 const compareItemNames = new Intl.Collator('pt-BR').compare;
 
 /** True when `value` picks an option of `dropdown` that counts as "on" (`isUse`). */
@@ -362,6 +363,15 @@ export class CalculatorSession extends Store<number> {
   }
   /** Saved sims usable as PVP targets (those carrying a cached targetProfile). */
   pvpTargets: SavedSimulation[] = [];
+  /**
+   * The opponent a RO Stars link brought: a target like the saved ones, but not one of them.
+   * Kept with the autosave until another link is opened.
+   */
+  private sharedOpponent: SavedSimulation | null = null;
+  /** Read from the storage once: from then on this tab's own choice is what counts. */
+  private rosTarget: RosTarget | null = null;
+  /** What a refresh of this tab reads back may no longer be its own. */
+  private autosaveTaken = false;
   selectedPvpTargetId: string | null = null;
   /** The solved attacker-vs-target summary that feeds the PVP battle HUD. */
   pvpSummary: any = null;
@@ -1031,6 +1041,7 @@ export class CalculatorSession extends Store<number> {
     this.applyMasterItems();
     // ROS lists depend on the class, which the build about to load decides.
     if (!ros) this.setItemList();
+    if (ros) this.restoreRosTarget();
     this.refreshPvpTargets();
   }
 
@@ -1099,6 +1110,7 @@ export class CalculatorSession extends Store<number> {
   start() {
     if (this.started) return;
     this.started = true;
+    this.watchOtherTabs();
     this.initSlotColourPrefs();
     // A share link (/s/<token>/ or the legacy ?b=...) wins over the local autosave;
     // falls back to it when absent.
@@ -1122,6 +1134,7 @@ await ((_event?: unknown) => {
           // that was active before the refresh. Either way a `null` clears any active
           // comparison, matching how loading a saved sim behaves.
           this.restoreCompareState(shared ? shared.compare : this.calcStorage.readCompareState(this.rosMode));
+          if (shared) this.applySharedOpponent(shared.battle);
           this.applySharedEffects(shared?.battle ?? null);
           if (shared) {
             this.messageService.add({ severity: 'success', summary: this.text('cs.simLoaded'), detail: this.text('cs.loadedFromLink') });
@@ -1325,13 +1338,7 @@ await ((_event?: unknown) => {
     ]); this.lifetime.check();
 (([core, monsters, hpSpTable, latamClasses, itemNames]) => {
         const items = localizeItemNames(core, itemNames);
-        if (this.sharedCustomItems.length) {
-          const checked = validateCustomItems(this.sharedCustomItems, items);
-          if (checked.errors.length) {
-            this.messageService.add({ severity: 'error', summary: this.text('cs.linkItemsInvalid'), detail: checked.errors[0].message });
-            this.sharedCustomItems = [];
-          } else this.sharedCustomItems = checked.items;
-        }
+        this.sharedCustomItems = this.checkLinkedItems(this.sharedCustomItems, items);
         const autosave = ((_event?: unknown) => { try { return JSON.parse(this.calcStorage.readBuild(false) ?? '{}').__customItems ?? []; } catch { return []; } })();
         const fallbacks: CustomItemDefinition[] = [
           ...this.savedSimStore.list().flatMap((save) => save.customItems ?? []), ...autosave,
@@ -1403,6 +1410,22 @@ await ((_event?: unknown) => {
         // are the old ones, and `relabelItems` had no master map to work on yet.
         if (this.localeStore.locale !== bootLocale) void this.relabelItems();
       })(result); } finally {  this.publish(); } })();
+  }
+
+  /** The custom items a link carries, or none, with the reason on screen, when one of them is not usable. */
+  private checkLinkedItems(linked: CustomItemDefinition[], items: Record<number, ItemModel>): CustomItemDefinition[] {
+    if (!linked.length) return linked;
+    const checked = validateCustomItems(linked, items);
+    if (!checked.errors.length) return checked.items;
+    this.messageService.add({ severity: 'error', summary: this.text('cs.linkItemsInvalid'), detail: checked.errors[0].message });
+    return [];
+  }
+
+  /** The same items for a link imported into a session that is already running. */
+  private addLinkedItems(linked: CustomItemDefinition[]): void {
+    const items = this.checkLinkedItems(linked, this.latamItems);
+    for (const item of items) this.addCustomRuntimeItem(item);
+    if (items.length) this.setItemList();
   }
 
   private importedCustomLink = false;
@@ -2569,7 +2592,7 @@ await ((_event?: unknown) => {
    *  cached get their profile solved on demand when selected (buildProfileFromPreset). */
   refreshPvpTargets(saves: SavedSimulation[] = this.savedSimStore.list()): void {
     // A tournament player only ever meets tournament builds, and nobody else can wear one.
-    this.pvpTargets = saves.filter((sim) => this.isRosSim(sim) === this.rosMode);
+    this.pvpTargets = [...(this.sharedOpponent ? [this.sharedOpponent] : []), ...saves].filter((sim) => this.isRosSim(sim) === this.rosMode);
     if (this.selectedPvpTargetId && !this.pvpTargets.some((t) => t.id === this.selectedPvpTargetId)) {
       this.selectedPvpTargetId = null;
       this.pvpSummary = null;
@@ -2676,17 +2699,19 @@ await ((_event?: unknown) => {
     // exists — so we capture its per-item bonus sources (pvpTargetSources) for the
     // reduction popover's drill-down. On attacker-only changes (same target) this is
     // skipped. buildProfileFromPreset caches pvpTargetSources as a side effect.
-    let profile = sim.targetProfile;
+    let profile = sim.targetProfile?.version === TARGET_PROFILE_VERSION ? sim.targetProfile : undefined;
     if (this.pvpTargetSourcesId !== sim.id || !profile) {
       const solved = this.buildProfileFromPreset(sim);
       this.pvpTargetSourcesId = sim.id;
       if (solved && !profile) {
-        // Old sim without a cached profile — persist it WITHOUT re-timestamping.
+        // Old sim without a cached profile, or with one an earlier version solved — persist
+        // it WITHOUT re-timestamping.
         this.savedSimStore.setTargetProfile(sim.id, solved);
         sim.targetProfile = solved;
         profile = solved;
       }
       if (!solved) this.pvpTargetSources = {};
+      profile ??= sim.targetProfile;
     }
     if (!profile) {
       this.pvpSummary = null;
@@ -2729,8 +2754,97 @@ await ((_event?: unknown) => {
     }
   }
 
+  /** A pick in the target selector. In ROS it is part of what a refresh brings back. */
+  onPvpTargetChange(id: string | null): void {
+    this.selectedPvpTargetId = id;
+    if (this.rosMode) this.keepRosTarget({ ...this.rosTarget, picked: id ?? undefined });
+    this.calculatePvp();
+  }
+
+  private keepRosTarget(target: RosTarget): void {
+    this.rosTarget = target;
+    this.calcStorage.writeRosTarget(target);
+  }
+
+  /** The target of the last visit, and of the last time this tab was in ROS. */
+  private restoreRosTarget(): void {
+    this.rosTarget ??= this.calcStorage.readRosTarget();
+    this.setSharedOpponent(this.rosTarget.linked);
+    this.selectedPvpTargetId = this.rosTarget.picked ?? null;
+  }
+
+  private editUrlOf: { preset: PresetModel; url: string } | null = null;
+  /**
+   * RO Stars: a link that opens the target's own build, to change and save. A link of its own,
+   * so it carries neither the build on screen nor a target. Null when there is none to edit.
+   */
+  get pvpTargetEditUrl(): string | null {
+    const preset = this.rosMode ? this.selectedPvpTarget?.preset : undefined;
+    if (!preset) return null;
+    // Read on every render, and compressing a build is not free.
+    if (this.editUrlOf?.preset !== preset) {
+      const token = encodeBuild(compactRotationForShare(preset as unknown as Record<string, any>));
+      this.editUrlOf = { preset, url: `${window.location.origin}${buildSharePath(token)}` };
+    }
+    return this.editUrlOf.url;
+  }
+
+  /**
+   * RO Stars: the target is edited in another tab, which saves it in the same browser and
+   * keeps its own build under the same autosave. What it saves is offered here at once, and
+   * coming back to this tab puts this tab's build back where a refresh will look for it.
+   * A tab in normal mode takes back only the mode, which a RO Stars link opened beside it changes.
+   */
+  private watchOtherTabs(): void {
+    if (typeof window.addEventListener !== 'function') return;
+    const onStorage = (event: StorageEvent) => {
+      if (CalcStorage.isAutosaveKey(event.key, this.rosMode)) this.autosaveTaken = true;
+      if (!this.rosMode) return;
+      if (SavedSimulationStore.isSavesKey(event.key)) this.onSavesChangedElsewhere();
+    };
+    const onReturn = () => {
+      if (!this.autosaveTaken || !this.selectedCharacter || this.isBooting || this.isInProcessingPreset) return;
+      this.autosaveTaken = false;
+      this.calcStorage.writeRosMode(this.rosMode);
+      if (!this.rosMode) return;
+      this.saveCurrentStateItemset();
+      this.calcStorage.writeCompareState(this.currentCompareState(), true);
+      this.calcStorage.writeRosTarget(this.rosTarget ?? {});
+    };
+    // Back to this page from a link opened over it: frozen meanwhile, it heard no storage event.
+    const onRestored = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      this.autosaveTaken = true;
+      onReturn();
+    };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', onReturn);
+    window.addEventListener('pageshow', onRestored);
+    this.allSubs.push({ unsubscribe: () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', onReturn);
+      window.removeEventListener('pageshow', onRestored);
+    } });
+  }
+
+  /** The list only: which target is picked stays the reader's choice. */
+  private onSavesChangedElsewhere(): void {
+    const before = this.selectedPvpTarget;
+    this.refreshSavedSims();
+    const after = this.selectedPvpTarget;
+    // The picked save itself was written over or deleted. By date, as caching a profile
+    // rewrites the saves too, and two tabs answering each other's caches would never stop.
+    if (before?.savedAt !== after?.savedAt) {
+      this.pvpTargetSourcesId = null;
+      this.calculatePvp();
+    }
+    this.publish();
+  }
+
   openShareDialog(): void {
-    this.shareUrl = this.buildShareUrl();
+    const { url, opponentLeftOut } = this.buildShareLink();
+    this.shareUrl = url;
+    if (opponentLeftOut) this.messageService.add({ severity: 'warn', summary: this.text('cs.targetLeftOut'), detail: this.text('cs.targetLeftOutDetail'), life: 10000 });
     this.showShareDialog = true;
     void this.shortenShareUrl();
   }
@@ -2774,20 +2888,20 @@ await ((_event?: unknown) => {
 
   /** The link of the build on screen, or null while there is none yet. For the issue tracker. */
   openBuildUrl(): string | null {
-    return this.selectedCharacter ? this.buildShareUrl() : null;
+    return this.selectedCharacter ? this.buildShareLink().url : null;
   }
 
-  private buildShareUrl(): string {
+  private buildShareLink(): { url: string; opponentLeftOut: boolean } {
     // Drop a rotation that is just [selectedAtkSkill]: decoding rebuilds it, so a
     // single-skill build's token stays exactly what it was before rotations existed.
     const preset = compactRotationForShare(this.currentPreset() as unknown as Record<string, any>);
     const definitions = customDefinitionsForBuild([preset, this.currentCompareState()?.model2 ?? {}], this.items);
-    const token = encodeBuild(preset, this.currentCompareState(), definitions, this.currentShareBattle());
+    const { token, opponentLeftOut } = encodeBuildForLink(preset, this.currentCompareState(), definitions, this.currentShareBattle());
     // A real path, not a #fragment: the fragment never reaches a server, so no crawler
     // could tell one shared build from another and every preview looked the same.
     // `origin` alone, never `pathname` — opening the dialog while already on a share
     // path would otherwise nest one token inside another.
-    return `${window.location.origin}${buildSharePath(token)}`;
+    return { url: `${window.location.origin}${buildSharePath(token)}`, opponentLeftOut };
   }
 
   /**
@@ -2798,7 +2912,14 @@ await ((_event?: unknown) => {
    */
   private currentShareBattle(): ShareBattle {
     const effects = { effects: this.selectedChances, compareEffects: this.isEnableCompare ? this.selectedChances2 : undefined };
-    if (this.rosMode) return effects;
+    if (this.rosMode) {
+      const target = this.selectedPvpTarget;
+      return {
+        ...effects,
+        opponent: target && compactRotationForShare(target.preset as unknown as Record<string, any>),
+        opponentName: target && target === this.sharedOpponent ? this.rosTarget?.linked?.name : target?.name,
+      };
+    }
     return {
       monster: this.selectedMonster,
       relieveLevel: this.relieveLevel,
@@ -2827,6 +2948,31 @@ await ((_event?: unknown) => {
     this.calcStorage.writeRelieveLevel(this.relieveLevel);
     localStorage.setItem('monster', this.selectedMonster.toString());
     this.selectedMonsterName = this.monsterDataMap[this.selectedMonster]?.name;
+  }
+
+  /** The linked opponent as a target. Named after its origin, as its owner's save may be here too. */
+  private setSharedOpponent(linked: RosTarget['linked']): void {
+    this.sharedOpponent = linked ? {
+      id: SHARED_OPPONENT_ID,
+      name: linked.name ? this.text('cs.sharedOpponentNamed', { name: linked.name }) : this.text('cs.sharedOpponent'),
+      classId: Number(linked.preset['class']), savedAt: 0, preset: linked.preset as PresetModel,
+    } : null;
+  }
+
+  /**
+   * Point PVP ROS at the opponent a share link carried, open, so the number of the link is on
+   * screen. A link without one leaves no target picked, whoever the last visit was against.
+   */
+  private applySharedOpponent(battle: ShareBattle | null): void {
+    if (!this.rosMode) return;
+
+    const linked = battle?.opponent ? { preset: battle.opponent, name: battle.opponentName } : undefined;
+    this.keepRosTarget(linked ? { linked, picked: SHARED_OPPONENT_ID } : {});
+    this.restoreRosTarget();
+    this.refreshPvpTargets();
+    // For this visit: what the player keeps open is theirs to say.
+    if (linked && !this.rightAccordionActiveIndices.includes(ROS_PVP_TAB)) this.rightAccordionActiveIndices = [...this.rightAccordionActiveIndices, ROS_PVP_TAB].sort((a, b) => a - b);
+    this.calculatePvp();
   }
 
   /**
@@ -3025,13 +3171,13 @@ await ((_event?: unknown) => {
     }
 
     // The link's own comparison, if it carries one, is not imported: the build is.
-    const preset = decodeShared(token)?.preset;
-    if (!preset) {
+    const shared = decodeShared(token);
+    if (!shared) {
       this.replayBusy = false;
       this.messageService.add({ severity: 'error', summary: this.text('cs.linkInvalid'), detail: this.text('cs.linkNoSim') });
       return;
     }
-    await this.offerImport({ source: 'link', model: normalizeSavedModel(preset), preset });
+    await this.offerImport({ source: 'link', model: normalizeSavedModel(shared.preset), shared });
   }
 
   /**
@@ -3061,6 +3207,7 @@ await ((_event?: unknown) => {
       this.replayBusy = false;
       return;
     }
+    this.addLinkedItems(imported.shared?.items ?? []);
     if (mode === 'compare') {
       this.applyImportAsComparison(imported);
     } else if (imported.source === 'replay') {
@@ -3139,10 +3286,15 @@ await ((_event?: unknown) => {
     return this.text('calc.importFromLink');
   }
 
-  private applyLinkImport(imported: PendingImport) {
-    this.lifetime.watch(this.loadItemSet(imported.preset as any), {
+  private applyLinkImport({ shared }: PendingImport) {
+    this.lifetime.watch(this.loadItemSet(shared.preset as any), {
       complete: () => {
         this.restoreCompareState(null);
+        // The reader has monsters of their own to pick from, but this opponent is nowhere else.
+        if (shared.battle?.opponent) {
+          this.applySharedOpponent(shared.battle);
+          this.applySharedEffects(shared.battle);
+        }
         this.replayBusy = false;
         this.showReplayImport = false;
         this.messageService.add({ severity: 'success', summary: this.text('cs.linkImported'), detail: this.text('cs.linkImportedDetail'), life: 6000 });
@@ -3535,40 +3687,7 @@ await ((_event?: unknown) => {
   }
 
   private setAspdPotionList() {
-    this.aspdPotionList = AspdPotionList.filter(({ value }) => {
-      switch (value) {
-        case 645:
-          return true;
-        case 656:
-          return true;
-        case 657: {
-          const usable = [
-            ClassName.RuneKnight,
-            ClassName.DragonKnight,
-            ClassName.RoyalGuard,
-            ClassName.ImperialGuard,
-            ClassName.Genetic,
-            ClassName.Biolo,
-            ClassName.Mechanic,
-            ClassName.Meister,
-            ClassName.ShadowChaser,
-            ClassName.AbyssChaser,
-            ClassName.Warlock,
-            ClassName.ArchMage,
-            ClassName.Rebellion,
-            ClassName.NightWatch,
-            ClassName.SoulReaper,
-            ClassName.SoulAscetic,
-            ClassName.StarEmperor,
-            ClassName.SkyEmperor,
-          ];
-
-          return usable.includes(this.selectedCharacter.className);
-        }
-      }
-
-      return true;
-    });
+    this.aspdPotionList = aspdPotionsFor(this.selectedCharacter.className);
 
     this.aspdPotionList2 = this.rosMode ? AspdPotionList2.filter((option) => this.isRosSold(option.value)) : AspdPotionList2;
     if (this.rosMode) this.aspdPotionList = this.aspdPotionList.filter((option) => this.isRosSold(option.value));
