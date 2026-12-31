@@ -78,7 +78,7 @@ interface Attacker {
   skills?: string[] | 'all';
   /** Arrows they may load, by item id. Omitted or "all": every one the store sells for that weapon. */
   ammo?: number[] | 'all';
-  /** Converters they may use ('Fire'…). Omitted or "all": the four in the store, besides the link's own. */
+  /** Converters they may use ('Fire'…). Omitted or "all": the four in the store. The link's own and none at all always count. */
   endow?: string[] | 'all';
 }
 
@@ -690,10 +690,13 @@ class World {
         const row: any = rows.find((r) => r.value === skill || r.name === skill.split('==')[0]);
         // Nobody knows how often it can be used, so its DPS is a ceiling a tank should not be built around.
         if (skills === 'all' && row?.rateUnconfirmed) continue;
-        const endows = row?.isMatk ? [model.propertyAtk] : [...new Set([model.propertyAtk, ...(Array.isArray(endow) ? endow : Object.keys(ROS_CONVERTER_IDS))])];
+        // Without a converter the arrow keeps its own property, which no converter may offer (Flecha de Prata).
+        const endows = row?.isMatk ? [model.propertyAtk] : [...new Set([undefined, model.propertyAtk || undefined, ...(Array.isArray(endow) ? endow : Object.keys(ROS_CONVERTER_IDS))])];
         for (const arrow of row?.isMatk || !arrows.length ? [model.ammo] : arrows) {
           for (const propertyAtk of endows) {
-            const rb = resolveBuild({ share: link, atkSkill: skill, ...(arrow ? { gear: { ammo: arrow } } : {}), ...(propertyAtk ? { propertyAtk } : {}) } as any, ds);
+            const rb = resolveBuild({ share: link, atkSkill: skill, ...(arrow ? { gear: { ammo: arrow } } : {}) } as any, ds);
+            // Set here because an override can only replace the converter of a link, not take it off.
+            (rb.model as any).propertyAtk = propertyAtk;
             const { usedHpL } = collectConsumables(rb.model as any, ds.items as any);
             foes.push({ nth: at + 1, className: own.classInfo.name, attack: [skill, arrow ? nameOf(arrow) : '', propertyAtk ? `endow ${propertyAtk}` : ''].filter(Boolean).join(', '), calc: solve(rb, ds, Object.values(ds.monsters)[0], effects, 0), skill, usedHpL, rb });
           }
@@ -1362,7 +1365,8 @@ class Search {
     if (offered.endows) {
       attempt({ propertyAtk: undefined }, undefined, true);
       const arrows = w.slots.includes('ammo') && best.pieces.ammo ? w.ammoFor(best).map((id): Piece => ({ id })) : [undefined];
-      for (const propertyAtk of offered.endows) for (const ammo of arrows) attempt({ propertyAtk }, ammo);
+      // With none the arrow counts for its own property, so every arrow is tried again without a converter.
+      for (const propertyAtk of [undefined, ...offered.endows]) for (const ammo of arrows) attempt({ propertyAtk }, ammo);
     }
     return best;
   }
