@@ -1,6 +1,6 @@
 ---
 name: optimize-build
-description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS list, a ranking of a class's skills by DPS on RO LATAM, a build that survives somebody else's ("tank", "aguentar a build X"), or a build for the RO Stars tournament (modo ROS).
+description: Find the best build for a class, one per damage skill, by looping over gear, cards, enchants, random bonuses (BAs), shadow gear, combos and stats until nothing improves for X rounds; or improve a build someone already has. Use whenever someone asks for "a melhor build", "otimiza essa build", "what should I wear for skill X", "kill monster Y in N hits with minimal changes", "fill my empty slots", a BiS list, a ranking of a class's skills by DPS on RO LATAM, a build that survives somebody else's ("tank", "aguentar a build X"), or a build for the RO Stars tournament (modo ROS). Also when they ask for an artifact, a page or a full report ("relatório completo") of a build or a matchup: what was used and why.
 ---
 
 # Optimize a build
@@ -311,6 +311,8 @@ first, then:
   skills that did not converge or whose starts ended far apart;
 - if it ran on the dummy, what that hides: it has no DEF, MDEF, RES or TENM and is Medium,
   Formless, Neutral and counts as a boss.
+
+**An artifact, a page or a full report**, when the player asks for one: follow [REPORT.md](REPORT.md). Do not make one unasked.
 
 Nothing here changes `src/`. The only tracked files a run may extend are `ba-pools.json` and
 `enchant-limits.json`, and only with what the game does for everyone, from an accepted source. What one
