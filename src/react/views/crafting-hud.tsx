@@ -92,10 +92,16 @@ type AddingPicker = { kind: 'skill' } | { kind: 'item'; skill: string };
  * The level lists, which are constants per maximum: a fresh array every render would give
  * `Select` a new identity and re-run its own memos for nothing.
  */
-const LEVEL_OPTIONS = new Map<number, ReturnType<typeof createNumberDropdownList>>();
-const levelOptions = (maxLevel: number) => {
-  const made = LEVEL_OPTIONS.get(maxLevel) ?? createNumberDropdownList({ from: 1, to: maxLevel });
-  LEVEL_OPTIONS.set(maxLevel, made);
+const LEVEL_OPTIONS = new Map<string, ReturnType<typeof createNumberDropdownList>>();
+/**
+ * A level reads `Nv10` here because it reads `Nv10` in the rotation and in Cura, where
+ * `rv.levelChip` writes it. Cached per language as well as per skill: the label is words.
+ */
+const levelOptions = (maxLevel: number, locale: string, chip: (level: number) => string) => {
+  const key = `${locale}:${maxLevel}`;
+  const made = LEVEL_OPTIONS.get(key)
+    ?? createNumberDropdownList({ from: 1, to: maxLevel }).map((option) => ({ ...option, label: chip(Number(option.value)) }));
+  LEVEL_OPTIONS.set(key, made);
   return made;
 };
 
@@ -109,6 +115,8 @@ const chanceText = (chance: ChanceRange) => (chance.min === chance.max
 /** The same, for a batch of items, which is a count and takes no percent sign. */
 const rangeText = (range: ChanceRange) => (range.min === range.max
   ? whole(range.min) : `${whole(range.min)} ~ ${whole(range.max)}`);
+/** Below this many options a filter field is one more thing to dismiss. */
+const FILTER_FROM = 8;
 const anchorOf = (event: any): HTMLElement => event?.currentTarget ?? event?.target;
 const clamp = (value: number | string, max: number, min = 0) =>
   Math.max(min, Math.min(max, Math.floor(Number(value)) || 0));
@@ -125,6 +133,20 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
   const [adding, setAdding] = useState<AddingPicker | null>(null);
   const [open, setOpen] = useState<OpenPopover | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /**
+   * The quantity field while it is being typed into. `sanitizeCraftingPlan` drops a row
+   * whose quantity is zero, so an emptied field cannot be stored: it is held here until
+   * the field is left, and the row keeps the last number it was actually given.
+   */
+  const [qtyDraft, setQtyDraft] = useState<{ key: string; text: string } | null>(null);
+  /**
+   * Whether the button that opens a picker should take focus when it comes back. The
+   * picker replaces that button while it is open, so the button is mounted again when it
+   * closes — which is the one moment `autoFocus` means "return where you were" rather than
+   * "steal the page". False on the first render, so opening the panel moves nothing.
+   */
+  const [refocus, setRefocus] = useState(false);
+  const closePicker = () => { setAdding(null); setRefocus(true); };
 
   const skills = useMemo(() => craftingSkillsForClass(classNames), [classNames]);
   /** The skills on screen, in the order they were added; each draws a container. */
@@ -250,8 +272,10 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
     entries: plan.entries.map((entry, at) => (at === index ? { ...entry, quantity } : entry)),
   });
   const removeEntry = (index: number) => patch({ entries: plan.entries.filter((_unused, at) => at !== index) });
+  /** A row's identity for the draft above: its place in the plan can shift, its craft cannot. */
+  const qtyKeyOf = (row: CraftRow) => `${row.skill.key}:${row.recipe.productId}`;
   const addSkill = (key: string) => {
-    setAdding(null);
+    closePicker();
     if (plan.skills.includes(key)) return;
     patch({ skills: [...plan.skills, key] });
   };
@@ -261,7 +285,7 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
     entries: plan.entries.filter((entry) => entry.skill !== key),
   });
   const addEntry = (key: string, productId: number) => {
-    setAdding(null);
+    closePicker();
     if (plan.entries.length >= MAX_CRAFTING_ENTRIES) return;
     // A thousand is the figure on the card ("exemplo 1000"), and the row's own field moves it.
     patch({ entries: [...plan.entries, { skill: key, productId, quantity: 1000 }] });
@@ -271,7 +295,7 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
   const close = () => setOpen(null);
   /** The props that turn a line of the row into one of Batalha's own clickable figures. */
   const clickable = (kind: PopoverKind, tip: string, index: number) => ({
-    className: 'rot-pct clickable', role: 'button', tabIndex: '0', activateWithKeys: true, tooltipPosition: 'top',
+    className: 'rot-pct clickable craft-link', role: 'button', tabIndex: '0', activateWithKeys: true, tooltipPosition: 'top',
     click: (event: any) => show(kind, event, index),
     tooltip: { text: tip, position: 'top', className: '', showDelay: 0, hideDelay: 0, escape: true, disabled: false },
   });
@@ -304,11 +328,19 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
    */
   const picker = <T extends string | number>(options: { label: string; value: T; icon: number }[],
     placeholder: string, kind: 'skill' | 'item', filter: boolean, choose: (value: T) => void) =>
-    <div className="rot-addline">
-      <Select options={options} value={null} placeholder={placeholder} filter={filter} autofocus
+    // The rotation's own adding row: the list fills the line, the X sits centred beside it,
+    // and the green outline says which container is waiting for a choice.
+    <div className="rot-row rot-row--adding">
+      <Select className="rot-add-dd" panelClassName="rot-add-dd-panel"
+        options={options} value={null} placeholder={placeholder} autofocus
+        // A filter over a handful of options is a field to dismiss, not a help.
+        filter={filter && options.length > FILTER_FROM} filterPlaceholder={t('rot.searchPlaceholder')}
+        filterBy="label,value"
         ariaLabel={placeholder} autoDisplayFirst={false}
+        // Escape and a click outside close the list; either means the add was dropped.
+        onClosed={() => closePicker()}
         renderItem={optionIcon(kind)} renderSelected={optionIcon(kind)} onChange={choose} />
-      {removeIcon(t('calc.cancel'), () => setAdding(null))}
+      {removeIcon(t('calc.cancel'), () => closePicker())}
     </div>;
 
   /** One line of the dialog: the icon, the name, and whatever is being set for it. */
@@ -317,6 +349,9 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
       <img alt="" className="craft-price-icon" src={iconUrl(id)} {...missingIcon} />
       <span className="craft-price-name">{name}</span>
       {control}
+      {/* Every other figure in the panel carries the unit; a bare field in a dialog headed
+          "PREÇO DOS MATERIAIS" is the one place it was left to be inferred. */}
+      <span className="craft-price-unit" aria-hidden="true">z</span>
     </label>
   );
 
@@ -398,6 +433,7 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
       </div>
       <p className="craft-note craft-note--muted">{c('consumedNote')}</p>
       {row.cost.total === 0 && <p className="craft-note">{c('noPriceNote')}</p>}
+      {row.salePrice === 0 && <p className="craft-note">{c('noSaleNote')}</p>}
     </>;
   };
 
@@ -437,16 +473,17 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
                 <div className="rot-head">
                   <span className="cap2">{c('listCap')}</span>
                   <div className="rot-head-actions">
-                    <Button className="rot-clear" icon="cog" label={c('settings')} onClick={() => setSettingsOpen(true)} />
-                    {rows.length > 0 && <Button className="rot-clear" icon="times" label={c('clear')}
-                      onClick={() => patch({ entries: [] })} />}
+                    <Button className="rot-clear craft-settings" icon="cog" label={c('settings')}
+                      onClick={() => setSettingsOpen(true)} />
+                    {/* Mounted even with nothing to clear: a button that disappears under
+                        the pointer that pressed it drops the keyboard at the top of the page. */}
+                    <Button className="rot-clear" icon="times" label={c('clear')} disabled={listed.length === 0}
+                      onClick={() => patch({ skills: [], levels: {}, entries: [] })} />
                   </div>
                 </div>
 
-                {listed.length === 0 && adding?.kind !== 'skill' && <div className="rot-empty">
-                  <p className="rot-empty-text">{c('emptyText')}</p>
-                  <Button icon="plus" label={c('addSkill')} onClick={() => setAdding({ kind: 'skill' })} />
-                </div>}
+                {listed.length === 0 && adding?.kind !== 'skill'
+                  && <p className="craft-empty-note">{c('emptyText')}</p>}
 
                 {listed.map((entry) => {
                   const own = rows.filter((row) => row.skill.key === entry.key);
@@ -456,10 +493,16 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
                     <div className="craft-group-head">
                       <img alt="" className="craft-group-icon" src={iconUrl(entry.id, 'skill')} {...missingIcon} />
                       <span className="craft-group-name">{skillName(entry)}</span>
-                      <Select className="craft-level-select" options={levelOptions(entry.maxLevel)}
+                      <Select className="craft-level-select"
+                        options={levelOptions(entry.maxLevel, locale, (level) => t('rv.levelChip', { level }))}
                         value={levelOf(entry)} ariaLabel={c('levelOf', { skill: skillName(entry) })}
                         onChange={(value: number) => setLevel(entry.key, value)} />
-                      {removeIcon(c('removeSkill', { name: skillName(entry) }), () => removeSkill(entry.key))}
+                      {removeIcon(own.length === 0
+                        ? c('removeSkill', { name: skillName(entry) })
+                        : own.length === 1
+                          ? c('removeSkillRow', { name: skillName(entry) })
+                          : c('removeSkillRows', { name: skillName(entry), count: own.length }),
+                      () => removeSkill(entry.key))}
                     </div>
 
                     {own.length > 0 && <div className="rot-rows">
@@ -470,7 +513,8 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
                             <span className="rot-name">{itemName(row.recipe.productId)}</span>
                           </div>
                           <div className="rot-line2">
-                            <Render tag="span" props={clickable('chance', c('chanceHelp'), row.index)}>
+                            <Render tag="span"
+                              props={clickable('chance', row.yields ? c('yieldHelp') : c('chanceHelp'), row.index)}>
                               {row.yields
                                 ? c('yieldCap', { batch: rangeText(row.chance) })
                                 : <>{c('chanceCap')} {chanceText(row.chance)}</>}</Render>
@@ -479,10 +523,18 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
                               {zeny(row.outcome.costPerItem)}</Render>
                           </div>
                         </div>
-                        <div className="rot-dmg craft-figs">
+                        <div className={['rot-dmg', 'craft-figs',
+                          qtyDraft?.key === qtyKeyOf(row) && clamp(qtyDraft.text, MAX_CRAFTING_QUANTITY, 0) < 1
+                            ? 'craft-stale' : ''].filter(Boolean).join(' ')}>
                           <Input className="craft-qty-input" type="number" min={1} max={MAX_CRAFTING_QUANTITY}
-                            value={row.entry.quantity} aria-label={c('quantityLabel', { name: itemName(row.recipe.productId) })}
-                            onChange={event => setQuantity(row.index, clamp(event.target.value, MAX_CRAFTING_QUANTITY, 1))} />
+                            value={qtyDraft?.key === qtyKeyOf(row) ? qtyDraft.text : String(row.entry.quantity)}
+                            aria-label={c('quantityLabel', { name: itemName(row.recipe.productId) })}
+                            onBlur={() => setQtyDraft(null)}
+                            onChange={event => {
+                              setQtyDraft({ key: qtyKeyOf(row), text: event.target.value });
+                              const wanted = clamp(event.target.value, MAX_CRAFTING_QUANTITY, 0);
+                              if (wanted >= 1) setQuantity(row.index, wanted);
+                            }} />
                           <span className={['rot-dmg-val', 'craft-profit', row.outcome.profit < 0 ? 'craft-loss' : ''].filter(Boolean).join(' ')}>
                             {zeny(row.outcome.profit)}</span>
                         </div>
@@ -493,20 +545,24 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
                     {picking
                       ? picker(productOptions(entry), c('addPlaceholder'), 'item', true,
                         (value: number) => addEntry(entry.key, value))
-                      : hasRoom(entry) && <div className="rot-addline">
-                        <Button className="rot-add" icon="plus" label={c('addItem')}
-                          onClick={() => setAdding({ kind: 'item', skill: entry.key })} />
+                      : <div className="rot-addline craft-addline">
+                        <Button className="rot-add" icon="plus" label={c('addItem')} autoFocus={refocus}
+                          disabled={!hasRoom(entry)} onClick={() => setAdding({ kind: 'item', skill: entry.key })} />
+                        {!hasRoom(entry) && <span className="craft-full-note">{c('allItemsAdded')}</span>}
                       </div>}
                   </div>;
                 })}
 
+                {/* Outside every `craft-group`, so the button that adds one sits in the same
+                    place whether the panel is empty or already holds containers. */}
                 {adding?.kind === 'skill'
                   ? picker(skillOptions, c('skillPlaceholder'), 'skill', false, (value: string) => addSkill(value))
-                  : listed.length > 0 && <div className="rot-addline">
-                    {skillOptions.length > 0
-                      ? <Button className="rot-add" icon="plus" label={c('addSkill')}
-                        onClick={() => setAdding({ kind: 'skill' })} />
-                      : <span className="rot-full-note">{c('allSkillsAdded')}</span>}
+                  : <div className="rot-addline craft-addline">
+                    <Button className="rot-add" icon="plus" label={c('addSkill')} disabled={skillOptions.length === 0}
+                      autoFocus={refocus} onClick={() => setAdding({ kind: 'skill' })} />
+                    {/* `rot-full-note` would say this, but the rotation sheet hides it on a
+                        pointer device, where the tooltip it pairs with does the talking. */}
+                    {skillOptions.length === 0 && <span className="craft-full-note">{c('allSkillsAdded')}</span>}
                   </div>}
               </div>
             </div>
@@ -515,7 +571,7 @@ export function CraftingHud({ inputs, classNames, plan, onChange }: CraftingHudP
               <div className="hud-hero-strip">
                 <div className="hud-hero-fig">
                   <div className="cap2">{c('profitCap')}</div>
-                  <div className="hud-hero-nums">
+                  <div className="hud-hero-nums craft-hero-nums">
                     <span className="pnum">{zeny(totals.profit)}</span>
                     {rows.length > 0 && <span className={['pdelta', profitClass].filter(Boolean).join(' ')}>
                       {c('perItem', { value: zeny(totals.profit / Math.max(1, totals.items)) })}</span>}

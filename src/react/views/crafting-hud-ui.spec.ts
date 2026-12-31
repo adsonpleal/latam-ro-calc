@@ -42,7 +42,15 @@ const SHARED_CLASSES = [
   // The compact list of crafts, which is the rotation list's own row.
   'rot', 'rot-head', 'rot-head-actions', 'rot-rows', 'rot-row', 'rot-body', 'rot-icon', 'rot-line1',
   'rot-line2', 'rot-name', 'rot-dmg', 'rot-dmg-val', 'rot-remove', 'rot-add',
-  'rot-addline', 'rot-clear', 'rot-empty', 'rot-empty-text', 'rot-pct', 'rot-sep',
+  'rot-addline', 'rot-clear', 'rot-pct', 'rot-sep',
+  // The line that is waiting for a choice, which is the rotation's adding row.
+  'rot-row--adding', 'rot-add-dd', 'rot-add-dd-panel',
+  // Not `rot-empty` / `rot-empty-text`: that dashed box holds the rotation's own add
+  // button, and here the button sits outside every container, so the box was left
+  // framing a lone sentence that read as a drop target.
+  // Not `rot-full-note` either: `responsive.css` hides it everywhere but a touch device,
+  // where it pairs with a tooltip. It is the only message this panel has when every
+  // skill is already listed, so it has to be visible on a desktop too.
   // Not `rot-level--static`, `skill-formula-selector` or `skill-formula-field`: the level
   // used to be a chip on every row, set by a pair of fields in the head that could only
   // describe one skill. It is now the container's own, next to the skill it belongs to,
@@ -120,11 +128,17 @@ describe('the Criação panel is built out of the Batalha panel', () => {
     expect(panel).toContain(reference);
   });
 
-  it('borrows every shared class untouched', () => {
-    // The list is pinned empty: a class named here is this panel re-declaring the look of
-    // something Batalha owns, and a reviewer gets to ask why the shared rule would not do.
-    const overridden = SHARED_CLASSES.filter(className => declares(panelCss, className));
-    expect(overridden).toEqual([]);
+  it('names a shared class only to outrank it, and only inside this panel', () => {
+    // A shared rule is `:is(app-rotation-list, .ui-scope-app-rotation-list) .rot-row`: a
+    // class and a class, which beats `app-crafting-hud .craft-row` — an element and a
+    // class. A panel rule that competes with one has to name both the borrowed class and
+    // this panel's own, under `app-crafting-hud`: then it wins, and it still reaches
+    // nothing outside this panel. Anything else either restyles another panel or, worse,
+    // quietly never applies — which is how the rows lost their layout for a week.
+    const offenders = selectors(panelCss)
+      .filter(selector => SHARED_CLASSES.some(className => declares(selector + '{}', className)))
+      .filter(selector => !(selector.startsWith('app-crafting-hud ') && /\.craft-[\w-]+/.test(selector)));
+    expect(offenders, 'Write it as `app-crafting-hud .<shared>.<craft-…>`.').toEqual([]);
   });
 
   it('scopes every one of its own rules, so it can never restyle another panel', () => {
@@ -165,11 +179,15 @@ describe('the Criação panel is built out of the Batalha panel', () => {
       .toEqual([]);
   });
 
-  it('keeps its own stylesheet to what the shared ones do not give', () => {
-    // A guard on size rather than content: 150 lines of "own" CSS is a second panel, not a
-    // handful of additions to a shared one.
-    const rules = withoutComments(panelCss).split('{').length - 1;
-    expect(rules).toBeLessThan(20);
+  it('keeps its own stylesheet to a fraction of the ones it borrows', () => {
+    // A guard on size rather than content: a panel that writes its own look is not borrowing
+    // one. It is a proportion and not a number, because a number is something to raise every
+    // time the file grows — this one was raised twice before it was written this way, which
+    // is how a guard stops guarding. If a new rule trips it, the question to answer is
+    // whether that rule belongs in the shared sheet instead.
+    const rules = (css: string) => withoutComments(css).split('{').length - 1;
+    const shared = SHARED_SHEETS.reduce((total, sheet) => total + rules(read(sheet)), 0);
+    expect(rules(panelCss), 'Would the shared sheet not do?').toBeLessThan(shared * 0.08);
   });
 
   it('keeps the prices out of the build, where they would travel in a share link', () => {

@@ -215,3 +215,37 @@ test('a price typed into Configurações is still there after a reload', async (
   await expect(dialog.getByRole('spinbutton', { name: 'Preço de Garrafa de Poção', exact: true })).toHaveValue('750');
   await expect(dialog.getByRole('spinbutton', { name: 'Venda de Poção Vermelha', exact: true })).toHaveValue('2500');
 });
+
+test('on a phone the row keeps its name, and its figures go under it', async ({ page }) => {
+  // Under 440px of the sections container `responsive.css` gives the rotation's `.rot-body`
+  // `display: contents`, so a flex row can rewrap its two lines. This row is a grid: a
+  // dissolved body handed it five items for four tracks, the name resolved to 0px wide and
+  // the X wrapped onto a row of its own. Nothing in the suite set a viewport, so nothing saw
+  // it. This test is that viewport.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await boot(page, BLACKSMITH, {
+    entries: [{ skill: 'iron', productId: 998, quantity: 1000 }],
+    levels: { iron: 5 }, prices: { 1002: 300, 612: 1000 }, sale: { 998: 3000 },
+  });
+  const panel = await openCrafting(page);
+
+  await expect(panel.locator('.rot-name').first()).toBeVisible();
+  // The 1fr track the name and the chance share. It resolved to 0 when the body dissolved,
+  // which is the measurement that says this layout is whole; the name itself is one word.
+  const bodyBox = (await panel.locator('.rot-body').first().boundingBox())!;
+  expect(bodyBox.width, 'The row is a grid being handed loose children: its 1fr track is gone.')
+    .toBeGreaterThan(150);
+
+  const rowBox = (await panel.locator('.craft-row').first().boundingBox())!;
+  expect(rowBox.height, 'The row grew a column of its own parts.').toBeLessThan(120);
+
+  // The profit is the row's answer, and it ends inside the panel rather than past its edge.
+  const panelBox = (await panel.locator('app-crafting-hud').boundingBox())!;
+  const profitBox = (await panel.locator('.craft-profit').first().boundingBox())!;
+  expect(profitBox.x + profitBox.width).toBeLessThanOrEqual(panelBox.x + panelBox.width + 1);
+  // And it starts after the field rather than on top of it: the figure is `nowrap`, so a
+  // fixed column for it put a billion zeny over the digits the reader was typing.
+  const qtyBox = (await panel.locator('.craft-qty-input').first().boundingBox())!;
+  expect(profitBox.x, 'The profit is sitting on the quantity field.')
+    .toBeGreaterThanOrEqual(qtyBox.x + qtyBox.width);
+});
