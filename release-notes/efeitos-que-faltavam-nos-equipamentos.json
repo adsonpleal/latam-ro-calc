@@ -1,0 +1,30 @@
+{
+  "type": "patch",
+  "logs": [
+    "Passa a contar o conjunto de **Diadema de Fricca** e o de **Gato Preto** com **Anel dos Gatunos**, e o de **Elmo de Goibne** passa a dar também VIT, DEF, DEFM, HP e SP. A DEF +2 do conjunto de Fricca não é mais dada só pelo **Escudo da Valquíria**.",
+    "Passam a contar os três conjuntos de **[Aluguel] Snorkel**, e o de **Colar Sombrio Autoportante** com soma dos refinos 45 ou mais.",
+    "Corrigida a **Adaga Negra**: a cada refino a partir do +6, ATQM +3 e dano de Ofensiva Fatal +2%, sem o ATQ % que ela não dá.",
+    "Corrigido o **Manto dos Esquecidos**: com INT 90, ATQM +10 e +2 por refino, e toda a resistência a Neutro exige VIT 90.",
+    "Corrigido o **Katar Real**: ATQ +4 por refino, no lugar de +5.",
+    "Corrigido o conjunto de **Sobrevivente Ilusional**: a pós-conjuração segue o refino da arma, e a resistência a Neutro passa a contar.",
+    "Passam a contar DES e INT por refino do **Esfíngico Ilusional**, a pós-conjuração -15% no +11 do **Diadema Atemporal**, o dano contra Terra e Maldito do **Quatrilho**, e a Esquiva e a Precisão do **Cilindro de Oxigênio** e da sua versão de aluguel."
+  ],
+  "logs_es": [
+    "Ahora cuenta el conjunto de **Diadema de Fricca** y el de **Gato Negro** con **Tesoro del Pícaro**, y el de **Yelmo de Goibne** ahora da también VIT, DEF, DEFM, HP y SP. La DEF +2 del conjunto de Fricca ya no la da por sí solo el **Escudo de Valquiria**.",
+    "Ahora cuentan los tres conjuntos de **[Alquiler] Snorkel**, y el de **Collar Sombrío Autoportante** con suma de refinamientos 45 o más.",
+    "Corregida la daga **Ala Negra**: por cada refinamiento desde +6, ATQM +3 y daño de Amenaza Mortal +2%, sin el ATQ % que no da.",
+    "Corregido el **Manto de los Olvidados**: con INT 90, ATQM +10 y +2 por refinamiento, y toda la resistencia a Neutral exige VIT 90.",
+    "Corregido el **Katar Real**: ATQ +4 por refinamiento, en lugar de +5.",
+    "Corregido el conjunto de **Manto del Sobreviviente Ilusorio**: la posconjuración sigue el refinamiento del arma, y ahora cuenta la resistencia a Neutral.",
+    "Ahora cuentan DES e INT por refinamiento del **Báculo de Hechicería Ilusorio**, la posconjuración -15% en +11 de la **Diadema Atemporal**, el daño contra Tierra y Maldito de la **Cuadrilla**, y la Esquiva y la Precisión del **Tanque de Oxígeno** y de su versión de alquiler."
+  ],
+  "logs_en": [
+    "The set of **Fricca's Circlet** and that of **Black Cat** with **Rogue's Treasure** now count, and that of **Goibne's Helm** now also gives VIT, DEF, MDEF, HP and SP. The DEF +2 of the Fricca set is no longer given by **Valkyrja's Shield** alone.",
+    "The three sets of **[Rental] Snorkel** now count, and so does that of **Bearer's Shadow Pendant** with a total refine of 45 or higher.",
+    "Fixed **Black Wing**: for every refine from +6, MATK +3 and Fatal Menace damage +2%, without the ATK % it does not give.",
+    "Fixed **Cloak of the Forgotten**: with 90 INT, MATK +10 and +2 per refine, and all of its Neutral resistance requires 90 VIT.",
+    "Fixed **Royal Katar**: ATK +4 per refine, instead of +5.",
+    "Fixed the set of **Illusion Survivor's Manteau**: the after-cast delay follows the refine of the weapon, and the Neutral resistance now counts.",
+    "Now counted: DEX and INT per refine of **Illusion Wizardry Staff**, the after-cast delay -15% at +11 of **Galaxy Circlet**, the damage against Earth and Undead of **Quadrille**, and the Flee and Hit of **Oxygen Tank** and its rental version."
+  ]
+}

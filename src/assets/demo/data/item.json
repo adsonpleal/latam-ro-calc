@@ -3617,9 +3617,6 @@
       "mdef": [
         "5"
       ],
-      "def": [
-        "2"
-      ],
       "subele_fire": [
         "20"
       ],
@@ -17405,29 +17402,21 @@
     ],
     "script": {
       "2284": [
-        "30"
-      ],
-      "atkPercent": [
-        "1===-2",
-        "2===-2",
-        "3===-2",
-        "4===-2",
-        "5===-2",
-        "6===-2",
-        "1---2"
+        "30",
+        "REFINE_FROM[6]---2"
       ],
       "matk": [
         "EQUIP_ID[2747]5",
-        "1===-2",
-        "2===-2",
-        "3===-2",
-        "4===-2",
-        "5===-2",
-        "6===-2",
-        "1---2"
+        "REFINE_FROM[6]---3"
       ],
       "hit": [
         "EQUIP_ID[2747]5"
+      ],
+      "spCost__2292": [
+        "EQUIP_ID[2747]-20"
+      ],
+      "spCost__2293": [
+        "EQUIP_ID[2747]-20"
       ]
     }
   },
@@ -24224,6 +24213,9 @@
       ],
       "fct": [
         "9===0.5"
+      ],
+      "acd": [
+        "11===15"
       ]
     }
   },
@@ -29085,8 +29077,8 @@
         "SUM[str==90]1---2"
       ],
       "matk": [
-        "SUM[int==90]===20",
-        "SUM[int==90]1---3"
+        "SUM[int==90]===10",
+        "SUM[int==90]1---2"
       ],
       "aspdPercent": [
         "SUM[agi==90]===3",
@@ -29105,8 +29097,8 @@
       ],
       "subele_neutral": [
         "vit:90===3",
-        "8===3",
-        "10===4"
+        "vit:90&&8===3",
+        "vit:90&&10===4"
       ]
     }
   },
@@ -29142,8 +29134,8 @@
         "SUM[str==90]1---2"
       ],
       "matk": [
-        "SUM[int==90]===20",
-        "SUM[int==90]1---3"
+        "SUM[int==90]===10",
+        "SUM[int==90]1---2"
       ],
       "aspdPercent": [
         "SUM[agi==90]===3",
@@ -29162,8 +29154,8 @@
       ],
       "subele_neutral": [
         "vit:90===3",
-        "8===3",
-        "10===4"
+        "vit:90&&8===3",
+        "vit:90&&10===4"
       ]
     }
   },
@@ -29488,9 +29480,11 @@
         "EQUIP_ID[1618||1620]REFINE[weapon==10]===20"
       ],
       "acd": [
-        "EQUIP_ID[1618||1620]3---3"
+        "EQUIP_ID[1618||1620]REFINE[weapon==3]---3"
+      ],
+      "subele_neutral": [
+        "EQUIP_ID[1618||1620]REFINE[garment==2(10)]---1"
       ]
-
     }
   },
   "20859": {
@@ -60846,7 +60840,7 @@
         "5"
       ],
       "atk": [
-        "1---5",
+        "1---4",
         "EQUIP_ID[15388&&15389]30"
       ],
       "2036": [
@@ -242654,6 +242648,10 @@
       ],
       "allStatus": [
         "EQUIP_ID[24182&&24180&&24184&&24181&&24183]1"
+      ],
+      "hpPercent": [
+        "EQUIP_ID[24180&&24184&&24182&&24181&&24183]REFINE[shadowArmor,shadowEarring,shadowShield,shadowBoot,shadowWeapon,shadowPendant==45]===-60",
+        "EQUIP_ID[24180&&24184&&24182&&24181&&24183]REFINE[shadowArmor,shadowEarring,shadowShield,shadowBoot,shadowWeapon,shadowPendant==45]REFINE[shadowArmor,shadowEarring,shadowShield,shadowBoot,shadowWeapon,shadowPendant==1]---1"
       ]
     }
   },
@@ -254333,7 +254331,15 @@
         "50"
       ],
       "mdef": [
-        "10"
+        "10",
+        "EQUIP_ID[2353&&2115]5",
+        "EQUIP_ID[2353&&2115]REFINE[shield==1]---1",
+        "EQUIP_ID[2353&&2115]REFINE[headUpper==1]---1"
+      ],
+      "def": [
+        "EQUIP_ID[2353&&2115]2",
+        "EQUIP_ID[2353&&2115]REFINE[shield==1]----1",
+        "EQUIP_ID[2353&&2115]REFINE[headUpper==1]----1"
       ]
     }
   },
@@ -254414,7 +254420,8 @@
     ],
     "script": {
       "vit": [
-        "3"
+        "3",
+        "EQUIP_ID[2354&&2419&&2520]===5"
       ],
       "subele_wind": [
         "EQUIP_ID[2354&&2419&&2520]===10"
@@ -254429,7 +254436,17 @@
         "EQUIP_ID[2354&&2419&&2520]===10"
       ],
       "mdef": [
-        "3"
+        "3",
+        "EQUIP_ID[2354&&2419&&2520]===15"
+      ],
+      "def": [
+        "EQUIP_ID[2354&&2419&&2520]===5"
+      ],
+      "hpPercent": [
+        "EQUIP_ID[2354&&2419&&2520]===15"
+      ],
+      "spPercent": [
+        "EQUIP_ID[2354&&2419&&2520]===5"
       ]
     }
   },
@@ -255162,6 +255179,27 @@
       ],
       "subrace_fish": [
         "5"
+      ],
+      "perfectDodge": [
+        "EQUIP_ID[15210]15"
+      ],
+      "vct": [
+        "EQUIP_ID[15210]30"
+      ],
+      "aspd": [
+        "EQUIP_ID[20855]2"
+      ],
+      "aspdPercent": [
+        "EQUIP_ID[15210&&20855]15"
+      ],
+      "cri_race_fish": [
+        "EQUIP_ID[15210&&20855]30"
+      ],
+      "p_race_fish": [
+        "EQUIP_ID[15210&&20855]25"
+      ],
+      "m_race_fish": [
+        "EQUIP_ID[15210&&20855]25"
       ]
     },
     "armorElementSet": {
@@ -269291,10 +269329,20 @@
     ],
     "script": {
       "dex": [
-        "2"
+        "2",
+        "2===1",
+        "4===1",
+        "6===1",
+        "8===1",
+        "10===1"
       ],
       "int": [
-        "6"
+        "6",
+        "2===1",
+        "4===1",
+        "6===1",
+        "8===1",
+        "10===1"
       ],
       "matk": [
         "250"
@@ -271972,6 +272020,15 @@
     "script": {
       "dex": [
         "3"
+      ],
+      "hit": [
+        "EQUIP_ID[2620]3"
+      ],
+      "vct": [
+        "EQUIP_ID[2620]3"
+      ],
+      "p_size_l": [
+        "EQUIP_ID[2620]8"
       ]
     }
   },
@@ -286102,10 +286159,14 @@
     ],
     "script": {
       "flee": [
-        "12"
+        "12",
+        "1---1"
       ],
       "aspd": [
         "EQUIP_ID[19162]1"
+      ],
+      "hit": [
+        "1---1"
       ]
     }
   },
@@ -286465,6 +286526,12 @@
       ],
       "subrace_fish": [
         "10"
+      ],
+      "flee": [
+        "30"
+      ],
+      "hit": [
+        "30"
       ]
     }
   },
@@ -356948,6 +357015,12 @@
       ],
       "p_race_player_human": [
         "10"
+      ],
+      "p_element_earth": [
+        "10"
+      ],
+      "p_element_undead": [
+        "10"
       ]
     }
   },
@@ -362316,6 +362389,12 @@
         "10"
       ],
       "p_race_player_human": [
+        "10"
+      ],
+      "p_element_earth": [
+        "10"
+      ],
+      "p_element_undead": [
         "10"
       ]
     }
