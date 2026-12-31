@@ -1,5 +1,33 @@
 [
   {
+    "v": "0.1.259-beta",
+    "date": "31-12-2026",
+    "logs": [
+      "Passa a contar a DEFM própria de 203 equipamentos, como **Elmo das Valquírias**, **Jaqueta Brilhante**, **Rosário**, **Proteção Arcangelical** e **Manto Branco Mágico**.",
+      "Passa a contar a DEF própria de 186 equipamentos para a cabeça, como **Elmo das Valquírias**, **Diadema** e **Coroa do Líder**, e a do **Anel do Artista**.",
+      "A DEFM 5 das **Botas Temporais** e **Botas Modificadas** de INT e SOR não depende mais de ter 120 no atributo.",
+      "Corrigida a DEF de **Manto dos Esquecidos** (20), **Broche de Pinguicula Runificado** (0) e **Diadema Atemporal** (0, e sem DEFM).",
+      "Corrigidos conjuntos que não davam bônus: os de **Adaga Negra**, **Snorkel**, **Esfíngico Ilusional**, **Katar Real**, **Colar Sombrio de Heimdall** e **Manopla Sombria da Erva**; **Armadura Temporal** FOR, VIT, AGI e DES com as **Botas Modificadas**; **Chapéu Símbolo da Força** com **Quatrilho**; **Chapéu Símbolo do Poder** com **Katar de Cinzas**; e **Cordão do Guerrilheiro** com **Rifle Primordial-LT**.",
+      "A armadura passa a ter a propriedade dada pelo conjunto de **Carta Archdam** (Sagrado, para Templários e evoluções) e de **[Aluguel] Snorkel** (Água)."
+    ],
+    "logs_es": [
+      "Ahora cuenta la DEFM propia de 203 equipos, como **Yelmo de Valkiria**, **Chaqueta Brillante**, **Rosario**, **Protección angelical avanzada** y **Manto Blanco Mágico**.",
+      "Ahora cuenta la DEF propia de 186 equipos para la cabeza, como **Yelmo de Valkiria**, **Tiara** y **Corona del Líder**, y la del **Anillo de los Artistas**.",
+      "La DEFM 5 de las **Botas Temporales** y **Botas Modificadas** de INT y SUE ya no depende de tener 120 en el atributo.",
+      "Corregida la DEF de **Manto de los Olvidados** (20), **Ramillete de Pinguicula Grabado** (0) y **Diadema Atemporal** (0, y sin DEFM).",
+      "Corregidos conjuntos que no daban bonificación: los de **Ala Negra**, **Snorkel**, **Báculo de Hechicería Ilusorio**, **Katar Real**, **Collar Sombrío de Heimdall** y **Guantelete Sombrío de la Hierba**; **Armadura Temporal** FUE, VIT, AGI y DES con las **Botas Modificadas**; **Sombrero Símbolo de la Fuerza** con **Cuadrilla**; **Sombrero Símbolo del Poder** con **Katar Gris**; y **Collar del Guerrillero** con **Rifle Primordial-LT**.",
+      "La armadura ahora tiene la propiedad que da el conjunto de **Carta Archdam** (Sagrado, para Templarios y evoluciones) y de **[Alquiler] Snorkel** (Agua)."
+    ],
+    "logs_en": [
+      "The MDEF of the piece itself now counts for 203 pieces of equipment, such as **Valkyrie Helm**, **Glittering Jacket**, **Rosary**, **Advanced Angelic Protection** and **White Knight's Magical Mantle**.",
+      "The DEF of the piece itself now counts for 186 headgears, such as **Valkyrie Helm**, **Tiara** and **Grand Circlet**, and for **Artist Ring**.",
+      "The MDEF 5 of the INT and LUK **Temporal Boots** and **Modified Boots** no longer depends on having 120 in the stat.",
+      "Fixed the DEF of **Cloak of the Forgotten** (20), **Engraved Pinguicula Corsage** (0) and **Galaxy Circlet** (0, with no MDEF).",
+      "Fixed sets that gave no bonus: those of **Black Wing**, **Snorkel**, **Illusion Wizardry Staff**, **Royal Katar**, **Heimdall's Shadow Necklace** and **Crazy Shadow Weapon**; **Temporal Armor** STR, VIT, AGI and DEX with the **Modified Boots**; **General Helm** with **Quadrille**; **Dog Officer** with **Thanos Katar**; and **Guerrilla's Pendant** with **Awakened Master Soul Rifle-LT**.",
+      "The armor now has the property given by the set of **Archdam Card** (Holy, for Crusaders and their evolutions) and of **[Rental] Snorkel** (Water)."
+    ]
+  },
+  {
     "v": "0.1.258-beta",
     "date": "31-12-2026",
     "logs": [
