@@ -4,7 +4,7 @@ import {
   CraftingPlan, CraftingPlanEntry, MAX_CRAFTING_ENTRIES, MAX_CRAFTING_PRICE, MAX_CRAFTING_QUANTITY,
 } from '../../app/core/crafting-plan';
 import {
-  CraftingRecipe, CraftingSkill, CraftingSupportSkill, craftingSkillsForClass, recipeOf,
+  CraftingRecipe, CraftingSkill, craftingSkillsForClass, recipeOf,
 } from '../../app/core/crafting-catalog';
 import { craftingItemName } from '../../app/core/crafting-item-names';
 import {
@@ -112,11 +112,18 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
    */
   const levelOf = (entry: { key: string; maxLevel: number }, fallback: number) =>
     Math.min(entry.maxLevel, Math.max(0, plan.levels[entry.key] ?? fallback));
+  const character: CraftingCharacter = inputs ?? { jobLevel: 0, dex: 0, luk: 0, int: 0 };
+  /**
+   * The crafting skill's own level is a choice about this craft and stays on the plan; its
+   * support passives are not, and come from the build's skill tree — they are rows in
+   * "Aprenda para ganhar bônus", where every other learned level is set.
+   */
   const levelsFor = (entry: CraftingSkill) => ({
     skill: levelOf(entry, entry.maxLevel),
-    support: Object.fromEntries((entry.supportSkills ?? []).map((passive) => [passive.key, levelOf(passive, 0)])),
+    support: Object.fromEntries((entry.supportSkills ?? []).map((passive) => [
+      passive.key, Math.min(passive.maxLevel, Math.max(0, character.learned?.[passive.key] ?? 0)),
+    ])),
   });
-  const character: CraftingCharacter = inputs ?? { jobLevel: 0, dex: 0, luk: 0, int: 0 };
 
   /**
    * The list, solved. It depends on the four attributes by value rather than on `inputs`
@@ -169,18 +176,6 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
     return [...seen];
   }, [plan.entries, skills]);
 
-  /**
-   * The support passives the dialog asks for: those of every skill on the list as well as
-   * of the one on screen, so switching the head's select never hides a level that a row
-   * below still depends on.
-   */
-  const supportSkills = useMemo(() => {
-    const seen = new Map<string, CraftingSupportSkill>();
-    for (const entry of listedSkills) {
-      for (const passive of entry.supportSkills ?? []) if (!seen.has(passive.key)) seen.set(passive.key, passive);
-    }
-    return [...seen.values()];
-  }, [listedSkills]);
 
   const skillOptions = useMemo(() => skills.map((entry) => ({
     label: c(SKILL_LABEL[entry.key]), value: entry.key,
@@ -320,16 +315,6 @@ export function CraftingHud({ inputs, className, plan, onChange }: CraftingHudPr
           priceField(c('salePriceOf', { name: itemName(row.recipe.productId) }), row.salePrice,
             (price) => setSale(row.recipe.productId, price))))}
       </div>
-    </>}
-    {supportSkills.length > 0 && <>
-      <div className="psec">{c('supportSection')}</div>
-      <div className="craft-price-rows">
-        {supportSkills.map((passive) => priceRow(passive.id, c(SUPPORT_LABEL[passive.key]),
-          <Select className="craft-level-select" options={createNumberDropdownList({ from: 0, to: passive.maxLevel })}
-            value={levelOf(passive, 0)} ariaLabel={c('levelOf', { skill: c(SUPPORT_LABEL[passive.key]) })}
-            onChange={(value: number) => setLevel(passive.key, value)} />, 'skill'))}
-      </div>
-      <p className="craft-note craft-note--muted">{c('instructionNote')}</p>
     </>}
   </Dialog>;
 

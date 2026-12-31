@@ -158,6 +158,17 @@ const Characters = getClassDropdownList();
 const compareItemNames = new Intl.Collator('pt-BR').compare;
 
 /** True when `value` picks an option of `dropdown` that counts as "on" (`isUse`). */
+/**
+ * Where a skill row starts when the build has never set it: 0 for everything, except a
+ * `startsMaxed` row, which opens at the highest level it offers. Used only as a fallback —
+ * a level the build has saved always wins, including a deliberate 0.
+ */
+const startingLevel = (skill: { dropdown?: { value: any; isUse?: boolean }[]; startsMaxed?: boolean }): number => {
+  if (!skill?.startsMaxed) return 0;
+  const usable = (skill.dropdown ?? []).filter((option) => option.isUse !== false && typeof option.value === 'number');
+  return usable.reduce((best, option) => Math.max(best, option.value as number), 0);
+};
+
 const isOptionOn = (dropdown: { value: any; isUse?: boolean }[], value: any) =>
   !!dropdown.find((option) => option.value === value)?.isUse;
 
@@ -3311,7 +3322,8 @@ await ((_event?: unknown) => {
 
     const isEqualPassiveLenght = this.selectedCharacter.matchesSavedSkillCount('passive', this.model.passiveSkills?.length);
     this.model.passiveSkills = passiveSkills.map((skill, i) => {
-      const savedVal = passiveSkillMap[skill.name] ?? (isEqualPassiveLenght ? this.model.passiveSkills[i] : 0);
+      const fallback = isEqualPassiveLenght ? this.model.passiveSkills[i] : startingLevel(skill);
+      const savedVal = passiveSkillMap[skill.name] ?? fallback;
       const found = skill.dropdown.find((a) => a.value === savedVal);
 
       return found ? savedVal : 0;

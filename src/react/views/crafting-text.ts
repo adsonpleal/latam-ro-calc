@@ -28,7 +28,6 @@ const ptBR = {
   skillStone: 'Produzir Pedra Fundamental',
   potionResearch: 'Pesquisa de Poções',
   instructionChange: 'Mudança de Planos',
-  instructionNote: 'Mudança de Planos é uma habilidade do homúnculo Vanilmirth, e não do personagem — por isso o nível é informado aqui em vez de sair da montagem.',
 
   listCap: 'Criação',
   skillField: 'Habilidade',
@@ -81,7 +80,6 @@ const ptBR = {
   settingsTitle: 'Configurações de preços',
   materialsSection: 'Preço dos materiais',
   saleSection: 'Preço de venda',
-  supportSection: 'Habilidades de apoio',
   pricesNote: 'Os preços ficam salvos neste navegador e valem para as próximas sessões.',
   emptyPrices: 'Adicione um item à lista para informar os preços da receita.',
   done: 'Pronto',
@@ -99,7 +97,6 @@ const es: Record<CraftingTextKey, string> = {
   skillStone: 'Creación de Piedra Encantada',
   potionResearch: 'Aprendizaje de Pociones',
   instructionChange: 'Mudança de Planos',
-  instructionNote: 'Mudança de Planos es una habilidad del homúnculo Vanilmirth, no del personaje — por eso el nivel se indica aquí en vez de salir de la configuración.',
 
   listCap: 'Creación',
   skillField: 'Habilidad',
@@ -152,7 +149,6 @@ const es: Record<CraftingTextKey, string> = {
   settingsTitle: 'Ajustes de precios',
   materialsSection: 'Precio de los materiales',
   saleSection: 'Precio de venta',
-  supportSection: 'Habilidades de apoyo',
   pricesNote: 'Los precios quedan guardados en este navegador y valen para las próximas sesiones.',
   emptyPrices: 'Añade un ítem a la lista para indicar los precios de la receta.',
   done: 'Listo',
@@ -168,7 +164,6 @@ const en: Record<CraftingTextKey, string> = {
   skillStone: 'Enchantedstone Craft',
   potionResearch: 'Potion Research',
   instructionChange: 'Instruction Change',
-  instructionNote: "Instruction Change is a Vanilmirth homunculus skill, not the character's own — which is why its level is asked for here instead of being read off the build.",
 
   listCap: 'Crafting',
   skillField: 'Skill',
@@ -221,7 +216,6 @@ const en: Record<CraftingTextKey, string> = {
   settingsTitle: 'Price settings',
   materialsSection: 'Material prices',
   saleSection: 'Sale price',
-  supportSection: 'Support skills',
   pricesNote: 'Prices are kept in this browser and carry over to the next session.',
   emptyPrices: 'Add an item to the list to fill in its recipe prices.',
   done: 'Done',

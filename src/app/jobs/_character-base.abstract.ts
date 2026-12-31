@@ -225,6 +225,13 @@ export interface ActiveSkillModel {
   exclusiveGroup?: string;
   /** Classes that may keep multiple members of this exclusive group active. */
   allowCoexistIn?: ClassName[];
+  /**
+   * Start this row at its highest level instead of at "-". For a skill whose level is a
+   * fact about the character rather than a choice about this fight: anyone who crafts at
+   * all has the crafting passives maxed, and leaving them at 0 opens the Criação panel on
+   * chances nobody actually has.
+   */
+  startsMaxed?: boolean;
 }
 export type PassiveSkillModel = ActiveSkillModel;
 

@@ -92,7 +92,7 @@ export interface CraftingSupportSkill {
   perLevel: number;
 }
 
-export type CraftingSupportKey = 'potionResearch' | 'instructionChange';
+export type CraftingSupportKey = 'potionResearch' | 'instructionChange' | 'fullProtection';
 export type CraftingSkillKey = 'pharmacy' | 'iron' | 'steel' | 'enchantedStone';
 
 export interface CraftingSkill {

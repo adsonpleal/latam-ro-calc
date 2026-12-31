@@ -46,6 +46,12 @@ export interface CraftingCharacter {
   dex: number;
   luk: number;
   int: number;
+  /**
+   * The crafting passives this build has learned, read from its skill tree. A level is a
+   * fact about the character rather than a choice about one craft, so it arrives with the
+   * rest of the build instead of being typed into the panel.
+   */
+  learned?: Partial<Record<CraftingSupportKey, number>>;
 }
 
 /** A chance in percentage points. `min === max` whenever the source publishes one number. */
