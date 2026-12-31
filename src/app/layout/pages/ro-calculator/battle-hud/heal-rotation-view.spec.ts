@@ -415,3 +415,12 @@ describe('the rotation travels with the build', () => {
     expect(loaded.rotation).toEqual(['Adoramus==10']);
   });
 });
+
+describe('a class whose skill tree limits its healing', () => {
+  const learned: Record<string, number> = { Heal: 4 };
+  const levelCap = (name: string) => learned[name] ?? 0;
+
+  it('lowers a step to the level learned and drops the skills never learned', () => {
+    expect(readHealRotation(ClassName.ArchBishop, ['Heal==10', 'Highness Heal==5'], [], levelCap).rotation).toEqual(['Heal==4']);
+  });
+});

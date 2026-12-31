@@ -7,9 +7,11 @@ import { Popover } from './popover';
 import './skill-formula-selector.css';
 
 export function SkillFormulaSelector({ value, onChange, disabled = false }: { value?: SkillFormulaVersion; onChange: (value: SkillFormulaVersion) => void; disabled?: boolean }) {
-  const { previews } = useServices().layout;
+  const { previews, rosMode } = useServices().layout;
   const t = useText();
-  const visible = useSyncExternalStore(previews.subscribe, previews.getSnapshot);
+  const showsPreviews = useSyncExternalStore(previews.subscribe, previews.getSnapshot);
+  // The tournament runs on one set of formulas.
+  const visible = !useSyncExternalStore(rosMode.subscribe, rosMode.getSnapshot) && showsPreviews;
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const id = useId();
   useEffect(() => { if (!visible) setAnchor(null); }, [visible]);

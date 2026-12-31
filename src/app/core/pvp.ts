@@ -12,7 +12,7 @@ import { EquipmentSummaryModel } from '../models/equipment-summary.model';
  * rAthena is only a secondary naming reference here, never the authority.
  */
 
-export type PvpMode = 'none' | 'pvp' | 'woe' | 'woe-te';
+export type PvpMode = 'none' | 'pvp' | 'woe' | 'woe-te' | 'ros';
 
 /**
  * A player used as a damage TARGET. Carries the defender's already-computed
@@ -115,7 +115,13 @@ const WOE_LAYER: Record<Exclude<PvpMode, 'none'>, Record<PvpDamageChannel, numbe
   // Both castles: melee −90%, ranged −95%, skills −90%.
   woe: { phys_melee: 0.1, phys_ranged: 0.05, skill: 0.1 },
   'woe-te': { phys_melee: 0.1, phys_ranged: 0.05, skill: 0.1 },
+  // RO Stars: skills deal 40%. The rules name skills only, so a basic attack is left whole.
+  ros: { phys_melee: 1, phys_ranged: 1, skill: 0.4 },
 };
+
+/** Maps under Guerra do Emperium rules (GvG): both castles and the ROS arena. What a skill
+ *  does differently "no Castelo" follows this, not the damage layer above. */
+export const isGvgMode = (mode: PvpMode | undefined): boolean => mode === 'woe' || mode === 'woe-te' || mode === 'ros';
 
 /** The WoE-castle global multiplier for a mode + channel (1 = no reduction). */
 export function woeGlobalMultiplier(mode: PvpMode, channel: PvpDamageChannel): number {

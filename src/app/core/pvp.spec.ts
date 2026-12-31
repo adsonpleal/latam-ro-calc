@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defenderReductionMultiplier, defenderReductionSteps, pvpChannelOf, woeFleeMultiplier, woeGlobalMultiplier } from './pvp';
+import { defenderReductionMultiplier, defenderReductionSteps, isGvgMode, pvpChannelOf, woeFleeMultiplier, woeGlobalMultiplier } from './pvp';
 
 describe('pvp reduction math', () => {
   describe('woeGlobalMultiplier — Luís validated table (docs/pvp.md §2)', () => {
@@ -25,6 +25,20 @@ describe('pvp reduction math', () => {
 
     it('mode none is a no-op', () => {
       expect(woeGlobalMultiplier('none', 'skill')).toBe(1);
+    });
+  });
+
+  describe('RO Stars arena', () => {
+    it('cuts skills to 40% and leaves basic attacks whole', () => {
+      expect(woeGlobalMultiplier('ros', 'skill')).toBe(0.4);
+      expect(woeGlobalMultiplier('ros', 'phys_melee')).toBe(1);
+      expect(woeGlobalMultiplier('ros', 'phys_ranged')).toBe(1);
+      expect(woeFleeMultiplier('ros')).toBe(1);
+    });
+
+    it('is a GvG map, as both castles are', () => {
+      expect((['woe', 'woe-te', 'ros'] as const).every(isGvgMode)).toBe(true);
+      expect(isGvgMode('pvp') || isGvgMode('none') || isGvgMode(undefined)).toBe(false);
     });
   });
 

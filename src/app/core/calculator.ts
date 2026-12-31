@@ -613,6 +613,9 @@ export class Calculator {
   loadItemFromModel(model: any) {
     if (!this.items) throw new Error('Chame setMasterItems antes de loadItemFromModel.');
     this.model = { ...model };
+    // The class carries the rule set the skills are read under, and the same instance serves
+    // the pickers: pairing them here means no caller can solve a ROS build as a normal one.
+    this._class?.setRosMode(!!model.rosMode);
     this.weaponData.set({ itemData: {} as any, refineLevel: 0, grade: '' });
     this.leftWeaponData.set({ itemData: {} as any, refineLevel: 0, grade: '' });
     this.equipItem.clear();

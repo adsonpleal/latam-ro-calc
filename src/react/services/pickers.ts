@@ -17,8 +17,18 @@ export class PickerRequests<Request, Result> extends Store<Request | null> {
   close(): void { this.settle(this.dismissed); }
 }
 export class ItemPicker extends PickerRequests<PickerRequest, PickerResult> {
+  /**
+   * Set while the calculator is in RO Stars mode: what the store asks for a row. It also
+   * takes "Criar item" out of the lists, since nothing outside the store can be worn there.
+   */
+  rosPriceOf: ((value: string | number) => number | undefined) | null = null;
   constructor(private readonly previews?: PreviewPreferences) { super({ committed: false }); }
   override open(request: PickerRequest): Promise<PickerResult> {
+    const priceOf = this.rosPriceOf;
+    if (priceOf && request.mode === 'flat') {
+      request = { ...request, createKind: undefined };
+      if (request.iconKey) request.options = request.options.map(option => ({ ...option, price: priceOf(option.value as string | number) }));
+    }
     if (this.previews?.getSnapshot() === false && request.mode === 'flat') {
       const items = request.items;
       request = { ...request, options: request.options.filter(option =>

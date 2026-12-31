@@ -19,6 +19,7 @@ import { ASPD_CAP, sortSkill, StackLimits } from '../utils';
 import { AspdTable } from './_aspd-table';
 import { ClassName } from './_class-name';
 import { JOB_TIER_CAPS } from './_job-tier';
+import { rosActiveSkills, rosAtkSkills } from '../ros/ros-skills';
 import { rebalancedSkillCatalog } from '../skills/rebalance-2026';
 import type { SkillFormulaVersion } from '../skills/skill-formula-version';
 import { previewSkillsForClass, previewBuffsForClass, applyPreviewBuffs } from '../skills/preview-275';
@@ -62,6 +63,8 @@ export interface AtkSkillModel extends StackLimits {
   fct: number | ((skillLevel: number) => number);
   vct: number | ((skillLevel: number) => number);
   cd: number | ((skillLevel: number) => number);
+  /** Recarga this skill still pays when Lançar Magia fires it. Absent is none, as in LATAM. */
+  releasedCd?: number;
   levelList?: { label: string; value: any; }[];
   formula: (input: AtkSkillFormulaInput) => number;
   /** Adjust this skill's hit rate, without changing basic attacks. `accuracy` is the raw,
@@ -272,6 +275,13 @@ export abstract class CharacterBase {
   protected abstract _passiveSkillList: PassiveSkillModel[];
   protected readonly _autoCastDefinitions: ClassAutoCastDefinition[] = [];
 
+  /**
+   * Whether this character is being played under the RO Stars rules, which change some
+   * skills (src/app/ros/ros-skills.ts). Set from `MainModel.rosMode` by whoever pairs a
+   * class with a model, so the pickers and the engine read the same catalog.
+   */
+  private rosMode = false;
+
   protected learnSkillMap = new Map<string, number>();
   protected activeSkillIds: number[] = [];
   protected activeBonus = new Map<string, Record<string, number>>();
@@ -340,7 +350,19 @@ export abstract class CharacterBase {
   }
 
   getAtkSkills(version?: SkillFormulaVersion): AtkSkillModel[] {
-    return rebalancedSkillCatalog([...this.atkSkills, ...previewSkillsForClass(this.className), ...preview285SkillsForClass(this.className)], this.className, version).map(applyPreviewBuffs);
+    const catalog = rebalancedSkillCatalog([...this.atkSkills, ...previewSkillsForClass(this.className), ...preview285SkillsForClass(this.className)], this.className, version).map(applyPreviewBuffs);
+
+    return this.rosMode ? rosAtkSkills(catalog) : catalog;
+  }
+
+  setRosMode(rosMode: boolean) {
+    this.rosMode = rosMode;
+
+    return this;
+  }
+
+  get isRosMode() {
+    return this.rosMode;
   }
 
   get passiveSkills() {
@@ -363,7 +385,8 @@ export abstract class CharacterBase {
   }
 
   get activeSkills() {
-    const sortedSkill = this._activeSkillList.map((a) => {
+    const activeSkillList = this.rosMode ? rosActiveSkills(this._activeSkillList) : this._activeSkillList;
+    const sortedSkill = activeSkillList.map((a) => {
       if (a.inputType === 'selectButton') return a;
       const sortedDropdown = a.dropdown.sort(sortSkill);
 

@@ -41,6 +41,8 @@ export function loadDatasetFromDisk(): Dataset {
     latamMonsters: read('latamMonsters'),
     hpSpTable: read('hpsp'),
     classes: read('classes'),
+    rosData: read('rosData'),
+    rosSkillTrees: read('rosSkillTrees'),
   };
 
   // Lazily, like the Worker: the description map is ~7 MB, six spec files build a dataset

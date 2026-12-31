@@ -12,6 +12,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { BETELGEUSE_ID, withBetelgeuseHp } from 'src/app/constants/betelgeuse-hp';
 import { MAX_RELIEVE_LEVEL, normalizeMonsterRelieveLevel } from 'src/app/constants/monster-relieve';
 import { CompareState } from 'src/app/core/compare-state';
+import { PlayerTargetProfile } from 'src/app/core/pvp';
 import { ShareBattle } from 'src/app/core/share-codec';
 import { round } from 'src/app/utils';
 import { config } from '../config';
@@ -22,6 +23,7 @@ import { BuildInput, buildInputSchema, ITEM_ID_KEYS, MAIN_ITEM_SLOTS, relatedIte
 import { buildProblems, FIELD_INFO, MAX_REFINE, pointBudget } from '../engine/legality';
 import { projectResult, skillNumbers } from '../engine/project';
 import { buildShareUrl, parseShare, resolveIfShort, Shortener, shortenShareUrl, toPreset } from '../engine/share';
+import { rosDetails, rosOpponent, rosSummary } from '../engine/ros-report';
 import { solve } from '../engine/solve';
 import { compact, json, registerJsonTool } from './helpers';
 import { listCandidates, openSockets, swapGear } from './slot-candidates';
@@ -31,6 +33,7 @@ const targetSchema = z
     monsterId: z.number().int().optional().describe('Id do monstro alvo. Veja search_monsters. Sem ele, vale o alvo que o link da build trouxer.'),
     relieveLevel: z.number().int().min(0).max(MAX_RELIEVE_LEVEL).optional()
       .describe('Nível de Aliviar sob o qual o alvo está (0 = desligado). Só os chefes que lançam a habilidade o aceitam.'),
+    player: z.string().optional().describe('Só no modo ROS: link da build do oponente, também do modo ROS. O dano sai já com a redução do torneio.'),
   })
   .optional();
 
@@ -42,6 +45,10 @@ const deltaPct = (value: number, base: number): number | null => (base ? round((
 /** Resolve a short link before decoding, since that is the form the app hands out. */
 const normalizeShare = async (input: BuildInput, shortener?: Shortener): Promise<BuildInput> =>
   input.share ? { ...input, share: await resolveIfShort(input.share, config.shortenerUrl, shortener) } : input;
+
+/** The same for the opponent's link. */
+const normalizeTarget = async (target: TargetArg, shortener?: Shortener): Promise<TargetArg> =>
+  target?.player ? { ...target, player: await resolveIfShort(target.player, config.shortenerUrl, shortener) } : target;
 
 function resolveTarget(dataset: Dataset, monsterId?: number) {
   const id = monsterId ?? config.defaultTargetId;
@@ -56,6 +63,12 @@ function resolveTarget(dataset: Dataset, monsterId?: number) {
  * target, so they are dropped when the caller points the build at another monster.
  */
 function resolveBattle(dataset: Dataset, rb: ResolvedBuild, target?: TargetArg, effects?: string[]) {
+  if (target?.player !== undefined) {
+    if (!rb.model.rosMode) throw new Error('target.player só vale para uma build do modo ROS (`ros: true`).');
+    if (target.monsterId !== undefined) throw new Error('Informe target.player ou target.monsterId, não os dois.');
+    const player = rosOpponent(resolveBuild({ share: target.player }, dataset), dataset);
+    return { ...resolveTarget(dataset), name: player.name, player, relieveLevel: 0, betelgeuseHp: undefined, effects: effects ?? rb.battle?.effects ?? [] };
+  }
   const linked = rb.battle;
   const linkedId = linked?.monster !== undefined && dataset.monsters[linked.monster] ? linked.monster : undefined;
   const { id, monster } = resolveTarget(dataset, target?.monsterId ?? linkedId);
@@ -65,6 +78,8 @@ function resolveBattle(dataset: Dataset, rb: ResolvedBuild, target?: TargetArg, 
 
   return {
     id,
+    name: monster.name as string,
+    player: undefined as PlayerTargetProfile | undefined,
     monster: betelgeuseHp ? withBetelgeuseHp(monster, betelgeuseHp) : monster,
     relieveLevel,
     betelgeuseHp,
@@ -88,15 +103,16 @@ function tickedEffects(calc: any, battle: Battle, warnings: string[]): string[] 
 
 /** The battle as a link carries it, so the number and the link never disagree. */
 const battleOf = (battle: Battle, effects: string[] = battle.effects): ShareBattle => ({
-  monster: battle.id,
+  // A link has no room for an opponent: the reader picks theirs under PVP ROS.
+  monster: battle.player ? undefined : battle.id,
   relieveLevel: battle.relieveLevel,
   betelgeuseHp: battle.betelgeuseHp,
   effects,
 });
 
-const solveAgainst = (rb: ResolvedBuild, dataset: Dataset, battle: Battle) => solve(rb, dataset, battle.monster, battle.effects, battle.relieveLevel);
+const solveAgainst = (rb: ResolvedBuild, dataset: Dataset, battle: Battle) => solve(rb, dataset, battle.monster, battle.effects, battle.relieveLevel, battle.player);
 
-const targetRow = (battle: Battle) => compact({ id: battle.id, name: battle.monster.name, relieveLevel: battle.relieveLevel || undefined });
+const targetRow = (battle: Battle) => compact({ id: battle.player ? undefined : battle.id, name: battle.name, player: battle.player ? true : undefined, relieveLevel: battle.relieveLevel || undefined });
 
 const effectsSchema = z.array(z.string()).optional().describe('Efeitos de proc a ativar (veja `availableEffects` de calculate). Sem isso, valem os do link.');
 
@@ -118,14 +134,14 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
     async ({ build, target, effects, include }) => {
       const input = await normalizeShare(build, shortener);
       const rb = resolveBuild(input, dataset);
-      const battle = resolveBattle(dataset, rb, target, effects);
+      const battle = resolveBattle(dataset, rb, await normalizeTarget(target, shortener), effects);
       const calc = solveAgainst(rb, dataset, battle);
       const problems = buildProblems(rb, dataset);
       // The link opens on the same target with the same procs ticked — by name, and only
       // the ones this build really offers.
       const ticked = tickedEffects(calc, battle, problems);
       const share = shareOf(rb, null, battleOf(battle, ticked));
-      return json(projectResult(calc, rb, { include, targetId: battle.id, share, effects: ticked, relieveLevel: battle.relieveLevel, problems }));
+      return json(projectResult(calc, rb, { include, targetId: battle.player ? undefined : battle.id, share, effects: ticked, relieveLevel: battle.relieveLevel, problems, ros: rosSummary(rb, dataset) }));
     },
   );
 
@@ -192,19 +208,20 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
     const inputs = await Promise.all(builds.map((build) => normalizeShare(build, shortener)));
     const resolved = inputs.map((input) => resolveBuild(input, dataset));
     const named = resolved.filter((rb) => rb.battle?.monster !== undefined);
-    const lead = resolveBattle(dataset, named[0] ?? resolved[0], target, effects);
+    const lead = resolveBattle(dataset, named[0] ?? resolved[0], await normalizeTarget(target, shortener), effects);
     const warnings: string[] = [];
-    if (target?.monsterId === undefined && new Set(named.map((rb) => rb.battle!.monster)).size > 1) {
+    if (target?.monsterId === undefined && !lead.player && new Set(named.map((rb) => rb.battle!.monster)).size > 1) {
       warnings.push(`Os links foram feitos contra alvos diferentes; todos calculados contra ${lead.monster.name}.`);
     }
 
+    if (lead.player && resolved.some((rb) => !rb.model.rosMode)) throw new Error('Com target.player, todas as builds precisam ser do modo ROS (`ros: true`).');
     const results = resolved.map((rb, i) => {
       // One target for everyone; the procs are each build's own.
       const battle: Battle = { ...lead, effects: effects ?? rb.battle?.effects ?? [] };
       const calc = solveAgainst(rb, dataset, battle);
       const problems = buildProblems(rb, dataset);
       const ticked = tickedEffects(calc, battle, problems);
-      const result = projectResult(calc, rb, { targetId: battle.id, relieveLevel: battle.relieveLevel, effects: ticked, share: shareOf(rb, null, battleOf(battle, ticked)), problems });
+      const result = projectResult(calc, rb, { targetId: battle.player ? undefined : battle.id, relieveLevel: battle.relieveLevel, effects: ticked, share: shareOf(rb, null, battleOf(battle, ticked)), problems, ros: rosSummary(rb, dataset) });
       return { label: labels?.[i] ?? `Build ${i + 1}`, dps: result['damage'].skill.dps ?? 0, result, points: pointBudget(rb) };
     });
 
@@ -225,6 +242,7 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
           aspd, maxHp, hit, crit,
           statPointsLeft: points.statPoints.left,
           traitPointsLeft: points.traitPoints?.left,
+          ros: result['ros'],
           warnings: result['warnings'],
           share: result['share'],
         });
@@ -270,7 +288,8 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
   }, async ({ build, slot, candidates, slotTag, query, mvpCards, refine, grade, fill, target, effects, limit = 10 }) => {
     const input = await normalizeShare(build, shortener);
     const baseRb = resolveBuild(input, dataset);
-    const battle = resolveBattle(dataset, baseRb, target, effects);
+    const battle = resolveBattle(dataset, baseRb, await normalizeTarget(target, shortener), effects);
+    const nameOf = (id: number) => baseRb.items[id]?.name ?? dataset.itemIndex.get(id)?.name ?? String(id);
     const { ids, available, explicit } = listCandidates(dataset, baseRb, slot, { candidates, slotTag, query, mvpCards });
 
     const measure = (rb: ResolvedBuild) => {
@@ -306,7 +325,7 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
           if (!leaders.has(list)) leaders.set(list, tried.slice(0, 30).map((t) => t.id));
           if (tried[0]?.dps > row.dps) Object.assign(row, { gear: tried[0].gear, dps: tried[0].dps, max: tried[0].max });
           const picked = Number(row.gear[field]);
-          if (picked && row.gear !== before) (row.filled ??= []).push(`${field}: ${dataset.itemIndex.get(picked)?.name} (${picked})`);
+          if (picked && row.gear !== before) (row.filled ??= []).push(`${field}: ${nameOf(picked)} (${picked})`);
         }
       }
       scored.sort((a, b) => b.dps - a.dps);
@@ -340,16 +359,18 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
     return json(compact({
       slot,
       target: targetRow(battle),
-      current: { id: currentId || null, name: currentId ? dataset.itemIndex.get(currentId)?.name : null, dps: round(base.dps, 2) },
+      current: { id: currentId || null, name: currentId ? nameOf(currentId) : null, dps: round(base.dps, 2) },
       assumed: FIELD_INFO.get(slot)?.kind === 'item'
         ? compact({ refine: refine ?? (Number(baseRb.model[`${slot}Refine`]) || 0), grade: grade ?? (baseRb.model[`${slot}Grade`] || undefined) })
         : undefined,
+      ros: rosSummary(baseRb, dataset),
       available,
       tested: scored.length,
       untested: available - scored.length || undefined,
       ranking: top.map(({ id, dps, max, dropped, filled }) => compact({
         id,
-        name: dataset.itemIndex.get(id)?.name ?? String(id),
+        name: nameOf(id),
+        price: baseRb.model.rosMode ? dataset.ros().catalog.priceOf(id) : undefined,
         dps: round(dps, 2),
         max,
         deltaDps: round(dps - base.dps, 2),
@@ -367,12 +388,12 @@ export function registerCalculationTools(server: McpServer, dataset: Dataset, sh
   registerJsonTool<{ build: BuildInput }>(server, 'validate_build', {
     title: 'Conferir se a build é possível',
     description:
-      'Diz o que o jogo recusaria em uma build: pontos a mais, item de outra classe ou nível, carta ou encante que não cabe, refino, grau e bônus aleatório fora do limite, escudo com arma de duas mãos. Também conta os pontos de atributo e de talento que sobram. Não diz se um encante ou bônus é difícil de conseguir.',
+      'Diz o que o jogo recusaria em uma build: pontos a mais, item de outra classe ou nível, carta ou encante que não cabe, refino, grau e bônus aleatório fora do limite, escudo com arma de duas mãos. Também conta os pontos de atributo e de talento que sobram e, no modo ROS, o carrinho, o zeny e os pontos da árvore. Não diz se um encante ou bônus é difícil de conseguir.',
     inputSchema: { build: buildInputSchema },
   }, async ({ build }) => {
     const rb = resolveBuild(await normalizeShare(build, shortener), dataset);
     const problems = [...rb.warnings, ...buildProblems(rb, dataset)];
-    return json({ valid: !problems.length, problems, ...pointBudget(rb) });
+    return json({ valid: !problems.length, problems, ...pointBudget(rb), ros: rosDetails(rb, dataset) });
   });
 }
 
@@ -418,7 +439,7 @@ export function registerBridgeTools(server: McpServer, dataset: Dataset, shorten
       : null;
 
     return json({
-      summary: `${rb.classInfo?.name ?? model.class} nível ${model.level}/${model.jobLevel}, ${Object.keys(gear).length} peça(s) equipada(s)${compare ? `, comparando ${compare.slots.join(', ')}` : ''}.`,
+      summary: `${rb.classInfo?.name ?? model.class} nível ${model.level}/${model.jobLevel}${model.rosMode ? ' no modo ROS' : ''}, ${Object.keys(gear).length} peça(s) equipada(s)${compare ? `, comparando ${compare.slots.join(', ')}` : ''}.`,
       build: {
         class: model.class,
         className: rb.classInfo?.name,
@@ -429,6 +450,7 @@ export function registerBridgeTools(server: McpServer, dataset: Dataset, shorten
         consumables: (model.consumables ?? []).filter(Boolean).map((id: number) => ({ id, name: nameOf(id) })),
       },
       ...pointBudget(rb),
+      ros: rosDetails(rb, dataset),
       gear,
       compare,
       /** Re-emit this (with overrides) into any other tool. */
@@ -470,10 +492,10 @@ export function registerBridgeTools(server: McpServer, dataset: Dataset, shorten
     const state: CompareState | null = compare ? { itemNames: compare.slots, model2: compare.gear } : null;
     // Nothing is solved here, so there is no default target to state: the link carries a
     // battle context only when the caller, or the link the build came from, named one.
-    const named = target?.monsterId !== undefined || rb.battle?.monster !== undefined;
-    const battle = named ? resolveBattle(dataset, rb, target, effects) : null;
+    const named = target?.monsterId !== undefined || target?.player !== undefined || rb.battle?.monster !== undefined;
+    const battle = named ? resolveBattle(dataset, rb, await normalizeTarget(target, shortener), effects) : null;
     const url = shareOf(rb, state, battle
-      ? { monster: battle.id, relieveLevel: battle.relieveLevel, betelgeuseHp: battle.betelgeuseHp, effects: battle.effects, compareEffects: rb.battle?.compareEffects }
+      ? { monster: battle.player ? undefined : battle.id, relieveLevel: battle.relieveLevel, betelgeuseHp: battle.betelgeuseHp, effects: battle.effects, compareEffects: rb.battle?.compareEffects }
       : { effects: effects ?? rb.battle?.effects, compareEffects: rb.battle?.compareEffects });
     const warnings = [...rb.warnings, ...buildProblems(rb, dataset)];
     const finalUrl = short ? await shortenShareUrl(url, config.shortenerUrl, undefined, shortener) : url;

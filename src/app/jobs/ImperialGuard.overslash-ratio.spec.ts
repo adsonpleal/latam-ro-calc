@@ -19,13 +19,17 @@ import { ImperialGuard } from './ImperialGuard';
  * `skillLevel x (base + mastery x n)` with `base` equal to the client's row in every case
  * but this one.
  *
- * **The mastery terms themselves are not verified here.** The client says only "Afeta o
- * dano de algumas habilidades" for Maestria da Guarda and Perícia com Escudo, with no
- * number, so the per-level figures (x10, x15, x5) still come from the blog and are the
- * open question on this class — a recording of Golpe do Destino at two mastery levels
- * would settle them, the way the replay behind `RoyalGuard.over-brand-replay.spec.ts`
- * settled Lança do Destino. These tests pin the base at mastery 0, where the mastery term
- * drops out and the client's table is the whole answer.
+ * **The mastery terms here are still the blog's.** The client's own entry for Maestria da
+ * Guarda and for Perícia com Escudo says only "Afeta o dano de algumas habilidades", with
+ * no number, so the per-level figures (x10, x15, x5) come from the blog. These tests pin
+ * the base at mastery 0, where the mastery term drops out and the table is the whole answer.
+ *
+ * Golpe do Destino is the exception, and only on the 21/12/2022 bundle: a skill's *own*
+ * description carries the multiplier as a second column, and divine-pride's revision of
+ * that bundle prints all ten of its rows. The block at the end of this file pins the
+ * mastery term against them, so nothing has to be recorded for it. For the two other
+ * skills a recording is still what would settle the figure, the way the replay behind
+ * `RoyalGuard.over-brand-replay.spec.ts` settled Lança do Destino.
  */
 
 const BASE_LEVEL = 100; // x baseLevel/100 = x1, so the ratio reads as the client's %
@@ -96,5 +100,67 @@ describe('Crux Tempestas — 150% por nível, 250% com Escudo Divino', () => {
     for (const [i, pct] of [250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500].entries()) {
       expect(ratioOf(cls, 'Cross Rain', i + 1)).toBe(pct);
     }
+  });
+});
+
+/**
+ * The same skill on the 21/12/2022 bundle, where the mastery term is what moves: the June
+ * bundle's `x10` per level becomes `x25`, and POW's weight goes 5 -> 7.
+ *
+ * **These rows are a printed table, not an inference.** Divine-pride's 25/12/2022 revision of
+ * skill 5266 lists Golpe do Destino level by level — `160 + (Spear & Sword Mastery x25)` at
+ * Lv1 up to `1600 + (Spear & Sword Mastery x250)` at Lv10 — so 25 is the per-level figure and
+ * 250 is only what the Lv10 row totals, exactly as `x10` per level totals the `x100` the
+ * LATAM client prints on its own Lv10 row. The Sigma article states the formula as
+ * `skill level x (160 + mastery x 250)`: it divided the base column by 10 and left the
+ * mastery column alone, which is the figure this entry used to carry.
+ *
+ * The rows are swept at more than one mastery level because the base alone cannot tell the
+ * two apart: at Maestria 0 both `x25` and `x250` read 1.600% at Lv10. Maestria 10 is where
+ * the wrong column dwarfed the 160 base and the skill came out ~5,4x too high, which is what
+ * the card reported; Maestria 7 is there so a term that is not linear in the level fails too.
+ *
+ * Reported on the public board as vKFjh092EwpXxoNXSdmK.
+ */
+describe('Overslash on the 21/12/2022 rebalance - mastery x25 per level', () => {
+  /**
+   * divine-pride skill 5266, dpRO description of 25/12/2022: [base%, mastery multiplier] per
+   * level, transcribed row by row rather than folded back into `lv x (160 + mastery x 25)` —
+   * folding that table into a formula is the step that produced the bug. The article's x250
+   * read 26.600% at Lv10 with Maestria 10, against the 4.100% the last row gives.
+   */
+  const CLIENT_TABLE: [base: number, masteryPerRow: number][] = [
+    [160, 25], [320, 50], [480, 75], [640, 100], [800, 125],
+    [960, 150], [1120, 175], [1280, 200], [1440, 225], [1600, 250],
+  ];
+
+  // Resolved once: `getAtkSkills` rebuilds the whole rebalanced catalogue per call, and the
+  // patched formula reads its mastery off the input rather than off the class.
+  const skill = bare().getAtkSkills('rebalance-2026-02').find((s: AtkSkillModel) => s.name === 'Overslash');
+  if (!skill) throw new Error('atk skill not found: Overslash');
+
+  function rebalancedRatio(skillLevel: number, masteryLevel: number, totalPow = 0): number {
+    const input = {
+      model: { level: BASE_LEVEL },
+      skillLevel,
+      status: { totalPow, totalSpl: 0, totalCon: 0 },
+      skills: { learnedLevel: (n: unknown) => (n === 'Spear & Sword Mastery' ? masteryLevel : 0), isActive: () => false, activeLevel: () => 0 },
+      equipmentBonus: { shield: { weight: 0, refine: 0 } },
+    } as unknown as AtkSkillFormulaInput;
+
+    // The server int-casts the ratio; see [[skill-ratio-truncation]].
+    return Math.floor(skill.formula(input));
+  }
+
+  for (const masteryLevel of [0, 7, 10]) {
+    it(`Maestria da Guarda Nv${masteryLevel} follows the client's table`, () => {
+      for (const [index, [base, masteryPerRow]] of CLIENT_TABLE.entries()) {
+        expect(rebalancedRatio(index + 1, masteryLevel), `Nv${index + 1}`).toBe(base + masteryPerRow * masteryLevel);
+      }
+    });
+  }
+
+  it('weighs POW at 7, up from the June bundle\'s 5', () => {
+    expect(rebalancedRatio(10, 0, 100) - rebalancedRatio(10, 0)).toBe(700);
   });
 });

@@ -74,18 +74,20 @@ const dataset = once(async (env: AssetsEnv): Promise<Dataset> => {
   const files = await manifest(env);
   const read = <T>(key: DataKey) => readJson<T>(env, manifestPath(files, key));
 
-  const [items, latamExtra, monsters, latamMonsters, hpSpTable, classes] = await Promise.all([
+  const [items, latamExtra, monsters, latamMonsters, hpSpTable, classes, rosData, rosSkillTrees] = await Promise.all([
     read<DatasetSources['items']>('itemsCore'),
     read<DatasetSources['latamExtra']>('latamExtra'),
     read<DatasetSources['monsters']>('monsters'),
     read<DatasetSources['latamMonsters']>('latamMonsters'),
     read<DatasetSources['hpSpTable']>('hpsp'),
     read<DatasetSources['classes']>('classes'),
+    read<DatasetSources['rosData']>('rosData'),
+    read<DatasetSources['rosSkillTrees']>('rosSkillTrees'),
   ]);
 
   // Descriptions are ~7 MB and only get_item and item_description want them, so an isolate
   // that spends its life running `calculate` never fetches them. buildDataset memoizes.
-  const built = buildDataset({ items, latamExtra, monsters, latamMonsters, hpSpTable, classes }, () =>
+  const built = buildDataset({ items, latamExtra, monsters, latamMonsters, hpSpTable, classes, rosData, rosSkillTrees }, () =>
     read<Record<string, string>>('itemsDescMcp'),
   );
   loadMs = Date.now() - started;

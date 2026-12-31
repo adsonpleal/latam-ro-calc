@@ -10,6 +10,12 @@ describe('parseOptionScripts', () => {
     expect(parseOptionScripts(['luk:0'])).toEqual([{ luk: 0 }]);
   });
 
+  it('keeps a negative value, which the SP-cost roll is the one picker entry to mint', () => {
+    // create-extra-option-list writes "Custo de SP" as `spCostPercent:-N`; a digits-only
+    // pattern matched none of them and the entry was dropped, so the roll did nothing.
+    expect(parseOptionScripts(['spCostPercent:-15'])).toEqual([{ spCostPercent: -15 }]);
+  });
+
   it('drops empty and malformed entries', () => {
     expect(parseOptionScripts(['', 'no-colon-digits', 'vit:3'])).toEqual([{ vit: 3 }]);
   });

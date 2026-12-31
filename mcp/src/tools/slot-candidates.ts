@@ -48,13 +48,16 @@ export function listCandidates(dataset: Dataset, rb: ResolvedBuild, slot: string
 function matching(dataset: Dataset, rb: ResolvedBuild, slot: string, { slotTag, query, mvpCards }: CandidateQuery): { id: number; reqLv?: number }[] {
   const { kind, tag, descriptor, index } = FIELD_INFO.get(slot)!;
   const search = (wanted: SlotTag) =>
-    dataset.itemIndex.search({ slot: wanted, query, mvpCards, maxLevel: rb.model.level, limit: 100000 }, wanted === 'pet' ? undefined : rb.char).rows;
+    // A ROS build wears what the tournament store sells, and is resolved without the rest.
+    (rb.model.rosMode ? dataset.rosIndex() : dataset.itemIndex)
+      .search({ slot: wanted, query, mvpCards, maxLevel: rb.model.level, limit: 100000 }, wanted === 'pet' ? undefined : rb.char).rows
+      .filter((row) => !rb.model.rosMode || dataset.ros().catalog.sells(row.id, rb.model.class));
 
   if (kind === 'item') return search(slotTag ?? tag!);
 
   const piece = rb.items[rb.model[descriptor!.key]];
   if (!piece) throw new Error(`${slot}: equipe uma peça em ${descriptor!.key} antes.`);
-  const offer = offerOf(descriptor!, piece, dataset);
+  const offer = offerOf(descriptor!, piece, dataset, !!rb.model.rosMode);
   if (kind === 'card') {
     if (index >= offer.cardSlots) throw new Error(`${slot}: ${piece.name} tem ${offer.cardSlots} encaixe(s) de carta.`);
     return search(slotTag ?? tag!);
@@ -83,7 +86,7 @@ export function swapGear(
   if (kind !== 'item' || !descriptor || !item || (item as any).custom) return { gear, dropped };
 
   const { model } = rb;
-  const offer = offerOf(descriptor, item, dataset);
+  const offer = offerOf(descriptor, item, dataset, !!rb.model.rosMode);
   const keep = (field: string, fits: boolean) => {
     if (!model[field] || fits) return;
     gear[field] = null;
@@ -110,7 +113,7 @@ export function openSockets(dataset: Dataset, rb: ResolvedBuild, slot: string, m
   const { kind, descriptor } = FIELD_INFO.get(slot)!;
   const item = rb.items[rb.model[slot]];
   if (kind !== 'item' || !descriptor || !item || (item as any).custom) return [];
-  const offer = offerOf(descriptor, item, dataset);
+  const offer = offerOf(descriptor, item, dataset, !!rb.model.rosMode);
   const cards = descriptor.cardFields.slice(0, offer.cardSlots) as string[];
   const enchants = descriptor.enchantFields.filter((field, i) => field && offer.enchantLists[i]?.length) as string[];
   return [...cards, ...enchants].map((field) => ({ field, ids: matching(dataset, rb, field, { mvpCards }).map((r) => r.id) }));

@@ -150,7 +150,7 @@ export class ItemIndex {
     return !!(f.slot || f.classId || f.bonus?.length || f.skill || f.mvpCards === true || f.minSlots !== undefined || f.maxLevel !== undefined);
   }
 
-  search(filters: SearchFilters, char?: CharacterBase): { total: number; rows: ItemRow[] } {
+  search(filters: SearchFilters, char?: CharacterBase, only?: (row: ItemRow) => boolean): { total: number; rows: ItemRow[] } {
     const {
       query,
       slot,
@@ -180,6 +180,7 @@ export class ItemIndex {
     for (const row of this.rows) {
       if (requireCalcDb !== undefined && row.inCalcDb !== requireCalcDb) continue;
       if (latamOnly && !row.latam) continue;
+      if (only && !only(row)) continue;
       if (terms.length && !terms.every((t) => row.norm.includes(t))) continue;
       if (slot && !row.slotTags?.includes(slot)) continue;
       if (mvpCards !== undefined && !!row.mvpCard !== mvpCards) continue;

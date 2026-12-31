@@ -159,7 +159,7 @@ export function buildReductionCategories(
   ]);
 
   // Camada de guerra (WoE castle) — a mode+channel aura, not gear.
-  push('Guerra (WoE)', WOE_CHANNELS.map((c) => ({
+  push(mode === 'ros' ? 'RO Stars' : 'Guerra (WoE)', WOE_CHANNELS.map((c) => ({
     label: c.label,
     keys: [],
     percent: Math.round((1 - woeGlobalMultiplier(mode, c.channel)) * 100),

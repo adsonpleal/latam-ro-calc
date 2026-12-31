@@ -133,4 +133,12 @@ export interface MainModel extends Partial<EquipmentModel> {
    * should fall back to `DEFAULT_PET_LOYALTY`, not 0.
    */
   petLoyalty?: number;
+
+  /** 1 on a build made in RO Stars mode (src/app/ros, docs/ros-mode.md): it is read, priced
+   *  and calculated under the tournament's rules wherever it is opened. */
+  rosMode: 0 | 1;
+  /** Points spent on the ROS skill tree, client skill id → level. Free skills are not listed. */
+  rosSkillTree: Record<number, number>;
+  /** Supplies in the ROS cart, by item id: what the build does not show, and how many. */
+  rosCart: Record<number, number>;
 }

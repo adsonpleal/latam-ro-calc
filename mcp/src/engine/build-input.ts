@@ -15,6 +15,9 @@ import { closest } from '../data/text';
 import { applyJobBonus, applySkillMaps, clampLevels, resolveAtkSkill } from './derive';
 import { applyPreset } from './preset';
 import { parseShare } from './share';
+import { normalizeRosBuild, ROS_TOTAL_POINTS } from 'src/app/ros/ros-runtime';
+import { ROS_JOB_LEVEL, ROS_LEVEL, rosClassOf } from 'src/app/ros/ros-rules';
+import { TRAIT_KEYS } from 'src/app/constants/trait-keys';
 import { CustomItemDefinition, validateCustomItems } from 'src/app/core/custom-items';
 import { ItemModel } from 'src/app/models/item.model';
 import { ShareBattle } from 'src/app/core/share-codec';
@@ -68,6 +71,10 @@ export const buildInputSchema = z
       ),
 
     atkSkill: z.string().optional().describe('Habilidade ofensiva no formato "Nome==Nível" (ex.: "Arrow Storm==10"). Veja list_skills.'),
+    ros: z.boolean().optional().describe('true = build do modo ROS (torneio RO Stars): nível 170/60, 13 classes, só itens da loja do torneio, 20.000.000 z. Um link feito nesse modo já vem com ele.'),
+    skillTree: z.record(z.string(), z.number().int().min(0)).optional().describe('Só no modo ROS: id da habilidade → nível. Veja list_skills com `kind: "tree"`. Vazia, nada é limitado.'),
+    cart: z.record(z.string(), z.number().int().min(0)).optional().describe('Só no modo ROS: id do consumível ou suprimento → quantidade a comprar. O que a build usa já entra na conta.'),
+
     skills: z
       .strictObject({
         active: z.record(z.string(), z.number()).optional(),
@@ -107,6 +114,8 @@ function applyOverrides(model: any, input: BuildInput, warnings: string[], datas
   if (input.atkSkill !== undefined) model.selectedAtkSkill = input.atkSkill;
   if (input.aspdPotion !== undefined) model.aspdPotion = input.aspdPotion;
   if (input.consumables) model.consumables = [...input.consumables];
+  if (input.skillTree) model.rosSkillTree = { ...model.rosSkillTree, ...input.skillTree };
+  if (input.cart) model.rosCart = { ...model.rosCart, ...input.cart };
 
   for (const [stat, value] of Object.entries(input.stats ?? {})) {
     if (value !== undefined) model[stat] = value;
@@ -178,6 +187,43 @@ function checkSkillNames(input: BuildInput, char: CharacterBase, warnings: strin
 }
 
 /**
+ * A build made in RO Stars mode, held to the tournament's rules: the same gate the site
+ * puts it through, so both read the same build out of the same link.
+ */
+function resolveRosBuild(asked: MainModel, input: BuildInput, dataset: Dataset, warnings: string[]): { model: MainModel; items: Record<number, ItemModel> } {
+  const ros = dataset.ros();
+  const model = normalizeRosBuild(asked, ros);
+
+  for (const key of ITEM_ID_KEYS) {
+    if (asked[key] && !model[key]) warnings.push(`${key}: ${ros.items[asked[key]]?.name ?? `item ${asked[key]}`} não vale no modo ROS e foi retirado.`);
+  }
+  for (const { key } of EQUIPMENT_SLOTS) {
+    const [from, to] = [Number(asked[`${key}Refine`]) || 0, Number(model[`${key}Refine`]) || 0];
+    if (model[key] && from > to) warnings.push(`${key}Refine: o limite no modo ROS é +${to}; a build pedia +${from}.`);
+  }
+  const className = (id: number) => dataset.classes.get(id)?.name ?? `classe ${id}`;
+  if (asked.class !== model.class) warnings.push(`${className(asked.class)} não joga o modo ROS; calculado como ${className(model.class)}.`);
+  const fixed = (['level', 'jobLevel'] as const).filter((key) => input[key] !== undefined && input[key] !== model[key]);
+  if (fixed.length) warnings.push(`O modo ROS é sempre nível ${ROS_LEVEL}/${ROS_JOB_LEVEL}; ${fixed.join(' e ')} foi ignorado.`);
+  if (TRAIT_KEYS.some((key) => Number(input.stats?.[key]) > 0)) warnings.push('O modo ROS não tem atributos de talento; foram zerados.');
+  if (Object.keys(input.options ?? {}).length) warnings.push('O modo ROS não tem bônus aleatórios; foram retirados.');
+  if (input.customItems?.length) warnings.push('O modo ROS não aceita itens personalizados; foram retirados.');
+  const tree = ros.treeOf(model.class);
+  const lost = Object.entries(asked.rosSkillTree ?? {}).filter(([id, level]) => level > (model.rosSkillTree[Number(id)] ?? 0))
+    .map(([id, level]) => `${tree?.byId.get(Number(id))?.label ?? `#${id}`} ${level} → ${model.rosSkillTree[Number(id)] ?? 0}`);
+  if (lost.length) warnings.push(`skillTree: níveis que a árvore não permite (pré-requisito, pontos da aba anterior, máximo ou total de ${ROS_TOTAL_POINTS}): ${lost.join(', ')}.`);
+  for (const [id, quantity] of Object.entries(asked.rosCart ?? {})) {
+    const kept = model.rosCart[Number(id)] ?? 0;
+    if (quantity > kept) warnings.push(`cart: ${ros.catalog.nameOf(Number(id), ros.items, 'pt-BR')}, ${quantity} → ${kept} (fora da loja para esta classe, é equipamento ou carta, ou passou do limite de compra).`);
+  }
+  if (input.atkSkill !== undefined && model.selectedAtkSkill !== input.atkSkill) {
+    throw new Error(`A habilidade "${input.atkSkill}" não pode ser usada nesta build do modo ROS (classe, bloqueio do torneio ou nível na árvore).`);
+  }
+
+  return { model, items: ros.items };
+}
+
+/**
  * share/preset → MainModel → derived state → a fresh class instance, ready to solve.
  * Mirrors `loadItemSet`'s ordering: clamp, then job bonus, then skills, then skill choice.
  */
@@ -202,17 +248,28 @@ export function resolveBuild(input: BuildInput, dataset: Dataset): ResolvedBuild
   }
   const customItems = validation.items;
   // The shared map is read-only, so only a build with its own items pays for a copy.
-  const items: Record<number, ItemModel> = customItems.length ? { ...dataset.items, ...Object.fromEntries(customItems.map((item) => [item.id, item])) } : dataset.items;
-  const model = applyPreset(base) as any;
+  let items: Record<number, ItemModel> = customItems.length ? { ...dataset.items, ...Object.fromEntries(customItems.map((item) => [item.id, item])) } : dataset.items;
+  let model = applyPreset(base) as any;
+  if (input.ros !== undefined) model.rosMode = input.ros ? 1 : 0;
+  if (model.rosMode) items = dataset.ros().items;
   applyOverrides(model, input, warnings, dataset, items);
+  // A fourth class plays as the third class of its own line, as when the site turns the mode on.
+  const line = rosClassOf(model.class);
+  if (model.rosMode && line !== model.class && input.ros && dataset.classes.has(model.class)) {
+    warnings.push(`${dataset.classes.get(model.class)!.name} joga o modo ROS como ${dataset.classes.get(line)?.name}.`);
+    model.class = line;
+  }
+  if (!model.rosMode && (input.skillTree || input.cart)) warnings.push('skillTree e cart só valem no modo ROS (`ros: true`) e foram ignorados.');
+  if (model.rosMode) ({ model, items } = resolveRosBuild(model, input, dataset, warnings) as { model: any; items: typeof items });
 
   if (!dataset.classes.has(model.class)) {
     throw new Error(`Classe ${model.class} não existe ou não está disponível no LATAM. Use list_classes para ver as opções.`);
   }
-  const char = dataset.classes.newInstance(model.class);
+  const char = dataset.classes.newInstance(model.class).setRosMode(!!model.rosMode);
 
   assertRefines(model);
 
+  const castsNothing = !!model.rosMode && !model.selectedAtkSkill;
   const asked = { level: model.level, jobLevel: model.jobLevel, atkSkill: model.selectedAtkSkill };
   clampLevels(model, char);
   for (const key of ['level', 'jobLevel'] as const) {
@@ -231,7 +288,8 @@ export function resolveBuild(input: BuildInput, dataset: Dataset): ResolvedBuild
     if (input.atkSkill !== undefined) throw new Error(`A habilidade "${input.atkSkill}" não existe para esta classe.${hint} Veja list_skills.`);
     warnings.push(`A habilidade do link, "${asked.atkSkill}", não existe para esta classe; calculado com ${model.selectedAtkSkill}.`);
   }
+  if (castsNothing) warnings.push(`Nenhuma habilidade ofensiva foi aprendida na árvore; o dano de ${model.selectedAtkSkill} é só uma referência.`);
   model.rawOptionTxts = toRawOptionTxtList(model, items);
 
-  return { model: model as ResolvedBuild['model'], char, classInfo: dataset.classes.get(model.class), warnings, items, customItems, battle };
+  return { model: model as ResolvedBuild['model'], char, classInfo: dataset.classes.get(model.class), warnings, items, customItems: model.rosMode ? [] : customItems, battle };
 }

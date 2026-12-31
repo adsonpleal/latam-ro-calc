@@ -1,0 +1,19 @@
+[
+  {"id":1352,"pt":"Machado de Batalha","shop":0,"price":30000,"slots":4,"others":{"1351":3,"1353":0}},
+  {"id":1664,"pt":"Cajado de Espinhos da Escuridão","shop":0,"price":90000,"slots":1,"others":{"1636":0}},
+  {"id":1705,"pt":"Arco Composto","shop":0,"price":30000,"slots":4,"others":{"1704":3,"1706":0}},
+  {"id":1951,"pt":"Cordel","shop":0,"price":30000,"slots":4,"others":{"1950":3}},
+  {"id":1902,"pt":"Violino","shop":0,"price":30000,"slots":4,"others":{"1901":3}},
+  {"id":1208,"pt":"Main Gauche","shop":0,"price":30000,"slots":4,"others":{"1207":3,"1209":0}},
+  {"id":13017,"pt":"Rondel","shop":0,"price":70000,"slots":1,"others":{"1230":0}},
+  {"id":1266,"pt":"Infiltrador","shop":0,"price":100000,"slots":1,"others":{"1261":0}},
+  {"id":1802,"pt":"Waghnak","shop":0,"price":500000,"slots":4,"others":{"1801":3}},
+  {"id":1505,"pt":"Maça","shop":0,"price":30000,"slots":4,"others":{"1504":3,"1506":0}},
+  {"id":1532,"pt":"Atordoador","shop":0,"price":70000,"slots":2,"others":{"1522":0}},
+  {"id":1408,"pt":"Pique","shop":0,"price":30000,"slots":4,"others":{"1407":3,"1409":0}},
+  {"id":1418,"pt":"Gungnir","shop":0,"price":90000,"slots":2,"others":{"1413":0}},
+  {"id":1476,"pt":"Foice","shop":0,"price":50000,"slots":1,"others":{"1466":0}},
+  {"id":1117,"pt":"Kataná","shop":0,"price":30000,"slots":4,"others":{"1116":3,"1118":0}},
+  {"id":18755,"pt":"Boina Alada","shop":1,"price":100000,"slots":1,"others":{"5170":0}},
+  {"id":2121,"pt":"Grimório","shop":1,"price":60000,"slots":1,"others":{"2109":0}}
+]

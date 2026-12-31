@@ -1,0 +1,561 @@
+/*
+ * RO Stars mode: the bar at the foot of the page, the cart and the skill tree
+ * (`ros-dock.tsx`, `ros-skill-tree.tsx`), and the few marks the mode leaves on the rest of
+ * the calculator. The views load on demand; this sheet does not, for the reason
+ * `calculator-styles.ts` gives. What depends on the viewport's width is in `responsive.css`.
+ */
+
+.ros-price {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding-left: 0.5rem;
+  color: var(--yellow-300);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ the mode switch --- */
+
+app-topbar .topbar-ros {
+  gap: 0.35rem;
+  padding-inline: 0.6rem;
+  border-color: var(--yellow-300);
+  background: transparent;
+  color: var(--yellow-300);
+  font-weight: 700;
+  white-space: nowrap;
+}
+app-topbar .topbar-ros[aria-pressed=true] {
+  background: var(--yellow-300);
+  color: var(--primary-color-text);
+}
+app-topbar .topbar-ros-short {
+  display: none;
+}
+
+/* ------------------------------------------------------------------- the character --- */
+
+/* Without the traits the six attributes no longer fill the cell's height. */
+:is(app-ro-calculator, .ui-scope-app-ro-calculator) .attr_grid--ros {
+  row-gap: 8px;
+  align-content: start;
+}
+/* The tournament's gear is one group, so its cards take the width two groups shared. */
+app-equipment-grid .eq-grid--ros .eq-grid__column {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+}
+app-equipment-grid .eq-grid--ros .eq-grid__group {
+  grid-column: 1 / -1;
+}
+.ros-badge {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+}
+.ros-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-ground);
+}
+.ros-prompt p {
+  flex: 1 1 auto;
+  margin: 0;
+  line-height: 1.4;
+}
+/* Outranks the full width `.ui-fluid` gives every button in this column. */
+.ros-prompt .ui-button.ui-button {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* --------------------------------------------------------------------------- the bar --- */
+
+:root {
+  --ros-dock-height: 46px;
+}
+.ros-dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 995;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: var(--ros-dock-height);
+  padding: 5px 12px;
+  border-top: 1px solid var(--yellow-300);
+  background: var(--surface-card);
+}
+.layout-wrapper:has(.ros-dock) .layout-main-container {
+  padding-bottom: calc(var(--ros-dock-height) + 1.5rem);
+}
+.ros-dock button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 14px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-ground);
+  color: var(--text-color);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ros-dock button:focus-visible,
+.ros-skill__pick:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 1px;
+}
+.ros-dock__total,
+.ros-dock__points,
+.ros-money {
+  font-variant-numeric: tabular-nums;
+}
+.ros-dock__label {
+  color: var(--text-color-secondary);
+}
+.ros-money {
+  color: var(--primary-color);
+}
+.ros-money--over {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--red-300);
+  font-weight: 700;
+}
+
+/* -------------------------------------------------------------------------- the cart --- */
+
+/* Only the lines scroll: what adds to them stays under the title, and the total under them. */
+.ros-cart > .ui-dialog-content {
+  display: flex;
+  flex-direction: column;
+}
+.ros-cart__list {
+  flex: 0 1 auto;
+  /* On a screen too short for it, the dialog scrolls rather than hide the lines. */
+  min-height: 96px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ros-cart__empty {
+  padding: 1.5rem 0;
+  color: var(--text-color-secondary);
+  text-align: center;
+}
+.ros-cart__add {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-bottom: 1rem;
+}
+.ros-cart__add app-ui-multi-select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ros-cart__add .ui-multiselect {
+  width: 100%;
+}
+.ros-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.ros-option img {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.ros-option > span:not(.ros-price) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ros-cart__group h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--surface-border);
+  color: var(--text-color-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ros-cart__group h3 span:last-child {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.ros-cart__group ul {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.ros-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+}
+.ros-line__icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.ros-line__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.ros-line__name small {
+  display: block;
+  color: var(--text-color-secondary);
+}
+.ros-line__subtotal {
+  flex: 0 0 96px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.ros-steps {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+.ui-inputtext.ros-steps__field {
+  width: 52px;
+  padding: 4px;
+  text-align: center;
+}
+.ros-steps__field::-webkit-inner-spin-button,
+.ros-steps__field::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+.ros-steps__field {
+  appearance: textfield;
+}
+.ros-cart__sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  text-align: left;
+}
+.ros-cart__sum small {
+  margin-left: auto;
+  color: var(--text-color-secondary);
+}
+.ros-cart__meter {
+  flex: 1 0 100%;
+  height: 6px;
+  margin-bottom: 6px;
+  border-radius: 3px;
+  background: var(--surface-ground);
+  overflow: hidden;
+}
+.ros-cart__meter span {
+  display: block;
+  height: 100%;
+  background: var(--primary-color);
+}
+.ros-cart__meter--over span {
+  background: var(--red-300);
+}
+
+/* -------------------------------------------------------------------- the skill tree --- */
+
+/* One height for every tab, message and picked skill, so nothing moves under the pointer. */
+.ros-tree {
+  height: min(960px, 90vh);
+  height: min(960px, 90dvh);
+}
+/* Only the skills scroll: the tabs, the points, the message and the picked skill stay put. */
+.ros-tree > .ui-dialog-content {
+  display: flex;
+  flex-direction: column;
+}
+.ros-tree__body {
+  container: ros-tree / inline-size;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.ros-tree__body > * {
+  flex: none;
+}
+.ros-tree__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.ros-tree__points {
+  font-variant-numeric: tabular-nums;
+}
+.ros-tree__resets {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.ros-tree__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  /* As tall as the button to undo, so its coming and going moves nothing. */
+  min-height: 28px;
+  margin: 0.4rem 0;
+  color: var(--text-color-secondary);
+}
+.ros-tree__notice[data-refused] {
+  color: var(--yellow-300);
+}
+.ros-tree__notice .ui-button {
+  min-height: 28px;
+  padding-block: 0;
+}
+.ros-hint-touch {
+  display: none;
+}
+.ros-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-content: start;
+  gap: 6px;
+  /* Room for the outline of the skills on the edge, which scrolling would cut. */
+  padding: 1px;
+}
+.ros-tree__body > .ros-grid {
+  flex: 1 1 0;
+  /* On a screen too short for all of it, the dialog scrolls rather than hide the skills. */
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ros-grid--closed {
+  opacity: 0.65;
+}
+.ros-skill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-ground);
+}
+.ros-skill__pick {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 4px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ros-skill__pick img {
+  width: 24px;
+  height: 24px;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.ros-skill__name {
+  display: -webkit-box;
+  min-height: 2.4em;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ros-skill__level {
+  color: var(--text-color-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ros-skill__steps {
+  display: flex;
+  gap: 4px;
+  padding: 0 4px 4px;
+}
+.ros-skill__steps .ui-button {
+  flex: 1 1 0;
+  width: auto;
+  min-height: 24px;
+  padding: 0;
+}
+.ros-skill--learned {
+  border-color: var(--green-700);
+}
+.ros-skill--learned .ros-skill__pick img {
+  filter: none;
+  opacity: 1;
+}
+.ros-skill--learned .ros-skill__level {
+  color: var(--primary-color);
+  font-weight: 700;
+}
+.ros-skill--max {
+  background: var(--highlight-bg);
+}
+.ros-skill--free {
+  border-style: dashed;
+}
+.ros-skill--free .ros-skill__pick {
+  cursor: default;
+}
+.ros-skill--picked {
+  border-color: var(--text-color);
+}
+.ros-skill--needed {
+  border-color: var(--yellow-300);
+  box-shadow: 0 0 0 1px var(--yellow-300);
+}
+.ros-skill--met {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 1px var(--primary-color);
+}
+.ros-skill--blocked .ros-skill__name {
+  color: var(--text-color-secondary);
+  text-decoration: line-through;
+}
+.ros-skill__lock {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  color: var(--red-300);
+  font-size: 11px;
+}
+.ros-skill__need {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--yellow-300);
+  color: var(--primary-color-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.ros-skill--met .ros-skill__need {
+  background: var(--primary-color);
+}
+
+/* The picked skill, for a finger: shown where the cells are too small for one. */
+.ros-panel {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--primary-color);
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+}
+.ros-panel__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ros-panel__text small {
+  display: block;
+  color: var(--text-color-secondary);
+}
+.ros-panel__description.ui-button {
+  min-height: 28px;
+  margin-left: 8px;
+  padding-block: 0;
+  vertical-align: middle;
+}
+.ros-panel__steps {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+.ros-panel__steps strong {
+  min-width: 36px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+@container ros-tree (max-width: 759.98px) {
+  .ros-panel {
+    display: flex;
+  }
+  .ros-skill__steps {
+    display: none;
+  }
+}
+@container ros-tree (max-width: 559.98px) {
+  .ros-grid {
+    gap: 3px;
+  }
+  .ros-skill__pick {
+    padding: 5px 1px 3px;
+  }
+  .ros-skill__name {
+    min-height: 2.3em;
+    font-size: 9.5px;
+    line-height: 1.15;
+  }
+  .ros-skill__level {
+    font-size: 11px;
+  }
+  .ros-tree__resets {
+    margin-left: 0;
+  }
+  .ros-panel {
+    flex-wrap: wrap;
+  }
+  .ros-panel__text {
+    flex-basis: calc(100% - 40px);
+  }
+  .ros-panel__steps {
+    flex: 1 1 100%;
+  }
+  .ros-panel__steps .ui-button {
+    flex: 1 1 0;
+  }
+}
+@media (hover: none) {
+  .ros-panel {
+    display: flex;
+  }
+  .ros-skill__steps,
+  .ros-hint-mouse {
+    display: none;
+  }
+  .ros-hint-touch {
+    display: inline;
+  }
+}

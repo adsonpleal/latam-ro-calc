@@ -14,7 +14,16 @@ export interface StorageLike {
 }
 
 const RELIEVE_LEVEL_KEY = 'monsterRelieve';
-const COMPARE_STATE_KEY = 'ro-set-compare';
+/**
+ * Where each mode keeps the build on screen and its comparison. The only place that names
+ * these keys: a RO Stars build that reached `ro-set` would overwrite somebody's own build.
+ */
+const AUTOSAVE_KEYS = {
+  normal: { build: 'ro-set', compare: 'ro-set-compare' },
+  ros: { build: 'ro-set-ros', compare: 'ro-set-compare-ros' },
+} as const;
+const MODE_KEY = 'ro-mode';
+const autosaveKeys = (isRos: boolean) => isRos ? AUTOSAVE_KEYS.ros : AUTOSAVE_KEYS.normal;
 const SLOT_COLOR_LABELS_KEY = 'ro-color-labels';
 const SLOT_COLOR_SEEN_KEY = 'ro-color-seen';
 const CRAFTING_PLAN_KEY = 'ro-crafting';
@@ -59,18 +68,38 @@ export class CalcStorage {
     this.storage.setItem(RELIEVE_LEVEL_KEY, String(level));
   }
 
+  /** Whether the app was last left in RO Stars mode. */
+  readRosMode(): boolean {
+    return this.storage.getItem(MODE_KEY) === 'ros';
+  }
+
+  /** Written only when it changes, so a browser that never turned ROS on never gets the key. */
+  writeRosMode(isRos: boolean): void {
+    if (this.readRosMode() !== isRos) this.storage.setItem(MODE_KEY, isRos ? 'ros' : 'normal');
+  }
+
+  /** The autosaved build of one mode, as the JSON text it was stored as. */
+  readBuild(isRos: boolean): string | null {
+    return this.storage.getItem(autosaveKeys(isRos).build);
+  }
+
+  /** Autosave a build. The build says which mode it belongs to; no caller gets to choose. */
+  writeBuild(preset: { rosMode?: number }): void {
+    this.storage.setItem(autosaveKeys(preset.rosMode === 1).build, JSON.stringify(preset));
+  }
+
   /**
-   * The "comparar slot" comparison paired with the current autosave, so it can be
+   * The "comparar slot" comparison paired with a mode's autosave, so it can be
    * restored on refresh. `null` when nothing valid is stored (or the comparison
    * was cleared).
    */
-  readCompareState(): CompareState | null {
-    return this.readJson(COMPARE_STATE_KEY, sanitizeCompareState, null);
+  readCompareState(isRos = false): CompareState | null {
+    return this.readJson(autosaveKeys(isRos).compare, sanitizeCompareState, null);
   }
 
   /** Persist (or clear, when passed a null/empty state) the current comparison. */
-  writeCompareState(state: CompareState | null): void {
-    this.writeJson(COMPARE_STATE_KEY, sanitizeCompareState(state));
+  writeCompareState(state: CompareState | null, isRos = false): void {
+    this.writeJson(autosaveKeys(isRos).compare, sanitizeCompareState(state));
   }
 
   /**

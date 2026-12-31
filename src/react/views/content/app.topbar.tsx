@@ -21,6 +21,7 @@ const previewTooltip = useTooltip({
   text: t('settings.previewsTooltip'),
   position: 'left', showDelay: 300, disabled: !vm.visibleSettings,
 });
+const rosTooltip = useTooltip({ text: t(vm.rosMode ? 'ros.modeOffTooltip' : 'ros.modeOnTooltip'), position: 'bottom', showDelay: 350, tap: false });
 const closeMenu = () => setMenuOpen(false);
 return <><Render tag="div" props={{"className": ["layout-topbar"].filter(Boolean).join(' ')}}><Render tag="span" props={{"className": ["pr-2 topbar-version"].filter(Boolean).join(' ')}}>{interpolate(["",""], [vm.lastestVersion])}</Render>
 <Render tag="button" props={{"aria-label": t('topbar.updates'),
@@ -60,16 +61,21 @@ return <><Render tag="div" props={{"className": ["layout-topbar"].filter(Boolean
 "button": true}}><Render tag="app-icon" props={{"name": "discord"}}></Render>
 <Render tag="span" props={{"className": ["pl-1"].filter(Boolean).join(' ')}}>{"Discord"}</Render></Render></Render></Render>
 <Render tag="div" props={{"className": ["topbar-actions flex align-items-center gap-2"].filter(Boolean).join(' ')}}>
+<Button aria-pressed={vm.rosMode} aria-label={t('ros.mode')} className="ui-button-raised topbar-ros" {...rosTooltip.triggerProps}
+  onClick={() => vm.action(() => vm.toggleRosMode())}>
+  <Icon name={vm.rosMode ? 'check-circle' : 'bolt'} aria-hidden="true" /><span className="topbar-ros-wide">{t('ros.mode')}</span><span className="topbar-ros-short" aria-hidden="true">ROS</span>
+</Button>
+{rosTooltip.tooltip}
 <Render tag="button" props={{"aria-label": t('topbar.mcpServer'),
 "click": (event: any) => vm.action(() => { const $event = event; vm.showMcpDialog() }),
 "className": ["ui-button-help ui-button-raised px-2 topbar-nav"].filter(Boolean).join(' '),
 "button": true}}><Render tag="app-icon" props={{"aria-hidden": "true",
 "name": "sparkles"}}></Render>
 <Render tag="span" props={{"className": ["pl-1"].filter(Boolean).join(' ')}}>{"MCP"}</Render></Render>
-<Render tag="button" props={{"click": (event: any) => vm.action(() => { const $event = event; vm.openCustomItems() }),
+{!vm.rosMode && <Render tag="button" props={{"click": (event: any) => vm.action(() => { const $event = event; vm.openCustomItems() }),
 "className": ["ui-button-success ui-button-raised px-2 topbar-nav"].filter(Boolean).join(' '),
 "button": true}}><Render tag="app-icon" props={{"name": "box"}}></Render>
-<Render tag="span" props={{"className": ["pl-1"].filter(Boolean).join(' ')}}>{t('topbar.myItems')}</Render></Render>
+<Render tag="span" props={{"className": ["pl-1"].filter(Boolean).join(' ')}}>{t('topbar.myItems')}</Render></Render>}
 <Render tag="button" props={{"click": (event: any) => vm.action(() => { const $event = event; vm.openItemSearch() }),
 "aria-label": t('itemSearch.title'),
 "className": ["ui-button-info ui-button-raised px-2 topbar-search"].filter(Boolean).join(' '),
@@ -78,8 +84,9 @@ return <><Render tag="div" props={{"className": ["layout-topbar"].filter(Boolean
 {!compact && <LocaleSelect />}
 <Button icon="bars" aria-label={t('topbar.menu')} aria-haspopup="dialog" aria-expanded={menuOpen}
   className="ui-button-secondary ui-button-raised topbar-icon topbar-menu" onClick={() => setMenuOpen(true)} />
-<Button icon="cog" aria-label={t('topbar.settings')} aria-haspopup="dialog" aria-expanded={vm.visibleSettings}
-  className="ui-button-success ui-button-raised topbar-settings" onClick={() => vm.action(() => { vm.visibleSettings = true; })} />
+{/* Prévias is the only setting, and the tournament has none of it. */}
+{!vm.rosMode && <Button icon="cog" aria-label={t('topbar.settings')} aria-haspopup="dialog" aria-expanded={vm.visibleSettings}
+  className="ui-button-success ui-button-raised topbar-settings" onClick={() => vm.action(() => { vm.visibleSettings = true; })} />}
 </Render>
 {/* Everything the compact topbar has no room for, as one list of full-width rows. */}
 <Dialog header={t('topbar.menu')} visible={menuOpen} modal dismissableMask position="right" onVisibleChange={setMenuOpen}>
@@ -90,9 +97,9 @@ return <><Render tag="div" props={{"className": ["layout-topbar"].filter(Boolean
     <button type="button" className="topbar-menu-row" onClick={() => { closeMenu(); vm.action(() => vm.showUpdateDialog()); }}>
       <Icon name="bell" aria-hidden="true" /><span>{t('topbar.updates')}</span><span className="topbar-menu-meta">{vm.lastestVersion}</span>{vm.showUnreadVersion > 0 && <span className="topbar-menu-badge">{vm.showUnreadVersion}</span>}
     </button>
-    <button type="button" className="topbar-menu-row" onClick={() => { closeMenu(); vm.action(() => vm.openCustomItems()); }}>
+    {!vm.rosMode && <button type="button" className="topbar-menu-row" onClick={() => { closeMenu(); vm.action(() => vm.openCustomItems()); }}>
       <Icon name="box" aria-hidden="true" /><span>{t('topbar.myItems')}</span>
-    </button>
+    </button>}
     <button type="button" className="topbar-menu-row" onClick={() => { closeMenu(); vm.action(() => vm.showMcpDialog()); }}>
       <Icon name="sparkles" aria-hidden="true" /><span>{t('topbar.mcpServer')}</span>
     </button>
@@ -108,9 +115,9 @@ return <><Render tag="div" props={{"className": ["layout-topbar"].filter(Boolean
     <a className="topbar-menu-row" href={vm.discordUrl} target="_blank" rel="noreferrer noopener" onClick={closeMenu}>
       <Icon name="discord" aria-hidden="true" /><span>Discord</span><Icon name="external-link" aria-hidden="true" className="topbar-menu-external" />
     </a>
-    <button type="button" className="topbar-menu-row" onClick={() => { closeMenu(); vm.action(() => { vm.visibleSettings = true; }); }}>
+    {!vm.rosMode && <button type="button" className="topbar-menu-row" onClick={() => { closeMenu(); vm.action(() => { vm.visibleSettings = true; }); }}>
       <Icon name="cog" aria-hidden="true" /><span>{t('topbar.settings')}</span>
-    </button>
+    </button>}
   </nav>
 </Dialog>
 <Dialog header={t('topbar.settings')} visible={vm.visibleSettings} modal dismissableMask position="right"
